@@ -1,0 +1,20 @@
+{
+  "name": "traffic-watch-status",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && node --use-env-proxy dev.mjs --clock",
+    "dev": "npm run build && node dev.mjs",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "linkedom": "0.18.12",
+    "miniflare": "4.20250617.3"
+  },
+  "dependencies": {
+    "tldts": "7.0.16",
+    "unpdf": "1.4.0"
+  }
+}

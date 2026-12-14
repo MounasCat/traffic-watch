@@ -1,0 +1,54 @@
+# Python, Node and Worker development state
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+node_modules/
+dist/
+.local/
+.wrangler/
+coverage/
+*.log
+*.sqlite*
+*.db
+*.db-*
+.DS_Store
+
+# Machine-local deployment settings and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+config.local.toml
+wrangler.toml
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+.npmrc
+/live/.openai/hosting.json
+/docs/resume.md
+
+# Reproducible experiment inputs only. Keep downloads, checkpoints and
+# regenerated replay series outside the repository.
+/web/data/
+/data/*
+!/data/china/
+/data/china/*
+!/data/china/annual.csv
+!/data/china/annual.parquet
+!/data/china/holdouts.json
+!/data/china/indexes.json
+!/data/china/reports.json
+!/data/china/signals.json
+!/data/china/sources.json
+!/data/studies/
+/data/studies/*
+!/data/studies/warehouse/
+/data/studies/warehouse/*
+!/data/studies/warehouse/snapshot=2026-12-11/
+/data/studies/warehouse/snapshot=2026-12-11/*
+!/data/studies/warehouse/snapshot=2026-12-11/part-*.parquet

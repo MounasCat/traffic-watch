@@ -1,0 +1,142 @@
+"""Build a shareable ZIP from source and the current replay manifest."""
+
+import argparse
+import json
+import re
+from hashlib import sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+# The release is also built from extracted archives, without a Git index.
+# Keep the inclusion policy explicit so local credentials are never copied.
+SOURCE_GLOBS = (
+    "traffic_watch/**/*.py",
+    "tests/**/*.py",
+    "scripts/*.py",
+    "scripts/*.mjs",
+    "web/*.js",
+    "web/*.css",
+    "web/*.html",
+    "docs/*.md",
+    "docs/*.txt",
+    "docs/images/*.jpg",
+    ".github/**/*.yml",
+    ".github/*.md",
+    "live/.gitignore",
+    "live/.openai/hosting.example.json",
+    "live/README.md",
+    "live/package.json",
+    "live/package-lock.json",
+    "live/wrangler.example.toml",
+    "live/*.mjs",
+    "live/drizzle/*.sql",
+    *(
+        f"data/china/{name}"
+        for name in (
+            "annual.csv",
+            "annual.parquet",
+            "holdouts.json",
+            "indexes.json",
+            "reports.json",
+            "signals.json",
+            "sources.json",
+        )
+    ),
+    "live/scripts/*.mjs",
+    "live/scripts/*.py",
+    "live/test/**/*.mjs",
+    *(f"live/src/**/*.{ext}" for ext in ("js", "css", "html", "txt", "json")),
+)
+ROOT_FILES = (
+    ".editorconfig",
+    ".gitattributes",
+    ".gitignore",
+    "CONTRIBUTING.md",
+    "README.md",
+    "config.toml",
+    "package.json",
+    "package-lock.json",
+    "pyproject.toml",
+    "requirements-dev.txt",
+    "requirements-annual.txt",
+    "requirements.txt",
+)
+REPLAY = re.compile(r"series/[a-zA-Z0-9_.-]+-([a-f0-9]{16})\.json")
+
+
+def safe_file(path: Path, root: Path) -> bool:
+    return path.is_file() and path.resolve() == root.resolve() / path.relative_to(root)
+
+
+def source_files(root: Path) -> dict[str, Path]:
+    return {
+        path.relative_to(root).as_posix(): path
+        for pattern in SOURCE_GLOBS
+        for path in root.glob(pattern)
+        if safe_file(path, root)
+        and path.name != "resume.md"
+        and not any(part.startswith(".env") for part in path.relative_to(root).parts)
+    }
+
+
+def build(destination: Path, replay: Path) -> int:
+    manifest_path = replay / "index.json"
+    if not safe_file(manifest_path, replay):
+        raise ValueError("Missing or indirect replay manifest. Run evaluate first.")
+    manifest_data = manifest_path.read_bytes()
+    manifest = json.loads(manifest_data)
+    if manifest.get("schema_version") != 2:
+        raise ValueError("Expected a v2 replay manifest. Run evaluate first.")
+    files = {name: ROOT / name for name in ROOT_FILES}
+    for name, path in files.items():
+        if not safe_file(path, ROOT):
+            raise ValueError(f"Missing or indirect distribution file: {name}")
+    files.update(source_files(ROOT))
+    warehouse = ROOT / "data" / "studies" / "warehouse"
+    for partition in warehouse.glob("snapshot=*/part-*.parquet"):
+        if safe_file(partition, ROOT):
+            files[partition.relative_to(ROOT).as_posix()] = partition
+    for series in manifest["series"]:
+        relative = series["file"]
+        match = REPLAY.fullmatch(relative)
+        if not match:
+            raise ValueError(f"Invalid replay path {relative}")
+        asset = replay / relative
+        if not safe_file(asset, replay) or sha256(asset.read_bytes()).hexdigest()[:16] != match[1]:
+            raise ValueError(f"Replay checksum mismatch for {relative}")
+        files[f"web/data/{relative}"] = asset
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(
+        dir=destination.parent, prefix=f".{destination.name}.", delete=False
+    ) as temp:
+        pending = Path(temp.name)
+    try:
+        with ZipFile(pending, "w", compression=ZIP_DEFLATED) as archive:
+            for relative, source in sorted(files.items()):
+                archive.write(source, f"traffic-watch/{relative}")
+            archive.writestr("traffic-watch/web/data/index.json", manifest_data)
+        with ZipFile(pending) as archive:
+            if archive.testzip() is not None:
+                raise OSError("ZIP integrity validation failed")
+        pending.replace(destination)
+    finally:
+        pending.unlink(missing_ok=True)
+    return len(files) + 1
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "destination", nargs="?", type=Path, default=ROOT / "dist/traffic-watch.zip"
+    )
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "web" / "data")
+    args = parser.parse_args()
+    count = build(args.destination, args.output_dir)
+    print(f"{args.destination} · {count} files verified")
+
+
+if __name__ == "__main__":
+    main()

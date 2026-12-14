@@ -1,0 +1,71 @@
+# 贡献指南
+
+## 环境和检查
+
+开发环境使用 Python 3.12、Java 21 和 Node.js 24。日常改动先跑本地检查，再按需更新真实数据。
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+npm ci
+npm --prefix live ci
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/python -m unittest discover -s tests -v
+npm run verify
+```
+
+`npm run verify` 依次执行格式检查、回放契约测试、在线版构建和 Worker 测试。只修改在线版时，可从根目录执行 `npm run test:live`。开发服务使用 `npm run dev`。从干净的仓库克隆启动开发服务无需创建部署清单，构建脚本会读取样例。
+
+Python 测试包括无需联网的 Spark 小样本，覆盖自定义数据窗口、模型列表、阈值、产物和失败后旧清单的保留。格式化命令是 `.venv/bin/ruff format .` 和 `npm run format`。[CI 工作流](.github/workflows/ci.yml)运行同一组检查。
+
+使用 `python -m traffic_watch serve` 在 3000 端口启动有数据的离线回放看板后，可运行浏览器烟测。Playwright 默认使用由它安装的 Chromium，也可通过 `CHROMIUM_PATH` 指定已有的可执行文件。
+
+```bash
+npx playwright install chromium
+npm run smoke
+```
+
+`TRAFFIC_WATCH_URL` 可覆盖默认的 `http://127.0.0.1:3000/`。烟测覆盖桌面和移动布局、模型和阈值切换、数据源切换、悬浮提示、回放与暂停。在图表内有告警时也会测试告警跳转。
+
+## 代码和产物
+
+| 位置 | 职责 |
+|---|---|
+| `live/src/worker.js`、`live/src/server/` | Worker 路由、HTTP、MCP、静态资源和更新接口 |
+| `live/src/workspace/` | 对比、关注、分享链接、指标计算与 CSV 行构造 |
+| `live/src/scheduler.js`、`live/drizzle/` | 定时任务、执行记录与数据库迁移 |
+| `config.toml`、`traffic_watch/config.py` | 默认实验和配置验证 |
+| `traffic_watch/sources.py`、`series.py` | 下载、缓存与时间序列规范化 |
+| `traffic_watch/pipeline.py` | PySpark 小时聚合和数据完整性检查 |
+| `traffic_watch/detector.py`、`metrics.py` | 因果特征、预测、阈值校准与事件计分 |
+| `traffic_watch/evaluate.py` | 比较方法、写结果、更新看板清单 |
+| `web/app.js`、`chart.js`、`manifest.js` | 看板交互、绘图和数据读取 |
+
+缓存放在 `data/raw/`，按 Wikimedia 日期范围或 NAB 提交归档。每次成功的 ETL 将 CSV 和分区 Parquet 放在 `data/processed/artifacts/<run_id>/`，最后更新 `etl.json`。评测确认 Wikimedia 配置和 ETL 收据一致，再读取 CSV。看板的 JSON 序列按内容寻址，`index.json` 是最后写入的发布清单。发布包只收录当前清单引用的文件。旧实验产物可在没有评测或预览进程使用时从各自目录清理。
+
+## 新数据和新模型
+
+**换一段数据或调整阈值。** 复制 `config.toml` 为 `config.local.toml`，改 Wikimedia 语言和日期、原始文件小时、NAB 类别、Spark 参数或校准分位数。源文件命名不依赖机器特定路径。一次独立运行使用自己的缓存与输出目录。
+
+```bash
+.venv/bin/python -m traffic_watch --config config.local.toml \
+  --data-dir data/experiment --output-dir data/experiment/replay run
+.venv/bin/python -m traffic_watch --output-dir data/experiment/replay serve --port 3001
+```
+
+**添加预测方法。** 在 `detector.py` 的 `FORECASTERS` 注册一个键与显示名称，实现 `predict(training_values, features, fit_slice)`。训练目标由拟合段提供，特征必须只用该预测时点之前的观测和已知时钟信息，每行输出一个 `log1p` 尺度预测。把键加到 `evaluation.methods`，添加回归测试后重新跑 `evaluate`。校准、事件计分和看板控件从现有配置自动生成。
+
+**接入另一类时间序列。** 编写一个加载器，生成 `series.Series` 并在 `evaluate.run` 组合加载器时接入。保证序列 ID 唯一，时间戳为严格递增的 UTC 秒，数值有限且非负，且至少有 100 个观测。指定 `benchmark=True` 才纳入基准，同时提供真实标注窗口。新增来源可在 `SOURCE_LABELS` 设置展示名称。变更 JSON 输出时按[回放数据契约](docs/replay-schema.md)维护兼容和验证。
+
+## 提交变更
+
+在 PR 中说明改动、运行过的检查，以及哪些指标或回放字段受到影响。数据、虚拟环境和生成的看板 JSON 由脚本重建。模型或计分口径变化时，用默认配置重新评测并同步报告。
+
+## 发布
+
+先用默认配置完成真实数据运行，并核对实验报告中的数字，再生成 ZIP。发布命令会验证重放文件校验值和压缩包完整性。
+
+```bash
+python scripts/package.py
+```

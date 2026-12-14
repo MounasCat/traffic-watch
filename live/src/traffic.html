@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <meta
+      name="description"
+      content="查询网址的公开浏览量、访问量估算和域名流行度排名。"
+    />
+    <title>流量观察 · 网站流量监控</title>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/traffic.css" />
+    <script src="/traffic.js" defer></script>
+  </head>
+  <body>
+    {{Masthead}}
+    <main>
+      <div id="overview" data-view="overview">
+        {{Hero}}
+        <div class="shell results">
+          <div id="lookup-placeholder" aria-hidden="true" hidden>
+            <div class="placeholder-heading"><i></i><i></i></div>
+            <div class="metrics"><i></i><i></i><i></i><i></i></div>
+            <div class="placeholder-plot"></div>
+          </div>
+          <section
+            class="report"
+            id="traffic-report"
+            aria-labelledby="report-title"
+            hidden
+          >
+            <div class="report-header">
+              <div class="identity">
+                <span class="site-icon" aria-hidden="true"></span>
+                <div class="identity-text">
+                  <h2 id="report-title"></h2>
+                  <div class="report-meta">
+                    <p class="source-label" id="report-source"></p>
+                    <p class="dim" id="result-kind"></p>
+                    <p class="dim" id="report-time"></p>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button type="button" id="star" aria-pressed="false">
+                  关注
+                </button>
+                <button type="button" id="copy-report">复制链接</button>
+              </div>
+            </div>
+
+            <p class="dim" id="traffic-coverage"></p>
+            <section id="pv-panel" class="panel" aria-label="浏览量推算" hidden>
+              <div id="pv-summary" hidden>
+                <div>
+                  <h3 id="pv-kicker"></h3>
+                  <strong id="pv-value"></strong>
+                  <p id="pv-range"></p>
+                </div>
+                <div class="pv-context">
+                  <strong id="pv-scope"></strong>
+                  <p id="pv-detail"></p>
+                  <p id="pv-data" class="dim"></p>
+                  <a href="#models">查看模型误差与数据来源</a>
+                </div>
+              </div>
+              <details id="pv-refine">
+                <summary id="pv-action">用访问次数换算浏览量</summary>
+                <p class="dim">
+                  填入同一统计范围内的 30
+                  天会话数。若有同期平均浏览页数，可直接相乘。只在本机计算，分享链接不会包含输入。
+                </p>
+                <form id="pv-form" autocomplete="off">
+                  <label
+                    >30 天访问次数<input
+                      id="pv-visits"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      inputmode="numeric"
+                      placeholder="例如 100000"
+                  /></label>
+                  <label
+                    >每次访问页数（选填）<input
+                      id="pv-depth"
+                      type="number"
+                      min="0.000001"
+                      step="any"
+                      inputmode="decimal"
+                      placeholder="留空使用模型"
+                  /></label>
+                  <button type="submit" class="primary">计算浏览量</button>
+                </form>
+                <p id="pv-output" role="status" hidden></p>
+              </details>
+            </section>
+            <div id="report-panel" class="report-panel">
+              <p class="empty status-empty" id="report-empty" hidden></p>
+
+              <div class="rank-layout" id="rank-pane" hidden>
+                <div class="panel rank-main">
+                  <p class="metric-title">全球域名流行度排名</p>
+                  <strong class="rank-number" id="rank-number"></strong>
+                  <p class="dim" id="rank-scope"></p>
+                  <meter
+                    id="rank-position"
+                    min="1"
+                    max="50000"
+                    aria-label="名次在榜单中的位置"
+                  ></meter>
+                  <div class="rank-axis" aria-hidden="true">
+                    <span>第 1 名</span
+                    ><span id="rank-axis-end">第 50,000 名</span>
+                  </div>
+                </div>
+                <div class="panel rank-notes">
+                  <h3>排名依据</h3>
+                  <dl>
+                    <dt>数据来源</dt>
+                    <dd>Tranco</dd>
+                    <dt>统计对象</dt>
+                    <dd id="rank-domain"></dd>
+                    <dt>榜单日期</dt>
+                    <dd id="rank-date"></dd>
+                    <dt>指标口径</dt>
+                    <dd>域名流行度</dd>
+                  </dl>
+                  <p id="rank-change"></p>
+                </div>
+              </div>
+
+              <div class="metrics" id="traffic-metrics" hidden>
+                <div class="metric">
+                  <span id="recent-label">最近可见 24 小时</span
+                  ><strong id="recent-views">—</strong
+                  ><small id="recent-note">浏览量（PV）</small>
+                </div>
+                <div class="metric">
+                  <span>当前区间累计</span><strong id="total-views">—</strong
+                  ><small id="bucket-count">—</small>
+                </div>
+                <div class="metric">
+                  <span>最近完整周期</span><strong id="last-views">—</strong
+                  ><small id="last-time">—</small>
+                </div>
+                <div class="metric">
+                  <span id="signal-label">流量异常</span
+                  ><strong id="traffic-signal">—</strong
+                  ><small id="expected-range">—</small>
+                </div>
+              </div>
+
+              <div class="panel trend-panel" id="trend-pane" hidden>
+                <div class="panel-head">
+                  <h3 id="trend-title">浏览量趋势</h3>
+                  <span class="source-label" id="granularity"></span>
+                </div>
+                <p id="comparison" hidden></p>
+                <div class="chart-readout">
+                  <div id="chart-reading" aria-hidden="true" hidden>
+                    <span id="chart-time"></span>
+                    <strong id="chart-value"></strong>
+                  </div>
+                  <p id="trend-span" class="dim"></p>
+                </div>
+                <div class="chart-frame">
+                  <canvas
+                    id="traffic-chart"
+                    height="270"
+                    role="img"
+                    aria-label="流量随时间的变化"
+                  ></canvas>
+                  <span id="chart-guide" aria-hidden="true" hidden></span>
+                  <span id="chart-marker" aria-hidden="true" hidden></span>
+                </div>
+                <div class="chart-controls">
+                  <label for="chart-cursor" class="visually-hidden"
+                    >选择一个统计时点</label
+                  >
+                  <div class="scrubber">
+                    <input
+                      id="chart-cursor"
+                      type="range"
+                      min="0"
+                      max="0"
+                      value="0"
+                    /><span aria-hidden="true"></span>
+                  </div>
+                  <details id="traffic-records">
+                    <summary id="record-label">查看最近 24 条</summary>
+                    <div class="table-shell">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th id="time-column">统计时间</th>
+                            <th id="metric-column">页面浏览量</th>
+                          </tr>
+                        </thead>
+                        <tbody id="traffic-rows"></tbody>
+                      </table>
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <section
+                class="panel facts-panel"
+                id="facts-pane"
+                hidden
+                aria-labelledby="facts-title"
+              >
+                <div class="panel-head">
+                  <div>
+                    <h3 id="facts-title"></h3>
+                    <p class="dim" id="facts-note"></p>
+                  </div>
+                </div>
+                <div id="facts-grid" class="metrics"></div>
+                <div id="rolling" hidden>
+                  <div class="panel-head">
+                    <h3>近 30 天流量记录</h3>
+                    <button id="rolling-export">导出 CSV</button>
+                  </div>
+                  <p class="dim" id="rolling-note"></p>
+                  <div class="table-shell" tabindex="0">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>截止日</th>
+                          <th>浏览量 PV</th>
+                          <th>访问次数</th>
+                          <th>每次访问页数</th>
+                        </tr>
+                      </thead>
+                      <tbody id="rolling-table"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div id="cn-years" hidden>
+                  <div class="panel-head">
+                    <h3>历年浏览量与同比</h3>
+                    <a href="#annual">查看全部年报</a>
+                  </div>
+                  <div id="cn-series"></div>
+                </div>
+              </section>
+            </div>
+            <section
+              id="found-panel"
+              class="found-panel"
+              hidden
+              aria-labelledby="found-title"
+            >
+              <div class="panel-head">
+                <h3 id="found-title">所有数据源</h3>
+                <span class="dim" id="found-count"></span>
+              </div>
+
+              <div id="available-reports" class="available-reports"></div>
+            </section>
+            <details class="panel source-pane" id="source-pane">
+              <summary>查询来源与口径</summary>
+              <ul id="source-checks"></ul>
+              <button id="enable-setup" type="button" hidden>
+                我是站主，接入浏览量统计
+              </button>
+              <div class="source-links">
+                <a
+                  id="report-source-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >查看原始数据来源</a
+                >
+                <a
+                  id="external-estimate"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                  >在站外查看 Similarweb 估算</a
+                >
+              </div>
+            </details>
+          </section>
+
+          <section class="panel" id="connect" hidden>
+            <h2>接入自己的网站</h2>
+            <p class="dim">
+              验证域名并安装采集脚本后，可以公开查询该站点的汇总浏览量。
+            </p>
+            <form id="setup-form">
+              <label for="setup-url">要接入的站点</label>
+              <div class="search">
+                <input
+                  id="setup-url"
+                  type="text"
+                  placeholder="例如 blog.example.com"
+                  maxlength="512"
+                  required
+                  inputmode="url"
+                />
+                <button type="submit" id="setup-submit">生成接入配置</button>
+              </div>
+              <label class="consent"
+                ><input id="setup-consent" type="checkbox" required />
+                我管理此域名，并同意公开汇总浏览量。</label
+              >
+            </form>
+            <p class="dim" id="setup-message" role="status"></p>
+            <div id="setup-instructions" hidden>
+              <h3>添加 DNS TXT 记录</h3>
+              <dl>
+                <dt>记录名</dt>
+                <dd id="dns-name"></dd>
+                <dt>记录值</dt>
+                <dd id="dns-value"></dd>
+              </dl>
+              <button id="verify-dns" type="button">验证域名</button>
+              <h3>安装页面采集脚本</h3>
+              <p class="dim">
+                在要统计的 HTTPS
+                网页里加入以下代码。首次浏览事件到达后即可查询。
+              </p>
+              <pre id="snippet"></pre>
+            </div>
+          </section>
+        </div>
+        <div id="showcase" class="shell">{{Showcase}}</div>
+      </div>
+      <section class="panel" id="annual" data-view="annual" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>政府网站年报</h1>
+            <p class="dim" id="cn-count"></p>
+            <p class="dim" id="cn-refresh" role="status"></p>
+          </div>
+        </div>
+        <div class="cn-filter">
+          <input
+            type="search"
+            id="cn-search"
+            aria-label="按名称、域名或标识码搜索"
+            placeholder="搜索门户名称、域名或标识码"
+          /><select id="cn-year" aria-label="报表年份">
+            <option value="">全部年份</option>
+          </select>
+          <button id="cn-export" disabled>导出筛选结果</button>
+        </div>
+        <details class="context">
+          <summary>年报口径与更新记录</summary>
+          <p>
+            同比按同一门户上年浏览量计算，缺失时显示横线。独立用户按日去重。选择门户可查看历年数据。
+          </p>
+          <p id="cn-maintenance"></p>
+          <a
+            href="https://www.gov.cn/zhengce/content/2018-01/22/content_5259190.htm"
+            target="_blank"
+            rel="noopener noreferrer"
+            >国务院办公厅填表说明</a
+          >
+        </details>
+        <div class="table-shell" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th>政府门户</th>
+                <th>年份</th>
+                <th>年度 PV</th>
+                <th>PV 同比</th>
+                <th>独立用户访问总量</th>
+                <th>信息发布量</th>
+                <th>来源</th>
+              </tr>
+            </thead>
+            <tbody id="cn-list"></tbody>
+          </table>
+        </div>
+        <div class="panel-head">
+          <p id="cn-status" role="status" class="dim">正在加载年报…</p>
+          <div class="actions">
+            <button id="cn-back" disabled>上一页</button
+            ><button id="cn-more" disabled>下一页</button>
+          </div>
+        </div>
+      </section>
+      <section data-view="compare" id="compare" hidden>
+        <h1>网站对比</h1>
+        <form id="compare-form" class="search">
+          <input
+            id="compare-input"
+            aria-label="对比网站，空格分隔"
+            required
+            placeholder="输入 2 至 4 个网址，以空格分隔"
+            maxlength="2052"
+          />
+          <button class="primary">开始对比</button>
+        </form>
+        <div class="examples">
+          <span>示例</span>
+          <button data-compare="suda.edu.cn nju.edu.cn seu.edu.cn">
+            江苏高校
+          </button>
+          <button
+            data-compare="zh.wikipedia.org ja.wikipedia.org en.wikipedia.org"
+          >
+            维基百科
+          </button>
+          <button
+            data-compare="www.suzhou.gov.cn www.xa.gov.cn www.haikou.gov.cn"
+          >
+            国内政府门户
+          </button>
+          <button data-compare="www.nasa.gov www.usgs.gov www.noaa.gov">
+            美国政府网站
+          </button>
+        </div>
+        <p class="dim" id="compare-status" role="status"></p>
+        <div id="compare-output" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>趋势对比</h2>
+              <select id="compare-metric" aria-label="对比指标">
+                <option value="history">域名排名</option>
+                <option value="daily">日浏览量</option>
+                <option value="years">年度浏览量</option>
+                <option value="rolling">30 天浏览量</option>
+                <option value="sessions">30 天访问次数</option>
+              </select>
+            </div>
+            <div
+              id="compare-legend"
+              aria-live="polite"
+              aria-atomic="true"
+            ></div>
+            <div id="compare-frame">
+              <canvas
+                id="compare-chart"
+                role="img"
+                aria-label="多站点趋势对比"
+              ></canvas>
+            </div>
+            <div class="period-chooser">
+              <output id="compare-date" for="compare-period"></output>
+              <div class="scrubber">
+                <input
+                  id="compare-period"
+                  type="range"
+                  min="0"
+                  max="1"
+                  value="1"
+                  step="1"
+                  aria-label="切换对比日期"
+                /><span aria-hidden="true"></span>
+              </div>
+            </div>
+            <p id="compare-note" class="dim"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>各站最新数据</h2>
+              <div class="actions">
+                <button id="copy-compare">复制对比链接</button>
+                <button id="export-compare">导出 CSV</button>
+              </div>
+            </div>
+            <div class="table-shell">
+              <table>
+                <thead>
+                  <tr>
+                    <th>网站</th>
+                    <th>全球排名</th>
+                    <th>较 7 天前</th>
+                    <th>最新日 PV</th>
+                    <th>30 天 PV</th>
+                    <th>30 天访问次数</th>
+                    <th>年度 PV</th>
+                    <th>外链排名</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-rows"></tbody>
+              </table>
+            </div>
+            <p class="dim">
+              全球排名取自 Tranco，外链排名取自 Majestic。横线表示暂无可比记录。
+            </p>
+          </div>
+        </div>
+      </section>
+      <section data-view="watch" id="watch" hidden>
+        <h1>我的关注</h1>
+        <p class="dim">
+          列表保存在本机。打开此页即可查看排名和浏览量的变化提醒。
+        </p>
+        <details class="context">
+          <summary>跟踪周期与提醒规则</summary>
+          <p>
+            有排名历史的域名会定时跟踪 30 天。浏览量按完整的 7 天、30
+            天或自然年与上期比较。数据过期或缺少对照时不触发提醒。
+          </p>
+        </details>
+        <div class="watch-tools">
+          <label
+            >浏览量下降
+            <input
+              id="watch-pv-limit"
+              type="number"
+              min="1"
+              max="100"
+              required
+              value="20"
+            />
+            % 时提醒</label
+          >
+          <label
+            >排名较 7 天前下降
+            <input
+              id="watch-limit"
+              type="number"
+              required
+              min="1"
+              max="999999"
+              value="500"
+            />
+            名时提醒</label
+          >
+          <button id="compare-watch" disabled>对比已选网站</button>
+          <button id="refresh-watch">刷新</button
+          ><button id="export-week">导出周报</button>
+        </div>
+        <p id="watch-status" role="status"></p>
+        <div id="watch-list"></div>
+      </section>
+      <section
+        data-view="models"
+        hidden
+        class="panel experiments"
+        id="models"
+        aria-labelledby="models-title"
+      >
+        <div class="panel-head">
+          <div>
+            <h1 id="models-title">模型评测</h1>
+            <p class="dim">
+              时序数据按时间划分，训练占 40%，校准占 20%，测试占 40%。
+            </p>
+          </div>
+          <div class="experiment-controls">
+            <label
+              >评测数据<select id="experiment-scope">
+                <option value="wiki">流量预测 · 6 个维基站点</option>
+                <option value="results">异常检测 · 全部 AWS 指标</option>
+                <option value="request_series">异常检测 · 请求量</option>
+              </select></label
+            >
+            <label id="threshold-control" hidden
+              >校准分位数<select id="experiment-threshold"></select
+            ></label>
+          </div>
+        </div>
+        <div id="forecast-bars"></div>
+        <div id="detection-table" class="table-shell" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>检测方法</th>
+                <th>检出窗口</th>
+                <th>窗外告警段</th>
+                <th>告警延迟</th>
+              </tr>
+            </thead>
+            <tbody id="detection-rows"></tbody>
+          </table>
+        </div>
+        <p class="dim" id="experiment-note"></p>
+        <div class="domain-study">
+          <div class="panel-head">
+            <h2>国内政务网站年度浏览量</h2>
+            <select id="cn-split" aria-label="选择年度评测">
+              <option value="rankedSite">有排名 · 跨网站</option>
+              <option value="rankedRegion">有排名 · 跨地区</option>
+              <option value="allSite">全部 · 跨网站</option>
+              <option value="allRegion">全部 · 跨地区</option>
+              <option value="history">跨年预测</option>
+            </select>
+          </div>
+          <p class="dim" id="cn-coverage"></p>
+          <p class="dim" id="cn-scope"></p>
+          <div class="table-shell" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>样本</th>
+                  <th>中位误差</th>
+                  <th>90 分位误差</th>
+                  <th>两倍内比例</th>
+                  <th>中位绝对百分比误差</th>
+                </tr>
+              </thead>
+              <tbody id="cn-rows"></tbody>
+            </table>
+          </div>
+          <div id="cn-paired">
+            <p id="cn-ci"></p>
+            <div class="panel-head">
+              <div>
+                <h3>逐站核对</h3>
+                <p id="cn-case-months" class="dim"></p>
+              </div>
+              <select id="cn-case" aria-label="核对留出门户"></select>
+            </div>
+            <div class="metrics">
+              <article class="metric">
+                <span>年报实测</span><strong id="cn-demo-pv"></strong
+                ><small><a id="cn-case-link">查看该站原始数据</a></small>
+              </article>
+              <article class="metric">
+                <span>仅排名估算</span><strong id="cn-demo-rank"></strong
+                ><small>留出预测</small>
+              </article>
+              <article class="metric">
+                <span>多源 Huber 估算</span><strong id="cn-demo-public"></strong
+                ><small>留出预测</small>
+              </article>
+            </div>
+          </div>
+          <p class="dim">
+            误差倍数越接近 1 越好。年度评测无法验证高校或近 30 天的估算精度。<a
+              href="#annual"
+              >核对年报原文</a
+            >
+          </p>
+        </div>
+        <div class="domain-study">
+          <h2>30 天浏览量估算</h2>
+          <p id="pv-method" class="dim"></p>
+          <div
+            class="table-wrap"
+            tabindex="0"
+            role="region"
+            aria-label="浏览量估算方法对比"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>可用数据</th>
+                  <th>中位误差</th>
+                  <th>90 分位误差</th>
+                  <th>误差在 2 倍内</th>
+                  <th>区间覆盖率</th>
+                </tr>
+              </thead>
+              <tbody id="pv-results"></tbody>
+            </table>
+          </div>
+          <p class="dim">
+            仅在有匹配记录的美国联邦网站上验证，其他地区和行业的误差未知。
+          </p>
+          <details class="context">
+            <summary>误差指标、模型与数据来源</summary>
+            <p>
+              误差倍数是估算值和实测值中较大者除以较小者。2
+              倍内表示估算值在实测值的一半到两倍之间。参考区间按 90%
+              覆盖目标校准。
+            </p>
+            <p>
+              公开模型结合
+              <a href="https://tranco-list.eu/list/8PNVV">Tranco</a> 排名、<a
+                href="https://majestic.com/reports/majestic-million"
+                >Majestic</a
+              >
+              引用子网和
+              <a href="https://github.com/zakird/crux-top-lists">CrUX</a>
+              各来源排名分组的倒数之和。
+            </p>
+            <p>
+              已知访问次数时，用训练样本每次访问页数的中位数换算同期浏览量。<a
+                href="https://analytics.usa.gov/data/"
+                >DAP</a
+              >
+              访问次数按主机求和，跨主机会话可能重复。
+            </p>
+          </details>
+          <button data-source="https://nju.edu.cn/">
+            查看南京大学估算示例
+          </button>
+        </div>
+        <div class="domain-study">
+          <h2>跨网站访问次数估算</h2>
+          <p class="dim">
+            用美国 DAP 公开的 30 天访问次数验证模型。{{samples}} 个主机按
+            {{groups}} 个根域名分为 5 折，同根域名一起留出。
+          </p>
+          <div class="metrics">
+            <article class="metric">
+              <span>仅用公开特征</span><strong>{{proxy}} 倍</strong
+              ><small>中位误差倍数</small>
+            </article>
+            <article class="metric">
+              <span>增加同期真实 PV</span><strong>{{factor}} 倍</strong
+              ><small>中位误差倍数</small>
+            </article>
+            <article class="metric">
+              <span>估算区间覆盖率</span><strong>{{coverage}}%</strong
+              ><small>目标覆盖率 90%</small>
+            </article>
+          </div>
+          <p class="dim">
+            误差倍数按估算值和实测值各加 1 后的大数除以小数计算，越接近 1
+            越好。模型结果仅用于已验证样本的离线对照。
+          </p>
+          <button data-source="https://www.nasa.gov/">
+            查看 www.nasa.gov 的实测与估算
+          </button>
+        </div>
+      </section>
+      <section
+        data-view="catalog"
+        hidden
+        id="catalog"
+        class="catalog"
+        aria-labelledby="catalog-title"
+      >
+        <div class="panel-head">
+          <div>
+            <h1 id="catalog-title">数据源目录</h1>
+            <p class="dim">每个来源的覆盖范围、指标和接入条件。</p>
+          </div>
+        </div>
+        <div class="catalog-grid" id="source-catalog"></div>
+      </section>
+      <section
+        data-view="how"
+        hidden
+        id="how"
+        class="how"
+        aria-labelledby="method-title"
+      >
+        <h1 id="method-title">统计口径</h1>
+        <div class="methods">
+          <article>
+            <h3>页面浏览量</h3>
+            <p>来自 Wikimedia、公开的 Simple Analytics 或已接入站点的汇总。</p>
+          </article>
+          <article>
+            <h3>估算访问量</h3>
+            <p>Similarweb 按月估算访问次数，站外报告由来源站点提供。</p>
+          </article>
+          <article>
+            <h3>域名流行度</h3>
+            <p>
+              Tranco 提供逐日域名排名。CrUX 根据 Chrome
+              样本给出站点的月度排名分组。
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+    {{Footer}}
+  </body>
+</html>

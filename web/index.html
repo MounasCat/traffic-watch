@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>流量观察 · 网站流量异常预警</title>
+    <link href="style.css" rel="stylesheet" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell bar">
+        <a href="./" class="brand"
+          ><span class="mark" aria-hidden="true">▥</span>流量观察</a
+        >
+        <nav aria-label="页面导航">
+          <a href="#replay">流量回放</a><a href="#benchmark">基准评测</a
+          ><a href="#pipeline">数据管道</a>
+        </nav>
+        <span class="status"><i></i>公开数据回放</span>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="error" role="alert" hidden></div>
+      <section class="intro" id="replay">
+        <p class="section-tag">网站流量异常预警</p>
+        <h1>流量回放</h1>
+        <p>回放真实访问量，观察正常波动范围与异常告警。</p>
+      </section>
+      <section class="control-strip" aria-label="回放设置">
+        <label
+          >数据序列<select id="dataset" aria-label="数据序列"></select
+        ></label>
+        <label
+          >检测方法<select id="method" aria-label="检测方法"></select
+        ></label>
+        <label
+          >校准分位数<select id="quantile" aria-label="校准分位数"></select
+        ></label>
+        <label
+          >图表范围<select id="range" aria-label="图表范围">
+            <option value="48">最近 48 点</option>
+            <option value="120" selected>最近 120 点</option>
+            <option value="336">最近 336 点</option>
+            <option value="all">全部测试数据</option>
+          </select></label
+        >
+      </section>
+      <section class="stats" aria-label="当前回放摘要">
+        <article>
+          <span>当前观测</span><strong id="actual">—</strong
+          ><small id="observation-time">UTC</small>
+        </article>
+        <article>
+          <span>模型预期</span><strong id="expected">—</strong
+          ><small id="band-value">校准后的预期区间</small>
+        </article>
+        <article>
+          <span>图表内告警</span><strong id="window-alerts">—</strong
+          ><small id="window-count">超出区间的观测点</small>
+        </article>
+        <article>
+          <span>累计观测</span><strong id="points">—</strong
+          ><small id="total-count">当前测试序列</small>
+        </article>
+      </section>
+      <section class="workspace" aria-label="流量图和告警">
+        <article class="panel graph-panel">
+          <div class="panel-heading">
+            <div>
+              <h2 id="chart-title">访问量趋势</h2>
+              <p id="chart-subtitle">测试时段 · UTC</p>
+            </div>
+            <button type="button" class="accent" id="play" disabled>
+              <span aria-hidden="true">▶</span> 回放
+            </button>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="real"></i>观测值</span
+            ><span><i class="center"></i>模型预期</span
+            ><span><i class="band"></i>预期区间</span
+            ><span><i class="alert"></i>告警</span
+            ><span id="window-legend" hidden
+              ><i class="label-window"></i>NAB 标注窗口</span
+            >
+          </div>
+          <div class="chart-wrap">
+            <canvas
+              id="chart"
+              role="img"
+              aria-label="流量观测值、预期区间及异常告警时序图"
+            ></canvas>
+            <div id="tooltip" class="tooltip" hidden></div>
+          </div>
+          <div class="seek">
+            <button
+              type="button"
+              id="first"
+              title="回到起点"
+              aria-label="回到起点"
+              disabled
+            >
+              ↺
+            </button>
+            <input
+              id="cursor"
+              type="range"
+              min="0"
+              max="1"
+              value="0"
+              aria-label="回放进度"
+              disabled
+            />
+            <output for="cursor" id="cursor-label">—</output>
+          </div>
+        </article>
+        <aside class="panel alert-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>告警记录</h2>
+              <p>点击记录跳转到对应时间</p>
+            </div>
+            <span class="count" id="alert-count">0</span>
+          </div>
+          <div id="alert-list" class="alert-list"></div>
+        </aside>
+      </section>
+      <section class="panel lower" id="benchmark">
+        <div class="panel-heading section-heading">
+          <div>
+            <p class="section-tag" id="benchmark-category">NAB</p>
+            <h2>基准评测</h2>
+            <p id="benchmark-summary"></p>
+          </div>
+          <label
+            >评测范围<select id="scope" aria-label="评测范围">
+              <option value="results">全部基准序列</option>
+              <option value="request_series">仅请求量序列</option>
+            </select></label
+          >
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方法</th>
+                <th>检出窗口</th>
+                <th>窗口检出率</th>
+                <th>误报告警段</th>
+                <th>每千点误报段</th>
+                <th>中位延迟</th>
+              </tr>
+            </thead>
+            <tbody id="result-rows"></tbody>
+          </table>
+        </div>
+        <p class="footnote" id="benchmark-note"></p>
+      </section>
+      <section class="panel lower" id="pipeline">
+        <div class="panel-heading section-heading">
+          <div>
+            <p class="section-tag">Wikimedia · PySpark</p>
+            <h2>数据管道</h2>
+            <p>读取全球小时转储，按小时与站点代码聚合并写入 Parquet。</p>
+          </div>
+        </div>
+        <div class="pipeline-grid" id="pipeline-stats"></div>
+        <p class="footnote">
+          回放时间序列来自 Wikimedia 小时 API。NAB 提供人工标注的评测窗口。
+        </p>
+      </section>
+    </main>
+    <footer class="shell footer">
+      <span>流量观察</span
+      ><span
+        ><a href="https://dumps.wikimedia.org/other/pageviews/">Wikimedia</a>
+        <a href="https://github.com/numenta/NAB">NAB</a></span
+      >
+    </footer>
+  </body>
+</html>

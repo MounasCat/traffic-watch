@@ -1,0 +1,376 @@
+/* The controls sit over a measured SVG plot (920 × 466). The transparent
+   range is still native, focusable and aligned at every viewport width. */
+#preview-hour {
+  position: absolute;
+  inset: 43.56% auto auto 15.76%;
+  width: 60.11%;
+  height: 31.97%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.instrument:has(:focus-visible) .flagship {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  border-radius: var(--card);
+}
+.preview-caption {
+  display: grid;
+  justify-items: center;
+  margin: 10px auto 0;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.preview-caption span {
+  grid-area: 1/1;
+}
+#preview-reading {
+  color: var(--accent-dark);
+}
+.preview-detail,
+.inspecting .preview-total,
+#preview-reading,
+.inspecting + .preview-caption span:first-child {
+  opacity: 0;
+}
+.inspecting .preview-detail,
+.inspecting + .preview-caption #preview-reading {
+  opacity: 1;
+}
+.preview-detail,
+.preview-total,
+.preview-caption span {
+  transition: opacity 0.16s ease;
+}
+
+/* Match the pressed button's width to its idle width, even on small screens. */
+#traffic-submit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#traffic-submit > span {
+  grid-area: 1/1;
+  transition:
+    opacity 0.16s ease,
+    translate 0.28s var(--reveal);
+}
+#traffic-submit .querying {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  opacity: 0;
+  translate: 0 10px;
+}
+.querying i {
+  height: 16px;
+  width: 3px;
+  background: currentColor;
+  border-radius: var(--pill);
+}
+.querying i:nth-child(1),
+.querying i:nth-child(5) {
+  height: 8px;
+}
+.querying i:nth-child(2),
+.querying i:nth-child(4) {
+  height: 13px;
+}
+#traffic-submit:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+#traffic-submit:disabled > span:first-child {
+  opacity: 0;
+  translate: 0 -10px;
+}
+#traffic-submit:disabled .querying {
+  opacity: 1;
+  translate: 0 0;
+}
+#lookup-placeholder {
+  margin-top: 1.8rem;
+  display: grid;
+  gap: 1.2rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tile);
+  pointer-events: none;
+}
+.placeholder-heading {
+  display: grid;
+  gap: 10px;
+}
+.placeholder-heading i {
+  width: min(160px, 45%);
+  height: 22px;
+  border-radius: var(--pill);
+  background: var(--border);
+}
+.placeholder-heading i + i {
+  width: min(260px, 65%);
+  height: 12px;
+}
+#lookup-placeholder .metrics i,
+.placeholder-plot {
+  background: var(--surface);
+  border-radius: var(--tile);
+  height: clamp(96px, 11vw, 142px);
+  border: 1px solid var(--border);
+}
+.placeholder-plot {
+  height: 300px;
+  border-radius: var(--card);
+}
+.showing-results #message {
+  min-height: 1.47em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* One entrance: only the artwork has a delayed phase. No looping hero. */
+  :root:not([data-navigated]) #overview:not(.showing-results) .hero-copy {
+    animation: settle 0.42s var(--reveal);
+  }
+  :root:not([data-navigated]) .instrument {
+    animation: approach 0.55s var(--reveal) backwards;
+  }
+  :root:not([data-navigated]) .preview-phone {
+    animation: phone-in 0.5s 0.08s var(--reveal) backwards;
+  }
+  :root:not([data-navigated]) .preview-path {
+    transform-box: fill-box;
+    animation: trace-in 0.62s 0.13s cubic-bezier(0.23, 0.7, 0.25, 1) backwards;
+  }
+  :root:not([data-navigated]) .preview-bars rect {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: expand-bar 0.46s var(--reveal) 0.17s backwards;
+  }
+  .preview-bars rect:nth-child(n + 4) {
+    animation-delay: 0.23s;
+  }
+  .preview-bars rect:nth-child(n + 7) {
+    animation-delay: 0.29s;
+  }
+  :root:not([data-navigated]) #waves {
+    animation: illuminate 0.66s var(--reveal);
+  }
+  #traffic-submit:disabled .querying i {
+    animation: signal 0.82s ease-in-out infinite alternate;
+  }
+  #traffic-submit:disabled .querying i:nth-child(2) {
+    animation-delay: -0.24s;
+  }
+  #traffic-submit:disabled .querying i:nth-child(3) {
+    animation-delay: -0.46s;
+  }
+  #traffic-submit:disabled .querying i:nth-child(4) {
+    animation-delay: -0.68s;
+  }
+  #traffic-submit:disabled .querying i:nth-child(5) {
+    animation-delay: -0.9s;
+  }
+  #lookup-placeholder {
+    animation: settle 0.32s var(--reveal) 0.18s backwards;
+  }
+  #lookup-placeholder::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      light-dark(#ffffff96, #ffffff0c) 50%,
+      transparent 70%
+    );
+    animation: sheen 1.65s ease-in-out infinite;
+  }
+  .lookup-form .glyph {
+    transition:
+      color 0.24s ease,
+      scale 0.32s var(--reveal);
+  }
+  .lookup-form:focus-within .glyph {
+    color: var(--accent);
+    scale: 1.1;
+  }
+  #traffic-submit:active:enabled,
+  .theme-switch button:active:enabled,
+  .chapters button:active:enabled,
+  .pager button:active:enabled,
+  .pill:active {
+    transition-duration: 0.09s;
+    transform: scale(0.965);
+  }
+  .theme-switch .glyph {
+    transition:
+      transform 0.38s var(--reveal),
+      rotate 0.42s var(--reveal);
+  }
+  [data-theme-choice="light"][aria-pressed="true"] .glyph {
+    rotate: 45deg;
+  }
+  [data-theme-choice="dark"]:not([aria-pressed="true"]) .glyph {
+    rotate: -15deg;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes approach {
+  from {
+    opacity: 0;
+    transform: translateY(21px) scale(0.985);
+  }
+}
+@keyframes phone-in {
+  from {
+    opacity: 0;
+    transform: translate(18px, 17px);
+  }
+}
+@keyframes trace-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes expand-bar {
+  from {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes illuminate {
+  from {
+    opacity: 0;
+    transform: scaleX(0.92);
+  }
+}
+@keyframes signal {
+  0%,
+  25% {
+    transform: scaleY(0.45);
+  }
+  75%,
+  100% {
+    transform: scaleY(1.18);
+  }
+}
+@keyframes sheen {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* Stable centering when a short view, sheet or dialog removes the scrollbar. */
+html {
+  scrollbar-gutter: stable;
+}
+#star {
+  min-width: 5.65em;
+}
+#star[aria-pressed="true"] {
+  color: var(--accent-dark);
+  background: var(--accent-light);
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #star[aria-pressed="true"]:not(:disabled) {
+    animation: confirm 0.36s var(--reveal);
+  }
+  @media (min-width: 735px) {
+    .page-tabs a {
+      transition:
+        color 0.28s ease,
+        scale 0.28s var(--reveal);
+    }
+    .page-tabs a:active {
+      scale: 0.975;
+      transition-duration: 0.09s;
+    }
+  }
+  .brand .glyph {
+    transition: scale 0.35s var(--reveal);
+  }
+  .brand:active .glyph {
+    scale: 0.9;
+  }
+  .story button .glyph {
+    transition: rotate 0.38s var(--reveal);
+  }
+  .story button:hover .glyph {
+    rotate: 90deg;
+  }
+  .chapters button:focus-visible .glyph {
+    transform: translateY(-2px);
+  }
+}
+@keyframes confirm {
+  from {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.035);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A stationary, live masthead floats above both page snapshots. The previous
+   page stays fully opaque as the next one arrives, so no white frame leaks in. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-paging]::view-transition {
+    pointer-events: none;
+  }
+  :root[data-paging] #masthead {
+    view-transition-name: navigation;
+  }
+  :root[data-paging]::view-transition-group(navigation) {
+    animation-duration: 0s;
+    z-index: 2;
+  }
+  :root[data-paging]::view-transition-old(navigation) {
+    animation: none;
+    opacity: 0;
+  }
+  :root[data-paging]::view-transition-new(navigation),
+  :root[data-paging]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-paging]::view-transition-group(root) {
+    animation-duration: 0.24s;
+  }
+  :root[data-paging]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: handoff 0.24s cubic-bezier(0.22, 0.68, 0.26, 1) both;
+  }
+  :root[data-paging="back"]::view-transition-new(root) {
+    --entry: -6px;
+  }
+  @keyframes handoff {
+    from {
+      opacity: 0;
+      translate: var(--entry, 6px) 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

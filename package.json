@@ -1,0 +1,20 @@
+{
+  "name": "traffic-watch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "prettier --check web/*.js web/*.html web/*.css scripts/*.mjs \"live/{src,test,scripts}/**/*.{mjs,js}\" \"live/*.mjs\" \"!live/src/data/**\"",
+    "format": "prettier --write web/*.js web/*.html web/*.css scripts/*.mjs \"live/{src,test,scripts}/**/*.{mjs,js}\" \"live/*.mjs\" \"!live/src/data/**\"",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "dev": "npm --prefix live run dev",
+    "start": "npm --prefix live start",
+    "build": "npm --prefix live run build",
+    "test:live": "npm --prefix live test",
+    "verify": "npm run check && npm test && npm run test:live"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "prettier": "3.5.3"
+  }
+}

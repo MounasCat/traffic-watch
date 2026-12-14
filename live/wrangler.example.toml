@@ -1,0 +1,21 @@
+# Independent Workers deployment. Replace the D1 ID with your own before use.
+name = "traffic-watch"
+main = "dist/server/index.js"
+compatibility_date = "2025-06-17"
+no_bundle = true
+
+[build]
+command = "npm run build"
+
+[vars]
+UPDATE_MODE = "native"
+
+[triggers]
+# Check the D1 deadline every 10 minutes. Daily run at 02:00 UTC.
+crons = ["*/10 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "traffic-watch"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "drizzle"

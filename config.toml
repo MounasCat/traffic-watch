@@ -1,0 +1,26 @@
+[wikimedia]
+projects = ["en", "de", "fr", "ja", "es", "zh"]
+start = "2025100100"
+end = "2025112523"
+dump_date = "20251125"
+dump_hours = [0, 4, 8, 12, 16, 20]
+
+[nab]
+revision = "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140"
+category = "realAWSCloudwatch"
+request_prefix = "elb_request_count"
+
+[spark]
+master = "local[4]"
+shuffle_partitions = 8
+
+[evaluation]
+fit_fraction = 0.4
+calibration_fraction = 0.2
+quantiles = [0.95, 0.98, 0.99]
+operating_point = 0.98
+methods = ["fixed", "seasonal", "ml", "residual"]
+default_method = "ml"
+
+[web]
+default_series = "wiki-es.wikipedia"

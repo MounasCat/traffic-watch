@@ -1,0 +1,421 @@
+/* The new number alone participates in text selection. No fake counts. */
+.roll-digit {
+  display: inline-grid;
+  vertical-align: baseline;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.roll-old,
+.roll-new {
+  grid-area: 1/1;
+  display: block;
+}
+.roll-old {
+  position: absolute;
+  top: 0;
+  left: 0;
+  user-select: none;
+  opacity: 0;
+}
+.roll-old::before {
+  content: attr(data-previous);
+}
+.roll-removed {
+  width: 0;
+  vertical-align: bottom;
+  height: 1lh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roll-old {
+    animation: digit-exit 0.21s cubic-bezier(0.34, 0, 0.55, 0.75) backwards;
+  }
+  .roll-new {
+    animation: digit-arrive 0.32s cubic-bezier(0.18, 0.86, 0.22, 1) backwards;
+  }
+  .roll-added {
+    animation: column-open 0.28s var(--reveal) backwards;
+  }
+  .roll-removed {
+    animation: column-close 0.28s var(--reveal) backwards;
+  }
+}
+@keyframes digit-exit {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    transform: translateY(-0.58em);
+    opacity: 0;
+    filter: blur(0.105em);
+  }
+}
+@keyframes digit-arrive {
+  from {
+    transform: translateY(0.58em);
+    opacity: 0;
+    filter: blur(0.11em);
+  }
+  48% {
+    opacity: 0.82;
+    filter: blur(0.035em);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes column-open {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--span, 1ch);
+  }
+}
+@keyframes column-close {
+  from {
+    width: var(--span);
+  }
+  to {
+    width: 0;
+  }
+}
+/* Align the live HTML digits with the 920 × 466 device viewBox. */
+.instrument {
+  container-type: inline-size;
+}
+#preview-amount {
+  position: absolute;
+  left: 15%;
+  top: 28.5%;
+  color: white;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-size: min(45px, 3.9vw);
+  font-size: 5cqw;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* The target, hover/focus surface and moving frame share one radius.
+   A control's surrounding track adds only the actual inset. */
+.page-tabs,
+.examples {
+  --choice-radius: 12px;
+}
+.theme-switch,
+.filters {
+  --choice-radius: 10px;
+}
+#available-reports {
+  --choice-radius: var(--tile);
+}
+:is(.page-tabs, .theme-switch, .filters, .examples, #available-reports)
+  > :is(button, a) {
+  border-radius: var(--choice-radius);
+}
+:is(.examples, #available-reports) {
+  position: relative;
+  isolation: isolate;
+}
+[data-gliding]::after {
+  content: "";
+  --edge: 3px;
+  pointer-events: none;
+  position: absolute;
+  box-sizing: border-box;
+  top: var(--edge);
+  left: var(--edge);
+  width: calc(var(--choice-w) - 2 * var(--edge));
+  height: calc(var(--choice-h) - 2 * var(--edge));
+  transform: translate3d(var(--choice-x), var(--choice-y), 0);
+  z-index: -1;
+  background: var(--accent-light);
+  border-radius: var(--choice-radius);
+  transition-property: transform, width, height, background-color;
+  transition-duration: 0.38s;
+  transition-timing-function: cubic-bezier(0.2, 0.82, 0.25, 1);
+}
+/* Glass on the navigation and its two moving selections. Data surfaces
+   use solid fills so they keep their contrast as the user scrolls. */
+.page-tabs[data-gliding]::after,
+.theme-switch[data-gliding]::after {
+  background-image: linear-gradient(
+    155deg,
+    light-dark(#ffffff8a, #ffffff18),
+    transparent 48%,
+    light-dark(#badcff30, #a5d1ff0a)
+  );
+  box-shadow:
+    inset 0 0 0 1px light-dark(#81b3ef36, #a4ceff20),
+    inset 0 1.5px 1px light-dark(#fff, #ffffff40),
+    inset 0 -1px 1px light-dark(#b9d7ff59, #c5e6ff1f),
+    0 1px 2px light-dark(#193b6412, #0003);
+}
+.page-tabs[data-gliding]::after {
+  background-color: light-dark(#deedffda, #123957e6);
+}
+.theme-switch[data-gliding]::after {
+  --edge: 5px;
+  background-color: light-dark(#ffffffef, #49494df0);
+  box-shadow:
+    inset 0 0 0 1px var(--shine),
+    inset 0 1.5px 1px light-dark(#fff, #ffffff66),
+    inset 0 -1px 1.5px light-dark(#6882a626, #b6dbff30),
+    0 1px 2px #0002,
+    0 3px 8px #0001;
+}
+.theme-switch:not([data-gliding]) button[aria-pressed="true"] .glyph {
+  color: var(--accent);
+}
+.filters[data-gliding]::after {
+  --edge: 4px;
+  background: var(--ink);
+}
+.examples[data-gliding]::after {
+  --edge: 0px;
+  background: var(--accent-light);
+}
+.examples button[aria-pressed="true"] {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.examples:not([data-gliding]) button[aria-pressed="true"] {
+  background: var(--accent-light);
+}
+.examples[data-gliding] button[aria-pressed="true"]:hover {
+  background: transparent;
+}
+#available-reports .report-card:active {
+  transform: none;
+  background: var(--subtle);
+}
+#available-reports[data-gliding]::after {
+  --edge: 0px;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+#available-reports[data-gliding] .report-card[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--border);
+}
+@media (max-width: 734px) {
+  .page-tabs {
+    --choice-radius: 16px;
+  }
+  .page-tabs[data-gliding]::after {
+    --edge: 0px;
+  }
+}
+/* Native open/close works for generated summaries as well as the footer. */
+details[data-folding] {
+  overflow: clip;
+}
+details {
+  overflow-anchor: none;
+}
+@supports (interpolate-size: allow-keywords) and
+  selector(details::details-content) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      display: flow-root;
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transform: translateY(-5px);
+      transition:
+        block-size 0.33s var(--reveal),
+        opacity 0.22s ease,
+        transform 0.33s var(--reveal),
+        content-visibility 0.33s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.scrubber {
+  position: relative;
+  width: 100%;
+  min-width: 60px;
+  height: 44px;
+  --fraction: 0;
+}
+.scrubber input {
+  margin: 0;
+  height: 44px;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+@media (forced-colors: none) {
+  .scrubber input {
+    opacity: 0;
+    appearance: none;
+  }
+  .scrubber input::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+  }
+  .scrubber input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: none;
+  }
+  .scrubber span {
+    position: absolute;
+    inset: 20px 9px;
+    height: 4px;
+    pointer-events: none;
+    background: var(--border);
+    border-radius: var(--pill);
+  }
+  .scrubber span::before,
+  .scrubber span::after {
+    content: "";
+    position: absolute;
+    background: var(--accent);
+    border-radius: inherit;
+  }
+  .scrubber span::before {
+    inset: 0;
+    transform-origin: left;
+    transform: scaleX(var(--fraction));
+  }
+  .scrubber span::after {
+    left: calc(var(--fraction) * 100%);
+    top: 50%;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid light-dark(#ffffffc9, #cbeaffbf);
+    background:
+      radial-gradient(ellipse at 35% 18%, #ffffffe0, transparent 32%),
+      linear-gradient(155deg, #ffffff54, transparent 54%, #86d5ffa8),
+      var(--accent);
+    box-shadow:
+      inset 0 1px 1px #fff9,
+      inset 0 -1px 2px #062e7638,
+      0 1px 2px #00225326,
+      0 2px 6px #0066cc38;
+  }
+  .scrubber input:focus-visible + span::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .scrubber input:active + span::after {
+    scale: 1.17;
+    box-shadow:
+      inset 0 1px 2px #fff9,
+      inset 0 -1px 2px #062e7645,
+      0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent),
+      0 3px 8px #0066cc47;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scrubber span::before {
+    transition: transform 0.2s var(--reveal);
+  }
+  .scrubber span::after {
+    transition:
+      left 0.2s var(--reveal),
+      scale 0.2s var(--reveal),
+      box-shadow 0.22s var(--reveal);
+  }
+  /* Follow the finger directly during a drag. Keyboard steps still glide. */
+  .scrubber input:active + span::before {
+    transition-duration: 0s;
+  }
+  .scrubber input:active + span::after {
+    transition-duration: 0s, 0.16s, 0.16s;
+  }
+  #preview-cursor,
+  #chart-guide,
+  #chart-marker,
+  #chart-reading {
+    transition: transform 0.095s cubic-bezier(0.16, 0.8, 0.22, 1);
+  }
+  #setup-instructions:not([hidden]),
+  #connect:not([hidden]),
+  #pv-output:not([hidden]) {
+    animation: settle 0.3s var(--reveal);
+  }
+}
+
+#forecast-bars progress {
+  appearance: none;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--subtle);
+  height: 0.62rem;
+  overflow: hidden;
+}
+#forecast-bars progress::-webkit-progress-bar {
+  background: var(--subtle);
+}
+#forecast-bars progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--pill);
+}
+#forecast-bars progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: var(--pill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #forecast-bars progress::-webkit-progress-value {
+    transition: width 0.38s var(--reveal);
+  }
+  #forecast-bars progress::-moz-progress-bar {
+    transition: width 0.38s var(--reveal);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  #masthead::after {
+    display: none;
+  }
+  #masthead::before,
+  .theme-switch[data-gliding]::after {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  #masthead::before,
+  .menu-open .page-tabs {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+  .page-tabs[data-gliding]::after {
+    background: var(--accent-light);
+    box-shadow: none;
+  }
+  .scrubber input + span::after,
+  .scrubber input:active + span::after {
+    background: var(--accent);
+    border-color: var(--surface);
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-gliding]::after {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

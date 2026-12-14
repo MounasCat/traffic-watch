@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpg binary
+*.parquet binary
+*.csv text eol=crlf
+live/src/data/** linguist-generated=true
+data/china/*.json linguist-generated=true

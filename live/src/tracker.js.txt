@@ -1,0 +1,15 @@
+(() => {
+  const script = document.currentScript;
+  const site = script?.dataset.trafficSite;
+  if (!site || window.__trafficWatchViewSent) return;
+  window.__trafficWatchViewSent = true;
+  const endpoint = new URL("/api/traffic/collect", script.src);
+  fetch(endpoint, {
+    method: "POST",
+    body: site,
+    mode: "cors",
+    credentials: "omit",
+    keepalive: true,
+    referrerPolicy: "no-referrer",
+  }).catch(() => {});
+})();

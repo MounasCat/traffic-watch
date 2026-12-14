@@ -1,0 +1,14 @@
+{
+  const root = document.documentElement;
+  try {
+    const theme = localStorage.getItem("traffic-watch-theme");
+    if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  } catch {
+    /* Follow the operating system when storage is unavailable. */
+  }
+  root.dataset.palette = root.dataset.theme ??
+    (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    "content", root.dataset.palette === "dark" ? "#000000" : "#f5f5f7"
+  );
+}

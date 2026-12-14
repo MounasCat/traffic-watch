@@ -1,0 +1,116 @@
+import { scheduled } from "./scheduler.js";
+import { servePage, serveAsset } from "./server/assets.js";
+import { body, json, readText } from "./server/http.js";
+import { mcp } from "./server/mcp.js";
+import { queryTraffic } from "./server/query.js";
+import { maintenance } from "./server/maintenance.js";
+import { watch } from "./watch.js";
+import { annualIndexFor } from "./cn-reports.js";
+import { Problem } from "./public-url.js";
+import { sharePath } from "./navigation.js";
+import {
+  collect,
+  countPage,
+  setupResponse,
+  startSetup,
+  trafficTarget,
+  verifySite,
+} from "./traffic.js";
+
+async function route(request, env, ctx) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method;
+  const lookupPage = /^\/lookup\/[a-z0-9.-]+\/?$/i.test(path);
+  if ((path === "/" || lookupPage) && ["GET", "HEAD"].includes(method)) {
+    if (method === "GET") {
+      ctx.waitUntil(
+        countPage(env.DB, url.hostname).catch(() =>
+          console.error("Pageview write failed"),
+        ),
+      );
+    }
+    return servePage(method);
+  }
+  if (method === "GET" || method === "HEAD") {
+    const asset = serveAsset(path, method);
+    if (asset) return asset;
+  }
+  if (method === "GET" && path === "/api/annual")
+    return json(await annualIndexFor(env.DB));
+  if (path.startsWith("/api/updates/") || path === "/api/ranks/refresh") {
+    const result = await maintenance(request, env, path);
+    if (result) return result;
+  }
+  if (method === "POST" && path === "/api/watch")
+    return json(await watch(env.DB, await body(request)));
+  if (path === "/api/traffic" && ["GET", "POST"].includes(method)) {
+    const input =
+      method === "POST"
+        ? await body(request)
+        : { url: url.searchParams.get("url") };
+    return json(
+      await queryTraffic(env, input?.url, url.hostname, input?.scope),
+    );
+  }
+  if (
+    method === "POST" &&
+    ["/api/traffic/setup", "/api/traffic/verify"].includes(path)
+  ) {
+    const input = await body(request);
+    const target = trafficTarget(input?.url);
+    if (input?.public !== true)
+      throw new Problem("请确认该站点的汇总量可以公开查询。");
+    const site = path.endsWith("/setup")
+      ? await startSetup(
+          env.DB,
+          target,
+          request.headers.get("CF-Connecting-IP") || "anonymous",
+          url.hostname,
+        )
+      : await verifySite(env.DB, target);
+    return json(setupResponse(site, url.origin));
+  }
+  if (method === "POST" && path === "/api/traffic/collect") {
+    const origin = request.headers.get("Origin");
+    const okay = await collect(
+      env.DB,
+      (await readText(request, 64)).trim(),
+      origin,
+    );
+    if (!okay) throw new Problem("采集来源与已验证站点不匹配。", 403);
+    return new Response(null, {
+      status: 204,
+      headers: { "Access-Control-Allow-Origin": origin, Vary: "Origin" },
+    });
+  }
+  if (method === "POST" && path === "/mcp")
+    return mcp(request, env, url.hostname);
+  const legacy = /^\/site\/([a-f0-9]{32})$/.exec(path);
+  if (method === "GET" && legacy) {
+    const target = await env.DB.prepare("SELECT url FROM targets WHERE id = ?")
+      .bind(legacy[1])
+      .first();
+    return Response.redirect(
+      target ? new URL(sharePath(target.url), url) : new URL("/", url),
+      302,
+    );
+  }
+  throw new Problem("页面没有找到。", 404);
+}
+
+export default {
+  scheduled,
+  async fetch(request, env, ctx) {
+    try {
+      return await route(request, env, ctx);
+    } catch (error) {
+      if (error instanceof Problem)
+        return json({ error: error.message }, error.status);
+      console.error(
+        error instanceof Error ? error.message : "Unexpected worker error",
+      );
+      return json({ error: "流量查询遇到服务错误，请稍后重试。" }, 500);
+    }
+  },
+};

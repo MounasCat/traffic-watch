@@ -1,0 +1,46 @@
+import json
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from scripts.package import build, source_files
+
+
+class DistributionTests(unittest.TestCase):
+    def test_release_selects_templates_and_excludes_private_files(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            expected = {"live/src/server/query.js", "live/.openai/hosting.example.json"}
+            private = {
+                "data/china/local-notes.json",
+                "live/.openai/hosting.json",
+                "live/.env",
+                "live/.dev.vars",
+                "live/.local/state.sqlite",
+                "live/wrangler.toml",
+                "live/.wrangler/state/config.json",
+                "live/node_modules/library/index.js",
+                "docs/resume.md",
+                "web/data/index.json",
+            }
+            for name in private | expected:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            (root / "live/src/bypass.json").symlink_to(root / "live/.openai/hosting.json")
+            self.assertEqual(set(source_files(root)), expected)
+
+    def test_corrupt_replay_cannot_replace_a_valid_archive(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            dest = root / "existing.zip"
+            dest.write_bytes(b"previous release")
+            series = "series/test-0000000000000000.json"
+            (root / "series").mkdir()
+            (root / series).write_text("{}")
+            (root / "index.json").write_text(
+                json.dumps({"schema_version": 2, "series": [{"file": series}]})
+            )
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                build(dest, root)
+            self.assertEqual(dest.read_bytes(), b"previous release")
