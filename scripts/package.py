@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -16,6 +17,7 @@ SOURCE_GLOBS = (
     "tests/**/*.py",
     "scripts/*.py",
     "scripts/*.mjs",
+    "data/studies/warehouse/snapshot=2026-12-11/part-*.parquet",
     "web/*.js",
     "web/*.css",
     "web/*.html",
@@ -54,6 +56,8 @@ ROOT_FILES = (
     ".gitattributes",
     ".gitignore",
     "CONTRIBUTING.md",
+    "COPYRIGHT.md",
+    "SECURITY.md",
     "README.md",
     "config.toml",
     "package.json",
@@ -70,12 +74,25 @@ def safe_file(path: Path, root: Path) -> bool:
     return path.is_file() and path.resolve() == root.resolve() / path.relative_to(root)
 
 
+def tracked_paths(root: Path) -> set[str] | None:
+    # An extracted release has no repository. In a checkout also require every
+    # source path to be tracked, even if local files match the allowed globs.
+    if not (root / ".git").exists():
+        return None
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "--cached"], cwd=root, check=True, capture_output=True
+    )
+    return set(result.stdout.decode("utf-8").split("\0"))
+
+
 def source_files(root: Path) -> dict[str, Path]:
+    tracked = tracked_paths(root)
     return {
         path.relative_to(root).as_posix(): path
         for pattern in SOURCE_GLOBS
         for path in root.glob(pattern)
         if safe_file(path, root)
+        and (tracked is None or path.relative_to(root).as_posix() in tracked)
         and path.name != "resume.md"
         and not any(part.startswith(".env") for part in path.relative_to(root).parts)
     }
@@ -94,10 +111,6 @@ def build(destination: Path, replay: Path) -> int:
         if not safe_file(path, ROOT):
             raise ValueError(f"Missing or indirect distribution file: {name}")
     files.update(source_files(ROOT))
-    warehouse = ROOT / "data" / "studies" / "warehouse"
-    for partition in warehouse.glob("snapshot=*/part-*.parquet"):
-        if safe_file(partition, ROOT):
-            files[partition.relative_to(ROOT).as_posix()] = partition
     for series in manifest["series"]:
         relative = series["file"]
         match = REPLAY.fullmatch(relative)

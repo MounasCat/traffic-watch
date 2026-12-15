@@ -1,3 +1,4 @@
+import { takeBudget } from "./budget.js";
 import { activity, recordBatch } from "../scheduler.js";
 import { refreshSources, updateStatus } from "../updates.js";
 import { refresh } from "../watch.js";
@@ -27,6 +28,7 @@ export async function maintenance(request, env, path) {
       Object.keys(input).length
     )
       throw new Problem("更新仅接受空对象。");
+    await takeBudget(env.DB, request, "refresh");
     const ranks = path === "/api/ranks/refresh";
     const started = Date.now();
     const result = await (ranks ? refresh : refreshSources)(env.DB, started);

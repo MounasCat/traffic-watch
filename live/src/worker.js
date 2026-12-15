@@ -1,3 +1,4 @@
+import { BudgetExceeded, takeBudget } from "./server/budget.js";
 import { scheduled } from "./scheduler.js";
 import { servePage, serveAsset } from "./server/assets.js";
 import { body, json, readText } from "./server/http.js";
@@ -42,16 +43,17 @@ async function route(request, env, ctx) {
     const result = await maintenance(request, env, path);
     if (result) return result;
   }
-  if (method === "POST" && path === "/api/watch")
-    return json(await watch(env.DB, await body(request)));
+  if (method === "POST" && path === "/api/watch") {
+    const input = await body(request);
+    await takeBudget(env.DB, request, "manage");
+    return json(await watch(env.DB, input));
+  }
   if (path === "/api/traffic" && ["GET", "POST"].includes(method)) {
     const input =
       method === "POST"
         ? await body(request)
         : { url: url.searchParams.get("url") };
-    return json(
-      await queryTraffic(env, input?.url, url.hostname, input?.scope),
-    );
+    return json(await queryTraffic(env, request, input?.url, input?.scope));
   }
   if (
     method === "POST" &&
@@ -61,6 +63,7 @@ async function route(request, env, ctx) {
     const target = trafficTarget(input?.url);
     if (input?.public !== true)
       throw new Problem("请确认该站点的汇总量可以公开查询。");
+    await takeBudget(env.DB, request, "manage");
     const site = path.endsWith("/setup")
       ? await startSetup(
           env.DB,
@@ -84,8 +87,7 @@ async function route(request, env, ctx) {
       headers: { "Access-Control-Allow-Origin": origin, Vary: "Origin" },
     });
   }
-  if (method === "POST" && path === "/mcp")
-    return mcp(request, env, url.hostname);
+  if (method === "POST" && path === "/mcp") return mcp(request, env);
   const legacy = /^\/site\/([a-f0-9]{32})$/.exec(path);
   if (method === "GET" && legacy) {
     const target = await env.DB.prepare("SELECT url FROM targets WHERE id = ?")
@@ -105,11 +107,11 @@ export default {
     try {
       return await route(request, env, ctx);
     } catch (error) {
+      if (error instanceof BudgetExceeded) return error.response();
       if (error instanceof Problem)
         return json({ error: error.message }, error.status);
-      console.error(
-        error instanceof Error ? error.message : "Unexpected worker error",
-      );
+      // Provider exceptions may include a URL with an API key.
+      console.error("Unexpected worker error");
       return json({ error: "流量查询遇到服务错误，请稍后重试。" }, 500);
     }
   },

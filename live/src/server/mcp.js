@@ -1,3 +1,4 @@
+import { BudgetExceeded } from "./budget.js";
 import { body, json } from "./http.js";
 import { Problem } from "../public-url.js";
 import { queryTraffic } from "./query.js";
@@ -15,7 +16,7 @@ const agentTool = {
   annotations: { readOnlyHint: true },
 };
 
-export async function mcp(request, env, host) {
+export async function mcp(request, env) {
   const message = await body(request);
   const envelope = { jsonrpc: "2.0", id: message?.id ?? null };
   if (message?.method === "server/discover") {
@@ -39,7 +40,11 @@ export async function mcp(request, env, host) {
     });
   }
   try {
-    const data = await queryTraffic(env, message.params.arguments?.url, host);
+    const data = await queryTraffic(
+      env,
+      request,
+      message.params.arguments?.url,
+    );
     const { points, reports, ...result } = data;
     const compact = reports.map(({ points, ...report }) => ({
       ...report,
@@ -61,6 +66,7 @@ export async function mcp(request, env, host) {
       },
     });
   } catch (error) {
+    if (error instanceof BudgetExceeded) return error.response(envelope);
     if (!(error instanceof Problem)) throw error;
     return json({
       ...envelope,

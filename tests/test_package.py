@@ -1,4 +1,5 @@
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -29,6 +30,16 @@ class DistributionTests(unittest.TestCase):
                 path.touch()
             (root / "live/src/bypass.json").symlink_to(root / "live/.openai/hosting.json")
             self.assertEqual(set(source_files(root)), expected)
+
+    def test_checkout_ignores_untracked_files_even_in_allowed_directories(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+            (root / "docs").mkdir()
+            (root / "docs/public.md").touch()
+            (root / "docs/local-notes.md").touch()
+            subprocess.run(["git", "add", "docs/public.md"], cwd=root, check=True)
+            self.assertEqual(set(source_files(root)), {"docs/public.md"})
 
     def test_corrupt_replay_cannot_replace_a_valid_archive(self):
         with TemporaryDirectory() as directory:

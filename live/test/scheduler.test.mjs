@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { Miniflare, Response } from "miniflare";
+import { Response } from "miniflare";
+import { runtime } from "../scripts/runtime.mjs";
 import {
   dailySlot,
   runClock,
@@ -14,12 +15,8 @@ import snapshot from "../src/data/dap.json" with { type: "json" };
 const hour = 3600000;
 const ten = Date.parse("2026-12-14T02:00:00Z");
 const setup = async (t, outboundService) => {
-  const mf = new Miniflare({
-    cf: false,
-    modules: [{ type: "ESModule", path: "dist/server/index.js" }],
-    compatibilityDate: "2025-06-17",
-    d1Databases: { DB: "clock-test" },
-    bindings: { UPDATE_MODE: "native" },
+  const mf = runtime("clock-test", {
+    variables: { UPDATE_MODE: "native" },
     outboundService,
   });
   t.after(() => mf.dispose());

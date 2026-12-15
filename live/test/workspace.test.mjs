@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Miniflare } from "miniflare";
+import { runtime } from "../scripts/runtime.mjs";
 import {
   weekDelta,
   normalizeSites,
@@ -43,11 +43,7 @@ test("comparison uses exact weeks, preserves missing values and quotes CSV", () 
 });
 
 test("scheduled ranking updates deduplicate jobs, merge old days and revoke subscriptions", async () => {
-  const mf = new Miniflare({
-    modules: true,
-    script: "export default {fetch(){return new Response()}}",
-    d1Databases: { DB: "watch" },
-  });
+  const mf = runtime("watch", { databaseOnly: true });
   try {
     const db = await mf.getD1Database("DB");
     for (const file of ["0002_tranco.sql", "0003_watch.sql"]) {

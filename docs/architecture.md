@@ -6,7 +6,8 @@
 flowchart LR
   Browser[浏览器] --> HTTP[Worker 路由]
   MCP[MCP 客户端] --> HTTP
-  HTTP --> Query[规范化网址与查询]
+  HTTP --> Budget[按操作分组的请求额度]
+  Budget --> Query[规范化网址与查询]
   Query --> Providers[公开数据和授权数据]
   Query --> DB[(D1)]
   Query --> Snapshots[固定快照]
@@ -28,6 +29,8 @@ flowchart LR
 2. [HTTP](../live/src/server/http.js) 和 [MCP](../live/src/server/mcp.js) 共用[查询入口](../live/src/server/query.js)，统一清理 URL、处理密钥与调用 [resolveTraffic](../live/src/sources.js)。公开 API 的结果按指标、主机和来源组织。
 3. [主查询界面](../live/src/traffic-client.js) 协调请求和报告展示。[对比](../live/src/workspace/compare.js) 与[关注](../live/src/workspace/favorites.js) 各自维护请求代次和界面状态，公用[统计逻辑](../live/src/workspace/metrics.js)。
 4. [周期计算](../live/src/periods.js) 保留原始报告区间。任一天缺测时，不补零计算环比。30 天滚动报表以截止日对齐，相互重叠的窗口不能相加。[CSV 导出](../live/src/workspace/export-rows.js) 保留统计对象、起止时间与来源。
+
+[请求额度](../live/src/server/budget.js)只在有效查询进入供应商逻辑前扣减。D1 的单次写语句同时判断客户端与全站计数，任一额度耗尽则两者都不变。刷新和管理使用独立分组，原生时钟不经过 HTTP 额度。详见[额度与重试规则](../live/README.md#请求额度)。
 
 ## 更新和持久化
 

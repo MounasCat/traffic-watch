@@ -1,9 +1,12 @@
+import { takeBudget } from "./budget.js";
 import { trafficTarget } from "../traffic.js";
 import { resolveTraffic } from "../sources.js";
 
 // Both HTTP and MCP queries apply the same URL normalization and server-only keys.
-export function queryTraffic(env, url, hostname, scope) {
-  return resolveTraffic(env.DB, trafficTarget(url), hostname, {
+export async function queryTraffic(env, request, url, scope) {
+  const target = trafficTarget(url);
+  await takeBudget(env.DB, request, "query");
+  return resolveTraffic(env.DB, target, new URL(request.url).hostname, {
     scope,
     similarwebKey: env.SIMILARWEB_API_KEY,
     config: {

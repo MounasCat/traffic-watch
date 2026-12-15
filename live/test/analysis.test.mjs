@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Miniflare } from "miniflare";
+import { runtime } from "../scripts/runtime.mjs";
 import { tranco } from "../src/rank-history.js";
 import { comparePeriods, rankSeries } from "../src/comparison.js";
 import { forecastErrors } from "../src/benchmark.js";
@@ -29,11 +29,7 @@ test("traffic comparisons exclude incomplete time buckets and skip gaps", () => 
 });
 
 test("only valid Tranco rows persist, survive rate limiting and expire", async () => {
-  const mf = new Miniflare({
-    modules: true,
-    script: "export default {fetch(){return new Response()}}",
-    d1Databases: { DB: "history" },
-  });
+  const mf = runtime("history", { databaseOnly: true });
   try {
     const db = await mf.getD1Database("DB");
     const migration = await readFile(

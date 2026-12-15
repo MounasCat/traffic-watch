@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { Miniflare } from "miniflare";
+import { runtime } from "../scripts/runtime.mjs";
 import {
   collect,
   countPage,
@@ -69,11 +69,7 @@ test("anomaly evaluation excludes the current incomplete hour and future values"
 });
 
 test("domain ownership gates collection and live reports expose actual incremented counts", async () => {
-  const mf = new Miniflare({
-    script: "export default {fetch(){return new Response('ok')}}",
-    modules: true,
-    d1Databases: { DB: "traffic" },
-  });
+  const mf = runtime("traffic", { databaseOnly: true });
   try {
     const db = await mf.getD1Database("DB");
     for (const file of ["0000_monitors.sql", "0001_traffic.sql"]) {

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Miniflare } from "miniflare";
+import { runtime } from "../scripts/runtime.mjs";
 import {
   directories,
   discover,
@@ -72,11 +72,7 @@ function dap(date) {
   };
 }
 test("leased refresh, additive annual records, partial failure and monotone exact-host dates", async () => {
-  const mf = new Miniflare({
-    modules: true,
-    script: "export default {fetch(){return new Response()}}",
-    d1Databases: { DB: "updates" },
-  });
+  const mf = runtime("updates", { databaseOnly: true });
   try {
     const db = await mf.getD1Database("DB");
     const migration = await readFile(

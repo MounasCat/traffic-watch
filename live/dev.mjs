@@ -1,7 +1,7 @@
 import { startClock } from "./scripts/clock.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { Miniflare } from "miniflare";
+import { runtime } from "./scripts/runtime.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -11,21 +11,18 @@ const { values } = parseArgs({
     strictPort: { type: "boolean" },
   },
 });
-const instance = new Miniflare({
-  modules: [{ type: "ESModule", path: "dist/server/index.js" }],
-  compatibilityDate: "2025-06-17",
-  host: values.host ?? "127.0.0.1",
-  port: Number(values.port ?? process.env.PORT ?? 3000),
-  cf: false,
-  d1Databases: {
-    DB: values.clock ? "traffic-watch-clock" : "traffic-watch-dev",
+const instance = runtime(
+  values.clock ? "traffic-watch-clock" : "traffic-watch-dev",
+  {
+    host: values.host ?? "127.0.0.1",
+    port: Number(values.port ?? process.env.PORT ?? 3000),
+    resourcePersistencePath: values.clock ? ".local/clock" : ".local",
+    variables: {
+      UPDATE_MODE: values.clock ? "native" : "http",
+      SIMILARWEB_API_KEY: process.env.SIMILARWEB_API_KEY ?? "",
+    },
   },
-  d1Persist: values.clock ? ".local/clock" : ".local/d1",
-  bindings: {
-    UPDATE_MODE: values.clock ? "native" : "http",
-    SIMILARWEB_API_KEY: process.env.SIMILARWEB_API_KEY ?? "",
-  },
-});
+);
 const db = await instance.getD1Database("DB");
 for (const file of (await readdir("drizzle"))
   .filter((name) => name.endsWith(".sql"))

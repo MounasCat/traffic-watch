@@ -6,4 +6,4 @@ pyspark==4.0.1
 scikit-learn==1.6.1
 scipy==1.18.1
 threadpoolctl==3.8.0
-lxml==6.0.2
+lxml==6.1.0

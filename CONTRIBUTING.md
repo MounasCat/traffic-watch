@@ -60,6 +60,8 @@ npm run smoke
 
 ## 提交变更
 
+通过功能分支提交 PR。不要把密钥、本地部署标识、个人简历或原始访问日志提交到仓库。请先阅读[安全说明](SECURITY.md)和[著作权说明](COPYRIGHT.md)。变更第三方快照时同步更新[来源和许可](docs/data-sources.md)。
+
 在 PR 中说明改动、运行过的检查，以及哪些指标或回放字段受到影响。数据、虚拟环境和生成的看板 JSON 由脚本重建。模型或计分口径变化时，用默认配置重新评测并同步报告。
 
 ## 发布
@@ -68,4 +70,12 @@ npm run smoke
 
 ```bash
 python scripts/package.py
+```
+
+从已提交的干净工作区发布。Git 工作区内，源码文件须同时匹配打包清单并已被 Git 跟踪。解压后的独立工作区依赖显式清单。用 Gitleaks 8.28.0 或更新版本扫描历史和发布包，随后核对附件校验值。若发现告警请先处理再发布。
+
+```bash
+gitleaks git . --log-opts=--all --redact
+gitleaks dir dist/traffic-watch.zip --max-archive-depth=2 --redact
+sha256sum dist/traffic-watch.zip
 ```

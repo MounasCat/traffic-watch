@@ -1,10 +1,21 @@
 # 流量观察 · Traffic Watch
 
-输入网址，查看哪些来源披露了访问数据、数据覆盖哪段时间，以及一段流量变化是否值得关注。项目包含在线查询服务、PySpark 数据管道、跨站浏览量估算与时间序列异常检测。
+输入网址，查看公开流量、变化趋势和数据出处。每条结果都说明测量对象、统计周期和数据来源。没有实测浏览量时，看板会单独标注估算范围，或只展示可核实的参考指标。
 
-[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [网站对比](https://traffic-watch-status.workspace-039557.chatgpt.site/#compare) · [模型评测](https://traffic-watch-status.workspace-039557.chatgpt.site/#models) · [架构](docs/architecture.md) · [贡献指南](CONTRIBUTING.md)
+[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [网站对比](https://traffic-watch-status.workspace-039557.chatgpt.site/#compare) · [模型评测](https://traffic-watch-status.workspace-039557.chatgpt.site/#models) · [实验报告](docs/report.md) · [最新发布包](https://github.com/MounasCat/traffic-watch/releases/latest)
+
+![CI](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)
 
 ![流量观察首页，展示网址查询入口和两种统计周期的浏览量示例](docs/images/overview.jpg)
+
+## 项目速览
+
+| 方向 | 设计与验证 |
+| --- | --- |
+| 数据工程 | PySpark 聚合约 4,187 万行小时记录，按日期分区写入 Parquet。[处理管道](traffic_watch/pipeline.py) |
+| 机器学习 | 6 个维基站点的逐小时预测，按时间留出测试集，流量加权 WAPE 为 2.94%。[预测与异常检测](traffic_watch/detector.py) |
+| 跨站估算 | 33 个排名可用的政务站按根域留一，多源模型的中位误差倍数从基线的 1.702 降至 1.547。[验证设计](docs/china.md) |
+| 在线服务 | Cloudflare Worker 与 D1 提供网页和 MCP 查询，共用服务端请求额度。定时任务通过数据库领取批次，避免重复更新。[系统架构](docs/architecture.md) |
 
 ## 试试这三个查询
 
@@ -17,6 +28,8 @@
 每个结果都标注来源、统计对象和时间范围。排名、引用、下载量和真实浏览量分开显示。公开信息有限时，模型会标注估算口径与不确定性。站点所有者也可通过 DNS 验证后接入自己的页面计数。详见[数据源和部署说明](live/README.md)。
 
 ## 在本机启动
+
+只想体验模型回放时，可下载[最新发布版](https://github.com/MounasCat/traffic-watch/releases/latest)中名为 `traffic-watch-v*.zip` 的附件。解压后在项目根目录运行 `python -m traffic_watch serve --port 3001`，用 Python 3.12 标准库即可启动。GitHub 自动生成的 Source code 压缩包不含回放文件。
 
 **在线查询服务**使用 Node.js 24.5+。在仓库根目录安装在线版依赖后运行开发服务器。
 
@@ -36,7 +49,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m traffic_watch serve --port 3001
 ```
 
-打开 [127.0.0.1:3001](http://127.0.0.1:3001/) 切换模型、阈值和告警窗口。使用带回放数据的源码包时，可直接执行 `python -m traffic_watch serve --port 3001`。Git 仓库不包含生成的回放序列。
+打开 [127.0.0.1:3001](http://127.0.0.1:3001/) 切换模型、阈值和告警窗口。
 
 ## 实验结果
 
@@ -64,3 +77,10 @@ WAPE 衡量已有时序数据的预测表现。跨站估算使用独立的留出
 ## 数据与复现
 
 默认实验由 [config.toml](config.toml) 固定数据日期、NAB 提交、模型和校准分位数。评测数据来自 [Wikimedia Pageviews](https://dumps.wikimedia.org/other/pageviews/readme.html)、[NAB](https://github.com/numenta/NAB/tree/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140)、[美国 DAP](https://analytics.usa.gov/data/) 和[中国政府网站公开年报](data/china/sources.json)。数据使用遵循各来源的许可与要求，仓库保留 [NAB 许可](docs/NAB-LICENSE.txt)。
+
+
+## 贡献与使用
+
+- [贡献指南](CONTRIBUTING.md)包含开发环境、测试和发布步骤。安全问题请通过[私密渠道](SECURITY.md)报告。
+- 项目公开供技术评审与展示，作者保留原创部分的权利。详见[著作权说明](COPYRIGHT.md)。
+- 榜单、年报与第三方数据适用各自的条款。复用前请查阅[数据来源与许可](docs/data-sources.md)，尤其注意涉及非商业用途的限制。
