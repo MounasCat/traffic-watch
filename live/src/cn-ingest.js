@@ -1,11 +1,16 @@
 import { getDocumentProxy } from "unpdf";
 import indexes from "./data/cn-indexes.json" with { type: "json" };
-import { annualIndex } from "./cn-reports.js";
+import { annualIndex, sectorFor } from "./cn-reports.js";
 
 const base = annualIndex();
 const key = (host) => host.replace(/^www\./, "");
 const hosts = new Set(
   [...indexes, ...base.map((r) => r.url)].map((x) => new URL(x).hostname),
+);
+const departmentSourceHosts = new Set(
+  base
+    .filter((r) => r.sector !== "政府门户")
+    .map((r) => new URL(r.url).hostname),
 );
 const archived = new Set(base.map((r) => r.url));
 const excluded =
@@ -45,7 +50,15 @@ export function discover(html, url, depth, now) {
     /<a\s[^>]{0,1000}?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]{0,1000}>([\s\S]{0,500}?)<\/a>/gi,
   )) {
     const label = clean(match[2]);
-    if (excluded.test(label)) continue;
+    const dept =
+      /局|委员会|厅|教育|财政|交通|文旅|公安|人社|医保|民政|税务|国资|商务|科技|司法|卫健|发展改革/.test(
+        label,
+      ) && departmentSourceHosts.has(new URL(url).hostname);
+    if (
+      /监管年度|监管年报|信息公开工作年报/.test(label) ||
+      (excluded.test(label) && !dept)
+    )
+      continue;
     const years = label.match(/20\d{2}(?=年)/g) ?? [];
     if (years.some((y) => +y !== year)) continue;
     let target;
@@ -64,6 +77,7 @@ export function discover(html, url, depth, now) {
       target.password ||
       target.search ||
       (target.hostname === "www.yn.gov.cn" &&
+        !dept &&
         /\/(szbmwzgzbb|yns\d{4}ndzfwzjgbb)/i.test(target.pathname)) ||
       target.href === url ||
       target.href.length > 600 ||
@@ -76,6 +90,10 @@ export function discover(html, url, depth, now) {
         label,
       );
     if (
+      !(
+        dept &&
+        (pdf || /(?:wznb|ndbb|wzgzbb|ndgzbb)/i.test(target.pathname))
+      ) &&
       !title &&
       !(pdf && (depth > 0 || /政府|[县区州市]$/.test(label))) &&
       !(/(?:ndbb|wzgzbb)/i.test(target.pathname) && /[县区州市]$/.test(label))
@@ -84,7 +102,7 @@ export function discover(html, url, depth, now) {
     if (!pdf && (depth >= 2 || !/\/$|\.s?html?$/i.test(target.pathname)))
       continue;
     links.add(target.href);
-    if (links.size === 50) break;
+    if (links.size === 90) break;
   }
   return [...links];
 }
@@ -98,14 +116,22 @@ export async function firstPage(bytes) {
   });
   try {
     const page = await doc.getPage(1);
-    return (await page.getTextContent()).items.map((i) => i.str).join("");
+    return (await page.getTextContent()).items
+      .map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : ""))
+      .join("");
   } finally {
     await doc.destroy();
   }
 }
 
 export function parsePortal(text, url, now) {
-  const s = clean(text).normalize("NFKC");
+  const separated = text
+    .normalize("NFKC")
+    .replace(
+      /(网站标识码[ \t:]*(?:\d{10}))[ \t]*\r?\n(?=[ \t]*\d{11}\s*ICP\s*备案号)/g,
+      "$1|",
+    );
+  const s = clean(separated);
   const parts = s.split("独立用户访问");
   if (parts.length !== 2) return null;
   const header = parts[0].slice(-710);
@@ -120,12 +146,16 @@ export function parsePortal(text, url, now) {
   );
   const year = reportYear(now);
   if (years.size !== 1 || !years.has(year)) return null;
-  const kind = info.match(/网站类型(.+?)标识码/)?.[1];
-  if (
-    !kind?.includes("政府门户网站") ||
-    /[☑■√Rþ\uf052\uf0fe](?:部门|专项)网站/.test(kind)
-  )
-    return null;
+  const kind = info.match(/网站类型(.+?)标识码/)?.[1] ?? "";
+  const selected = Array.from(
+    kind.matchAll(/[☑■√Rþ\uf052\uf0fe]□?(政府门户|部门|专项)网站/g),
+    (m) => m[1],
+  );
+  const choices = selected.length
+    ? selected
+    : Array.from(kind.matchAll(/(政府门户|部门|专项)网站/g), (m) => m[1]);
+  if (choices.length !== 1 || choices[0] === "专项") return null;
+  const dept = choices[0] === "部门";
   const name = info.match(/网站名称:?(.{2,50}?)首页网址/)?.[1];
   const host = info
     .match(
@@ -136,7 +166,7 @@ export function parsePortal(text, url, now) {
   if (
     !site ||
     !name ||
-    excluded.test(name) ||
+    (!dept && excluded.test(name)) ||
     !host ||
     !/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.gov\.cn$/.test(host)
   )
@@ -144,6 +174,17 @@ export function parsePortal(text, url, now) {
   const known = base.filter(
     (r) => key(r.host) === key(host) || r.site === site,
   );
+  if (dept !== (sectorFor(site) !== "政府门户")) return null;
+  // New department IDs need review. Only trust reports from a source host
+  // previously used for this exact department, with a standalone homepage.
+  if (
+    dept &&
+    (!known.some((r) => new URL(r.url).hostname === new URL(url).hostname) ||
+      !/首页网址:?(?:https?:\/\/)?[a-z0-9.-]+\.gov\.cn(?:\/(?:index\.(?:s?html?|jsp))?)?主办单位/i.test(
+        info,
+      ))
+  )
+    return null;
   if (known.some((r) => key(r.host) !== key(host) || r.site !== site))
     return null;
   if (!known.length && key(host) !== key(new URL(url).hostname)) return null;

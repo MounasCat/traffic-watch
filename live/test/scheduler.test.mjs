@@ -1,3 +1,4 @@
+import { refreshSite } from "../../scripts/refresh-traffic.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -14,9 +15,9 @@ import snapshot from "../src/data/dap.json" with { type: "json" };
 
 const hour = 3600000;
 const ten = Date.parse("2026-12-14T02:00:00Z");
-const setup = async (t, outboundService) => {
+const setup = async (t, outboundService, mode = "native") => {
   const mf = runtime("clock-test", {
-    variables: { UPDATE_MODE: "native" },
+    variables: { UPDATE_MODE: mode },
     outboundService,
   });
   t.after(() => mf.dispose());
@@ -31,30 +32,65 @@ const setup = async (t, outboundService) => {
   return { mf, db };
 };
 
+async function provider(req) {
+  const url = new URL(req.url);
+  if (url.hostname === "tranco-list.eu")
+    return Response.json({
+      domain: url.pathname.split("/").at(-1),
+      ranks: [{ date: "2026-12-13", rank: 1234 }],
+    });
+  if (req.url === snapshot.source)
+    return Response.json({
+      name: "top-100000-domains-30-days",
+      taken_at: "2026-12-12T01:00:00Z",
+      query: {
+        dateRanges: [{ startDate: "30daysAgo", endDate: "yesterday" }],
+      },
+      data: Object.keys(snapshot.hosts).map((hostname) => ({
+        hostname,
+        visits: 10,
+        pageviews: 20,
+      })),
+    });
+  return new Response("政府网站工作年度报表");
+}
+
+test("plain HTTP runner drains real D1 jobs and an immediate repeat does not hit providers", async (t) => {
+  let requests = 0;
+  const { mf, db } = await setup(
+    t,
+    async (req) => {
+      requests++;
+      return provider(req);
+    },
+    "http",
+  );
+  const run = () =>
+    refreshSite("https://test.invalid", {
+      fetcher: (url, init) => mf.dispatchFetch(url, init),
+    });
+  const first = await run();
+  assert.equal(first.state, "updated", JSON.stringify(first));
+  assert.equal(first.ranks.refreshed, 6);
+  assert.ok(first.sources.batches > 1);
+  assert.equal(first.pending, 0);
+  const records = await activity(db, false);
+  assert.ok(
+    records.lastHttp.ranks.finished && records.lastHttp.sources.finished,
+  );
+  assert.equal(records.lastNative, null);
+  const before = requests;
+  const second = await run();
+  assert.equal(second.state, "not-due");
+  assert.equal(requests, before);
+  assert.deepEqual(await activity(db, false), records);
+});
+
 test("the app clock populates D1 before any inbound HTTP and rejects manual refreshes", async (t) => {
   let requests = 0;
   const { mf, db } = await setup(t, async (req) => {
     requests++;
-    const url = new URL(req.url);
-    if (url.hostname === "tranco-list.eu")
-      return Response.json({
-        domain: url.pathname.split("/").at(-1),
-        ranks: [{ date: "2026-12-13", rank: 1234 }],
-      });
-    if (req.url === snapshot.source)
-      return Response.json({
-        name: "top-100000-domains-30-days",
-        taken_at: "2026-12-12T01:00:00Z",
-        query: {
-          dateRanges: [{ startDate: "30daysAgo", endDate: "yesterday" }],
-        },
-        data: Object.keys(snapshot.hosts).map((hostname) => ({
-          hostname,
-          visits: 10,
-          pageviews: 20,
-        })),
-      });
-    return new Response("政府网站工作年度报表");
+    return provider(req);
   });
   const worker = await mf.getWorker();
   const dispatch = (event) => worker.scheduled(event);
@@ -93,6 +129,12 @@ test("the app clock populates D1 before any inbound HTTP and rejects manual refr
     await mf.dispatchFetch("https://test.invalid/api/updates/status")
   ).json();
   assert.deepEqual(status.scheduler, first);
+  const records = await (
+    await mf.dispatchFetch("https://test.invalid/api/annual")
+  ).json();
+  assert.equal(status.annual.records, records.length);
+  assert.equal(status.annual.jobs, status.annual.total);
+  assert.notEqual(status.annual.jobs, records.length);
   assert.equal(requests, before);
 });
 

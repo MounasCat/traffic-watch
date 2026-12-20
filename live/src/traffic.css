@@ -904,7 +904,7 @@ main {
 }
 #pv-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: end;
   gap: 0.85rem;
   margin-top: 1rem;
@@ -915,6 +915,7 @@ main {
   gap: 0.3rem;
   min-width: 0;
 }
+#pv-form select,
 #pv-form input {
   background: var(--surface);
   color: var(--ink);
@@ -938,7 +939,7 @@ main {
 .domain-study {
   grid-template-columns: minmax(0, 1fr);
 }
-@media (max-width: 680px) {
+@media (max-width: 850px) {
   #pv-summary,
   #pv-form {
     grid-template-columns: minmax(0, 1fr);
@@ -958,6 +959,7 @@ main {
 }
 .cn-filter input,
 .cn-filter select,
+#wiki-split,
 #cn-split {
   min-width: 0;
   padding: 0.75rem;
@@ -1199,5 +1201,182 @@ main {
 @media (max-width: 640px) {
   #compare-output .actions {
     flex-shrink: 1;
+  }
+}
+
+/* The two catalogues have different metrics and reporting periods. */
+.annual-switch {
+  display: grid;
+  position: relative;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: var(--background);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  isolation: isolate;
+}
+.annual-switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 10%),
+    inset 0 0 0 1px var(--border);
+  z-index: -1;
+  transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.annual-switch:has(#cn-university[aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+#annual .annual-switch button {
+  background: transparent;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  font: inherit;
+  font-size: 0.93rem;
+  color: var(--muted);
+  border-radius: 12px;
+  box-shadow: none;
+}
+#annual .annual-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+#campus-series > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 48px;
+  gap: 0.35rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+#campus-series strong {
+  margin-left: auto;
+}
+#campus-related {
+  padding: 1rem 1.3rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+#campus-related a,
+#campus-series a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#campus-related a {
+  margin-right: 1.4rem;
+}
+@media (min-width: 761px) {
+  .cn-filter {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+}
+@media (max-width: 760px) {
+  #annual .panel-head {
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+  .cn-filter {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cn-filter input,
+  #cn-export {
+    grid-column: 1/-1;
+  }
+  #annual .annual-switch {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .annual-switch::before {
+    transition: none;
+  }
+}
+#campus-series {
+  margin-top: 1rem;
+}
+#annual-results td.annual-total {
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  #annual-results table,
+  #cn-list {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #annual-results thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  #cn-list tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.55rem;
+    border-top: 1px solid var(--border);
+    padding: 0.95rem 0;
+    align-items: start;
+  }
+  #annual-results #cn-list td {
+    min-width: 0;
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0;
+    border: 0;
+    font-size: 0.91rem;
+  }
+  #annual-results #cn-list td:first-child {
+    grid-column: 1/-1;
+  }
+  #annual-results td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+  #annual-results #cn-list td:last-child {
+    grid-column: 2;
+    grid-row: 4;
+    text-align: right;
+    align-self: center;
+  }
+  #annual-results #cn-list tr:has(td:nth-child(6):last-child) td:last-child {
+    grid-column: 1/-1;
+  }
+  #annual-results td:last-child a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #annual-results #cn-list td.annual-total {
+    grid-area: 2 / 2;
+    font-size: 1.05rem;
+  }
+  #annual-results #cn-list td:first-child a {
+    font-size: 1.04rem;
+    font-weight: 600;
+  }
+  #annual-results #cn-list td small {
+    font-size: 0.81rem;
+  }
+  #facts-pane:has(#campus-series:not([hidden])) #facts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #facts-pane:has(#campus-series:not([hidden])) .metric strong {
+    font-size: 1.2rem;
   }
 }

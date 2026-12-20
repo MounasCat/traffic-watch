@@ -1,6 +1,7 @@
 // Both the development server and integration tests run the same Worker format.
 import { readFileSync } from "node:fs";
 import { Miniflare } from "miniflare";
+export { Response } from "miniflare";
 
 export function runtime(
   database,

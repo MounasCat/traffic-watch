@@ -57,7 +57,7 @@ export function setupComparison({ lookup, dark, replace, collect }) {
     const notes = {
       history: "名次越靠上，排名越高。按 Tranco 榜单日期对齐。",
       daily: "小时记录按完整 UTC 日汇总，日记录沿用来源日期。",
-      years: "政府门户年报按自然年统计。不同门户的统计范围可能不同。",
+      years: "政府网站年报按自然年统计。不同网站的统计范围可能不同。",
       rolling:
         "美国 DAP 截至所选日期的 30 天浏览量。相邻窗口有重叠，不能累加。",
       sessions:

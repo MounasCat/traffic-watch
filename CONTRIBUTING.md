@@ -28,6 +28,10 @@ npm run smoke
 
 `TRAFFIC_WATCH_URL` 可覆盖默认的 `http://127.0.0.1:3000/`。烟测覆盖桌面和移动布局、模型和阈值切换、数据源切换、悬浮提示、回放与暂停。在图表内有告警时也会测试告警跳转。
 
+## 扩展评测与界面验证
+
+按照[模型复现说明](docs/traffic-models.md)验证随包的逐日面板、跨站估算和单主机换算。先运行 `npm run build`，再执行 `node scripts/smoke-panel.mjs`。它启动临时 Worker，模拟上游不可用，在 390、820 和 1366 像素宽度下验证评测切换、实测快照和输入换算。设置 `CHROMIUM_PATH` 可使用已安装的 Chromium。
+
 ## 代码和产物
 
 | 位置 | 职责 |
@@ -79,3 +83,7 @@ gitleaks git . --log-opts=--all --redact
 gitleaks dir dist/traffic-watch.zip --max-archive-depth=2 --redact
 sha256sum dist/traffic-watch.zip
 ```
+
+## 跨行业评测
+
+参考 [模型和来源说明](docs/sector-study.md)。在注册新样本前记录指标定义、覆盖域名、观测窗口、取得时间和出处。禁止按模型误差剔除站点。修改提取或训练逻辑时同时验证网页摘要、逐站明细和离线输出。不要把私有分析后台、认证信息或抓取原文写入打包清单。

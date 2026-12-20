@@ -7,12 +7,29 @@ import showroom from "../showcase/experience.css";
 import template from "../traffic.html";
 import commonCss from "../style.css";
 import css from "../traffic.css";
+import reach from "../reach.css";
+import horizons from "../horizons.css";
+import precision from "../precision.css";
+import domestic from "../domestic.css";
+import sectors from "../sector-study.css";
+import signals from "../signal-study.css";
 import theme from "../theme-init.js.txt";
 import client from "../../dist/web/traffic.bundle.txt";
 import tracker from "../tracker.js.txt";
 
 const html = studyPage(showcase(template));
-const styles = [css, showroom, motion, feedback].join("\n");
+const styles = [
+  css,
+  showroom,
+  motion,
+  feedback,
+  signals,
+  sectors,
+  domestic,
+  precision,
+  reach,
+  horizons,
+].join("\n");
 const assets = new Map([
   ["/style.css", [commonCss, "text/css"]],
   ["/traffic.css", [styles, "text/css"]],

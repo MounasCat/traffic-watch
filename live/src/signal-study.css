@@ -1,0 +1,98 @@
+#signals .experiment-controls label {
+  min-width: 0;
+  max-width: 100%;
+}
+#signal-site {
+  width: min(23rem, 100%);
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.signal-sample,
+#signal-evidence {
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border-radius: 20px;
+  background: var(--subtle);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.signal-sample p,
+#signal-evidence p {
+  margin: 0.4rem 0 0;
+}
+.signal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  font-size: 0.875rem;
+}
+.signal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#signals .table-shell {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#signals .experiment-controls select {
+  appearance: auto;
+  background-image: none;
+  padding-right: 0.75rem;
+  border-radius: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+#signals tbody td {
+  font-variant-numeric: tabular-nums;
+}
+#signals tbody td:last-child {
+  color: var(--accent);
+  font-weight: 500;
+}
+@media (max-width: 1067px) {
+  #signals thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #signals table,
+  #signals tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  #signals tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    padding-block: 1rem;
+    gap: 0.75rem 0.25rem;
+  }
+  #signals tbody td {
+    display: block;
+    border: 0;
+    text-align: left;
+    font-size: 0.9rem;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #signals td:first-child {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  #signals td:nth-child(5) {
+    grid-column: span 2;
+  }
+  #signals td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin-bottom: 0.2rem;
+    color: var(--muted);
+  }
+}

@@ -1,0 +1,37 @@
+name: Traffic Watch daily refresh
+
+on:
+  schedule:
+    # Beijing 10:00. GitHub's scheduler is best-effort.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: traffic-watch-daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    # Forks must explicitly configure their own site. Never run branch code.
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.repository == 'MounasCat/traffic-watch' || vars.TRAFFIC_WATCH_URL != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/refresh-traffic.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Drain due jobs and verify saved progress
+        env:
+          TRAFFIC_WATCH_URL: ${{ vars.TRAFFIC_WATCH_URL || 'https://traffic-watch-status.workspace-039557.chatgpt.site' }}
+        run: node scripts/refresh-traffic.mjs

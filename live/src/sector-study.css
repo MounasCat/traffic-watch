@@ -1,0 +1,140 @@
+#sector-study {
+  min-width: 0;
+}
+#sector-study select {
+  width: auto;
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  min-height: 44px;
+  border-radius: 12px;
+  appearance: auto;
+  background: var(--subtle);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+#sector-study .panel-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+#sector-study .panel-head h3 {
+  margin: 0;
+}
+#sector-study .panel-head h2 {
+  text-wrap: balance;
+}
+.sector-cards,
+.sector-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.sector-cards article,
+.sector-review {
+  border-radius: 20px;
+  background: var(--subtle);
+  padding: clamp(16px, 2.1vw, 28px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sector-cards article:nth-child(2) {
+  --tone: var(--accent);
+}
+.sector-cards article:first-child {
+  --tone: var(--muted);
+}
+.sector-cards h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.sector-cards strong {
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.sector-cards small,
+.sector-review small {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.sector-cards footer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  margin: 1rem 0 0;
+  line-height: 1.65;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.sector-cards footer div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sector-cards i {
+  display: block;
+  overflow: hidden;
+  margin-top: 8px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 8px;
+}
+.sector-cards i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  transform: scaleX(var(--fill));
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sector-cards i::before {
+    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+.sector-review .sector-pair {
+  margin: 1rem 0;
+}
+.sector-pair strong {
+  display: block;
+  font-size: clamp(1rem, 2.2vw, 1.6rem);
+  font-weight: 600;
+}
+.sector-review a,
+#sector-related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#sector-study .dim {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+@media (max-width: 734px) {
+  .sector-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #sector-study select {
+    width: 100%;
+  }
+  .sector-pair {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+#sector-predictions {
+  margin: 0.65rem 0;
+}
+#sector-predictions p {
+  margin: 0.7rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+}

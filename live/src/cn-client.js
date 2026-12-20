@@ -1,6 +1,7 @@
 import { setDigits, setMetricRows } from "./showcase/digits.js";
 import { withYearChange, signedPercent } from "./periods.js";
-import { download } from "./export.js";
+import { setupDirectory } from "./cn-directory.js";
+export { showCampus, selectRecords } from "./cn-directory.js";
 import held from "./data/cn-check.json" with { type: "json" };
 import results from "./data/cn-metrics.json" with { type: "json" };
 
@@ -53,6 +54,12 @@ const names = {
   xgb: "XGBoost",
   cat: "CatBoost",
   posts: "另加当年发布量 · 回顾分析",
+  levelRidge: "仅层级岭回归",
+  sameLevel: "同层级部门中位数",
+  segmented: "分行业岭回归",
+  transfer: "加入门户样本 · 迁移学习",
+  trend: "历史增长率中位数",
+  shared: "跨类别增长率 · Huber",
   previous: "上年原值",
   average: "历年均值",
   lag: "历史特征 · Huber",
@@ -76,6 +83,31 @@ export function renderStudy() {
     ]),
     document,
   );
+  const cold = key.startsWith("cold");
+  const forward = key.startsWith("forward");
+  get("cn-coverage").hidden = cold || forward;
+  if (cold || forward) {
+    get("cn-scope").textContent =
+      key.slice(-4) +
+      (cold
+        ? " 年部门网站。逐个留出省级地区，训练只用此前年度的外地网站。模型仅知道目标站的行政层级与类别，未使用该站流量。"
+        : " 年政务网站。仅比较连续两年标识码和域名一致的站点，模型只用往年数据。");
+    const checked = results.regionChecks?.[key];
+    const model = cold ? "segmented" : "shared";
+    const limits = checked?.ratioCI?.[model];
+    if (limits)
+      get("cn-scope").textContent +=
+        "按 " +
+        checked.regions +
+        " 个地区整组重抽样，" +
+        names[model] +
+        "相对" +
+        names[checked.baseline] +
+        "的中位误差倍数之比，95% 区间为 " +
+        limits.map((n) => n.toFixed(2)).join(" 至 ") +
+        (limits[0] <= 1 && limits[1] >= 1 ? "，尚不能确认稳定改善。" : "。");
+    return;
+  }
   get("cn-scope").textContent = history
     ? results.years.join("、") +
       " 年逐年回测。仅使用此前年度数据，每个目标站须有上年记录。累计样本为站点与年份组合。"
@@ -87,23 +119,12 @@ export function renderStudy() {
       (key.endsWith("Region") ? "逐个留出省级地区。" : "同根域名一起留出。") +
       "多源特征包括月末排名中位数、覆盖月数、CrUX 分组和行政层级。当年发布量仅用于单列的回顾分析。";
 }
-export function selectRecords(data, year, query) {
-  const term = query.trim().toLowerCase();
-  return data
-    .filter(
-      (r) =>
-        (!year || String(r.year) === year) &&
-        (r.name + r.host + r.site).toLowerCase().includes(term),
-    )
-    .sort((a, b) => b.year - a.year || b.pv - a.pv);
-}
-
 export function setupAnnual() {
   get("cn-count").textContent =
     results.count +
     " 条年报 · " +
     results.sites +
-    " 个门户 · " +
+    " 个网站 · " +
     results.regions +
     " 个省级地区";
   get("cn-coverage").textContent =
@@ -143,152 +164,5 @@ export function setupAnnual() {
   showCase();
   get("cn-split").addEventListener("change", renderStudy);
   renderStudy();
-  let records = null,
-    offset = 0,
-    busy = false;
-  const search = get("cn-search"),
-    year = get("cn-year"),
-    size = 15;
-  function render() {
-    if (!records) return;
-    const rows = selectRecords(records, year.value, search.value || "");
-    setDigits(
-      get("cn-status"),
-      rows.length
-        ? "第 " +
-            (offset + 1) +
-            "–" +
-            Math.min(offset + size, rows.length) +
-            " 条，共 " +
-            rows.length +
-            " 条"
-        : "没有匹配记录，请更换年份或关键词。",
-    );
-    get("cn-export").disabled = !rows.length;
-    get("cn-export").onclick = () =>
-      download(
-        [
-          [
-            "政府门户",
-            "域名",
-            "网站标识码",
-            "年份",
-            "年度 PV",
-            "上年 PV",
-            "PV 同比 (%)",
-            "独立用户访问总量",
-            "信息发布量",
-            "年报来源",
-          ],
-          ...rows.map((r) => [
-            r.name,
-            r.host,
-            r.site,
-            r.year,
-            r.pv,
-            r.previous,
-            r.change == null ? null : Number(r.change.toFixed(2)),
-            r.uv,
-            r.posts,
-            r.url,
-          ]),
-        ],
-        "china-portals-" + (year.value || "all"),
-      );
-    get("cn-back").disabled = !offset;
-    get("cn-more").disabled = offset + size >= rows.length;
-    get("cn-list").replaceChildren(
-      ...rows.slice(offset, offset + size).map((r) => {
-        const tr = make("tr"),
-          head = make("td"),
-          a = make("a", r.name),
-          foot = make("td");
-        a.href = "/lookup/" + r.host;
-        head.append(a, make("small", r.host));
-        foot.append(source(r.url));
-        tr.append(
-          head,
-          ...[
-            r.year,
-            fmt.format(r.pv),
-            signedPercent(r.change),
-            fmt.format(r.uv),
-            r.posts === null ? "—" : fmt.format(r.posts),
-          ].map((x) => make("td", x)),
-          foot,
-        );
-        return tr;
-      }),
-    );
-  }
-  function reset() {
-    offset = 0;
-    render();
-  }
-  async function load() {
-    if (location.hash !== "#annual" || records || busy) return;
-    busy = true;
-    try {
-      const res = await fetch("/api/annual");
-      if (!res.ok) throw new Error();
-      const rows = await res.json();
-      if (!Array.isArray(rows)) throw new Error();
-      for (const y of [...new Set(rows.map((r) => r.year))].sort(
-        (a, b) => b - a,
-      ))
-        year.add(new Option(y + " 年", String(y)));
-      records = withYearChange(rows);
-      const sites = new Set(rows.map((r) => r.site));
-      const regions = new Set(rows.map((r) => r.site.slice(0, 2)));
-      get("cn-count").textContent =
-        rows.length +
-        " 条年报 · " +
-        sites.size +
-        " 个门户 · " +
-        regions.size +
-        " 个省级地区";
-      showFreshness();
-      render();
-    } catch {
-      get("cn-status").textContent = "年报加载失败，请刷新重试。";
-    } finally {
-      busy = false;
-    }
-  }
-  year.addEventListener("change", reset);
-  search.addEventListener("input", reset);
-  get("cn-more").addEventListener("click", () => {
-    offset += size;
-    render();
-  });
-  get("cn-back").addEventListener("click", () => {
-    offset = Math.max(0, offset - size);
-    render();
-  });
-  return load;
-}
-
-async function showFreshness() {
-  const label = get("cn-refresh");
-  try {
-    const res = await fetch("/api/updates/status");
-    if (!res.ok) throw Error();
-    const { annual } = await res.json();
-    if (!annual.checked) {
-      label.textContent = "等待首次自动检查";
-      return;
-    }
-    const at = new Intl.DateTimeFormat("zh-CN", {
-      timeZone: "Asia/Shanghai",
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(annual.checked);
-    label.textContent = "最近检查 " + at + "（北京时间）";
-    const details = ["已自动收录 " + annual.added + " 条"];
-    if (annual.failed) details.push(annual.failed + " 个链接待重试");
-    if (annual.review) details.push(annual.review + " 份待核实");
-    get("cn-maintenance").textContent = details.join(" · ");
-  } catch {
-    label.textContent = "暂时无法读取自动检查时间";
-  }
+  return setupDirectory();
 }

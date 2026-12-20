@@ -1,8 +1,21 @@
+import { setupTransfer } from "./transfer-view.js";
+import {
+  setupDisclosures,
+  showDisclosures,
+  setupDepth,
+} from "./disclosure-view.js";
+import { showReach, setupReach } from "./reach-view.js";
+import { setupHorizons, renderOutlook } from "./horizon-view.js";
+import { setupPrecision } from "./precision-view.js";
+import { renderProfile, setupDomesticStudy } from "./domestic-view.js";
+import { setupSectorStudy } from "./sector-study.js";
+import { relatedPublisher, publication } from "./sector-report.js";
+import { setupSignals, showEvidence } from "./signal-study.js";
 import { setupFeedback } from "./showcase/feedback.js";
 import { setDigits } from "./showcase/digits.js";
 import { createRouter } from "./view-router.js";
 import { renderRolling } from "./rolling.js";
-import { setupAnnual, showYears } from "./cn-client.js";
+import { setupAnnual, showYears, showCampus } from "./cn-client.js";
 import { setupPageviews } from "./pv-panel.js";
 import { setupWorkspace } from "./workspace.js";
 import { createMotion } from "./showcase/motion.js";
@@ -116,7 +129,12 @@ const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const motion = createMotion(document, reducedMotion);
 const kind = {
   pageviews: ["页面浏览量", "PV"],
+  "audited-month": ["认证月度浏览量", "PV"],
+  "counter-days": ["计数器日浏览量", "PV"],
+  "annual-estimate": ["年度浏览量估算", "PV"],
   "annual-pv": ["年度浏览量", "PV"],
+  "campus-annual": ["高校年报披露", ""],
+  disclosure: ["网站历史披露", ""],
   visits: ["访问次数", "次"],
   "visit-study": ["访问量估算实验", "次"],
   "estimated-visits": ["估算访问次数", "次"],
@@ -169,7 +187,12 @@ function renderCatalog() {
 const hasTrafficData = ({ metric }) =>
   [
     "pageviews",
+    "audited-month",
     "annual-pv",
+    "annual-estimate",
+    "counter-days",
+    "campus-annual",
+    "disclosure",
     "visits",
     "estimated-visits",
     "public-counter",
@@ -194,24 +217,30 @@ function renderReportCards(reports, active) {
       card.setAttribute("aria-pressed", String(entry.source === active));
       const label = unitsFor(entry.metric).label;
       const firstFact = entry.facts?.[0];
-      const summary = entry.listing
-        ? `第 ${number.format(entry.listing.rank)} 名`
-        : entry.summary
-          ? number.format(entry.summary.recent ?? 0)
-          : firstFact
-            ? `${valueText(firstFact)} ${firstFact.unit}`.trim()
-            : label;
+      const monthly =
+        entry.metric === "pageviews" && entry.periodStart && firstFact;
+      const summary = monthly
+        ? number.format(firstFact.value)
+        : entry.listing
+          ? `第 ${number.format(entry.listing.rank)} 名`
+          : entry.summary
+            ? number.format(entry.summary.recent ?? 0)
+            : firstFact
+              ? `${valueText(firstFact)} ${firstFact.unit}`.trim()
+              : label;
       card.append(
         make("span", "", entry.source),
         make("strong", "", summary),
         make(
           "small",
           "",
-          entry.summary
-            ? (entry.bucket === "hour"
-                ? "最近可见 24 小时 · "
-                : "最新周期 · ") + label
-            : (firstFact?.label ?? label),
+          monthly
+            ? firstFact.label + " · " + entry.asOf
+            : entry.summary
+              ? (entry.bucket === "hour"
+                  ? "最近可见 24 小时 · "
+                  : "最新周期 · ") + label
+              : (firstFact?.label ?? label),
         ),
       );
       card.addEventListener("click", () => {
@@ -245,6 +274,24 @@ function showDataset(data, animate = false) {
         }
       : data,
   );
+  renderProfile(document, data.profile);
+  showReach(
+    document,
+    data.reach,
+    publication(new URL(target)) ||
+      reports.some((r) =>
+        [
+          "annual-pv",
+          "annual-estimate",
+          "pageviews",
+          "counter-days",
+          "audited-month",
+          "campus-annual",
+          "disclosure",
+        ].includes(r.metric),
+      ) ||
+      !!data.profile?.forecast,
+  );
   renderReportCards(reports, current.source);
   workspace.updateStar(target);
   syncOverviewLink();
@@ -262,6 +309,7 @@ function render(data) {
   const trend = ready && Boolean(data.points?.length);
   showYears(data.years);
   renderRolling(data);
+  renderOutlook(byId("hz-report"), data);
   const facts = ready ? (data.facts ?? []) : [];
   byId("traffic-metrics").hidden = !trend || rank;
   byId("trend-pane").hidden = !trend || (rank && data.points.length < 2);
@@ -283,6 +331,10 @@ function render(data) {
   byId("report-empty").hidden = ready;
   if (data.status === "unconnected") byId("connect").hidden = false;
   const target = new URL(data.targetUrl ?? data.url);
+  showCampus(target, data.disclosures);
+  showDisclosures(document, target);
+  showEvidence(target);
+  relatedPublisher(target, document);
   setText(
     "report-title",
     target.hostname +
@@ -684,6 +736,15 @@ setInterval(async () => {
 }, 60000);
 renderCatalog();
 setupBenchmark();
+setupSignals(document);
+setupSectorStudy(document);
+setupDomesticStudy(document);
+setupHorizons(document);
+setupReach(document);
+setupDepth(document);
+setupTransfer(document);
+setupDisclosures(document);
+setupPrecision(document);
 let storage;
 try {
   storage = window.localStorage;

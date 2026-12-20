@@ -51,6 +51,7 @@
               </div>
             </div>
 
+            <div id="industry" hidden></div>
             <p class="dim" id="traffic-coverage"></p>
             <section id="pv-panel" class="panel" aria-label="浏览量推算" hidden>
               <div id="pv-summary" hidden>
@@ -69,10 +70,17 @@
               <details id="pv-refine">
                 <summary id="pv-action">用访问次数换算浏览量</summary>
                 <p class="dim">
-                  填入同一统计范围内的 30
-                  天会话数。若有同期平均浏览页数，可直接相乘。只在本机计算，分享链接不会包含输入。
+                  按所选范围填写会话数。美国样本为 30 天，法国样本为完整自然月。若有同期平均浏览页数，可直接相乘。只在本机计算，分享链接不会包含输入。
                 </p>
                 <form id="pv-form" autocomplete="off">
+                  <label>统计范围
+                    <select id="pv-scope-select">
+                      <option value="root">美国 · 根域及子域</option>
+                      <option value="host">美国 · 单主机</option>
+                      <option value="gp">法国 · 大众网站</option>
+                      <option value="pro">法国 · 专业网站</option>
+                    </select>
+                  </label>
                   <label
                     >30 天访问次数<input
                       id="pv-visits"
@@ -108,12 +116,12 @@
                   <meter
                     id="rank-position"
                     min="1"
-                    max="50000"
+                    max="100000"
                     aria-label="名次在榜单中的位置"
                   ></meter>
                   <div class="rank-axis" aria-hidden="true">
                     <span>第 1 名</span
-                    ><span id="rank-axis-end">第 50,000 名</span>
+                    ><span id="rank-axis-end">第 100,000 名</span>
                   </div>
                 </div>
                 <div class="panel rank-notes">
@@ -239,6 +247,7 @@
                     </table>
                   </div>
                 </div>
+                <div id="campus-series" hidden></div>
                 <div id="cn-years" hidden>
                   <div class="panel-head">
                     <h3>历年浏览量与同比</h3>
@@ -248,6 +257,18 @@
                 </div>
               </section>
             </div>
+            <details id="hz-report" hidden><summary>多周期浏览量预测</summary><div></div></details>
+            <aside id="domestic-estimate" aria-label="年度浏览量参考" hidden></aside>
+            <aside id="site-evidence" aria-label="网站公开披露" hidden></aside>
+            <aside id="reach" aria-label="域名公开信号和相似站估算" hidden></aside>
+            <aside id="sector-related" class="signal-sample" hidden></aside>
+            <aside id="campus-related" hidden></aside>
+            <details id="signal-evidence" class="context" hidden>
+              <summary>查看历史链接与内容指标</summary>
+              <p></p>
+              <p class="dim"></p>
+              <div class="signal-links"></div>
+            </details>
             <section
               id="found-panel"
               class="found-panel"
@@ -333,9 +354,13 @@
       <section class="panel" id="annual" data-view="annual" hidden>
         <div class="panel-head">
           <div>
-            <h1>政府网站年报</h1>
+            <h1>国内网站年报</h1>
             <p class="dim" id="cn-count"></p>
             <p class="dim" id="cn-refresh" role="status"></p>
+          </div>
+          <div class="annual-switch" role="group" aria-label="年报来源">
+            <button id="cn-government" aria-pressed="true">政务网站</button>
+            <button id="cn-university" aria-pressed="false">高校官网</button>
           </div>
         </div>
         <div class="cn-filter">
@@ -343,16 +368,21 @@
             type="search"
             id="cn-search"
             aria-label="按名称、域名或标识码搜索"
-            placeholder="搜索门户名称、域名或标识码"
-          /><select id="cn-year" aria-label="报表年份">
+            placeholder="搜索网站名称、域名或标识码"
+          />
+          <select id="cn-sector" aria-label="网站类别">
+            <option value="">全部类别</option>
+          </select>
+          <select id="cn-year" aria-label="报表年份">
             <option value="">全部年份</option>
           </select>
           <button id="cn-export" disabled>导出筛选结果</button>
         </div>
-        <details class="context">
+        <p class="dim" id="cn-campus-note" hidden>保留各校披露的统计范围和原单位。“万余”表示约数。苏大两项来源均为部门网站，不代表学校主站。年份按报告结束年筛选。</p>
+        <details class="context" id="cn-government-note">
           <summary>年报口径与更新记录</summary>
           <p>
-            同比按同一门户上年浏览量计算，缺失时显示横线。独立用户按日去重。选择门户可查看历年数据。
+            同比只比较同一标识码的连续年份，缺失时显示横线。独立用户按日去重。部门类别根据网站名称归纳，用于筛选与研究。
           </p>
           <p id="cn-maintenance"></p>
           <a
@@ -362,11 +392,11 @@
             >国务院办公厅填表说明</a
           >
         </details>
-        <div class="table-shell" tabindex="0">
+        <div class="table-shell" id="annual-results" tabindex="0">
           <table>
             <thead>
-              <tr>
-                <th>政府门户</th>
+              <tr id="cn-header">
+                <th>政务网站</th>
                 <th>年份</th>
                 <th>年度 PV</th>
                 <th>PV 同比</th>
@@ -385,6 +415,7 @@
             ><button id="cn-more" disabled>下一页</button>
           </div>
         </div>
+        <div id="evidence-library"></div>
       </section>
       <section data-view="compare" id="compare" hidden>
         <h1>网站对比</h1>
@@ -544,7 +575,7 @@
           <div>
             <h1 id="models-title">模型评测</h1>
             <p class="dim">
-              时序数据按时间划分，训练占 40%，校准占 20%，测试占 40%。
+              小时预测与异常检测按时间划分，训练占 40%，校准占 20%，测试占 40%。
             </p>
           </div>
           <div class="experiment-controls">
@@ -575,15 +606,167 @@
           </table>
         </div>
         <p class="dim" id="experiment-note"></p>
+        <section class="domain-study" id="reach-study" aria-label="陌生网站留出评测"></section>
+        <section class="domain-study" id="depth-study" aria-label="日均访客换算回测"></section>
+        <section class="domain-study" id="transfer-study" aria-label="同城年报校准回测"></section>
+        <section class="domain-study" id="recovery-study" aria-label="缺失信号评测"></section>
+        <section class="domain-study" id="horizon-study" aria-label="多周期浏览量预测"></section>
+        <section class="domain-study" id="precision-study" aria-label="算法对比和次日预测"></section>
+        <section class="domain-study" id="domestic-study" aria-label="国内政务网站估算评测"></section>
+        <section class="domain-study" id="sector-study" aria-labelledby="sector-title">
+          <div class="panel-head">
+            <h2 id="sector-title">换个行业，还能估准吗？</h2>
+            <select id="sector-scope" aria-label="选择行业与评测条件">
+              <optgroup label="无访问次数">
+                <option value="public">法国单域名网站 · 公开信号</option>
+              </optgroup>
+              <optgroup label="已知访问次数 · 自然月">
+                <option value="gp">法国 · 大众网站</option>
+                <option value="pro">法国 · 专业网站</option>
+              </optgroup>
+              <optgroup label="已知访问次数 · 日内快照">
+                <option value="shop">捷克榜单 · 电商</option>
+                <option value="business">捷克榜单 · 商业与金融</option>
+                <option value="education">捷克榜单 · 教育</option>
+                <option value="news">捷克榜单 · 新闻与媒体</option>
+                <option value="science">捷克榜单 · 科技</option>
+                <option value="motor">捷克榜单 · 汽车</option>
+                <option value="town">捷克榜单 · 地方门户</option>
+              </optgroup>
+            </select>
+          </div>
+          <p class="dim"><a id="sector-scope-source" target="_blank" rel="noopener noreferrer"><span id="sector-period"></span></a></p>
+          <p id="sector-task"></p>
+          <div class="sector-cards" aria-live="polite">
+            <article>
+              <h3 id="sector-control"></h3>
+              <strong id="sector-transfer-median"></strong> <small>中位误差</small>
+              <footer>
+                <div>90 分位误差<span id="sector-transfer-p90"></span></div>
+                <div>区间覆盖率<span id="sector-transfer-coverage"></span></div>
+                <div>区间半径倍数<span id="sector-transfer-width"></span></div>
+                <div>误差在两倍内<span id="sector-transfer-within"></span></div>
+                <i aria-hidden="true" id="sector-transfer-bar"></i>
+              </footer>
+            </article>
+            <article>
+              <h3 id="sector-adapted"></h3>
+              <strong id="sector-local-median"></strong> <small>中位误差</small>
+              <footer>
+                <div>90 分位误差<span id="sector-local-p90"></span></div>
+                <div>区间覆盖率<span id="sector-local-coverage"></span></div>
+                <div>区间半径倍数<span id="sector-local-width"></span></div>
+                <div>误差在两倍内<span id="sector-local-within"></span></div>
+                <i aria-hidden="true" id="sector-local-bar"></i>
+              </footer>
+            </article>
+          </div>
+          <p class="dim" id="sector-explain"></p>
+          <p class="dim">误差越接近 1 倍越好。区间半径取各站校准倍数的中位数，2 倍表示估计值的一半到两倍。覆盖率需结合区间宽度一起看。</p>
+          <div class="sector-review">
+            <div class="panel-head">
+              <h3>法国月报原始数据</h3>
+              <select id="sector-site" aria-label="核对 ACPM 认证网站"></select>
+            </div>
+            <div class="sector-pair">
+              <div><small>浏览量 · PV</small><strong id="sector-pv"></strong></div>
+              <div><small>访问次数</small><strong id="sector-visits"></strong></div>
+            </div>
+            <p class="dim" id="sector-domain"></p>
+            <div id="sector-predictions"></div>
+            <a id="sector-source" target="_blank" rel="noopener noreferrer">查看 ACPM 认证页 · 2026 年 11 月 ›</a>
+          </div>
+        </section>
+        <div class="domain-study">
+          <div class="panel-head">
+            <h2>未来 30 天浏览量回测</h2>
+            <select id="wiki-split" aria-label="选择滚动回测范围">
+              <option value="all">全部测试窗口</option>
+              <option value="unseen">未参与训练的语言</option>
+            </select>
+          </div>
+          <p id="wiki-scope" class="dim"></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="30 天滚动预测方法对比">
+            <table>
+              <thead><tr><th>预测方法</th><th>流量加权误差</th><th>中位绝对百分比误差</th></tr></thead>
+              <tbody id="wiki-results"></tbody>
+            </table>
+          </div>
+          <p id="wiki-coverage" class="dim"></p>
+          <details class="context">
+            <summary>数据与时间切分</summary>
+            <p id="wiki-split-note"></p>
+            <p>同一语言的项目共同分组。模型用前八周的同星期中位数作为基准，结合近期趋势和去年同期变化预测偏差。分档模型在上期达到 100 万 PV 时使用修正值，其他站点沿用上期。分档规则经过探索，仍需后续窗口验证。每次只看预测起点之前的历史，跳过缺少必要日期的窗口。</p>
+            <p>流量加权误差为绝对误差之和除以实测总量，大站权重更高。中位绝对百分比误差只计算实测非零的窗口。两项均越低越好。</p>
+          </details>
+          <button data-source="https://zh.wikipedia.org/">查看中文维基百科的 30 天快照</button>
+        </div>
+        <section class="domain-study" id="signals" aria-labelledby="signals-title">
+          <h2 id="signals-title">没有历史浏览量，哪些指标有用？</h2>
+          <div class="experiment-controls">
+            <label>评测范围
+              <select id="signal-scope">
+                <option value="cn/all">中国 · 全部政务网站</option>
+                <option value="cn/previous">中国 · 有上年发文量</option>
+                <option value="cn/portal">中国 · 政府门户</option>
+                <option value="cn/department">中国 · 部门网站</option>
+                <option value="matched/all">美国 · 原模型样本</option>
+                <option value="us/all">美国 · 扩展样本</option>
+                <option value="us/sparse">美国 · 原模型未覆盖</option>
+                <option value="us/withSearch">美国 · 有词条引流</option>
+              </select>
+            </label>
+            <label>逐站核对<select id="signal-site"></select></label>
+          </div>
+          <p class="dim" id="signal-note"></p>
+          <div class="signal-sample" aria-live="polite">
+            <strong id="signal-actual"></strong>
+            <p id="signal-values" class="dim"></p>
+            <div id="signal-links" class="signal-links"></div>
+          </div>
+          <p class="dim">整组误差按评测范围统计，只有“该站估算 PV”随选站变化。误差倍数越接近 1 越好。</p>
+          <div class="table-shell" tabindex="0" aria-label="评测方法与逐站估算">
+            <table>
+              <thead><tr>
+                <th>估算方法</th><th>中位误差</th><th>90 分位误差</th>
+                <th>两倍内比例</th><th>相对基线的 95% 区间</th><th>该站估算 PV</th>
+              </tr></thead>
+              <tbody id="signal-rows"></tbody>
+            </table>
+          </div>
+          <details class="context">
+            <summary>如何理解这些结果</summary>
+            <p id="signal-baseline"></p>
+            <div id="signal-history">
+              <h3>跨年检验</h3>
+              <p>每年只用更早年份、其他省份训练。下表按年度使用所有可配对站点，独立于上方筛选。前两种模型分别使用上年网站属性、上年网站属性加发文量。最后一列单独展示已知上年 PV 时的对照。</p>
+              <div class="table-shell" tabindex="0">
+                <table>
+                  <thead><tr>
+                    <th>目标年与样本数</th><th>网站属性</th><th>加上年发文量</th><th>沿用上年 PV</th>
+                  </tr></thead>
+                  <tbody id="signal-years"></tbody>
+                </table>
+              </div>
+              <p>以上为中位误差倍数。年报按报告年份匹配，实际公开日期因网站而异。</p>
+            </div>
+            <p>组合模型等权融合对数线性回归与极端随机树。可用标记仅记录是否匹配到数据。网站地图条目和收录主机数反映局部规模，链接排名反映网络位置。</p>
+            <p>区间按省份或根域配对重抽样，比较中位误差倍数之比，跨过 1 时改善方向不确定。不同样本组不能直接比较。实验结果不参与实时估算。</p>
+          </details>
+        </section>
         <div class="domain-study">
           <div class="panel-head">
             <h2>国内政务网站年度浏览量</h2>
             <select id="cn-split" aria-label="选择年度评测">
               <option value="rankedSite">有排名 · 跨网站</option>
               <option value="rankedRegion">有排名 · 跨地区</option>
-              <option value="allSite">全部 · 跨网站</option>
-              <option value="allRegion">全部 · 跨地区</option>
-              <option value="history">跨年预测</option>
+              <option value="allSite">全部门户 · 跨网站</option>
+              <option value="allRegion">全部门户 · 跨地区</option>
+              <option value="history">门户 · 跨年预测</option>
+              <option value="cold2025">部门 · 跨地区 2025</option>
+              <option value="cold2024">部门 · 跨地区 2024</option>
+              <option value="forward2025">跨年预测 · 2025</option>
+              <option value="forward2024">跨年预测 · 2024</option>
             </select>
           </div>
           <p class="dim" id="cn-coverage"></p>
@@ -667,14 +850,13 @@
               覆盖目标校准。
             </p>
             <p>
-              公开模型结合
-              <a href="https://tranco-list.eu/list/8PNVV">Tranco</a> 排名、<a
-                href="https://majestic.com/reports/majestic-million"
-                >Majestic</a
-              >
-              引用子网和
-              <a href="https://github.com/zakird/crux-top-lists">CrUX</a>
-              各来源排名分组的倒数之和。
+              单月模型使用 <a href="https://tranco-list.eu/list/8PNVV">Tranco</a>
+              排名、<a href="https://majestic.com/reports/majestic-million">Majestic</a>
+              引用子网和 <a href="https://github.com/zakird/crux-top-lists">CrUX</a>
+              热度。组合模型使用排名、当月热度和来源数、三个月平均热度，在对数尺度上平均稳健回归与极端随机树的预测。
+            </p>
+            <p>
+              <span id="pv-confidence"></span> 信号不全时只展示相近排名站点的分布。
             </p>
             <p>
               已知访问次数时，用训练样本每次访问页数的中位数换算同期浏览量。<a
@@ -684,6 +866,7 @@
               访问次数按主机求和，跨主机会话可能重复。
             </p>
           </details>
+          <p class="dim" id="host-method"></p>
           <button data-source="https://nju.edu.cn/">
             查看南京大学估算示例
           </button>

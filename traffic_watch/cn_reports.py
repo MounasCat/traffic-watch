@@ -1,4 +1,4 @@
-"""Collect and verify annual government portal reports from published source URLs."""
+"""Collect and verify annual government website reports from published source URLs."""
 
 import argparse
 import hashlib
@@ -107,9 +107,42 @@ def text_of(path):
     )
 
 
-def parse(text, url):
-    """Reject ambiguous totals, unknown years, non-portals and mixed-site documents."""
-    s = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
+def report_kind(kind, title):
+    """Checkbox lists must select one category. Bare single choices are also common."""
+    choices = re.findall(r"[☑■√Rþ\uf052\uf0fe]□?(政府门户|部门|专项)网站", kind)
+    if not choices:
+        choices = re.findall(r"(政府门户|部门|专项)网站", kind)
+        # Some legacy HTML/PDFs lose the checkmark during text extraction.
+        # Only recover an explicitly named government homepage, never infer a department.
+        if (
+            choices == ["政府门户", "部门", "专项"]
+            and re.search("人民政府|政府门户|政府网站", title)
+            and not re.search("部门|专项|办公室", title)
+        ):
+            return "portal"
+    if len(choices) != 1:
+        return None
+    return {"政府门户": "portal", "部门": "department"}.get(choices[0])
+
+
+def separate_registration(text):
+    """Preserve PDF row boundaries before stripping whitespace.
+
+    In some forms the first line of the police filing number floats above
+    the ICP row. A continuous 21-digit identifier must still fail validation.
+    """
+    return re.sub(
+        r"(网站标识码[ \t:：]*(\d{10}))[ \t]*\r?\n(?=[ \t]*\d{11}\s*ICP\s*备案号)",
+        r"\1|",
+        text,
+    )
+
+
+def parse(text, url, *, departments=False):
+    """Reject ambiguous totals, unknown years, unknown types and mixed-site documents."""
+    if not government(url):
+        return None
+    s = re.sub(r"\s", "", separate_registration(unicodedata.normalize("NFKC", text)))
     if s.count("独立用户访问") != 1:
         return None
     pos = s.index("独立用户访问")
@@ -119,10 +152,12 @@ def parse(text, url):
         return None
     info = pre[j:]
     kind = info.partition("网站类型")[2].split("标识码")[0]
-    if "政府门户网站" not in kind or re.search("[☑■√Rþ\uf052\uf0fe](?:部门|专项)网站", kind):
-        return None
     name = re.search(r"网站名称[:：]?(.{2,50}?)首页网址", info)
-    host = re.search(r"首页网址[:：]?(?:https?://)?([a-z0-9.-]+\.gov\.cn)", info, re.I)
+    host = re.search(
+        r"首页网址[:：]?(?:https?://)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.gov\.cn)(?=/|主办单位)",
+        info,
+        re.I,
+    )
     code = re.search(r"(?:政府)?网站标识码[:：]?(\d{10})(?!\d)", info)
     prefix = pre[max(0, j - 240) : j]
     years = set(re.findall(r"(20\d{2})年度", prefix))
@@ -134,8 +169,27 @@ def parse(text, url):
     if not 2017 <= int(next(iter(years))) <= last_year:
         return None
     title = name[1].strip(":")
-    if re.search(
-        "局|委员会|中心|信用中国|数据开放|公共资源|政务服务平台|政务服务网|开发区|试验区|街道|管理区|示范区|高新区|工业园区",
+    kind = report_kind(kind, title)
+    if kind is None or (kind == "department" and not departments):
+        return None
+    if kind == "department" and (
+        len(title) < 3
+        or "人民政府门户" in title
+        or title.count("(") != title.count(")")
+        or not re.match(r"(?:/(?:index\.(?:s?html?|jsp))?)?主办单位", info[host.end() :], re.I)
+    ):
+        return None
+    # Some agencies self-report a "government portal". Do not silently use
+    # their metrics as an administrative area's general-purpose homepage.
+    sponsor = info.partition("主办单位")[2].partition("网站类型")[0]
+    if (
+        kind == "portal"
+        and not re.search("政府|公众信息网", title)
+        and re.search("局$|厅$|委$|委员会$", sponsor)
+    ):
+        return None
+    if kind == "portal" and re.search(
+        "局|委员会|中心|民政厅|商务厅|公安|国资委|统计网|交通网|应急管理|国防动员|管委会|新区|能源化工基地|信用中国|数据开放|公共资源|政务服务平台|政务服务网|开发区|试验区|街道|管理区|示范区|高新区|工业园区",
         title,
     ):
         return None
@@ -154,6 +208,7 @@ def parse(text, url):
     )
     h = host[1].lower()
     return dict(
+        kind=kind,
         year=int(years.pop()),
         site=code[1],
         host=h,
@@ -165,7 +220,7 @@ def parse(text, url):
     )
 
 
-def ingest(directory, urls):
+def ingest(directory, urls, *, departments=False):
     rows = {}
     conflicts = set()
     for url in sorted(set(urls)):
@@ -173,13 +228,13 @@ def ingest(directory, urls):
         if not f.exists() or not government(url):
             continue
         try:
-            row = parse(text_of(f), url)
+            row = parse(text_of(f), url, departments=departments)
         except (ValueError, subprocess.SubprocessError):
             continue
         if not row:
             continue
         key = (row["site"], row["year"])
-        if key in rows and any(rows[key][c] != row[c] for c in ("pv", "uv", "host")):
+        if key in rows and any(rows[key][c] != row[c] for c in ("pv", "uv", "host", "kind")):
             conflicts.add(key)
         row["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
         rows[key] = row
@@ -194,10 +249,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--indexes", action="store_true", help="Discover reports on annual index pages"
     )
+    parser.add_argument("--departments", action="store_true", help="Include department reports")
     args = parser.parse_args()
     urls = json.loads(args.sources.read_text())
     fetch(args.cache, urls)
     if args.indexes:
         urls = set().union(*(discover(args.cache, u) for u in urls))
         fetch(args.cache, urls)
-    write_json(args.output, ingest(args.cache, urls))
+    write_json(args.output, ingest(args.cache, urls, departments=args.departments))

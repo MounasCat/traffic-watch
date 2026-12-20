@@ -1,3 +1,4 @@
+import forecast from "./data/wiki-forecast.json" with { type: "json" };
 import { setDigits, setMetricRows } from "./showcase/digits.js";
 import benchmark from "./data/benchmark.json" with { type: "json" };
 
@@ -13,7 +14,41 @@ export function forecastErrors(series) {
   });
 }
 
+const pct = (n) => (n * 100).toFixed(2) + "%";
+
+export function setupForecast(doc) {
+  const node = (id) => doc.getElementById(id);
+  const split = node("wiki-split");
+  const [fit, cal, test] = forecast.periods;
+  node("wiki-split-note").textContent =
+    `Wikimedia Pageviews · ${forecast.start} 至 ${forecast.end}。共 ${forecast.families} 类、${forecast.series} 个站点，${forecast.days.toLocaleString("zh-CN")} 个站点日。训练期 ${fit.join(" 至 ")}，校准期 ${cal.join(" 至 ")}，测试期 ${test.join(" 至 ")}。`;
+  function render() {
+    const stats = forecast[split.value];
+    node("wiki-scope").textContent =
+      `测试覆盖 ${stats.projects} 个站点，${stats.windows.toLocaleString("zh-CN")} 个站点窗口。每个窗口连续 30 天，互不重叠。`;
+    setMetricRows(
+      node("wiki-results"),
+      [
+        ["last", "沿用前 30 天"],
+        ["weekly", "同星期中位数"],
+        ["boost", "梯度提升修正"],
+        ["adaptive", "按流量分档"],
+      ].map(([key, label]) => [
+        label,
+        pct(stats.methods[key].wape),
+        pct(stats.methods[key].mdape),
+      ]),
+      doc,
+    );
+    node("wiki-coverage").textContent =
+      `分档模型的参考区间覆盖了 ${pct(stats.coverage)} 的测试实测值，校准目标为 90%。该实验只适用于已有历史的维基项目。`;
+  }
+  split.addEventListener("change", render);
+  render();
+}
+
 export function setupBenchmark() {
+  setupForecast(document);
   const get = (id) => document.getElementById(id);
   const scope = get("experiment-scope");
   const quantile = get("experiment-threshold");

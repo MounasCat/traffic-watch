@@ -15,15 +15,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from .cn_common import level, root, score
+from .cn_sectors import category, validate
+from .cn_transfer import compare_annual
 from .io import write_json
-
-
-def level(site):
-    return 0 if site[2:6] == "0000" else 1 if site[4:6] == "00" else 2
-
-
-def root(row):
-    return ".".join(row["host"].split(".")[-3:])
 
 
 def signals_of(row, signals):
@@ -41,17 +36,6 @@ def signals_of(row, signals):
 def features(row, signals):
     rank, n, bucket, k = signals_of(row, signals)
     return [np.log(rank or 1000001), n, np.log(bucket or 1000001), k, level(row["site"])]
-
-
-def score(actual, pred):
-    diff = np.abs(np.log(actual) - np.log(pred))
-    return dict(
-        n=len(diff),
-        median=round(float(np.exp(np.median(diff))), 3),
-        p90=round(float(np.exp(np.quantile(diff, 0.9))), 3),
-        within2=round(float(np.mean(diff <= np.log(2))), 4),
-        mape50=round(float(np.median(np.abs(pred / actual - 1))), 4),
-    )
 
 
 def model(name):
@@ -226,8 +210,20 @@ def evaluate(rows, signals, full):
 def build(directory, destination, full):
     rows = json.loads((directory / "reports.json").read_text())
     signals = json.loads((directory / "signals.json").read_text())["ranks"]
+    validate(rows)
+    portals = [r for r in rows if r.get("kind", "portal") == "portal"]
     with threadpool_limits(limits=1):
-        result, trials = evaluate(rows, signals, full)
+        result, trials = evaluate(portals, signals, full)
+        metrics, extended = compare_annual(rows)
+    trials.update(extended)
+    result.update(metrics)
+    result.update(
+        portalCount=len(portals),
+        portalSites=len({r["site"] for r in portals}),
+        count=len(rows),
+        sites=len({r["site"] for r in rows}),
+        regions=len({r["site"][:2] for r in rows}),
+    )
     print(json.dumps(result, ensure_ascii=False, indent=1))
     write_json(directory / "holdouts.json", trials)
     write_json(destination / "cn-metrics.json", result)
@@ -255,7 +251,7 @@ def build(directory, destination, full):
             [
                 "年度",
                 "网站标识码",
-                "门户",
+                "网站",
                 "主机",
                 "年度PV",
                 "独立用户访问总量",
@@ -266,14 +262,15 @@ def build(directory, destination, full):
                 "CrUX覆盖月份",
                 "官方年报",
                 "SHA256",
+                "网站类别",
             ]
         )
         for r in rows:
             m = signals_of(r, signals) if r["year"] == 2025 else [None] * 4
             fields = [r[k] for k in ("year", "site", "name", "host", "pv", "uv", "posts")]
-            writer.writerow([*fields, *m, r["url"], r["sha256"]])
+            writer.writerow([*fields, *m, r["url"], r["sha256"], category(r)])
             by_host[r["host"]].append(
-                [r[k] for k in ("year", "pv", "uv", "posts", "url", "site", "name")]
+                [r[k] for k in ("year", "pv", "uv", "posts", "url", "site", "name")] + [category(r)]
             )
     write_json(destination / "cn-portals.json", by_host)
 

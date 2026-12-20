@@ -1,10 +1,24 @@
 export const catalog = [
   [
+    "ACPM · 月度认证",
+    "法国大众及专业网站",
+    "2026 年 11 月认证浏览量与访问次数。多域名品牌只显示合计范围。",
+    "免费公开",
+    "https://www.acpm.fr/classements/united-web-sites-gp",
+  ],
+  [
     "中国政府网站年报",
-    "政府门户年度 PV",
+    "政府门户及部门网站年度 PV",
     "年报填表说明第 9 项将网站总访问量定义为 PV。每条记录附各地年报链接。",
     "免费公开",
     "https://www.gov.cn/zhengce/content/2018-01/22/content_5259190.htm",
+  ],
+  [
+    "高校信息公开年报",
+    "官网及部门网站",
+    "逐条保留报告中的统计范围、原单位与约数。PDF 可按页复核。",
+    "免费公开",
+    "https://www.suda.edu.cn/xxgk/ndbg/index.html",
   ],
   [
     "美国 DAP",
@@ -51,7 +65,7 @@ export const catalog = [
   [
     "Wikimedia Pageviews",
     "百科与维基项目",
-    "整站小时浏览量、词条每日浏览量",
+    "整站小时浏览量、词条每日浏览量，另有七类项目的 30 天实测与预测回测",
     "公开",
     "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html",
   ],
@@ -87,7 +101,7 @@ export const catalog = [
   [
     "Tranco",
     "域名排名",
-    "全球前百万域名逐日排名，接口不可用时读取前 5 万名快照",
+    "全球前百万域名逐日排名，接口不可用时读取前 10 万名快照",
     "公开",
     "https://tranco-list.eu/",
   ],

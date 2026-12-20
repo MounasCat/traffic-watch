@@ -1,3 +1,6 @@
+import sectors from "./data/sectors.json" with { type: "json" };
+import { convertPublisher } from "./sector-report.js";
+import hostModel from "./data/host-depth.json" with { type: "json" };
 import { setDigits } from "./showcase/digits.js";
 import model from "./data/pv-model.json" with { type: "json" };
 
@@ -9,35 +12,57 @@ const compact = (v) => fmt.format(v);
 const band = (r) => compact(r.lower) + " – " + compact(r.upper) + " PV";
 const percent = (n) => (100 * n).toFixed(1) + "%";
 const period = model.start + " 至 " + model.end;
+const monthStamp = (s) => s.slice(0, 4) + "-" + s.slice(4);
 const byId = (id) => document.getElementById(id);
 const write = (id, value) => {
   if (id === "pv-value") setDigits(byId(id), value);
   else byId(id).textContent = value;
 };
 
-export function fromVisits(visits, depth = null) {
+export function fromVisits(visits, depth = null, scope = "root") {
   if (
     !Number.isSafeInteger(visits) ||
     visits <= 0 ||
     (depth !== null && (!Number.isFinite(depth) || depth <= 0))
   )
     return null;
-  const logPV = Math.log(visits) + model.visits.weights[0];
-  const estimate = Math.round(
-    depth === null ? Math.exp(logPV) : visits * depth,
-  );
-  if (!Number.isSafeInteger(estimate) || estimate < 1) return null;
-  if (depth !== null) return { estimate };
-  if (visits < model.min[3] || visits > model.max[3]) return null;
-  const upper = Math.ceil(Math.exp(logPV + model.visits.radius));
-  const lower = Math.floor(Math.exp(logPV - model.visits.radius));
-  return { estimate, lower, upper };
+  if (depth !== null) {
+    const estimate = Math.round(visits * depth);
+    return Number.isSafeInteger(estimate) && estimate > 0 ? { estimate } : null;
+  }
+  if (scope === "gp" || scope === "pro") return convertPublisher(visits, scope);
+  const single = scope === "host";
+  const [min, max] = single
+    ? [hostModel.min, hostModel.max]
+    : [model.min[3], model.max[3]];
+  if (visits < min || visits > max || !["root", "host"].includes(scope))
+    return null;
+  let logDepth = model.visits.weights[0],
+    radius = model.visits.radius;
+  if (single) {
+    // Interpolate between log-scale bin centers, not across changes in scope.
+    const volume = Math.log10(visits),
+      knots = hostModel.logDepth;
+    const x = Math.max(0, Math.min(knots.length - 1, volume - 0.5));
+    const lo = Math.floor(x),
+      hi = Math.ceil(x);
+    logDepth = knots[lo] + (knots[hi] - knots[lo]) * (x - lo);
+    radius = hostModel.radius[Math.min(knots.length - 1, Math.floor(volume))];
+  }
+  const logPV = Math.log(visits) + logDepth;
+  return {
+    estimate: Math.round(Math.exp(logPV)),
+    lower: Math.max(1, Math.floor(Math.exp(logPV - radius))),
+    upper: Math.ceil(Math.exp(logPV + radius)),
+    depth: Math.exp(logDepth),
+  };
 }
 
 export function setupPageviews() {
   const panel = byId("pv-panel"),
     visits = byId("pv-visits"),
     depth = byId("pv-depth"),
+    scope = byId("pv-scope-select"),
     details = byId("pv-refine");
   write(
     "pv-method",
@@ -46,9 +71,19 @@ export function setupPageviews() {
       model.n +
       " 个根域名，按根域汇总参与统计的主机。5 折交叉验证中，每次留出整组域名，用训练集内部的交叉验证误差校准区间。",
   );
+  write(
+    "host-method",
+    `已知同一主机的访问次数时，按访问规模平滑估算每次浏览页数。美国 DAP 的 ${hostModel.n.toLocaleString("zh-CN")} 个主机按 ${hostModel.roots} 个根域分组留出，中位误差从统一换算的 ${hostModel.baseline.median} 倍降至 ${hostModel.local.median} 倍，参考区间覆盖率为 ${percent(hostModel.coverage)}。未验证其他行业和地区。`,
+  );
+  const { wins, ratio95 } = model.ensemble;
+  write(
+    "pv-confidence",
+    `组合模型在 ${model.n} 个根域中有 ${wins} 个优于单月模型。中位误差倍数之比的 95% 配对重抽样区间为 ${ratio95.join(" 至 ")}，仍需独立样本验证。`,
+  );
   for (const [key, label] of [
     ["rank", "仅 Tranco 排名"],
-    ["public", "排名、外链和 Chrome 热度"],
+    ["public", "单月多源 Huber"],
+    ["ensemble", "三个月热度 · Huber + 极端随机树"],
     ["visits", "已知同期访问次数"],
   ]) {
     const m = model[key],
@@ -69,6 +104,7 @@ export function setupPageviews() {
   function reset() {
     visits.value = "";
     depth.value = "";
+    scope.value = "root";
     details.open = false;
     byId("pv-output").hidden = true;
     write("pv-output", "");
@@ -77,41 +113,81 @@ export function setupPageviews() {
   function calculate() {
     const n = Number(visits.value);
     const custom = depth.value !== "";
-    const r = fromVisits(n, custom ? Number(depth.value) : null);
+    const single = scope.value === "host";
+    const rule = sectors.converters[scope.value];
+    const r = fromVisits(n, custom ? Number(depth.value) : null, scope.value);
     byId("pv-output").hidden = false;
+    if (!r) {
+      const low = rule?.min ?? (single ? hostModel.min : model.min[3]);
+      const high = rule?.max ?? (single ? hostModel.max : model.max[3]);
+      write(
+        "pv-output",
+        custom
+          ? "请输入有效的访问次数和平均浏览深度。"
+          : "该组支持 " +
+              low.toLocaleString("zh-CN") +
+              " 至 " +
+              high.toLocaleString("zh-CN") +
+              " 次访问。范围外请填写实测浏览深度。",
+      );
+      return;
+    }
+    if (custom) {
+      write(
+        "pv-output",
+        "按填写的浏览深度换算为 " +
+          r.estimate.toLocaleString("zh-CN") +
+          " PV。精度取决于两项输入的统计范围和准确性。",
+      );
+      return;
+    }
+    const label = rule
+      ? scope.value === "gp"
+        ? "法国大众网站"
+        : "法国专业网站"
+      : single
+        ? "美国单主机"
+        : "美国根域";
+    const info = sectors.methods[scope.value];
+    const detail = rule
+      ? " " +
+        info.n +
+        " 站留出回测中，" +
+        info.methods.local.covered +
+        " 站实测值落入区间。" +
+        (rule.calibration < 20 ? "校准样本少，区间不稳定。" : "")
+      : "";
     write(
       "pv-output",
-      !r
-        ? "请检查输入。未填写浏览深度时，访问次数需在 " +
-            model.min[3] +
-            " 到 " +
-            model.max[3].toLocaleString("zh-CN") +
-            " 之间。"
-        : custom
-          ? "按填写的浏览深度换算为 " +
-            r.estimate.toLocaleString("zh-CN") +
-            " PV。精度取决于两项输入的统计范围和准确性。"
-          : "约 " +
-            compact(r.estimate) +
-            " PV · 参考区间 " +
-            band(r) +
-            "。按美国样本每次访问约 " +
-            Math.exp(model.visits.weights[0]).toFixed(2) +
-            " 页估算，未计入访问次数本身的误差。",
+      "约 " +
+        compact(r.estimate) +
+        " PV · 参考区间 " +
+        band(r) +
+        "。按" +
+        label +
+        "样本每次访问约 " +
+        r.depth.toFixed(2) +
+        " 页估算，未计入访问次数本身的误差。" +
+        detail,
     );
   }
   byId("pv-form").addEventListener("submit", (event) => {
     event.preventDefault();
     calculate();
   });
-  for (const el of [visits, depth])
+  for (const el of [visits, depth, scope])
     el.addEventListener("input", () => {
       byId("pv-output").hidden = true;
     });
   function show(reports) {
     panel.hidden = reports.some(
       (r) =>
+        r.metric === "audited-month" ||
         r.metric === "annual-pv" ||
+        r.metric === "annual-estimate" ||
+        r.metric === "counter-days" ||
+        r.metric === "campus-annual" ||
+        r.metric === "disclosure" ||
         r.metric === "pageviews" ||
         r.source === "美国 DAP",
     );
@@ -141,7 +217,7 @@ export function setupPageviews() {
             r.count +
             " 个美国联邦网站的实测分布。"
         : "仅供判断量级。美国联邦网站样本中，约 " +
-            percent(model.public.coverage) +
+            percent(model.ensemble.coverage) +
             " 的实测值落入区间。其他地区和行业的误差未知。",
     );
     write(
@@ -151,12 +227,13 @@ export function setupPageviews() {
         r.rank.toLocaleString("zh-CN") +
         (peer
           ? " · 美国 DAP"
-          : " · Majestic 引用子网 " +
-            r.subnets.toLocaleString("zh-CN") +
-            " · CrUX " +
-            model.month.slice(0, 4) +
-            "-" +
-            model.month.slice(4)),
+          : " · CrUX " +
+            monthStamp(model.months[0]) +
+            " 至 " +
+            monthStamp(model.months.at(-1)) +
+            " · 最近一月 " +
+            r.originCount +
+            " 个来源"),
     );
   }
   return { show, reset };

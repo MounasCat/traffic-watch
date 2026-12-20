@@ -56,7 +56,7 @@ npm run dev
 
 | 来源 | 对象与口径 |
 | --- | --- |
-| Tranco | 前百万域名的近期逐日排名，最多显示 30 个有记录的日期；在线查询失败时可读取前 5 万名的本地快照。 |
+| Tranco | 前百万域名的近期逐日排名，最多显示 30 个有记录的日期；在线查询失败时可读取前 10 万名的本地快照。 |
 | Majestic Million | 依次匹配完整主机名与可注册域名。前 10 万名快照提供全球排名、同顶级域名排名及引用子网、IP 数。[原始榜单](https://majestic.com/reports/majestic-million) 由 Majestic 按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 发布。本项目抽取部分列并建立查询索引。 |
 | CrUX 月度榜单 | 按输入的确切 origin 匹配 Chrome 页面加载排名分组，覆盖前 10 万分组。[月度 CSV 镜像](https://github.com/zakird/crux-top-lists) 来自 [CrUX 开放数据](https://developer.chrome.com/docs/crux/methodology/)。 |
 | Internet Archive | 最近与以 1996 年为目标日期的可用网页存档，匹配具体路径。 |
@@ -81,11 +81,15 @@ Tranco 查询按域名缓存公开排名，D1 迁移见 drizzle/0002_tranco.sql�
 
 美国 DAP 数据使用 analytics.usa.gov 的 top-100000-domains-30-days 报表，按 CISA 联邦域名名单过滤，并按主机原名匹配。快照包含实测访问次数、PV 和部分主机的离线验证结果。更新方式见主项目 docs/report.md。CrUX、Majestic 和 Tranco 均使用各自公开的排名数据。DAP 与离线模型快照独立于每日排名任务。
 
+## 维基项目逐日数据
+
+`src/wiki-month.js` 对精确主机名和首页路径返回独立的 30 天快照与历史回测。Wikimedia 实时结果优先，快照不会覆盖词条或混入实时序列。快照记录的是已结束时段，统计日期与上游更新时间分别标示。模型页支持切换全部测试窗口与未参与训练的语言。
+
 ## 浏览量推算
 
 `src/pv-estimate.js` 用固定 Tranco 快照按根域查找模型特征。只在特征齐全且处于训练范围内时生成低置信度的 30 天 PV 估算。缺少特征时，最多列出 25 个相近排名美国联邦网站的实测四分位区间。公开 PV 优先展示。用户在 `src/pv-panel.js` 换算的访问次数和浏览深度仅保留在当前页面。
 
-在完整源码包根目录执行 `python -m traffic_watch.pageviews live/src/data` 可以用随包的域名聚合数据重新训练。更新快照时同时更新 Tranco 榜单、月度 CrUX、Majestic 与 DAP 输入，重建 pv-cohort、pv-model 和 pv-signals。在线排名只用于排名图，列表 ID 不一致时停用快照估算。样本定义、命令和模型限制见完整包的 docs/report.md。
+在完整源码包根目录执行 `python -m traffic_watch.pageviews live/src/data` 可以用随包的域名聚合数据重新训练。更新快照时同时更新 Tranco 榜单、月度 CrUX、Majestic 与 DAP 输入，重建 pv-cohort、pv-model、pv-holdouts 和 pv-signals。单主机深度模型通过 `python -m traffic_watch.host_depth live/src/data` 重建。在线排名只用于排名图，列表 ID 不一致时停用快照估算。样本定义、命令和模型限制见完整包的 docs/report.md。
 
 ## 国内政府门户年报
 
@@ -115,11 +119,26 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 
 ### 现有 Sites 托管
 
-当前公开网址依靠已绑定的云任务发起 HTTP 请求，不需要用户打开网页。此托管没有向项目开放原生 Cron 绑定，在原网址保留 `http` 模式。迁移到原生托管后应先确认定时事件实际写入，再停用原云任务。两端使用不同数据库。
+当前 Sites 托管没有为此项目开放原生 Cron，原网址使用 `http` 模式。网站负责挑选目标、请求数据、核实来源、写库和控制重试。触发它的可以是普通定时程序，也可以是 ChatGPT 任务。两者都无需访客打开网页，只有后者会唤起 AI。`lastHttp` 只记录有效写入，无法从它判断是谁触发。
+
+#### 使用普通程序定时触发
+
+仓库根目录的 `scripts/refresh-traffic.mjs` 只用 Node.js 22+ 内置模块。使用站点自己的 HTTPS 根地址即可，不需要模型、第三方包、GitHub 写入权限或站长令牌。执行一次会实际更新到期项目。
+
+```sh
+TRAFFIC_WATCH_URL=https://your-site.example node scripts/refresh-traffic.mjs
+```
+
+- GitHub Actions 方式使用 `.github/workflows/traffic-refresh.yml`。文件须在默认分支并允许 Actions 运行。原仓库使用原公开网址，其他仓库默认跳过。用仓库 Actions 变量 `TRAFFIC_WATCH_URL` 可以指定自己的站点。计划时间为北京时间每天 10 点，实际运行可能推迟。公开仓库连续 60 天没有活动时 GitHub 可能停用计划任务，详见[官方说明](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)。
+- 也可用常开服务器的系统定时器每天执行同一命令。没有持续运行保证的开发会话不适合作为定时服务器。若具备原生 Cron 权限，优先使用上一节的站内时钟，它完全不需要外部请求。
+- 切换时先在 Actions 中运行一次，核对运行摘要与站点状态。遇到 `not-due` 表示没有到期项目，不能证明实际写入。观察一次有工作量的定时运行和 `lastHttp` 变化后，再暂停旧 ChatGPT 任务。未完成验证时保留原调度，避免中断。不要同时长期启用两套调度。回退时停用工作流并恢复原任务，无须迁移数据库。独立部署的原生时钟使用不同数据库。
+- 摘要中 `native` 表示已跳过启用内部时钟的站点，`busy` 表示另有任务在执行，`partial` 表示部分上游失败或有资料需要核实，`incomplete` 表示队列异常、写入未确认或 DAP 失败并返回非零退出码。请检查运行日志中的阶段和站点状态，避免连续强行重试。
+
+#### 接口与回读
 
 1. 通过站点的公开 HTTPS 接口分别 POST `/api/ranks/refresh` 和 `/api/updates/refresh`。请求头为 `Content-Type: application/json`，正文为 `{}`。这两组操作独立运行，无需用户登录、站长令牌或本地文件。接口只允许触发已到期的公开数据拉取，不接受导入记录或指定网址。
 2. 分别按响应的 pending 继续，降到零或单次任务达到上限即停止。排名最多 20 批，其他源最多 40 批，每批后者最多 6 项、2 份 PDF。发生限流、超时或服务端错误时停止该组，保留历史，下次任务继续。重复调度靠数据库原子领取去重，中断的年报和 DAP 任务 2 分钟后释放。中断的详情页会延后到下一日重试，再次中断则转为待核实。inFlight 大于零表示另一个调用仍持有任务，避免并发重复触发。
-3. 通过 GET `/api/updates/status` 核对最近尝试时间 checked、最近成功时间 succeeded（Unix 毫秒）、年报累计新增 added、待重试链接 failed、待核实 review 与 DAP 数据截止日 period。pending 只计已经到期且未领取的任务。再用 GET `/api/annual`、`/api/traffic?url=suda.edu.cn` 和 `/api/traffic?url=www.nasa.gov` 抽查。按本轮实际结果汇报，不把检查时间当作指标日期。
+3. 通过 GET `/api/updates/status` 核对最近尝试时间 checked、最近成功时间 succeeded（Unix 毫秒）、年报累计新增 added、待重试链接 failed、待核实 review 与 DAP 数据截止日 period。pending 只计已经到期且未领取的任务。新版 `annual.jobs` 与兼容字段 `annual.total` 代表来源任务数，`annual.records` 为网站年报库记录数。旧部署没有该字段时不猜测记录数。脚本只读取前后两次状态，确认处理过的批次确实推进了完成时间，避免每天下载完整年报库和重复查询单站。
 
 年报目录见 `src/data/cn-indexes.json` 与 `src/cn-ingest.js`。按北京时间切换上一完整年度，1–2 月每日检查，其他月份每周检查。自动发现仅跟随受信任政府主机的 HTTPS 静态链接，识别网页和文字型 PDF 首页。扫描件、冲突和身份不明的记录不覆盖原值。连续失败 3 次后改为每周重试。新增数据按网站标识码和年度去重，单独保存在 cn_extra。新目录和版式变化仍可能需要维护。
 
@@ -129,7 +148,7 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 
 - 网站对比支持 2–4 个公开网址。优先选择能在同一天或同一年比较的实测流量，按日期滑动查看精确值。缺失日期保留空白，不插值。复制对比链接会保留网址路径、指标和所选日期，去掉查询参数和原始片段。收件人重新查询可用数据，链接不冻结历史。
 - DAP 的一条记录覆盖截止日及之前 29 天。迁移 0007 新增 dap_history。每天成功切换报表时，在同一事务内保存上一期分片，仅保留最近 90 个自然日的历史。按主机和实际截止日去重，缺报时沿用带原日期的最后一次实测。初始快照只在时间范围内或无更新时显示。相邻报表不可相加，计算环比必须取得截止日恰好相隔 30 天的两个窗口。
-- 国内年报以网站标识码和相邻自然年计算同比。下载筛选结果包含全部匹配页、上年 PV 和原始年报链接。统计范围可能随年份调整。
+- 政务年报以网站标识码和相邻自然年计算同比。下载筛选结果包含全部匹配页、上年 PV 和原始年报链接。统计范围可能随年份调整。
 - 关注页默认在浏览量下降至少 20% 或排名比 7 天前下降至少 500 名时标记。按日统计须有两个连续、完整的 7 天，年度统计须有上年和前年的数据。日数据、滚动窗口及排名距今超过 3 个 UTC 自然日，或 DAP 主机缺席最新报表时不触发。阈值、关注列表仅保存在当前浏览器。提醒在打开或刷新页面时计算，不发送外部通知。
 - 发布前运行 `npm test` 和 `npm run build`。日期对齐、过期、缺测、零基数、滚动窗口和链接校验见 test/periods.test.mjs。分片保留及事务写入见 test/updates.test.mjs。
 
@@ -157,3 +176,18 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 - 修改后可用 `node --test test/feedback.test.mjs test/motion.test.mjs test/theme-motion.test.mjs test/showcase.test.mjs` 针对交互进行回归测试。
 
 `npm test` 包含 DOM 交互测试。发布前还应在可用的浏览器中检查首页、分享链接、触屏滚动、颜色对比和渐显效果。
+
+
+### 国内政务与高校年报
+
+在 `/#annual` 切换来源，按类别、学校和年份筛选。新增部门只接受经审核的来源主机与站点身份组合，首次收录须重建快照，运行期增量不参与固定评测。高校清单位于 `src/data/cn-campus.json`，保留来源原文、单位和 PDF 页码，按精确主机匹配首页。高校披露为人工复核的静态资料，不参与自然年 PV、滚动流量换算和告警。详见[实验说明](../docs/china.md)。
+
+## 历史来源与缺失数据
+
+在查询页打开 `/lookup/www.suda.edu.cn` 可核对最近一次上榜的具体主机。该结果来自 2026 年 6 至 11 月的固定快照。只在此前上榜而 11 月缺失的域名，共 2,175 个。历史主机不能代替主站流量。模型评测页将历史缺失、连续缺失和国内年度数据分开列出。
+
+`src/data/cn-verification.json` 保存第二批新增的 9 份政府门户年报。查询时优先显示报告，并排除该年已验证的估算。核对旧结果可到模型评测中的年报下拉列表。两批年报分别计算统计量。定时采集不重写验证数据。Worker 的测试样例可在独立检出后使用，完整研究数据由主项目在回归测试中核对。
+
+## 国内网站公开披露
+
+`/lookup/zsb.jmu.edu.cn` 展示招生分站的日均和单日记录。`/lookup/www.chinanews.com.cn` 并列显示两份未标注统计期的材料。国内年报页提供新的披露目录，模型评测页可核对两站五组日均 UV 与日均 PV 的换算。数据为人工核对的历史快照，不参与当前流量告警和排行训练。完整清单为 `src/data/disclosures.json`，逐期结果由主项目中的 `python -m traffic_watch.disclosures` 生成。

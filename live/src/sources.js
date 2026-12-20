@@ -1,3 +1,10 @@
+import { disclosureReport } from "./disclosures.js";
+import { domainReach } from "./reach.js";
+import { auditedMonth } from "./sector-report.js";
+import { campusReport } from "./campus.js";
+import { wikiMonth } from "./wiki-month.js";
+import { profileFor, portalEstimate } from "./domestic.js";
+import { dailyCounter } from "./counter-report.js";
 import { annualReportFor } from "./cn-reports.js";
 import { dapReportsFor } from "./dap.js";
 import {
@@ -83,6 +90,7 @@ export async function resolveTraffic(db, url, host, options = {}) {
   if (options.scope === "references") {
     const rows = await references;
     const meta = {
+      profile: profileFor(url, null, { referencesOnly: true }),
       url: url.href,
       targetUrl: url.href,
       externalEstimateUrl,
@@ -117,12 +125,39 @@ export async function resolveTraffic(db, url, host, options = {}) {
     if (wikipedia.status === "ready")
       reports.push({ ...wikipedia, metric: "pageviews", sourceUrl: wikiAbout });
   }
+  const archived = wikiMonth(url, now);
+  if (archived) {
+    sources.push(about(archived.source, archived.status));
+    reports.push(archived);
+  }
   sources.push(about("站点授权统计", local.status));
   if (local.status === "ready") reports.push({ ...local, metric: "pageviews" });
-  const annual = await annualReportFor(db, url);
+  const certified = auditedMonth(url, now);
+  if (certified) {
+    reports.push(certified);
+    sources.push(about(certified.source, "ready"));
+  }
+  const counter = dailyCounter(url, now);
+  if (counter) {
+    reports.push(counter);
+    sources.push(about(counter.source, "ready"));
+  }
+  const evidence = disclosureReport(url);
+  if (evidence) {
+    reports.push(evidence);
+    sources.push(about(evidence.source, "ready"));
+  }
+  const annual = campusReport(url) ?? (await annualReportFor(db, url));
   if (annual) {
     reports.push(annual);
     sources.push(about(annual.source, "ready"));
+  }
+  const profile = profileFor(url, annual);
+  const reach = domainReach(url);
+  const estimatedPortal = portalEstimate(url, profile);
+  if (estimatedPortal) {
+    reports.push(estimatedPortal);
+    sources.push(about(estimatedPortal.source, "ready"));
   }
   for (const report of await dapReportsFor(db, url)) {
     sources.push(about(report.source, "ready"));
@@ -149,7 +184,15 @@ export async function resolveTraffic(db, url, host, options = {}) {
       ? "missing"
       : local.status;
   return selectReports(
-    { ...local, status, sources, targetUrl: url.href, externalEstimateUrl },
+    {
+      ...local,
+      ...(reach ? { reach } : {}),
+      profile,
+      status,
+      sources,
+      targetUrl: url.href,
+      externalEstimateUrl,
+    },
     reports,
   );
 }

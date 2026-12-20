@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "https://tranco-list.eu"
-COVERAGE = 50_000
+COVERAGE = 100_000
 HEADERS = {"User-Agent": "TrafficWatchPortfolio/5.0 (Tranco research snapshot)"}
 
 

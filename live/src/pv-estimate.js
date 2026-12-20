@@ -9,6 +9,11 @@ export function domainPageviews(host) {
   const rank = findRank(root);
   if (
     !rank ||
+    !model.revision ||
+    signals.revision !== model.revision ||
+    signals.month !== model.month ||
+    cohort.month !== model.month ||
+    cohort.end !== model.end ||
     snapshot.listId !== signals.listId ||
     signals.listId !== model.listId ||
     cohort.listId !== model.listId ||
@@ -42,21 +47,32 @@ export function domainPageviews(host) {
       upper: percentile(0.75),
     };
   }
-  const values = [rank, ...row];
-  if (!values.every((v, i) => v >= model.min[i] && v <= model.max[i]))
+  // Only the public signals and an offline score cross the Worker boundary.
+  // Refuse old feature layouts and extrapolation even for an in-range rank.
+  const [subnets, chromeWeight, originCount, weightSum, logPV] = row;
+  const values = [rank, subnets, chromeWeight, originCount, weightSum];
+  if (
+    row.length !== 5 ||
+    !Number.isFinite(logPV) ||
+    !values.every(
+      (v, i) =>
+        Number.isFinite(v) &&
+        v >= model.featureMin[i] &&
+        v <= model.featureMax[i],
+    )
+  )
     return null;
-  const { weights, radius } = model.public;
-  const logPV = values.reduce(
-    (s, v, i) => s + Math.log1p(v) * weights[i + 1],
-    weights[0],
-  );
+  const { radius } = model.ensemble;
   return {
     kind: "model",
     ...period,
     root,
     rank,
-    subnets: row[0],
-    chromeWeight: row[1],
+    subnets,
+    chromeWeight,
+    originCount,
+    months: model.months,
+    method: "Huber + ExtraTrees",
     estimate: Math.round(Math.exp(logPV)),
     lower: Math.floor(Math.exp(logPV - radius)),
     upper: Math.ceil(Math.exp(logPV + radius)),

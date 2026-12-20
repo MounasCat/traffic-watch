@@ -1,0 +1,163 @@
+// Domain-level, retrospective signals. Never accept a URL path as a domain measurement.
+import snapshot from "./data/reach-index.json" with { type: "json" };
+import history from "./data/reach-history.json" with { type: "json" };
+import model from "./data/reach-model.json" with { type: "json" };
+
+const { rows } = snapshot;
+const schools = Object.keys(rows)
+  .filter((name) => name.endsWith(".edu.cn"))
+  .sort((a, b) => rows[a][1] - rows[b][1]);
+const exclude = new Set(model.known);
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+function median(values) {
+  const v = values.toSorted((a, b) => a - b);
+  return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2;
+}
+function features(row) {
+  const [tranco, harmonic, pageRank, hosts] = row;
+  const weights = row.slice(4, 10);
+  return [
+    Math.log(tranco ?? 2000000),
+    Math.log(harmonic),
+    Math.log(pageRank),
+    Math.log(hosts),
+    Math.log(row[9]),
+    Math.log(row[10]),
+    Math.log1p(sum(weights) / 6),
+    Math.log(1e6 / row[11]),
+    Math.log1p(row[9]) - Math.log1p(sum(weights.slice(0, 5)) / 5),
+    weights.filter(Boolean).length,
+  ];
+}
+
+function standardized(raw, rule) {
+  return raw.map((x, j) => (x - rule.center[j]) / rule.scale[j]);
+}
+function linear(z, rule) {
+  return z.reduce((s, v, j) => s + v * rule.coef[j + 1], rule.coef[0]);
+}
+function neighbors(pool, group, rule, x) {
+  const z = standardized(x, rule);
+  const trend = linear(z, rule);
+  const best = pool
+    .map((i) => {
+      const diff = group.raw[i].map(
+        (v, j) => ((v - x[j]) / rule.scale[j]) * model.weights[j],
+      );
+      return { i, d2: sum(diff.map((v) => v * v)) };
+    })
+    .sort((a, b) => a.d2 - b.d2)
+    .slice(0, model.k);
+  const residuals = best.map(
+    ({ i }) =>
+      Math.log(group.pv[i]) - linear(standardized(group.raw[i], rule), rule),
+  );
+  return { point: trend + median(residuals) * 0.5, best };
+}
+const cache = new Map();
+function groupFor(key) {
+  if (!cache.has(key)) {
+    const group = model.models[key];
+    cache.set(key, {
+      ...group,
+      raw: group.names.map((h) => features(rows[h])),
+    });
+  }
+  return cache.get(key);
+}
+function compare(x, key) {
+  const group = groupFor(key);
+  const { best } = neighbors(
+    group.names.map((_, i) => i),
+    group,
+    group,
+    x,
+  );
+  if (Math.sqrt(best.at(-1).d2) > group.density) return null;
+  const points = [],
+    lo = [],
+    hi = [];
+  for (const rule of group.folds) {
+    const { point } = neighbors(rule.train, group, rule, x);
+    points.push(point);
+    for (const error of rule.errors) {
+      lo.push(point - error);
+      hi.push(point + error);
+    }
+  }
+  const j = Math.floor((lo.length + 1) * 0.1) - 1;
+  const low = Math.floor(Math.exp(lo.sort((a, b) => a - b)[j]));
+  const high = Math.ceil(Math.exp(hi.sort((a, b) => b - a)[j]));
+  const estimate = Math.round(Math.exp(median(points)));
+  if (
+    ![low, high, estimate].every(Number.isSafeInteger) ||
+    low > estimate ||
+    high < estimate
+  )
+    return null;
+  return {
+    key,
+    estimate,
+    wide: high > 100 * low,
+    low,
+    high,
+    peers: best.slice(0, 3).map(({ i }) => ({
+      name: group.names[i],
+      pv: group.pv[i],
+      url: group.sources[i],
+    })),
+  };
+}
+export function domainReach(url) {
+  if (
+    !["http:", "https:"].includes(url.protocol) ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.port ||
+    url.username ||
+    url.password
+  )
+    return null;
+  const domain = Object.hasOwn(rows, url.hostname)
+    ? url.hostname
+    : url.hostname.replace(/^www\./, "");
+  if (!Object.hasOwn(rows, domain)) return null;
+  const v = rows[domain];
+  const [rank, harmonic, pageRank, hosts] = v;
+  const common = {
+    domain,
+    rank,
+    harmonic,
+    pageRank,
+    hosts,
+    weights: v.slice(4, 10),
+    origins: v[10],
+    tier: v[11],
+  };
+  if (!v[9] && Object.hasOwn(history, domain)) {
+    const [month, count, tier, host] = history[domain];
+    common.lastMatch = { month, count, tier, host };
+  }
+  if (domain.endsWith(".edu.cn")) {
+    const i = schools.indexOf(domain);
+    common.university = {
+      position: i + 1,
+      size: schools.length,
+      neighbors: schools
+        .slice(Math.max(0, i - 2), i + 3)
+        .filter((h) => h !== domain)
+        .map((h) => [h, rows[h][1]]),
+    };
+  }
+  if (
+    exclude.has(domain) ||
+    !v[9] ||
+    !v[10] ||
+    !v[11] ||
+    domain.endsWith(".gov.cn")
+  )
+    return common;
+  const x = features(v);
+  common.scenarios = ["fr", "us"].map((k) => compare(x, k)).filter(Boolean);
+  return common;
+}

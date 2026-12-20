@@ -1,3 +1,4 @@
+import { annualIndexFor } from "../cn-reports.js";
 import { takeBudget } from "./budget.js";
 import { activity, recordBatch } from "../scheduler.js";
 import { refreshSources, updateStatus } from "../updates.js";
@@ -9,11 +10,18 @@ export async function maintenance(request, env, path) {
   const method = request.method;
   const native = env.UPDATE_MODE === "native";
   if (method === "GET" && path === "/api/updates/status") {
-    const [state, scheduler] = await Promise.all([
+    const [state, scheduler, records] = await Promise.all([
       updateStatus(env.DB),
       activity(env.DB, native),
+      annualIndexFor(env.DB),
     ]);
-    return json({ ...state, scheduler });
+    // Keep total as an alias for jobs for older clients. A job can be a directory or a PDF.
+    const annual = {
+      ...state.annual,
+      jobs: state.annual.total,
+      records: records.length,
+    };
+    return json({ ...state, annual, scheduler });
   }
   if (
     method === "POST" &&

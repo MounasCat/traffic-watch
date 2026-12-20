@@ -2,20 +2,20 @@
 
 import argparse
 import csv
-import gzip
 import json
 from collections import defaultdict
 from datetime import timedelta
+from hashlib import sha256
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import numpy as np
 from sklearn.linear_model import HuberRegressor
 from sklearn.model_selection import KFold
 from threadpoolctl import threadpool_limits
 
+from . import pv_ensemble
 from .domain_study import records
-from .io import write_json
+from .io import json_bytes, write_json
 
 
 def aggregate(rows, origins):
@@ -39,22 +39,21 @@ def aggregate(rows, origins):
 def extract(directory, month, list_id, output):
     stamp, rows = records(directory, month, list_id)
     roots = {r[1] for r in rows if r[5]}
+    last_month = (stamp - timedelta(days=1)).replace(day=1) - timedelta(days=1)
+    if month != last_month.strftime("%Y%m"):
+        raise ValueError("Use the last complete CrUX month preceding the DAP end month")
     features = {}
     with (directory / f"tranco-{list_id}.csv").open() as f:
         for rank, host in csv.reader(f):
-            if int(rank) <= 50000 or host in roots:
+            if int(rank) <= pv_ensemble.COVERAGE or host in roots:
                 features[host] = [int(rank), 0, 0]
     with (directory / "majestic.csv").open() as f:
         for row in csv.DictReader(f):
             if row["Domain"] in features:
                 features[row["Domain"]][1] = int(row["RefSubNets"])
-    with gzip.open(directory / f"crux-{month}.csv.gz", "rt") as f:
-        for row in csv.DictReader(f):
-            host = urlsplit(row["origin"]).hostname
-            while host and "." in host:
-                if host in features:
-                    features[host][2] += 1000000 / int(row["rank"])
-                host = host.partition(".")[2]
+    history = pv_ensemble.chrome_features(directory, month, features)
+    for host, values in features.items():
+        values[2] = history[host][0]
     cohort = aggregate(rows, features)
     write_json(
         output / "pv-cohort.json",
@@ -63,16 +62,18 @@ def extract(directory, month, list_id, output):
             "end": str(stamp - timedelta(days=1)),
             "month": month,
             "listId": list_id,
+            "months": pv_ensemble.months_ending(month),
+            "history": {host: history[host][1:] for host in cohort},
             "rows": cohort,
         },
     )
     # Index by immutable list id + rank, never by live rank. Omit all DAP roots.
     signals = {
-        rank: [links, weight]
+        rank: [links, weight, *history[host][1:]]
         for host, (rank, links, weight) in features.items()
-        if rank <= 50000 and links and weight and host not in roots
+        if rank <= pv_ensemble.COVERAGE and links and weight and host not in roots
     }
-    write_json(output / "pv-signals.json", {"listId": list_id, "rows": signals})
+    write_json(output / "pv-signals.json", {"listId": list_id, "month": month, "rows": signals})
 
 
 def fit(x, y, mode):
@@ -121,18 +122,44 @@ def evaluate(x, mode):
 def train(output):
     cohort = json.loads((output / "pv-cohort.json").read_text())
     rows = cohort.pop("rows")
-    x = np.array([row[:-1] for row in rows.values() if row[-1]], dtype=float)
+    history = cohort.pop("history")
+    roots = sorted(host for host, row in rows.items() if row[-1])
+    x = np.array([rows[host][:-1] for host in roots], dtype=float)
+    features = np.array([rows[host][:3] + history[host] for host in roots], dtype=float)
+    signals = json.loads((output / "pv-signals.json").read_text())
+    if signals["listId"] != cohort["listId"] or signals["month"] != cohort["month"]:
+        raise ValueError("Inference and training snapshots must match")
+    if len(set(x[:, 0])) != len(x) or any(str(row[0]) in signals["rows"] for row in rows.values()):
+        raise ValueError("Incompatible ranks or overlap with labeled DAP roots")
     if len(x) < 100 or not np.all(np.isfinite(x) & (x > 0)):
         raise ValueError("Need at least 100 complete, positive root-domain records")
     with threadpool_limits(limits=2):
         models = {m: evaluate(x, m) for m in ("rank", "public", "visits")}
+        y = np.log(x[:, 4])
+        ensemble, audit = pv_ensemble.evaluate(features, y, roots)
+        trained = pv_ensemble.fit_pair(pv_ensemble.design(features), y)
+        # Export scores instead of sending fitted tree objects to every Worker.
+        records = list(signals["rows"].items())
+        candidates = np.array([[int(rank), *row[:4]] for rank, row in records])
+        scores = pv_ensemble.estimate(trained, pv_ensemble.design(candidates))
+        for (rank, row), score in zip(records, scores, strict=True):
+            signals["rows"][rank] = [*row[:4], round(float(score), 7)]
+    revision = sha256(json_bytes([cohort, ensemble, signals["rows"]])).hexdigest()[:16]
+    signals["revision"] = revision
     result = {
         **cohort,
+        "revision": revision,
+        "ensemble": ensemble,
+        "signalCount": len(records),
+        "featureMin": features.min(axis=0).tolist(),
+        "featureMax": features.max(axis=0).tolist(),
         "n": len(x),
         "min": x.min(axis=0).tolist(),
         "max": x.max(axis=0).tolist(),
         **models,
     }
+    write_json(output / "pv-holdouts.json", {"revision": revision, **audit})
+    write_json(output / "pv-signals.json", signals)
     write_json(output / "pv-model.json", result)
     print(result)
 

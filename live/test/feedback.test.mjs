@@ -127,10 +127,11 @@ test("the same selection layer follows different widths, a wrapped row, and a re
   assert.equal(group.dataset.gliding, undefined);
 });
 
-test("all nine disclosures support reversing mid-animation; stale callbacks cannot reopen a panel", () => {
+test("all disclosures support reversing mid-animation; stale callbacks cannot reopen a panel", () => {
   const { document, window } = parseHTML(page);
   const details = document.querySelectorAll("details");
-  assert.equal(details.length, 9);
+  assert.equal(details.length, 13);
+  assert.ok(document.querySelector("#hz-report summary"));
   for (const panel of details) {
     const reduce = new window.EventTarget();
     const animations = [];

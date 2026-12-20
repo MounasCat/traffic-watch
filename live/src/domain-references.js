@@ -1,3 +1,5 @@
+import { dailyCounter } from "./counter-report.js";
+import { localScope } from "./domestic.js";
 import { domainPageviews } from "./pv-estimate.js";
 import { getDomain } from "tldts";
 import lists from "./data/reference-lists.json" with { type: "json" };
@@ -274,7 +276,13 @@ export async function domainReferences(url, fetcher, options) {
     providers.map(async ([source, load]) => {
       try {
         const result = await load(url, fetcher, options);
-        if (result.report?.metric === "rank") {
+        if (
+          result.report?.metric === "rank" &&
+          !localScope(url) &&
+          !dailyCounter(url) &&
+          url.pathname === "/" &&
+          !url.search
+        ) {
           const pv = domainPageviews(url.hostname);
           if (pv) result.report.pvReference = pv;
         }

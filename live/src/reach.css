@@ -1,0 +1,281 @@
+#reach,
+:is(#reach-study, #recovery-study) {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: var(--ink);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#reach {
+  padding-block: 20px;
+  border-top: 1px solid var(--border);
+}
+#reach[hidden] {
+  display: none;
+}
+#reach :is(h3, p),
+:is(#reach-study, #recovery-study) :is(h2, p) {
+  margin: 0;
+}
+#reach h3 {
+  font-size: 1.12rem;
+  letter-spacing: -0.015em;
+}
+#reach p,
+:is(#reach-study, #recovery-study) p,
+.reach-case span,
+.reach-stats span,
+.reach-months span {
+  color: var(--muted);
+}
+.reach-head,
+.reach-links,
+.reach-case details div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  justify-content: space-between;
+}
+.reach-head {
+  row-gap: 10px;
+}
+.reach-links {
+  justify-content: flex-start;
+}
+#reach a,
+#reach summary {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  text-decoration: none;
+}
+#reach summary {
+  display: list-item;
+  padding-top: 12px;
+}
+#reach a:hover {
+  text-decoration: underline;
+}
+:is(
+  #reach-group,
+  #recovery-group,
+  #evidence-library select,
+  :is(#depth-study, #transfer-study) select
+) {
+  max-width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+  background: var(--paper, var(--surface));
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  padding: 0.5rem 0.9rem;
+}
+.reach-stats,
+.reach-months,
+.reach-cases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.reach-stats > div,
+.reach-case {
+  border-radius: 16px;
+  background: var(--subtle);
+  padding: clamp(12px, 1.5vw, 20px);
+}
+.reach-stats strong,
+.reach-case strong {
+  display: block;
+  font-size: clamp(1.18rem, 2vw, 1.5rem);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.reach-stats span {
+  font-size: 0.85rem;
+}
+.reach-months {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.84rem;
+  gap: 6px;
+}
+.reach-months b {
+  display: block;
+  font-weight: 550;
+  margin-top: 2px;
+}
+.reach-months > div {
+  border-bottom: 2px solid var(--border);
+  padding: 4px 0 8px;
+}
+.reach-cases {
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+}
+@media (max-width: 734px) {
+  .reach-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reach-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  :is(
+    #reach-group,
+    #recovery-group,
+    #evidence-library select,
+    :is(#depth-study, #transfer-study) select
+  ) {
+    width: 100%;
+  }
+}
+
+.reach-history {
+  display: grid;
+  gap: 4px;
+  background: var(--subtle);
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+.reach-history strong {
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.reach-history span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#recovery-study .recovery-result {
+  color: var(--ink);
+}
+#recovery-study .recovery-limit {
+  font-size: 0.85rem;
+}
+#recovery-study h2 {
+  text-wrap: balance;
+}
+#recovery-study .reach-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+#recovery-study .reach-stats span {
+  text-wrap: balance;
+}
+@media (max-width: 440px) {
+  #recovery-study .reach-stats strong {
+    font-size: clamp(1rem, 4.4vw, 1.18rem);
+  }
+}
+:is(#site-evidence, #evidence-library, #depth-study, #transfer-study),
+.claim-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  line-height: 1.52;
+  font-size: 0.93rem;
+}
+#site-evidence[hidden] {
+  display: none;
+}
+#site-evidence,
+#evidence-library {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 22px;
+}
+:is(#site-evidence, #evidence-library, #depth-study, #transfer-study)
+  :is(h2, h3, p) {
+  margin: 0;
+}
+:is(#site-evidence, #evidence-library, #depth-study, #transfer-study) p,
+.claim-body span,
+.claim-list summary span {
+  color: var(--muted);
+}
+:is(#site-evidence, #evidence-library, #depth-study, #transfer-study) a {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+:is(#site-evidence, #evidence-library, #depth-study, #transfer-study) a:hover {
+  text-decoration: underline;
+}
+.claim-list {
+  border-radius: 18px;
+  background: var(--subtle);
+  padding: 0 16px;
+}
+.claim-list details + details {
+  border-top: 1px solid var(--border);
+}
+.claim-list summary {
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 2fr auto 12px;
+  gap: 12px;
+  padding-block: 14px;
+  min-height: 48px;
+}
+.claim-list summary::-webkit-details-marker {
+  display: none;
+}
+.claim-list summary::after {
+  content: "";
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.claim-list details[open] summary::after {
+  transform: rotate(225deg);
+}
+.claim-list blockquote {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-left: 2px solid var(--accent);
+  font-size: 0.9rem;
+}
+.claim-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+@media (max-width: 734px) {
+  .claim-list summary {
+    grid-template-columns: minmax(0, 1fr) auto 12px;
+    gap: 4px 10px;
+  }
+  .claim-list summary span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 0.84rem;
+  }
+  .claim-list {
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .claim-list summary::after {
+    transition: none;
+  }
+}

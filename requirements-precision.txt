@@ -1,0 +1,5 @@
+# Optional model training. The default snapshot replay does not need PyTorch.
+-r requirements.txt
+catboost==1.2.8
+tabicl==2.2.1
+torch==2.8.0

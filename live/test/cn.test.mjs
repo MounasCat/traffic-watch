@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annualIndex, annualReport, annualRows } from "../src/cn-reports.js";
+import { benchmarkIndex, annualReport, annualRows } from "../src/cn-reports.js";
 import { selectRecords } from "../src/cn-client.js";
 import results from "../src/data/cn-metrics.json" with { type: "json" };
 import held from "../src/data/cn-check.json" with { type: "json" };
@@ -25,7 +25,7 @@ test("annual data is portal-specific and distinct from university, department an
   assert.equal(r.periodStart, "2025-01-01");
 });
 test("all annual sources and held-out predictions are traceable to one site-year", () => {
-  const all = annualIndex();
+  const all = benchmarkIndex();
   assert.equal(all.length, results.count);
   assert.equal(new Set(all.map((r) => r.site + "/" + r.year)).size, all.length);
   assert.equal(selectRecords(all, "2025", "suzhou.gov.cn").length, 1);

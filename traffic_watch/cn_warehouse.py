@@ -1,4 +1,4 @@
-"""Build a queryable annual portal snapshot and verify the JSON to Parquet round trip."""
+"""Build a queryable annual website snapshot and verify the JSON to Parquet round trip."""
 
 import argparse
 import json
@@ -10,12 +10,14 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 
 from .cn_benchmark import signals_of
+from .cn_sectors import category, validate
 from .io import staged_file
 
 
 def build(directory):
     os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
     rows = json.loads((directory / "reports.json").read_text())
+    validate(rows)
     ranks = json.loads((directory / "signals.json").read_text())["ranks"]
     spark = (
         SparkSession.builder.master("local[2]")
@@ -30,13 +32,15 @@ def build(directory):
             inputs.append(
                 {
                     **row,
+                    "kind": row.get("kind", "portal"),
+                    "sector": category(row),
                     "rank": float(rank) if rank else None,
                     "months": n,
                     "crux": chrome,
                     "cruxMonths": k,
                 }
             )
-        schema = "site string, year int, host string, name string, pv long, uv long, posts long, url string, sha256 string, rank double, months int, crux int, cruxMonths int"
+        schema = "site string, year int, host string, name string, kind string, sector string, pv long, uv long, posts long, url string, sha256 string, rank double, months int, crux int, cruxMonths int"
         frame = spark.createDataFrame(inputs, schema)
         if frame.select("site", "year").distinct().count() != len(inputs):
             raise ValueError("Duplicate site/year")
