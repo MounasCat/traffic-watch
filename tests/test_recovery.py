@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from traffic_watch.reach_sources import INDEX
 from traffic_watch.recovery import build, check_reports, evaluate, inputs, samples, state
@@ -15,7 +16,31 @@ class RecoveryTest(unittest.TestCase):
         cls.out = build()
 
     def test_replay_and_frozen_experiments(self):
-        self.assertEqual(self.out, load(STUDIES / "recovery.json"))
+        # Different BLAS implementations can change SLSQP's last few digits.
+        # Only fitted values have a numerical tolerance. Labels, splits, sources
+        # and all reported metrics must still reproduce exactly.
+        frozen = load(STUDIES / "recovery.json")
+        self.assertEqual(self.out.keys(), frozen.keys())
+        for key, experiment in self.out.items():
+            if key not in ("fr", "us"):
+                self.assertEqual(experiment, frozen[key])
+                continue
+            expected = frozen[key]
+            self.assertEqual(experiment.keys(), expected.keys())
+            self.assertEqual(experiment["summary"], expected["summary"])
+            np.testing.assert_allclose(
+                experiment["weights"], expected["weights"], rtol=0, atol=1e-8
+            )
+            for row, ref in zip(experiment["rows"], expected["rows"], strict=True):
+                with self.subTest(domain=ref["domain"]):
+                    self.assertEqual(row | {"methods": None}, ref | {"methods": None})
+                    self.assertEqual(row["methods"].keys(), ref["methods"].keys())
+                    for name, value in row["methods"].items():
+                        # One thousandth of a page view per million, plus one
+                        # rounding unit in the six-decimal stored predictions.
+                        np.testing.assert_allclose(
+                            value, ref["methods"][name], rtol=1e-9, atol=1e-6, err_msg=name
+                        )
         for k, count in (("fr", 190), ("us", 383)):
             rows = self.out[k]["rows"]
             self.assertEqual(count, len(rows))
@@ -32,11 +57,17 @@ class RecoveryTest(unittest.TestCase):
         data = samples(self.index)["fr"]
         item = next(r for r in self.out["fr"]["rows"] if r["state"] == "gap")
         h = item["domain"]
-        data[h] = (data[h][0] * 100, data[h][1])
-        altered = evaluate(data, self.index)
-        self.assertEqual(
-            next(r for r in altered["rows"] if r["domain"] == h)["methods"], item["methods"]
-        )
+
+        def held_out_methods():
+            rows = evaluate(data, self.index)["rows"]
+            return next(r for r in rows if r["domain"] == h)["methods"]
+
+        # Keep the isolation check exact, with identical BLAS threading in
+        # both runs, just as in build().
+        with threadpool_limits(limits=1):
+            original = held_out_methods()
+            data[h] = (data[h][0] * 100, data[h][1])
+            self.assertEqual(held_out_methods(), original)
         old = self.index[h]
         np.testing.assert_array_equal(inputs(old), inputs(old[:10] + [100, 500]))
 
