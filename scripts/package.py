@@ -25,6 +25,7 @@ SOURCE_GLOBS = (
     "data/studies/topics.json",
     "data/studies/directory.json",
     "data/studies/domestic-holdouts.json",
+    "data/studies/annual-growth.json",
     "data/studies/precision-inputs.json",
     "data/studies/precision-models.json",
     "data/studies/precision-results.json",

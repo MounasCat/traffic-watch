@@ -1,8 +1,9 @@
 import reports from "./data/cn-portals.json" with { type: "json" };
 import verification from "./data/cn-verification.json" with { type: "json" };
 import supplemental from "./data/cn-supplement.json" with { type: "json" };
+import additional from "./data/cn-additional.json" with { type: "json" };
 
-const supplement = [...supplemental, ...verification];
+const supplement = [...supplemental, ...verification, ...additional];
 
 export function annualRows(host) {
   const key = host.replace(/^www\./, "");

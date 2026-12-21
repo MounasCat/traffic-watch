@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runtime } from "../scripts/runtime.mjs";
 import {
+  decodeReport,
   directories,
   discover,
   parsePortal,
@@ -26,6 +27,33 @@ const text = `政府网站工作年度报表（2026年度）网站名称苏州�
 网站类型政府门户网站 政府网站标识码3205000002
 独立用户访问总量（单位：个）7 网站总访问量（单位：次）1,234
 信息发布（单位：条）总数99概况类信息更新量1`;
+
+test("declared legacy encodings and HTML spaces preserve report fields", () => {
+  const header = new TextEncoder().encode('<meta charset="gb2312">');
+  const raw = Uint8Array.from([...header, 0xd6, 0xd0, 0xb9, 0xfa]);
+  assert.ok(decodeReport(raw).endsWith("中国"));
+  assert.equal(decodeReport(new TextEncoder().encode(text)), text);
+  const html = text.replace(
+    "政府门户网站",
+    "&#9745;政府门户网站□部门网站□专项网站",
+  );
+  assert.equal(
+    parsePortal("2022年2021年2020年依申请信息公开" + html, report, now).pv,
+    1234,
+  );
+  assert.equal(
+    parsePortal("政府网站工作年度报表（2025年度）" + html, report, now),
+    null,
+  );
+  assert.equal(
+    parsePortal(
+      text.replace("网站名称", "&ensp;".repeat(80) + "网站名称"),
+      report,
+      now,
+    ).pv,
+    1234,
+  );
+});
 
 test("annual rollover uses Beijing time and only trusted portal reports", () => {
   const rollover = Date.parse("2026-12-31T16:00Z");
@@ -203,4 +231,32 @@ test("leased refresh, additive annual records, partial failure and monotone exac
   } finally {
     await mf.dispose();
   }
+});
+
+test("municipal indexes roll over and embedded Benxi PDFs stay on the official host", () => {
+  const index = "https://www.benxi.gov.cn/zw/zfwzjggz/ndbb";
+  const article = index + "/content_999999";
+  const file =
+    "/Upload/main/ContentManage/Article/File/2027/01/16/report_tb_2105210003(1).pdf";
+  assert.ok(directories(now).includes(index));
+  assert.ok(
+    directories(now).includes(
+      "https://www.jz.gov.cn/zwgk/zfwzndbb1/n2026/xqwzndbb.htm",
+    ),
+  );
+  assert.deepEqual(
+    discover(
+      `<a href="${article}">本溪满族自治县人民政府网站工作年度报表（2026年度）</a>`,
+      index,
+      0,
+      now,
+    ),
+    [article],
+  );
+  const html = `<img data-powerurl="${file}"><img data-powerurl="https://example.org${file}"><img data-powerurl="/other.pdf">`;
+  assert.deepEqual(discover(html, article, 1, now), [
+    "https://www.benxi.gov.cn" + file,
+  ]);
+  assert.deepEqual(discover(html, index, 0, now), []);
+  assert.deepEqual(discover(html, portal, 1, now), []);
 });

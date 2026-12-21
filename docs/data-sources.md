@@ -15,6 +15,7 @@
 | [TOPlist](https://www.toplist.cz/) | 2026 年 12 月 17 日的分类页日内快照，仅读取公开站点的当日访问和浏览量 | 只用于日内换算压力测试，保留来源、抓取时间和校验值。未确认开放再分发许可 |
 | [站长之家网站排行榜](https://top.chinaz.com/) | 原 97 个行业列表及补充的 45 个政府网站列表，仅摘录主机与分类对应关系和来源标识。记录见[原目录](../data/studies/directory.json)和[补充目录](../data/studies/precision-inputs.json) | 未确认开放再分发许可。仅用于本地研究，公开发布或商业使用前须核实使用条款和授权，必要时替换或移除 |
 | [中国行政区划代码](https://github.com/modood/Administrative-divisions-of-China) | 使用 cities 和 areas 表对政府门户名称进行唯一匹配，仅保留命中的代码 | 项目采用 WTFPL，行政区划变动可能影响匹配 |
+| [第三批地方政府网站年报](../live/src/data/cn-additional.json) | 2024 和 2025 年共 58 份。取自各地政府官网及[本溪](https://www.benxi.gov.cn/zw/zfwzjggz/ndbb)、[锦州](https://www.jz.gov.cn/zwgk/zfwzndbb1/n2025/xqwzndbb.htm)、[宁德](https://www.ningde.gov.cn/ztzl/zfwzgzndbb/)、[榆林](https://www.yl.gov.cn/zwgk/zfwzndbb/2025n/index.html)等年报目录 | 仅收录公示统计字段、原文链接和摘要。遵循各发布机关的公开信息使用要求，未附原文或站点标识图形 |
 | [补充政府门户年报](../live/src/data/cn-supplement.json) | 25 份 2025 年报的事实字段、官方来源及摘要，单独作模型固定后的核对 | 按各发布机关的公开信息使用要求，不包含原始 PDF 和网页 |
 | [Common Crawl Web Graphs](https://commoncrawl.org/web-graphs) | 2025 年秋季主机图与 2026 年秋季域名图，仅提取匹配项的两类排名及域名图主机数 | 保留来源和快照标识，参见[使用条款](https://commoncrawl.org/terms-of-use) |
 | [GSA Site Scanning](https://digital.gov/guides/site-scanning) | 2026-11-30 存档，仅聚合网站地图条目 | 不随包分发原始扫描文件，外部网站内容权利另计 |

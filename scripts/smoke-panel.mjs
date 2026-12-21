@@ -142,6 +142,17 @@ try {
       .waitFor();
     await checkWidth();
     await page.goto(origin + "/lookup/www.jingjiang.gov.cn");
+    await page
+      .locator("#facts-grid")
+      .getByText(/4,236,219/)
+      .first()
+      .waitFor();
+    assert.equal(await page.locator("#domestic-estimate").isVisible(), false);
+    await page.goto(origin + "/lookup/www.qiaojia.gov.cn");
+    await page.getByText(/同城增速估算/).waitFor();
+    assert.equal(await page.locator("#domestic-estimate a").count(), 9);
+    await checkWidth();
+    await page.goto(origin + "/lookup/www.ahhs.gov.cn");
     await page.getByText(/不提供单点估算/).waitFor();
     await checkWidth();
     await page.goto(origin + "/lookup/www.lemonde.fr");
@@ -227,6 +238,16 @@ try {
       await page.locator(".domestic-field").textContent(),
       /16,719,360/,
     );
+    await page.selectOption("#domestic-field-site", {
+      label: "靖江市人民政府",
+    });
+    assert.match(
+      await page.locator(".domestic-field").textContent(),
+      /4,236,219/,
+    );
+    await page.selectOption("#domestic-scope", "growth");
+    assert.match(await page.locator("#domestic-study").textContent(), /111 站/);
+    await checkWidth();
     await page.selectOption("#domestic-scope", "county");
     assert.match(await page.locator("#domestic-study").textContent(), /184 站/);
     await page.selectOption("#domestic-scope", "department2025");

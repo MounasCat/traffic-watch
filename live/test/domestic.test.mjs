@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import additional from "../src/data/cn-additional.json" with { type: "json" };
+import growth from "../src/data/annual-growth.json" with { type: "json" };
 import snapshot from "../src/data/domestic.json" with { type: "json" };
 import { profileFor, portalEstimate, localScope } from "../src/domestic.js";
 import { annualReport } from "../src/cn-reports.js";
@@ -59,6 +61,15 @@ test("all emitted ranges are positive, counties omit point estimates, warm estim
   for (const [host, item] of Object.entries(snapshot.forecasts)) {
     const p = lookup(host);
     const f = p.forecast;
+    if (
+      additional.some(
+        (r) => r.host.replace(/^www\./, "") === host && r.year >= item.year,
+      )
+    ) {
+      assert.equal(f, undefined);
+      assert.equal(annualReport(url(host)).metric, "annual-pv");
+      continue;
+    }
     assert.ok(f, host);
     assert.ok(f.lower > 0 && f.upper > f.lower && f.calibration >= 20);
     assert.equal(f.group === "county", f.estimate === undefined);
@@ -83,7 +94,7 @@ test("parallel queries retain profile, suppress out-of-domain US proxies and pre
     "www.suda.edu.cn",
     "www.suzhou.gov.cn",
     "www.wuhan.gov.cn",
-    "www.jingjiang.gov.cn",
+    "www.ahhs.gov.cn",
   ]) {
     const target = url(host);
     const result = await loadReports(
@@ -118,7 +129,10 @@ test("field validation reports supersede every frozen prediction in public looku
   });
   assert.equal(
     annualIndex().length,
-    benchmarkIndex().length + field.total + recovery.audit.count,
+    benchmarkIndex().length +
+      field.total +
+      recovery.audit.count +
+      additional.length,
   );
   assert.ok(field.rows.length >= 8);
   for (const item of field.rows) {
@@ -127,5 +141,46 @@ test("field validation reports supersede every frozen prediction in public looku
     assert.equal(report.sourceUrl, item.url);
     assert.equal(lookup(item.host).forecast, undefined);
     assert.equal(snapshot.forecasts[item.host], undefined);
+  }
+});
+
+test("local growth requires the exact prior report and stops at the next disclosure", () => {
+  for (const [host, item] of Object.entries(growth.forecasts)) {
+    const u = url(host);
+    const report = annualReport(u);
+    const f = profileFor(u, report).forecast;
+    assert.equal(f.check, "growth");
+    assert.equal(f.estimate, item.estimate);
+    assert.equal(f.baseline, report.years[0][1]);
+    assert.ok(f.references.length >= 3);
+    for (const peer of f.references) {
+      const observation = annualReport(url(peer.host));
+      assert.equal(observation.sourceUrl, peer.source);
+      assert.equal(observation.years[0][0], item.year);
+      assert.equal(observation.years[1][0], item.year - 1);
+    }
+    for (const [index, value] of [
+      [0, item.year],
+      [1, 1],
+      [5, "0000000000"],
+    ]) {
+      const changed = structuredClone(report);
+      changed.years[0][index] = value;
+      assert.equal(profileFor(u, changed).forecast, undefined);
+    }
+  }
+});
+
+test("new disclosures resolve both aliases and preserve historical years", () => {
+  for (const r of additional) {
+    const h = r.host.replace(/^www\./, "");
+    for (const name of [h, "www." + h]) {
+      const result = annualReport(url(name));
+      const rows = result.years.filter((row) => row[0] === r.year);
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0][1], r.pv);
+      assert.equal(rows[0][4], r.url);
+      assert.equal(profileFor(url(name), null).forecast, undefined);
+    }
   }
 });

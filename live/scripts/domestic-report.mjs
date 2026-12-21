@@ -85,6 +85,7 @@ footer{line-height:1.7}
 <button data-host="www.seu.edu.cn">东南大学</button>
 <button data-host="lemonde.fr">法国世界报</button>
 <button data-host="wuhan.gov.cn">武汉市政府</button>
+<button data-host="qiaojia.gov.cn">巧家县政府</button>
 <button data-host="jingjiang.gov.cn">靖江市政府</button>
 <button data-host="www.jd.com">京东</button>
 <button data-host="gddongyuan.gov.cn">东源县政府</button>
