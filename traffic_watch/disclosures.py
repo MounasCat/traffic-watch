@@ -26,7 +26,32 @@ SERIES = {
     "auto": ("autohome.com.cn", "1527636", " 年 1–9 月"),
     "video": ("v.ifeng.com", "1509646", " 年 12 月"),
 }
-ISSUERS = {"autohome.com.cn": "1527636", "ifeng.com": "1509646"}
+ISSUERS = {
+    "m18.com": "1501775",
+    "sogua.com": "1441564",
+    "autohome.com.cn": "1527636",
+    "ifeng.com": "1509646",
+}
+
+
+def filing_month(r):
+    """Read the PV row in thousands in filing order, never the adjacent UV row."""
+    marker = "Number of page views of our website in the last month of each period"
+    if r["host"] == "sogua.com":
+        months = {"December 2005": "2005-12", "December 2007": "2007-12", "March 2008": "2008-03"}
+        amounts = {
+            months[k]: int(v) * 1_000_000
+            for v, k in re.findall(r"(\d+) million in ((?:December|March) \d{4})", r["quote"])
+        }
+        return amounts.get(r["month"])
+    if r["host"] != "m18.com" or "(in thousands)" not in r["quote"] or marker not in r["quote"]:
+        raise ValueError("Expected a website PV table")
+    header, cells = r["quote"].split(marker)
+    years = re.findall(r"20[0-9]{2}", header)
+    split = len(years) - 2 if "Six MonthsEnded June 30" in header else len(years)
+    months = [y + ("-12" if i < split else "-06") for i, y in enumerate(years)]
+    counts = [int(Decimal(v.replace(",", "")) * 1000) for v in cells.lstrip("*").split()]
+    return dict(zip(months, counts, strict=True)).get(r["month"])
 
 
 def validate(rows):
@@ -65,6 +90,17 @@ def validate(rows):
             or any(not r[k] for k in ("name", "scope", "period", "value", "metric"))
         ):
             raise ValueError(f"Invalid disclosure: {key}")
+        if site in ("m18.com", "sogua.com"):
+            pv = filing_month(r)
+            if (
+                not pv
+                or pv != r["monthlyPv"]
+                or r["metric"] != "月度 PV"
+                or r["period"] != r["month"]
+                or r["value"] != ("约 " if site == "sogua.com" else "") + format(pv, ",")
+                or r["filingDate"][:7] <= r["month"]
+            ):
+                raise ValueError("Unmatched filing month or amount")
         seen.add(key)
 
 

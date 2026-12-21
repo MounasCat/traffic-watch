@@ -65,7 +65,7 @@ footer{line-height:1.7}
 <span>流量观察　/　离线快照　<span id="stamp"></span></span>
 <h1>浏览量估算与验证</h1>
 <p>输入网址核对流量与来源，比较相似站点，或用日数据预测接下来 1 天、7 天和 30 天的浏览量。查询和试算均在本机完成。</p>
-<nav aria-label="页内导航"><a href="#evidence-library">网站披露</a><a href="#depth-study">访客换算</a><a href="#transfer-study">同城校准</a><a href="#cn-sites-study">国内回测</a><a href="#reach-study">网址估算</a><a href="#recovery-study">缺失数据</a><a href="#horizon-study">多周期预测</a><a href="#precision-study">对比算法</a><a href="#pr-calculator" id="try-next">次日预测</a><a href="#domestic-study">年报验证</a></nav>
+<nav aria-label="页内导航"><a href="#evidence-library">网站披露</a><a href="#depth-study">访客换算</a><a href="#transfer-study">同城校准</a><a href="#cn-months-study">全站月报</a><a href="#cn-sites-study">国内回测</a><a href="#reach-study">网址估算</a><a href="#recovery-study">缺失数据</a><a href="#horizon-study">多周期预测</a><a href="#precision-study">对比算法</a><a href="#pr-calculator" id="try-next">次日预测</a><a href="#domestic-study">年报验证</a></nav>
 </header>
 <section aria-label="查询网站">
 <form id="lookup" autocomplete="off">
@@ -74,6 +74,10 @@ footer{line-height:1.7}
 <button type="submit">查询</button>
 </form>
 <nav aria-label="示例网站">
+<button data-host="blog.diqigan.cn">小站试算</button>
+<button data-host="hoa.moe">哈深课程共享站</button>
+<button data-host="pengs.top">Peng 的博客</button>
+<button data-host="m18.com">麦考林</button>
 <button data-host="www.suzhou.gov.cn">苏州市政府</button>
 <button data-host="zsb.jmu.edu.cn">集大招生办</button>
 <button data-host="autohome.com.cn">汽车之家</button>
@@ -111,6 +115,7 @@ footer{line-height:1.7}
 <section id="evidence-library"></section>
 <section id="depth-study"></section>
 <section id="transfer-study"></section>
+<section id="cn-months-study"></section>
 <section id="cn-sites-study" aria-label="国内网站回测"></section>
 <section id="reach-study" aria-label="网址估算回测"></section>
 <section id="recovery-study" aria-label="缺失信号评测"></section>

@@ -1,12 +1,17 @@
 // Domain-level, retrospective signals. Never accept a URL path as a domain measurement.
 import snapshot from "./data/reach-index.json" with { type: "json" };
 import history from "./data/reach-history.json" with { type: "json" };
+import small from "./data/sitemap-examples.json" with { type: "json" };
+import sparse from "./data/sparse-month.json" with { type: "json" };
+import monthly from "./data/monthly-model.json" with { type: "json" };
+import single from "./data/cn-single-market.json" with { type: "json" };
 import model from "./data/regional-model.json" with { type: "json" };
 import signals from "./data/regional.json" with { type: "json" };
 import campus from "./data/campus-tiers.json" with { type: "json" };
 import legacy from "./data/reach-model.json" with { type: "json" };
 
 const { rows } = snapshot;
+export const sparseHosts = Object.keys(sparse.hosts).concat(Object.keys(small));
 const schools = Object.keys(rows)
   .filter((name) => name.endsWith(".edu.cn"))
   .sort((a, b) => rows[a][1] - rows[b][1]);
@@ -74,7 +79,8 @@ const cache = new Map();
 function groupFor(key, original) {
   const id = original ? "legacy-" + key : key;
   if (!cache.has(id)) {
-    const group = (original ? legacy : model).models[key];
+    const group =
+      key === "month" ? monthly : (original ? legacy : model).models[key];
     cache.set(id, {
       weights: legacy.weights,
       ...group,
@@ -86,6 +92,13 @@ function groupFor(key, original) {
 function compare(domain, key, original = false) {
   const group = groupFor(key, original);
   const x = features(domain, key, group);
+  if (group.precision) {
+    const z = standardized(x, group);
+    const leverage = sum(
+      group.precision.map((row, i) => z[i] * sum(row.map((v, j) => v * z[j]))),
+    );
+    if (leverage > group.limit) return null;
+  }
   const { best } = neighbors(
     group.names.map((_, i) => i),
     group,
@@ -115,7 +128,8 @@ function compare(domain, key, original = false) {
   )
     return null;
   return {
-    key,
+    key: key === "month" ? "fr" : key,
+    ...(key === "month" ? { monthly: true } : {}),
     original,
     ...(key === "regional" ? {} : { estimate }),
     wide: high > 100 * low,
@@ -141,7 +155,17 @@ export function domainReach(url) {
   const domain = Object.hasOwn(rows, url.hostname)
     ? url.hostname
     : url.hostname.replace(/^www\./, "");
-  if (!Object.hasOwn(rows, domain)) return null;
+  if (!Object.hasOwn(rows, domain)) {
+    if (Object.hasOwn(small, url.hostname))
+      return { domain: url.hostname, sitemap: small[url.hostname] };
+    if (!Object.hasOwn(sparse.hosts, url.hostname)) return null;
+    const bucket = sparse.hosts[url.hostname];
+    return {
+      domain: url.hostname,
+      bucket,
+      sample: sparse.peers.filter((r) => r.tier === bucket),
+    };
+  }
   const v = rows[domain];
   const [rank, harmonic, pageRank, hosts] = v;
   const common = {
@@ -200,14 +224,24 @@ export function domainReach(url) {
   if (common.university && !regional?.[10]) return common;
   if (!v[9] || !v[10] || !v[11]) {
     // Require an actual home origin in the regional panel. Only expose bounds.
-    if (regional?.[2] && regional[3] >= 2) {
+    const stable =
+      regional?.[3] === 1 && regional[10] && Object.hasOwn(single, domain);
+    if (regional?.[2] && (regional[3] >= 2 || stable)) {
       const interval = compare(domain, "regional");
-      if (interval) common.scenarios = [interval];
+      if (interval) {
+        if (stable) interval.cnMonths = single[domain].filter(Boolean).length;
+        common.scenarios = [interval];
+      }
     }
     return common;
   }
   common.scenarios = ["fr", "us"]
-    .map((k) => compare(domain, k) ?? compare(domain, k, true))
+    .map(
+      (k) =>
+        (k === "fr" ? compare(domain, "month") : null) ??
+        compare(domain, k) ??
+        compare(domain, k, true),
+    )
     .filter(Boolean);
   return common;
 }

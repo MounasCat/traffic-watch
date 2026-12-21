@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
 import study from "./fixtures/reach-results.json" with { type: "json" };
+import months from "./fixtures/monthly.json" with { type: "json" };
 import regional from "./fixtures/regional.json" with { type: "json" };
 import { domainReach } from "../src/reach.js";
 import { showReach } from "../src/reach-view.js";
@@ -13,10 +14,17 @@ test("CV+ and reference names reproduce Python with regional inputs and global f
   for (const [h, checks] of Object.entries(regional)) {
     const items = query(h).scenarios;
     for (const [key, expected] of Object.entries(checks)) {
-      const legacy = !expected.near && study.checks[h]?.[key]?.near;
-      const { values, peers, near } = legacy ? study.checks[h][key] : expected;
+      const updated = key === "fr" && months[h]?.updated;
+      const legacy = !updated && !expected.near && study.checks[h]?.[key]?.near;
+      const { values, peers, near } = updated
+        ? { ...months[h], near: true }
+        : legacy
+          ? study.checks[h][key]
+          : expected;
       const row = items?.find((s) => s.key === key);
       assert.equal(!!row, near);
+      if (row && key === "fr")
+        assert.equal(Boolean(row.monthly), Boolean(updated));
       if (!near) continue;
       assert.equal(row.original, Boolean(legacy));
       const [point, lo, hi] = values;
@@ -105,6 +113,6 @@ test("regional-only estimates keep bounds and campus origin scope separate", () 
   showReach(document, item, true);
   assert.doesNotMatch(panel.textContent, /仅提供区间/);
   showReach(document, query("v2ex.com"), false);
-  assert.match(panel.textContent, /14,314,853 PV/);
+  assert.match(panel.textContent, /27,518,291 PV/);
   assert.doesNotMatch(panel.textContent, /中国区主站排名档位/);
 });

@@ -29,7 +29,18 @@ function series(parent, rows) {
     add(summary, "span", row.period);
     add(summary, "span", row.scope + " · " + row.metric);
     add(summary, "strong", row.value);
-    add(item, "blockquote", row.quote);
+    if (row.filingDate)
+      add(
+        item,
+        "p",
+        row.filingForm +
+          " · " +
+          row.filingDate +
+          " · 第 " +
+          row.filingPage +
+          " 页",
+      );
+    add(item, row.hosts ? "p" : "blockquote", row.quote);
     link(item, row);
   }
 }

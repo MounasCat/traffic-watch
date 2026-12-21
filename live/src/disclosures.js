@@ -1,9 +1,14 @@
 // Evidence belongs to a specific homepage and period. Never promote subsite counts.
 import records from "./data/disclosures.json" with { type: "json" };
 
-export const disclosures = records;
+import months from "./data/cn-months.json" with { type: "json" };
+
+export const disclosures = [...records, ...months.rows];
+const exact = new Map(
+  months.rows.flatMap((r) => r.hosts.map((h) => [h, r.host])),
+);
 const byHost = new Map();
-for (const r of records) {
+for (const r of disclosures) {
   if (!byHost.has(r.host)) byHost.set(r.host, []);
   byHost.get(r.host).push(r);
 }
@@ -30,7 +35,9 @@ export function homepage(url) {
     url.search
   )
     return null;
+  if (exact.has(url.hostname)) return exact.get(url.hostname);
   const host = url.hostname.replace(/^www\./, "");
+  if (exact.has(host)) return null;
   if (
     host !== url.hostname &&
     host !== "teach.ustc.edu.cn" &&
@@ -50,6 +57,17 @@ export function branchesFor(url) {
     .map((name) => byHost.get(name)[0]);
 }
 export const caution = (rows) => {
+  if (rows[0].hosts)
+    return (
+      "北京时间完整自然月，统计范围为 " +
+      rows[0].hosts.join("、") +
+      " 的公开计数器。未安装统计代码、脚本被拦截或机器人访问可能影响计数。" +
+      (rows[0].scope.includes("高校")
+        ? "学生运营的独立网站，不能代表学校官网。"
+        : "")
+    );
+  if (rows[0].monthlyPv)
+    return "企业在发行文件中披露的历史自然月 PV，域名运营方可能已变更。不能代表当前流量。";
   if (rows[0].period === "未注明统计期")
     return rows.length > 1
       ? "两份材料未注明统计期，数字不一致。保留两种说法，不合并或取平均。"

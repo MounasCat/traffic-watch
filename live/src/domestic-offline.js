@@ -8,7 +8,7 @@ import {
 } from "./disclosure-view.js";
 import { disclosureReport, evidenceHosts } from "./disclosures.js";
 import { showReach, setupReach } from "./reach-view.js";
-import { domainReach } from "./reach.js";
+import { domainReach, sparseHosts } from "./reach.js";
 import lookup from "./data/reach-index.json" with { type: "json" };
 import { auditedMonth, publication } from "./sector-report.js";
 import { setupHorizons, renderOutlook } from "./horizon-view.js";
@@ -181,22 +181,24 @@ setupPrecision(document);
 const hosts = Object.keys(snapshot.catalog);
 id("stamp").textContent =
   "公开信号覆盖 " +
-  Object.keys(lookup.rows).length.toLocaleString("zh-CN") +
-  " 个域名";
+  (Object.keys(lookup.rows).length + sparseHosts.length).toLocaleString(
+    "zh-CN",
+  ) +
+  " 个域名或主机";
 const matches = [
   ...new Set(
     [
       ...hosts,
       ...Object.keys(lookup.rows),
       ...counterHosts,
-      ...evidenceHosts,
+
       ...Object.keys(wiki.rows),
       ...Object.keys(snapshot.forecasts),
       ...annualIndex().map((r) => r.host),
       ...campuses.map((r) => r.host),
     ]
       .map((host) => host.replace(/^www\./, ""))
-      .concat(forumAddresses),
+      .concat(forumAddresses, evidenceHosts, sparseHosts),
   ),
 ].sort();
 id("site").addEventListener("input", () => {

@@ -101,9 +101,9 @@ CN_MONTHS = {
 }
 
 
-def campus_tiers(folder, regions):
+def china_tiers(folder, regions, names):
     # Only root and www. A portal login or library is not a school homepage.
-    schools = {h: [] for h in load(INDEX)["rows"] if h.endswith(".edu.cn")}
+    schools = {h: [] for h in names}
     for month, digest in CN_MONTHS.items():
         url = COUNTRY.format("cn").replace("202611", str(month))
         path = verified(folder / f"cn{month}.gz", url, digest)
@@ -114,6 +114,29 @@ def campus_tiers(folder, regions):
     for h, values in schools.items():
         values.append(regions.get(h, [0] * 11)[10] or None)
     return {h: v for h, v in schools.items() if any(v)}
+
+
+def campus_tiers(folder, regions):
+    return china_tiers(folder, regions, [h for h in load(INDEX)["rows"] if h.endswith(".edu.cn")])
+
+
+def single_market(folder, regions):
+    # Restrict extrapolation to the observed single-market range. Require repeated
+    # matches to the homepage, not just a burst of activity from a subdomain.
+    index = load(INDEX)["rows"]
+    names = [
+        h
+        for h, r in regions.items()
+        if not index[h][9]
+        and r[3] == 1
+        and r[10]
+        and 2 <= r[1] <= 21
+        and 2 <= r[2] <= 20
+        and r[0] <= 3
+        and not h.endswith(".gov.cn")
+    ]
+    panel = china_tiers(folder, regions, names)
+    return {h: v for h, v in panel.items() if sum(map(bool, v)) >= 4 and v.count(v[-1]) >= 3}
 
 
 def collect(folder):
@@ -180,6 +203,7 @@ if __name__ == "__main__":
     args.folder.mkdir(exist_ok=True, parents=True)
     result, cz = collect(args.folder)
     write_json(PUBLIC / "campus-tiers.json", campus_tiers(args.folder, result["rows"]))
+    write_json(PUBLIC / "cn-single-market.json", single_market(args.folder, result["rows"]))
     write_json(REGIONAL, result)
     write_json(COUNTERS, cz)
     print(len(result["rows"]), len(cz))

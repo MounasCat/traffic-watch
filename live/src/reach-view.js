@@ -1,6 +1,8 @@
+import { setupMonths } from "./month-view.js";
 import { setupSiteStudy } from "./cn-sites-view.js";
 import { setupRecovery } from "./recovery-view.js";
 import { setDigits } from "./showcase/digits.js";
+import monthly from "./data/monthly-summary.json" with { type: "json" };
 import summary from "./data/regional-summary.json" with { type: "json" };
 
 const number = (x) => x.toLocaleString("zh-CN");
@@ -71,6 +73,18 @@ function scenario(parent, r) {
   );
   if (regional)
     add(box, "p", "全球榜缺少当月记录，按地区榜、链接图和 Tranco 估算。");
+  if (r.cnMonths)
+    add(
+      box,
+      "p",
+      `仅在中国区上榜，近六个月主站匹配 ${r.cnMonths} 次。法国单地区样本只有 15 站，国内误差未知。`,
+    );
+  if (r.monthly)
+    add(
+      box,
+      "p",
+      "使用 24 个地区的来源数、热度分布及峰值。跨市场验证时误差曾增大，国内尚未校准。",
+    );
   if (r.original) add(box, "p", "地区特征与这组样本差异过大，沿用全球榜模型。");
   const detail = add(box, "details");
   add(detail, "summary", "查看最相近的 3 个实测样本");
@@ -94,6 +108,56 @@ export function showReach(doc, item, measured) {
   panel.hidden = !item;
   if (!item) return;
   add(panel, "h3", item.domain + " · 公开信号");
+  if (item.sitemap) {
+    const r = item.sitemap;
+    add(
+      panel,
+      "p",
+      `2026 年 12 月 21 日，公开站点地图列出 ${number(r.pages)} 个不同网址。地图可能遗漏页面或包含归档。`,
+    );
+    link(panel, "核对站点地图", r.url);
+    if (measured) return;
+    const box = add(panel, "div", null, "reach-case");
+    add(box, "span", "小型内容网站 · 月 PV 试算");
+    add(box, "strong", number(r.estimate) + " PV");
+    add(
+      box,
+      "p",
+      `参考范围 ${number(r.low)} – ${number(r.high)} PV。按 ${r.sites} 个小站的 2026 年 11 月公开计数拟合。地图采集时间较晚，结果仅供比较。网站规模与实际流量可能差异很大。`,
+    );
+    return;
+  }
+  if (item.sample) {
+    add(
+      panel,
+      "p",
+      `2026 年 9 至 11 月，该主机连续三个月在中国区 Chrome 榜单前 ${number(item.bucket)} 档。11 月未匹配全球榜和其他 23 个地区。`,
+    );
+    link(panel, ...references[2]);
+    if (measured) return;
+    const peers = item.sample;
+    const pv = peers.map((r) => r.pv);
+    const box = add(panel, "div", null, "reach-case");
+    add(box, "span", `同档位的 ${peers.length} 个法国出版网站 · 11 月`);
+    add(
+      box,
+      "strong",
+      number(Math.min(...pv)) + " – " + number(Math.max(...pv)) + " PV",
+    );
+    add(
+      box,
+      "p",
+      "这是这些参考网站的实测最小值与最大值，不能当作目标网站的置信区间。缺少链接图，国内验证样本仅有一个学生社区，暂不提供单点。",
+    );
+    const more = add(box, "details");
+    add(more, "summary", "查看同档网站的认证月报");
+    for (const p of peers) {
+      const row = add(more, "div");
+      link(row, p.host + " ›", p.url);
+      add(row, "span", number(p.pv) + " PV");
+    }
+    return;
+  }
   add(
     panel,
     "p",
@@ -235,22 +299,27 @@ export function showReach(doc, item, measured) {
 export function setupReach(doc) {
   setupRecovery(doc);
   setupSiteStudy(doc);
+  setupMonths(doc);
   const root = doc.getElementById("reach-study");
   root.innerHTML = `
  <div class="reach-head"><h2>只知道网址，能估多准？</h2>
  <select aria-label="选择评测站群" id="reach-group">
- <option value="fr">法国 · 出版网站</option><option value="us">美国 · 联邦网站</option><option value="professional">法国 · 整组留出专业站</option>
+ <option value="month">法国 · 自然月 PV</option><option value="month_pro">自然月 · 专业站留出</option><option value="month_transfer">自然月模型 · 跨市场检验</option>
+ <option value="fr">法国 · 上一版出版网站</option><option value="us">美国 · 联邦网站</option><option value="professional">法国 · 整组留出专业站</option>
  <option value="transfer_us">法国训练 · 美国验证</option><option value="transfer_fr">美国训练 · 法国验证</option>
  <option value="regional">法国 · 不使用全球榜</option><option value="absent">法国 · 当月全球榜缺失</option>
  <option value="cz">捷克计数器 · 全部</option><option value="commerce">捷克计数器 · 电商和商业</option><option value="education">捷克计数器 · 教育类</option><option value="other">捷克计数器 · 其他站点</option></select></div>
  <p id="reach-context"></p>
- <div class="reach-stats"><div><span id="reach-base">原模型</span><strong></strong></div><div><span>加入地区信号</span><strong></strong></div><div><span>误差在两倍内</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
+ <div class="reach-stats"><div><span id="reach-base">原模型</span><strong></strong></div><div><span id="reach-next">加入地区信号</span><strong></strong></div><div><span>误差在两倍内</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
  <p id="reach-compare"></p>
  <p>前两项是中位误差倍数，越接近 1 越好。参考区间目标覆盖率为 90%。跨地区、行业和时期的误差可能更大。</p>`;
   const select = doc.getElementById("reach-group");
   function update() {
-    const key = select.value || "fr";
-    const { count, baseline, current, coverage, ratio95, wins } = summary[key];
+    const key = select.value || "month";
+    const { count, baseline, current, coverage, ratio95, wins, updated } =
+      monthly[key] ?? summary[key];
+    doc.getElementById("reach-next").textContent =
+      updated != null ? "加入地区分布" : "加入地区信号";
     const counters = ["cz", "commerce", "education", "other"].includes(key);
     const regional = ["regional", "absent"].includes(key);
     doc.getElementById("reach-base").textContent = counters
@@ -259,6 +328,11 @@ export function setupReach(doc) {
         ? "排名和链接图"
         : "原模型";
     const context = {
+      month:
+        "2026 年 11 月 ACPM 单域名认证月报。沿用同一分折，对比上一版和增加地区来源总数、热度与峰值的算法。未用本站 PV。",
+      month_pro: "仅用大众网站训练，整组留出专业站。样本较少。",
+      month_transfer:
+        "在美国 DAP 参与主机的滚动 30 日数据上做压力测试。国家、行业与统计期均有差异，不能据此推算国内误差。",
       fr: "法国 ACPM 11 月认证月报。新增 Chrome 地区榜和 Cisco DNS 热度。",
       us: "美国 DAP 11 月 11 日至 12 月 10 日参与主机合计。新增 Chrome 地区榜和 Cisco DNS 热度，部分站点统计不完整。",
       transfer_fr:
@@ -279,7 +353,12 @@ export function setupReach(doc) {
             ? "教育类含学校和教育门户，不能代表中国高校。"
             : "")
         : context[key]) +
-      (key === "professional" || key.startsWith("transfer_")
+      (updated != null
+        ? `其中 ${updated} 站使用新增特征，其余沿用上版估计。国内尚缺同类验证。`
+        : "") +
+      (key === "professional" ||
+      key.startsWith("month_") ||
+      key.startsWith("transfer_")
         ? ""
         : "按域名五折回测。");
     const values = [
