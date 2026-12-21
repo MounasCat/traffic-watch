@@ -11,6 +11,8 @@
 | [Google CrUX 地区榜镜像](https://github.com/zakird/crux-top-lists/tree/main/data/country) | 2026 年 11 月 24 个地区及中国区 6 至 10 月来源档位，聚合根域、www 和子域的热度，保留高校主站月档 | Google CrUX，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注并加工，详见[地区评测](regional.md) |
 | [Cisco Umbrella Top 1M](https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m-2026-11-15.csv.zip) | 2026 年 11 月 15 日 DNS 热度，提取匹配数和主站最佳名次。DNS 查询不能视为页面访问 | 未附原始榜单。未确认开放再分发许可，公开发布或商业使用前须核实授权 |
 | [ACPM 大众网站](https://www.acpm.fr/classements/united-web-sites-gp) 与 [专业网站](https://www.acpm.fr/classements/united-web-sites-pro) | 2026 年 11 月合计访问次数和 PV，逐条核对品牌统计范围 | 保留链接和原文摘要校验值。仅取无需登录的合计数，不含付费明细、商标图片或页面原文。未确认开放再分发许可 |
+| [19 个社区的公开统计与主题列表](../data/studies/cn-communities.json) | 2026 年 12 月 21 日 UTC 采集各站 about.json 和 latest.json 的聚合计数，保留时间、链接与 SHA-256 | 仅分析公开计数，未随包附带主题正文、用户资料、帖子 ID 或原始接口响应。按站核实再分发及商业使用条款 |
+| [高校分站补充](../data/studies/campus-scopes.json)和[国内网站披露](../live/src/data/disclosures.json) | 学校信息公开报告、SEC 文件和网站说明中的计数与短引文，详见[回测说明](cn-sites.md) | 保留统计范围和出处，公开披露不代表第三方审计或统一再分发授权 |
 | [TOPlist 公开 RSS](https://www.toplist.cz/) | 651 个计数器的连续五日窗口。仅保存公开日合计，缺失数据留空。计数器可能只覆盖页面或合并多个站点 | 第三方统计，须核实再分发许可。来源 URL、时间和摘要见 data/studies/counter-days.json |
 | [Tranco 7462X](https://tranco-list.eu/list/7462X) | 2026 年 10 月 31 日的法国样本与域名信号索引匹配结果 | 同下文 Tranco 使用边界 |
 | [TabICLv2](https://huggingface.co/jingang/TabICL) | 使用 2026-02-12 回归模型做离线研究，仅保存本项目预测 | 模型卡标明 BSD-3-Clause，权重不随包分发 |

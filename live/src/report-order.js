@@ -4,6 +4,7 @@ const priority = {
   "annual-pv": 15,
   "campus-annual": 16,
   disclosure: 32,
+  "forum-counts": 31,
   visits: 20,
   "question-views": 25,
   "public-counter": 30,

@@ -1,3 +1,4 @@
+import { setupSiteStudy } from "./cn-sites-view.js";
 import { setupRecovery } from "./recovery-view.js";
 import { setDigits } from "./showcase/digits.js";
 import summary from "./data/regional-summary.json" with { type: "json" };
@@ -233,6 +234,7 @@ export function showReach(doc, item, measured) {
 
 export function setupReach(doc) {
   setupRecovery(doc);
+  setupSiteStudy(doc);
   const root = doc.getElementById("reach-study");
   root.innerHTML = `
  <div class="reach-head"><h2>只知道网址，能估多准？</h2>

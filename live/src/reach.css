@@ -1,5 +1,5 @@
 #reach,
-:is(#reach-study, #recovery-study) {
+:is(#reach-study, #recovery-study, #cn-sites-study) {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -18,7 +18,7 @@
   display: none;
 }
 #reach :is(h3, p),
-:is(#reach-study, #recovery-study) :is(h2, p) {
+:is(#reach-study, #recovery-study, #cn-sites-study) :is(h2, p) {
   margin: 0;
 }
 #reach h3 {
@@ -26,7 +26,7 @@
   letter-spacing: -0.015em;
 }
 #reach p,
-:is(#reach-study, #recovery-study) p,
+:is(#reach-study, #recovery-study, #cn-sites-study) p,
 .reach-case span,
 .reach-stats span,
 .reach-months span {
@@ -65,6 +65,7 @@
 }
 :is(
   #reach-group,
+  #cn-sites-study select,
   #recovery-group,
   #evidence-library select,
   :is(#depth-study, #transfer-study) select
@@ -129,6 +130,7 @@
   }
   :is(
     #reach-group,
+    #cn-sites-study select,
     #recovery-group,
     #evidence-library select,
     :is(#depth-study, #transfer-study) select
@@ -278,4 +280,26 @@
   .claim-list summary::after {
     transition: none;
   }
+}
+#cn-sites-study h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+#cn-sites-study .reach-history a {
+  color: var(--accent);
+  display: inline-block;
+  margin-right: 1rem;
+  padding: 0.5rem 0;
+}
+#cn-site-check {
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+#cn-site-check p {
+  margin: 0;
+  color: var(--muted);
+}
+#cn-site-check a {
+  color: var(--accent);
 }

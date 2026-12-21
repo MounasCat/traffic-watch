@@ -1,3 +1,4 @@
+import { showSiteCheck } from "./cn-sites-view.js";
 import { setupTransfer } from "./transfer-view.js";
 import {
   setupDisclosures,
@@ -135,6 +136,7 @@ const kind = {
   "annual-pv": ["年度浏览量", "PV"],
   "campus-annual": ["高校年报披露", ""],
   disclosure: ["网站历史披露", ""],
+  "forum-counts": ["社区公开统计", ""],
   visits: ["访问次数", "次"],
   "visit-study": ["访问量估算实验", "次"],
   "estimated-visits": ["估算访问次数", "次"],
@@ -275,6 +277,11 @@ function showDataset(data, animate = false) {
       : data,
   );
   renderProfile(document, data.profile);
+  showSiteCheck(
+    document,
+    new URL(target),
+    reports.find((r) => r.metric === "forum-counts"),
+  );
   showReach(
     document,
     data.reach,
@@ -285,6 +292,7 @@ function showDataset(data, animate = false) {
           "annual-estimate",
           "pageviews",
           "counter-days",
+          "forum-counts",
           "audited-month",
           "campus-annual",
           "disclosure",

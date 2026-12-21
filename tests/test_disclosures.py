@@ -21,7 +21,7 @@ class DisclosureTest(unittest.TestCase):
         self.assertEqual(load(OUTPUT), result)
         self.assertEqual(len(result["cases"]), 5)
         self.assertEqual(result["summary"]["depth"]["wins"], 2)
-        self.assertEqual(len({r["url"] for r in self.rows}), 42)
+        self.assertEqual(len({r["url"] for r in self.rows}), 49)
         self.assertEqual(len({r["host"] for r in self.rows}), 21)
         for row in result["cases"]:
             a, b = row["before"], row["now"]

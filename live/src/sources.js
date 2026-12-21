@@ -1,3 +1,4 @@
+import { communityReport } from "./cn-sites.js";
 import { disclosureReport } from "./disclosures.js";
 import { domainReach } from "./reach.js";
 import { auditedMonth } from "./sector-report.js";
@@ -141,6 +142,11 @@ export async function resolveTraffic(db, url, host, options = {}) {
   if (counter) {
     reports.push(counter);
     sources.push(about(counter.source, "ready"));
+  }
+  const community = communityReport(url);
+  if (community) {
+    reports.push(community);
+    sources.push(about(community.source, "ready"));
   }
   const evidence = disclosureReport(url);
   if (evidence) {

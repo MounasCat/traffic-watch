@@ -65,7 +65,7 @@ footer{line-height:1.7}
 <span>流量观察　/　离线快照　<span id="stamp"></span></span>
 <h1>浏览量估算与验证</h1>
 <p>输入网址核对流量与来源，比较相似站点，或用日数据预测接下来 1 天、7 天和 30 天的浏览量。查询和试算均在本机完成。</p>
-<nav aria-label="页内导航"><a href="#evidence-library">网站披露</a><a href="#depth-study">访客换算</a><a href="#transfer-study">同城校准</a><a href="#reach-study">网址估算</a><a href="#recovery-study">缺失数据</a><a href="#horizon-study">多周期预测</a><a href="#precision-study">对比算法</a><a href="#pr-calculator" id="try-next">次日预测</a><a href="#domestic-study">年报验证</a></nav>
+<nav aria-label="页内导航"><a href="#evidence-library">网站披露</a><a href="#depth-study">访客换算</a><a href="#transfer-study">同城校准</a><a href="#cn-sites-study">国内回测</a><a href="#reach-study">网址估算</a><a href="#recovery-study">缺失数据</a><a href="#horizon-study">多周期预测</a><a href="#precision-study">对比算法</a><a href="#pr-calculator" id="try-next">次日预测</a><a href="#domestic-study">年报验证</a></nav>
 </header>
 <section aria-label="查询网站">
 <form id="lookup" autocomplete="off">
@@ -81,6 +81,9 @@ footer{line-height:1.7}
 <button data-host="zh.wikipedia.org">中文维基</button>
 <button data-host="xxgk.fudan.edu.cn">复旦信息公开网</button>
 <button data-host="36kr.com">36 氪</button>
+<button data-host="forum.cocos.org">Cocos 社区</button>
+<button data-host="meta.appinn.net">小众软件论坛</button>
+<button data-host="xxgk.usst.edu.cn">上海理工信息公开网</button>
 <button data-host="v2ex.com">V2EX</button>
 <button data-host="www.ahjzu.edu.cn">安徽建筑大学</button>
 <button data-host="www.ahqy.gov.cn">青阳县政府</button>
@@ -101,12 +104,14 @@ footer{line-height:1.7}
 <details id="hz-report" hidden><summary>多周期浏览量预测</summary><div></div></details>
 <aside id="domestic-estimate" hidden></aside>
 <aside id="site-evidence" hidden></aside>
+<aside id="cn-site-check" aria-label="本站历史回测" hidden></aside>
 <aside id="reach" hidden></aside>
 </div>
 </section>
 <section id="evidence-library"></section>
 <section id="depth-study"></section>
 <section id="transfer-study"></section>
+<section id="cn-sites-study" aria-label="国内网站回测"></section>
 <section id="reach-study" aria-label="网址估算回测"></section>
 <section id="recovery-study" aria-label="缺失信号评测"></section>
 <section id="horizon-study" aria-label="多周期浏览量预测"></section>

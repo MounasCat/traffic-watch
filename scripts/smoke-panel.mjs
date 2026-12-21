@@ -91,7 +91,7 @@ try {
       /主站进入前 50,000 档/,
     );
     assert.match(
-      await page.locator(".reach-history").innerText(),
+      await page.locator("#reach .reach-history").innerText(),
       /gsas\.yjs\.suda\.edu\.cn/,
     );
     assert.equal(await page.locator("#reach .reach-case").count(), 0);
@@ -99,6 +99,10 @@ try {
     await page.locator("#site-evidence summary").first().click();
     assert.match(await page.locator("#facts-grid").innerText(), /约9.24万/);
     assert.match(await page.locator("#site-evidence").innerText(), /7月21日/);
+    await checkWidth();
+    await page.goto(origin + "/lookup/forum.cocos.org");
+    await page.locator("#cn-site-check").waitFor();
+    assert.match(await page.locator("#facts-grid").textContent(), /148,610/);
     await checkWidth();
     await page.goto(origin + "/lookup/36kr.com");
     await page.locator("#reach summary").first().click();
@@ -193,6 +197,17 @@ try {
     assert.match(
       await page.locator("#transfer-study").textContent(),
       /1.389 倍/,
+    );
+    await checkWidth();
+    await page.selectOption("#cn-sites-group", "campus");
+    assert.match(
+      await page.locator("#cn-sites-study").textContent(),
+      /1.132 倍/,
+    );
+    await page.selectOption("#cn-sites-group", "paired");
+    assert.match(
+      await page.locator("#cn-sites-study").textContent(),
+      /1.208 倍/,
     );
     await checkWidth();
     await page.selectOption("#reach-group", "us");
