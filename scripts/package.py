@@ -31,6 +31,8 @@ SOURCE_GLOBS = (
     "data/studies/precision-results.json",
     "data/studies/horizons.json",
     "data/studies/reach-results.json",
+    "data/studies/regional-results.json",
+    "data/studies/counter-signals.json",
     "data/studies/recovery.json",
     "data/studies/counter-days.json",
     "data/studies/warehouse/snapshot=2026-12-11/part-*.parquet",

@@ -8,6 +8,8 @@
 | [Numenta · NAB](https://github.com/numenta/NAB/tree/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140) | 17 条 AWS 序列及标注窗口，用于告警评测 | 保留 [MIT 许可及版权原文](NAB-LICENSE.txt) |
 | [Majestic · Majestic Million](https://majestic.com/reports/majestic-million) | 按域名筛选、提取名次与引用子网等列，压缩索引，并生成模型特征 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Google · Chrome UX Report](https://developer.chrome.com/docs/crux/methodology#license) | 通过 [zakird/crux-top-lists 月榜镜像](https://github.com/zakird/crux-top-lists) 获取来源排名分组，按月筛选、聚合、压缩并计算特征 | Google 对 CrUX 数据集标明 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Google CrUX 地区榜镜像](https://github.com/zakird/crux-top-lists/tree/main/data/country) | 2026 年 11 月 24 个地区及中国区 6 至 10 月来源档位，聚合根域、www 和子域的热度，保留高校主站月档 | Google CrUX，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注并加工，详见[地区评测](regional.md) |
+| [Cisco Umbrella Top 1M](https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m-2026-11-15.csv.zip) | 2026 年 11 月 15 日 DNS 热度，提取匹配数和主站最佳名次。DNS 查询不能视为页面访问 | 未附原始榜单。未确认开放再分发许可，公开发布或商业使用前须核实授权 |
 | [ACPM 大众网站](https://www.acpm.fr/classements/united-web-sites-gp) 与 [专业网站](https://www.acpm.fr/classements/united-web-sites-pro) | 2026 年 11 月合计访问次数和 PV，逐条核对品牌统计范围 | 保留链接和原文摘要校验值。仅取无需登录的合计数，不含付费明细、商标图片或页面原文。未确认开放再分发许可 |
 | [TOPlist 公开 RSS](https://www.toplist.cz/) | 651 个计数器的连续五日窗口。仅保存公开日合计，缺失数据留空。计数器可能只覆盖页面或合并多个站点 | 第三方统计，须核实再分发许可。来源 URL、时间和摘要见 data/studies/counter-days.json |
 | [Tranco 7462X](https://tranco-list.eu/list/7462X) | 2026 年 10 月 31 日的法国样本与域名信号索引匹配结果 | 同下文 Tranco 使用边界 |

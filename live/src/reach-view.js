@@ -1,6 +1,6 @@
 import { setupRecovery } from "./recovery-view.js";
 import { setDigits } from "./showcase/digits.js";
-import summary from "./data/reach-summary.json" with { type: "json" };
+import summary from "./data/regional-summary.json" with { type: "json" };
 
 const number = (x) => x.toLocaleString("zh-CN");
 const pct = (x) => (100 * x).toFixed(1) + "%";
@@ -10,6 +10,14 @@ const references = [
   [
     "CrUX · 6 至 11 月",
     "https://github.com/zakird/crux-top-lists/tree/main/data/global",
+  ],
+  [
+    "CrUX · 地区榜",
+    "https://github.com/zakird/crux-top-lists/tree/main/data/country",
+  ],
+  [
+    "Cisco Umbrella · 11 月 15 日（ZIP）",
+    "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m-2026-11-15.csv.zip",
   ],
   ["Common Crawl · 8 至 10 月", "https://commoncrawl.org/web-graphs"],
 ];
@@ -35,7 +43,8 @@ function stat(parent, title, value) {
 }
 function scenario(parent, r) {
   const box = add(parent, "div", null, "reach-case");
-  const fr = r.key === "fr";
+  const fr = r.key !== "us";
+  const regional = r.key === "regional";
   add(
     box,
     "span",
@@ -44,7 +53,11 @@ function scenario(parent, r) {
       : "按美国联邦网站 · 11 月 11 日至 12 月 10 日",
   );
   const wide = r.wide;
-  add(box, "strong", wide ? "区间过宽" : number(r.estimate) + " PV");
+  add(
+    box,
+    "strong",
+    regional ? "仅提供区间" : wide ? "区间过宽" : number(r.estimate) + " PV",
+  );
   add(
     box,
     "p",
@@ -55,6 +68,9 @@ function scenario(parent, r) {
       " PV" +
       (wide ? "。上下界相差超过 100 倍，隐藏单点。" : ""),
   );
+  if (regional)
+    add(box, "p", "全球榜缺少当月记录，按地区榜、链接图和 Tranco 估算。");
+  if (r.original) add(box, "p", "地区特征与这组样本差异过大，沿用全球榜模型。");
   const detail = add(box, "details");
   add(detail, "summary", "查看最相近的 3 个实测样本");
   for (const { name, pv, url } of r.peers) {
@@ -87,6 +103,39 @@ export function showReach(doc, item, measured) {
   stat(stats, "链接中心性排名", number(item.harmonic));
   stat(stats, "PageRank 排名", number(item.pageRank));
   stat(stats, "收录主机", number(item.hosts));
+  if (item.regional) {
+    const {
+      markets,
+      total,
+      homeWeight,
+      dnsHosts,
+      dnsHomeRank,
+      cnOrigins,
+      cnHomeTier,
+    } = item.regional;
+    add(
+      panel,
+      "p",
+      `11 月在 ${total} 个地区的 Chrome 榜单中匹配 ${markets} 个地区，` +
+        (homeWeight ? "其中包含主站。" : "未匹配主站。") +
+        (cnOrigins
+          ? `中国区有 ${cnOrigins} 个来源，` +
+            (cnHomeTier
+              ? `主站进入前 ${number(cnHomeTier)} 档。`
+              : "仅匹配子域。")
+          : ""),
+    );
+    if (dnsHosts)
+      add(
+        panel,
+        "p",
+        `Cisco Umbrella 榜单匹配 ${dnsHosts} 个域名，` +
+          (dnsHomeRank
+            ? `主站最高排名 ${number(dnsHomeRank)}。`
+            : "未匹配主站。") +
+          "DNS 查询也可能来自应用或后台服务。",
+      );
+  }
   if (item.university) {
     const { size, position, neighbors } = item.university;
     add(
@@ -100,7 +149,25 @@ export function showReach(doc, item, measured) {
         neighbors.map(([h]) => h).join("、") +
         "。",
     );
+    const { homeTiers } = item.university;
+    const count = homeTiers.filter(Boolean).length;
+    if (count) {
+      add(panel, "h3", `中国区主站排名档位 · 6 至 11 月上榜 ${count} 次`);
+      const chart = add(panel, "div", null, "reach-months");
+      homeTiers.forEach((v, i) => {
+        const label = add(chart, "div");
+        add(label, "span", i + 6 + " 月");
+        add(label, "b", v ? "前 " + number(v) : "—");
+      });
+    }
+    add(
+      panel,
+      "p",
+      "主站仅含根域和 www。邮箱、图书馆等子域的使用热度不能代表官网浏览量。" +
+        (!item.regional?.cnHomeTier ? "11 月中国区未匹配主站，暂不试算。" : ""),
+    );
   }
+  add(panel, "h3", "全球 Chrome 热度 · 含子域");
   const months = add(panel, "div", null, "reach-months");
   item.weights.forEach((weight, i) => {
     const label = add(months, "div");
@@ -122,7 +189,7 @@ export function showReach(doc, item, measured) {
   if (item.lastMatch) {
     const { month, count, tier, host } = item.lastMatch;
     const box = add(panel, "div", null, "reach-history");
-    add(box, "span", "最近一次匹配 · 2026 年 " + month + " 月");
+    add(box, "span", "全球榜最近一次匹配 · 2026 年 " + month + " 月");
     add(box, "strong", host);
     add(
       box,
@@ -139,20 +206,28 @@ export function showReach(doc, item, measured) {
   }
   const refs = add(panel, "div", null, "reach-links");
   for (const [name, url] of references) link(refs, name + " ›", url);
-  if (measured || !item.scenarios) return;
+  if (measured) return;
+  if (!item.scenarios) {
+    if (item.university && item.regional?.cnHomeTier && !item.tier)
+      add(panel, "p", "地区覆盖或相似样本不足，暂不试算浏览量。");
+    return;
+  }
   if (!item.scenarios.length) {
     add(panel, "p", "与两组训练样本都相距较远，保留信号，不提供跨行业估算。");
     return;
   }
-  add(panel, "h3", "用相似站点试算浏览量");
+  add(panel, "h3", "用相似站点试算域名浏览量");
   add(
     panel,
     "p",
-    "假设该域名与下列站群的流量规律相似。以下是 2026 年历史估算，未用目标站 PV。跨地区和行业的实际误差未知，不能当作本站实测，也不能将两组结果相加。",
+    "假设该域名与下列站群的流量规律相似。以下是 2026 年历史估算，未用目标站 PV。跨地区和行业的实际误差未知，结果不能当作本站实测或相加。" +
+      (item.university
+        ? "缺少中国高校同期校准数据，以下范围涵盖域名下的子域，仅供比较。"
+        : ""),
   );
   const cards = add(panel, "div", null, "reach-cases");
   item.scenarios.forEach((r) => scenario(cards, r));
-  if (item.scenarios.length === 1)
+  if (item.scenarios.length === 1 && item.scenarios[0].key !== "regional")
     add(panel, "p", "另一组样本相似度不足，已省略。");
 }
 
@@ -162,37 +237,61 @@ export function setupReach(doc) {
   root.innerHTML = `
  <div class="reach-head"><h2>只知道网址，能估多准？</h2>
  <select aria-label="选择评测站群" id="reach-group">
- <option value="fr">法国 · 出版网站</option><option value="us">美国 · 联邦网站</option><option value="professional">法国 · 整组留出专业站</option></select></div>
+ <option value="fr">法国 · 出版网站</option><option value="us">美国 · 联邦网站</option><option value="professional">法国 · 整组留出专业站</option>
+ <option value="transfer_us">法国训练 · 美国验证</option><option value="transfer_fr">美国训练 · 法国验证</option>
+ <option value="regional">法国 · 不使用全球榜</option><option value="absent">法国 · 当月全球榜缺失</option>
+ <option value="cz">捷克计数器 · 全部</option><option value="commerce">捷克计数器 · 电商和商业</option><option value="education">捷克计数器 · 教育类</option><option value="other">捷克计数器 · 其他站点</option></select></div>
  <p id="reach-context"></p>
- <div class="reach-stats"><div><span>仅排名</span><strong></strong></div><div><span>多源与相似站校正</span><strong></strong></div><div><span>误差在两倍内</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
+ <div class="reach-stats"><div><span id="reach-base">原模型</span><strong></strong></div><div><span>加入地区信号</span><strong></strong></div><div><span>误差在两倍内</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
  <p id="reach-compare"></p>
  <p>前两项是中位误差倍数，越接近 1 越好。参考区间目标覆盖率为 90%。跨地区、行业和时期的误差可能更大。</p>`;
   const select = doc.getElementById("reach-group");
   function update() {
-    const key = select.value;
-    const stats = summary[key],
-      v = stats.metrics;
+    const key = select.value || "fr";
+    const { count, baseline, current, coverage, ratio95, wins } = summary[key];
+    const counters = ["cz", "commerce", "education", "other"].includes(key);
+    const regional = ["regional", "absent"].includes(key);
+    doc.getElementById("reach-base").textContent = counters
+      ? "仅全球榜"
+      : regional
+        ? "排名和链接图"
+        : "原模型";
+    const context = {
+      fr: "法国 ACPM 11 月认证月报。新增 Chrome 地区榜和 Cisco DNS 热度。",
+      us: "美国 DAP 11 月 11 日至 12 月 10 日参与主机合计。新增 Chrome 地区榜和 Cisco DNS 热度，部分站点统计不完整。",
+      transfer_fr:
+        "仅用美国联邦网站训练，在法国出版网站上验证。区间很宽，高覆盖率不能说明估算精确。",
+      transfer_us:
+        "仅用法国出版网站训练，在美国联邦网站上验证。区间覆盖率低于目标，跨地区使用需要谨慎。",
+      professional: "只用大众站训练和校准，整组留出法国专业站。样本较少。",
+      regional:
+        "法国 11 月月报。只用排名、链接图和地区榜，检验缺少全球榜时的估算。",
+      absent: "法国 11 月未匹配全球榜的子集，样本较少。基于全部 190 站分折。",
+    };
     doc.getElementById("reach-context").textContent =
-      key === "professional"
-        ? "只用大众站拟合和校准，整组留出 14 个专业站。样本较少。"
-        : stats.count +
-          " 个独立域名，按域名做五折回测。输入为 Tranco、CrUX 和 Common Crawl，不使用本站访问量或历史 PV。";
+      count +
+      " 个站。" +
+      (counters
+        ? "独立实验，比较全球榜与加入捷克、斯洛伐克地区榜的效果。按全部 640 站分折，验证 TOPlist 12 月 12–16 日累计浏览量，未用于查询页月度估算。" +
+          (key === "education"
+            ? "教育类含学校和教育门户，不能代表中国高校。"
+            : "")
+        : context[key]) +
+      (key === "professional" || key.startsWith("transfer_")
+        ? ""
+        : "按域名五折回测。");
     const values = [
-      factor(v.rank.median),
-      factor(v.cv.median),
-      pct(v.cv.within2),
-      pct(stats.cv.coverage),
+      factor(baseline.median),
+      factor(current.median),
+      pct(current.within2),
+      pct(coverage),
     ];
     root
       .querySelectorAll("strong")
       .forEach((node, i) => setDigits(node, values[i]));
     doc.getElementById("reach-compare").textContent =
-      "使用另一国样本训练，中位误差为 " +
-      factor(v.transfer.median) +
-      "。同来源模型的第 90 百分位误差为 " +
-      factor(v.cv.p90) +
-      "。" +
-      (key === "us" ? "部分参与站点统计不完整，参考范围很宽。" : "");
+      `${wins} 个站的误差降低。第 90 百分位误差从 ${factor(baseline.p90)} 变为 ${factor(current.p90)}。中位误差比的 95% 重采样区间为 ${ratio95[0]} – ${ratio95[1]}。` +
+      (ratio95[0] <= 1 && ratio95[1] >= 1 ? "区间包含 1，改善尚不确定。" : "");
   }
   select.addEventListener("change", update);
   update();

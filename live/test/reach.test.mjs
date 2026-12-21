@@ -2,23 +2,31 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
 import study from "./fixtures/reach-results.json" with { type: "json" };
+import regional from "./fixtures/regional.json" with { type: "json" };
 import { domainReach } from "../src/reach.js";
 import { showReach } from "../src/reach-view.js";
 import { campusReport, campuses } from "../src/campus.js";
 import { selectReports } from "../src/report-order.js";
 
 const query = (h) => domainReach(new URL("https://" + h));
-test("CV+ and reference names reproduce Python across the two source groups", () => {
-  for (const [h, checks] of Object.entries(study.checks)) {
+test("CV+ and reference names reproduce Python with regional inputs and global fallback", () => {
+  for (const [h, checks] of Object.entries(regional)) {
     const items = query(h).scenarios;
-    for (const [key, { values, peers, near }] of Object.entries(checks)) {
-      const row = items.find((s) => s.key === key);
+    for (const [key, expected] of Object.entries(checks)) {
+      const legacy = !expected.near && study.checks[h]?.[key]?.near;
+      const { values, peers, near } = legacy ? study.checks[h][key] : expected;
+      const row = items?.find((s) => s.key === key);
       assert.equal(!!row, near);
       if (!near) continue;
+      assert.equal(row.original, Boolean(legacy));
       const [point, lo, hi] = values;
       assert.deepEqual(
         [row.estimate, row.low, row.high],
-        [Math.round(point), Math.floor(lo), Math.ceil(hi)],
+        [
+          key === "regional" ? undefined : Math.round(point),
+          Math.floor(lo),
+          Math.ceil(hi),
+        ],
       );
       assert.deepEqual(
         row.peers.map((p) => p.name),
@@ -57,7 +65,7 @@ test("report changes do not expose wide point values or override disclosed stati
   showReach(document, reach, false);
   assert.match(panel.textContent, /2,184,848 PV/);
   assert.match(panel.textContent, /区间过宽/);
-  assert.doesNotMatch(panel.textContent, /2,584,340 PV/);
+  assert.doesNotMatch(panel.textContent, /3,564,715 PV/);
   showReach(document, reach, true);
   assert.equal(panel.querySelectorAll(".reach-case").length, 0);
   showReach(document, null, false);
@@ -73,4 +81,30 @@ test("combined click counts and partial section counts never become school-wide 
   const report = campusReport(new URL("https://xxgk.gzucm.edu.cn/"));
   assert.match(report.facts[1].value, /仅学校基本信息栏目/);
   assert.match(report.disclosures[1].period, /缺 2022/);
+});
+
+test("regional-only estimates keep bounds and campus origin scope separate", () => {
+  const { document } = parseHTML('<aside id="reach"></aside>');
+  const panel = document.querySelector("#reach");
+  const onlySubdomains = query("shufe.edu.cn");
+  assert.ok(onlySubdomains.tier && onlySubdomains.regional.cnOrigins);
+  assert.equal(onlySubdomains.regional.cnHomeTier, 0);
+  assert.equal(onlySubdomains.scenarios, undefined);
+  const school = query("suda.edu.cn");
+  assert.deepEqual(school.university.homeTiers, Array(6).fill(50000));
+  assert.equal(school.regional.cnOrigins, 26);
+  showReach(document, school, false);
+  assert.match(panel.textContent, /主站进入前 50,000 档/);
+  assert.match(panel.textContent, /暂不试算/);
+  const item = query("ahjzu.edu.cn");
+  assert.equal(item.scenarios[0].estimate, undefined);
+  showReach(document, item, false);
+  assert.match(panel.textContent, /仅提供区间/);
+  assert.match(panel.textContent, /150,670 – 787,237 PV/);
+  assert.doesNotMatch(panel.textContent, /美国联邦|undefined|NaN/);
+  showReach(document, item, true);
+  assert.doesNotMatch(panel.textContent, /仅提供区间/);
+  showReach(document, query("v2ex.com"), false);
+  assert.match(panel.textContent, /14,314,853 PV/);
+  assert.doesNotMatch(panel.textContent, /中国区主站排名档位/);
 });

@@ -87,6 +87,10 @@ try {
     await page.locator("#reach").waitFor();
     assert.match(await page.locator("#reach").innerText(), /第 47/);
     assert.match(
+      await page.locator("#reach").innerText(),
+      /主站进入前 50,000 档/,
+    );
+    assert.match(
       await page.locator(".reach-history").innerText(),
       /gsas\.yjs\.suda\.edu\.cn/,
     );
@@ -192,7 +196,15 @@ try {
     );
     await checkWidth();
     await page.selectOption("#reach-group", "us");
-    assert.match(await page.locator("#reach-study").textContent(), /1.730 倍/);
+    assert.match(await page.locator("#reach-study").textContent(), /1.630 倍/);
+    await page.selectOption("#reach-group", "commerce");
+    assert.match(await page.locator("#reach-study").textContent(), /1.731 倍/);
+    await page.selectOption("#reach-group", "education");
+    assert.match(
+      await page.locator("#reach-study").textContent(),
+      /不能代表中国高校/,
+    );
+    await checkWidth();
     await page.selectOption("#recovery-group", "us-absent");
     assert.match(
       await page.locator("#recovery-study").textContent(),

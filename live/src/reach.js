@@ -1,7 +1,10 @@
 // Domain-level, retrospective signals. Never accept a URL path as a domain measurement.
 import snapshot from "./data/reach-index.json" with { type: "json" };
 import history from "./data/reach-history.json" with { type: "json" };
-import model from "./data/reach-model.json" with { type: "json" };
+import model from "./data/regional-model.json" with { type: "json" };
+import signals from "./data/regional.json" with { type: "json" };
+import campus from "./data/campus-tiers.json" with { type: "json" };
+import legacy from "./data/reach-model.json" with { type: "json" };
 
 const { rows } = snapshot;
 const schools = Object.keys(rows)
@@ -13,21 +16,31 @@ function median(values) {
   const v = values.toSorted((a, b) => a - b);
   return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2;
 }
-function features(row) {
+function features(domain, key, group) {
+  const row = rows[domain];
   const [tranco, harmonic, pageRank, hosts] = row;
   const weights = row.slice(4, 10);
-  return [
+  const base = [
     Math.log(tranco ?? 2000000),
     Math.log(harmonic),
     Math.log(pageRank),
     Math.log(hosts),
-    Math.log(row[9]),
-    Math.log(row[10]),
-    Math.log1p(sum(weights) / 6),
-    Math.log(1e6 / row[11]),
-    Math.log1p(row[9]) - Math.log1p(sum(weights.slice(0, 5)) / 5),
-    weights.filter(Boolean).length,
   ];
+  if (key !== "regional")
+    base.push(
+      Math.log(row[9]),
+      Math.log(row[10]),
+      Math.log1p(sum(weights) / 6),
+      Math.log(1e6 / row[11]),
+      Math.log1p(row[9]) - Math.log1p(sum(weights.slice(0, 5)) / 5),
+      weights.filter(Boolean).length,
+    );
+  const region = signals.rows[domain];
+  for (const i of group.columns ?? []) {
+    const v = region?.[i] ?? 0;
+    base.push(Math.log1p(i === 8 ? 1e6 / (v || 2e6) : v));
+  }
+  return base;
 }
 
 function standardized(raw, rule) {
@@ -39,34 +52,40 @@ function linear(z, rule) {
 function neighbors(pool, group, rule, x) {
   const z = standardized(x, rule);
   const trend = linear(z, rule);
-  const best = pool
+  const ordered = pool
     .map((i) => {
       const diff = group.raw[i].map(
-        (v, j) => ((v - x[j]) / rule.scale[j]) * model.weights[j],
+        (v, j) => ((v - x[j]) / rule.scale[j]) * group.weights[j],
       );
       return { i, d2: sum(diff.map((v) => v * v)) };
     })
-    .sort((a, b) => a.d2 - b.d2)
-    .slice(0, model.k);
-  const residuals = best.map(
-    ({ i }) =>
-      Math.log(group.pv[i]) - linear(standardized(group.raw[i], rule), rule),
-  );
+    .sort((a, b) => a.d2 - b.d2);
+  const best = ordered.slice(0, model.k);
+  const radius = best.at(-1).d2 * (1 + 2e-12);
+  const residuals = ordered
+    .filter((r) => r.d2 <= radius)
+    .map(
+      ({ i }) =>
+        Math.log(group.pv[i]) - linear(standardized(group.raw[i], rule), rule),
+    );
   return { point: trend + median(residuals) * 0.5, best };
 }
 const cache = new Map();
-function groupFor(key) {
-  if (!cache.has(key)) {
-    const group = model.models[key];
-    cache.set(key, {
+function groupFor(key, original) {
+  const id = original ? "legacy-" + key : key;
+  if (!cache.has(id)) {
+    const group = (original ? legacy : model).models[key];
+    cache.set(id, {
+      weights: legacy.weights,
       ...group,
-      raw: group.names.map((h) => features(rows[h])),
+      raw: group.names.map((h) => features(h, key, group)),
     });
   }
-  return cache.get(key);
+  return cache.get(id);
 }
-function compare(x, key) {
-  const group = groupFor(key);
+function compare(domain, key, original = false) {
+  const group = groupFor(key, original);
+  const x = features(domain, key, group);
   const { best } = neighbors(
     group.names.map((_, i) => i),
     group,
@@ -97,7 +116,8 @@ function compare(x, key) {
     return null;
   return {
     key,
-    estimate,
+    original,
+    ...(key === "regional" ? {} : { estimate }),
     wide: high > 100 * low,
     low,
     high,
@@ -134,6 +154,31 @@ export function domainReach(url) {
     origins: v[10],
     tier: v[11],
   };
+  const regional = signals.rows[domain];
+  if (regional) {
+    const [
+      ,
+      ,
+      homeWeight,
+      markets,
+      ,
+      ,
+      ,
+      dnsHosts,
+      dnsHomeRank,
+      cnOrigins,
+      cnHomeTier,
+    ] = regional;
+    common.regional = {
+      markets,
+      total: signals.markets.length,
+      homeWeight,
+      dnsHosts,
+      dnsHomeRank,
+      cnOrigins,
+      cnHomeTier,
+    };
+  }
   if (!v[9] && Object.hasOwn(history, domain)) {
     const [month, count, tier, host] = history[domain];
     common.lastMatch = { month, count, tier, host };
@@ -141,6 +186,7 @@ export function domainReach(url) {
   if (domain.endsWith(".edu.cn")) {
     const i = schools.indexOf(domain);
     common.university = {
+      homeTiers: campus[domain] ?? [],
       position: i + 1,
       size: schools.length,
       neighbors: schools
@@ -149,15 +195,19 @@ export function domainReach(url) {
         .map((h) => [h, rows[h][1]]),
     };
   }
-  if (
-    exclude.has(domain) ||
-    !v[9] ||
-    !v[10] ||
-    !v[11] ||
-    domain.endsWith(".gov.cn")
-  )
+  if (exclude.has(domain) || domain.endsWith(".gov.cn")) return common;
+  // Campus networks often have many popular services but no visible homepage.
+  if (common.university && !regional?.[10]) return common;
+  if (!v[9] || !v[10] || !v[11]) {
+    // Require an actual home origin in the regional panel. Only expose bounds.
+    if (regional?.[2] && regional[3] >= 2) {
+      const interval = compare(domain, "regional");
+      if (interval) common.scenarios = [interval];
+    }
     return common;
-  const x = features(v);
-  common.scenarios = ["fr", "us"].map((k) => compare(x, k)).filter(Boolean);
+  }
+  common.scenarios = ["fr", "us"]
+    .map((k) => compare(domain, k) ?? compare(domain, k, true))
+    .filter(Boolean);
   return common;
 }

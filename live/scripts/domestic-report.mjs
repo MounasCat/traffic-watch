@@ -81,6 +81,8 @@ footer{line-height:1.7}
 <button data-host="zh.wikipedia.org">中文维基</button>
 <button data-host="xxgk.fudan.edu.cn">复旦信息公开网</button>
 <button data-host="36kr.com">36 氪</button>
+<button data-host="v2ex.com">V2EX</button>
+<button data-host="www.ahjzu.edu.cn">安徽建筑大学</button>
 <button data-host="www.ahqy.gov.cn">青阳县政府</button>
 <button data-host="www.seu.edu.cn">东南大学</button>
 <button data-host="lemonde.fr">法国世界报</button>
