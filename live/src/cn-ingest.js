@@ -12,7 +12,7 @@ const departmentSourceHosts = new Set(
     .filter((r) => r.sector !== "政府门户")
     .map((r) => new URL(r.url).hostname),
 );
-const archived = new Set(base.map((r) => r.url));
+const archived = new Map(base.map((r) => [r.url, r.year]));
 const excluded =
   /监管|局|委员会|中心|信用中国|数据开放|公共资源|政务服务平台|政务服务网|开发区|试验区|街道|管理区|示范区|高新区|工业园区/;
 
@@ -53,9 +53,14 @@ export function decodeReport(bytes) {
 
 const benxiArticle =
   /^https:\/\/www\.benxi\.gov\.cn\/zw\/zfwzjggz\/ndbb\/content_\d+$/;
-export function discover(html, url, depth, now) {
+export function discoverReports(html, url, depth, now) {
   const links = new Set();
   const year = reportYear(now);
+  let covered = false;
+  function include(target) {
+    if (!archived.has(target)) links.add(target);
+    else if (archived.get(target) === year) covered = true;
+  }
   // Benxi embeds the report in a PDF widget on a numbered article page.
   const benxi = "https://www.benxi.gov.cn/zw/zfwzjggz/ndbb";
   if (depth === 1 && benxiArticle.test(url)) {
@@ -63,10 +68,10 @@ export function discover(html, url, depth, now) {
       /<img\s[^>]{0,1000}?\bdata-powerurl=["'](\/Upload\/main\/ContentManage\/Article\/File\/\d{4}\/\d{2}\/\d{2}\/report_tb_\d{10}(?:\(\d+\))*\.pdf)["']/gi,
     )) {
       const target = new URL(match[1], url).href;
-      if (!archived.has(target)) links.add(target);
+      include(target);
       if (links.size === 90) break;
     }
-    return [...links];
+    return { links: [...links], covered };
   }
   for (const match of html.matchAll(
     /<a\s[^>]{0,1000}?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]{0,1000}>([\s\S]{0,500}?)<\/a>/gi,
@@ -77,7 +82,7 @@ export function discover(html, url, depth, now) {
         label,
       ) && departmentSourceHosts.has(new URL(url).hostname);
     if (
-      /监管年度|监管年报|信息公开工作年报/.test(label) ||
+      /监管年度|监管年报|信息公开(?:工作)?年(?:度)?报/.test(label) ||
       (excluded.test(label) && !dept)
     )
       continue;
@@ -102,8 +107,7 @@ export function discover(html, url, depth, now) {
         !dept &&
         /\/(szbmwzgzbb|yns\d{4}ndzfwzjgbb)/i.test(target.pathname)) ||
       target.href === url ||
-      target.href.length > 600 ||
-      archived.has(target.href)
+      target.href.length > 600
     )
       continue;
     const pdf = /\.pdf$/i.test(target.pathname);
@@ -130,16 +134,28 @@ export function discover(html, url, depth, now) {
       benxiArticle.test(target.href) &&
       label.includes(year + "年度") &&
       label.includes("人民政府网站");
+    // Some city directories link to another directory before the annual
+    // article. Allow one same-host hop for a dated report, never another index.
+    const finalReport =
+      depth === 2 &&
+      title &&
+      years.includes(String(year)) &&
+      target.hostname === new URL(url).hostname &&
+      /\/(?:post_|t)?\d{5,}(?:_\d+)?\.s?html?$/i.test(target.pathname);
     if (
       !article &&
       !pdf &&
-      (depth >= 2 || !/\/$|\.s?html?$/i.test(target.pathname))
+      ((depth >= 2 && !finalReport) || !/\/$|\.s?html?$/i.test(target.pathname))
     )
       continue;
-    links.add(target.href);
+    include(target.href);
     if (links.size === 90) break;
   }
-  return [...links];
+  return { links: [...links], covered };
+}
+
+export function discover(html, url, depth, now) {
+  return discoverReports(html, url, depth, now).links;
 }
 
 export async function firstPage(bytes) {

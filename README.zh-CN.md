@@ -11,7 +11,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[V25 年报核验](docs/v25.md) · [中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 

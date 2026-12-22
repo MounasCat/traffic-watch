@@ -3,20 +3,30 @@ import extension from "./data/portal-extension.json" with { type: "json" };
 import original from "./data/domestic.json" with { type: "json" };
 import verification from "./data/cn-verification.json" with { type: "json" };
 import additional from "./data/cn-additional.json" with { type: "json" };
+import reviewed from "./data/cn-reviewed.json" with { type: "json" };
 import growth from "./data/annual-growth.json" with { type: "json" };
 
 // Preserve the frozen estimates for auditing, including when a query has no D1 result.
-const forecasts = { ...extension.forecasts, ...original.forecasts };
-for (const [host, item] of Object.entries(growth.forecasts)) {
-  const prior = forecasts[host];
-  if (
-    prior?.site === item.site &&
-    prior.year === item.year &&
-    prior.estimate === item.baseline
-  )
-    forecasts[host] = { ...item, group: "portal", check: "growth" };
+export function priorForecasts() {
+  const forecasts = { ...extension.forecasts, ...original.forecasts };
+  for (const [host, item] of Object.entries(growth.forecasts)) {
+    const prior = forecasts[host];
+    if (
+      prior?.site === item.site &&
+      prior.year === item.year &&
+      prior.estimate === item.baseline
+    )
+      forecasts[host] = { ...item, group: "portal", check: "growth" };
+  }
+  for (const row of [...verification, ...additional]) {
+    const h = row.host.replace(/^www\./, "");
+    if (forecasts[h]?.year <= row.year) delete forecasts[h];
+  }
+  return forecasts;
 }
-for (const row of [...verification, ...additional]) {
+
+const forecasts = priorForecasts();
+for (const row of reviewed) {
   const h = row.host.replace(/^www\./, "");
   if (forecasts[h]?.year <= row.year) delete forecasts[h];
 }

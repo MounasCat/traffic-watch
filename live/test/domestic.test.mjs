@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import additional from "../src/data/cn-additional.json" with { type: "json" };
+import reviewed from "../src/data/cn-reviewed.json" with { type: "json" };
 import growth from "../src/data/annual-growth.json" with { type: "json" };
 import snapshot from "../src/data/domestic.json" with { type: "json" };
 import { profileFor, portalEstimate, localScope } from "../src/domestic.js";
@@ -62,7 +63,7 @@ test("all emitted ranges are positive, counties omit point estimates, warm estim
     const p = lookup(host);
     const f = p.forecast;
     if (
-      additional.some(
+      [...additional, ...reviewed].some(
         (r) => r.host.replace(/^www\./, "") === host && r.year >= item.year,
       )
     ) {
@@ -132,7 +133,8 @@ test("field validation reports supersede every frozen prediction in public looku
     benchmarkIndex().length +
       field.total +
       recovery.audit.count +
-      additional.length,
+      additional.length +
+      reviewed.length,
   );
   assert.ok(field.rows.length >= 8);
   for (const item of field.rows) {
@@ -149,6 +151,11 @@ test("local growth requires the exact prior report and stops at the next disclos
     const u = url(host);
     const report = annualReport(u);
     const f = profileFor(u, report).forecast;
+    if (report.years[0][0] >= item.year) {
+      assert.equal(report.years[0][5], item.site);
+      assert.equal(f, undefined);
+      continue;
+    }
     assert.equal(f.check, "growth");
     assert.equal(f.estimate, item.estimate);
     assert.equal(f.baseline, report.years[0][1]);
@@ -172,7 +179,7 @@ test("local growth requires the exact prior report and stops at the next disclos
 });
 
 test("new disclosures resolve both aliases and preserve historical years", () => {
-  for (const r of additional) {
+  for (const r of [...additional, ...reviewed]) {
     const h = r.host.replace(/^www\./, "");
     for (const name of [h, "www." + h]) {
       const result = annualReport(url(name));

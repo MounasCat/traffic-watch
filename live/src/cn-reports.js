@@ -2,8 +2,14 @@ import reports from "./data/cn-portals.json" with { type: "json" };
 import verification from "./data/cn-verification.json" with { type: "json" };
 import supplemental from "./data/cn-supplement.json" with { type: "json" };
 import additional from "./data/cn-additional.json" with { type: "json" };
+import reviewed from "./data/cn-reviewed.json" with { type: "json" };
 
-const supplement = [...supplemental, ...verification, ...additional];
+const supplement = [
+  ...supplemental,
+  ...verification,
+  ...additional,
+  ...reviewed,
+];
 
 export function annualRows(host) {
   const key = host.replace(/^www\./, "");
@@ -11,7 +17,16 @@ export function annualRows(host) {
   const items = [...(reports[key] ?? []), ...(reports["www." + key] ?? [])];
   for (const r of supplement)
     if (r.host.replace(/^www\./, "") === key)
-      items.push([r.year, r.pv, r.uv, r.posts, r.url, r.site, r.name]);
+      items.push([
+        r.year,
+        r.pv,
+        r.uv,
+        r.posts,
+        r.url,
+        r.site,
+        r.name,
+        r.sector ?? "政府门户",
+      ]);
   return items.sort((a, b) => b[0] - a[0]);
 }
 
@@ -69,7 +84,7 @@ export function benchmarkIndex() {
 
 export function annualIndex() {
   return benchmarkIndex().concat(
-    supplement.map((r) => ({ ...r, sector: "政府门户" })),
+    supplement.map((r) => ({ ...r, sector: r.sector ?? "政府门户" })),
   );
 }
 

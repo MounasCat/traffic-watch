@@ -336,8 +336,21 @@ async function showFreshness() {
     if (Number.isInteger(annual.records))
       details.push("年报库 " + annual.records.toLocaleString("zh-CN") + " 条");
     details.push("自动收录 " + annual.added + " 条");
-    if (annual.failed) details.push(annual.failed + " 个链接待重试");
-    if (annual.review) details.push(annual.review + " 份待核实");
+    if (annual.verified) details.push(annual.verified + " 份已比对原文");
+    if (annual.failed)
+      details.push(
+        annual.failed +
+          " 个链接待重试" +
+          (annual.httpErrors
+            ? "（含 " + annual.httpErrors + " 个 HTTP 错误）"
+            : ""),
+      );
+    if (annual.review)
+      details.push(
+        annual.review +
+          " 个任务待核实" +
+          (annual.conflicts ? "（含 " + annual.conflicts + " 个冲突）" : ""),
+      );
     get("cn-maintenance").textContent = details.join(" · ");
   } catch {
     label.textContent = "暂时无法读取自动检查时间";
