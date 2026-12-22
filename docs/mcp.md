@@ -12,7 +12,7 @@ npm --prefix live ci
 npm run dev
 ```
 
-另开一个终端设置地址并发起初始化。自托管时把地址换成自己的 HTTPS 服务。
+等终端显示 `Ready at` 后，另开一个终端设置地址并发起初始化。自托管时把地址换成自己的 HTTPS 服务。
 
 ```sh
 MCP_URL=http://127.0.0.1:3000/mcp

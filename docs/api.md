@@ -12,7 +12,7 @@
 
 ## 运行第一个请求
 
-使用 Node.js 24.5 或更新的 24.x 版本，在仓库根目录运行 `npm --prefix live ci` 和 `npm run dev`。另开终端执行以下命令。部署后将 BASE 改为自己的 HTTPS 服务地址，先确认其提供 v1 规范。
+使用 Node.js 24.5 或更新的 24.x 版本，在仓库根目录运行 `npm --prefix live ci` 和 `npm run dev`。等终端显示 `Ready at` 后，另开终端执行以下命令。部署后将 BASE 改为自己的 HTTPS 服务地址，先确认其提供 v1 规范。
 
 ~~~sh
 BASE=http://127.0.0.1:3000
