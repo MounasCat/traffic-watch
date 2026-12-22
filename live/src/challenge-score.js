@@ -21,11 +21,20 @@ export function parseViews(text) {
 
 // A hidden point stays hidden. Zero counts still have a direction and can
 // fall in a range, but they have no finite multiplicative error.
-export function compareViews({ value, low, high }, actual) {
+export function compareViews(
+  { value, low, high },
+  actual,
+  directions = { high: "高估", low: "低估", equal: "相符" },
+) {
   const inside = low <= actual && actual <= high;
   if (value === null)
     return { inside, direction: null, factor: null, hit: null };
-  const direction = value > actual ? "高估" : value < actual ? "低估" : "相符";
+  const direction =
+    value > actual
+      ? directions.high
+      : value < actual
+        ? directions.low
+        : directions.equal;
   const min = Math.min(value, actual);
   const max = Math.max(value, actual);
   return {
@@ -35,47 +44,4 @@ export function compareViews({ value, low, high }, actual) {
     // Compare against 9/5 exactly, even when the displayed ratio rounds to 1.8.
     hit: min === 0 ? null : BigInt(max) * 5n < BigInt(min) * 9n,
   };
-}
-
-export const periods = {
-  "calendar-month": "自然月",
-  "rolling-30d": "滚动 30 天",
-};
-export const groups = {
-  "small-sites": "小型内容站",
-  "fr-publishers": "法国出版站",
-  "us-federal": "美国联邦网站",
-};
-export const models = {
-  sitemap: "站点地图",
-  global: "全球排名",
-  regional: "地区排名",
-  compact: "精简回归",
-  "regional-only": "地区区间",
-};
-
-export function periodLabel(period) {
-  return periods[period.kind] + " · " + period.start + " 至 " + period.end;
-}
-
-export function intervalLabel(inside) {
-  return inside ? "落在参考区间内" : "落在参考区间外";
-}
-
-// Use an allowlist for the volunteer's public text. Omitting the exact ratio
-// as well as both counts prevents reconstructing a count from a known estimate.
-export function feedbackText(
-  { period, model, basis },
-  { direction, hit, inside },
-) {
-  return [
-    "流量观察 · 站长自测（非独立盲测）",
-    periodLabel(period),
-    groups[basis] + " · " + models[model],
-    [
-      direction ?? "仅有区间",
-      hit === null ? "未计算倍数" : hit ? "误差 < 1.8 倍" : "误差 ≥ 1.8 倍",
-      intervalLabel(inside),
-    ].join(" · "),
-  ].join("\n");
 }

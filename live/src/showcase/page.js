@@ -93,6 +93,7 @@ function header() {
    .map(([key, label]) => `<a href="#${key}" data-page="${key}">${label}</a>`)
    .join("")}
  </nav>
+ <a class="language" href="/en" lang="en" hreflang="en" data-language="en">English</a>
  <div class="theme-switch" role="group" aria-label="外观">
  ${[
    ["system", "跟随系统"],
@@ -214,7 +215,7 @@ function footer() {
  ]
    .map(
      ([name, ...links]) =>
-       `<details open><summary>${name}${icon("plus")}</summary>${links.map(([v, url]) => `<a href="${url}">${v}</a>`).join("")}</details>`,
+       `<details open><summary>${name}${icon("plus")}</summary>${links.map(([v, url]) => `<a href="${url}"${url === "/en" ? ' lang="en" data-language="en"' : ""}>${v}</a>`).join("")}</details>`,
    )
    .join("")}
  </div><p>流量观察 <span>免费使用，无需注册。统计时间以各来源为准。</span></p></div></footer>`;

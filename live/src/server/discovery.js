@@ -14,10 +14,26 @@ const pages = {
     "用苏州市政府年报和中文博客的公开计数，学会核对网站访问量、辨别全站 PV 与估算区间，避免把年度数据直接换算成月度流量。",
   ],
   "/en": [
-    "Website Traffic Checker & Pageview Estimates · Traffic Watch",
-    "Check a public domain for observed pageviews or model estimates. See the reporting period, sources and uncertainty. Open source with an HTTP API and MCP.",
+    "Website Traffic Checker · Traffic Watch",
+    "Look up reported pageviews or an estimated range for a website. Check the dates, domains and sources, then compare with your own analytics.",
+  ],
+  "/en/challenge": [
+    "Check a traffic estimate against your analytics · Traffic Watch",
+    "Compare a historical traffic estimate with your own pageviews for the same period and hosts. Your analytics count stays in your browser.",
+  ],
+  "/en/guide": [
+    "Pageviews, visits and unique visitors explained · Traffic Watch",
+    "Read public traffic reports and estimates using real examples. Learn how pageviews differ from visits and why dates and host coverage matter.",
   ],
 };
+
+// Keep a language pair on the same task. A guide or self-check should never
+// send a search visitor to the other language's homepage.
+function alternates(path) {
+  const zh = path.replace(/^\/en(?=\/|$)/, "") || "/";
+  const en = zh === "/" ? "/en" : "/en" + zh;
+  return { "zh-CN": zh, en, "x-default": en };
+}
 
 const escape = (value) =>
   value
@@ -29,24 +45,31 @@ const escape = (value) =>
 export function metadata(url) {
   const known = Object.hasOwn(pages, url.pathname);
   const path = known ? url.pathname : "/";
-  const en = path === "/en";
+  const en = path.startsWith("/en");
+  const guide = path.endsWith("/guide");
   const [title, summary] = pages[path];
   // Never reflect user input, search strings, or proxy headers in a card.
   const canonical = escape(url.origin + path);
   const indexable = known && !url.searchParams.has("url");
-  const image = escape(url.origin + "/social.jpg");
+  const image = url.origin + (en ? "/social-en.jpg" : "/social.jpg");
+  const locales = Object.entries(alternates(path))
+    .map(
+      ([lang, route]) =>
+        `<link rel="alternate" hreflang="${lang}" href="${escape(url.origin + route)}" />`,
+    )
+    .join("\n  ");
   const alt = en
-    ? "Traffic Watch · Chinese Wikipedia hourly pageviews on December 11, 2026"
+    ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
     : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
   const schema = {
     "@context": "https://schema.org",
-    "@type": path === "/guide" ? "Article" : "WebApplication",
+    "@type": guide ? "Article" : "WebApplication",
     name: title,
     description: summary,
     url: url.origin + path,
     inLanguage: en ? "en" : "zh-CN",
-    image: url.origin + "/social.jpg",
-    ...(path === "/guide"
+    image,
+    ...(guide
       ? { headline: title }
       : {
           applicationCategory: "BusinessApplication",
@@ -54,22 +77,27 @@ export function metadata(url) {
           sameAs: "https://github.com/MounasCat/traffic-watch",
         }),
   };
-  return `<title>${title}</title>
-  <meta name="description" content="${summary}" />
+  return `<title>${escape(title)}</title>
+  <meta name="description" content="${escape(summary)}" />
   ${indexable ? "" : '<meta name="robots" content="noindex,follow" />'}
   <link rel="icon" href="/brand.svg" type="image/svg+xml" />
   <link rel="canonical" href="${canonical}" />
+  ${indexable ? locales : ""}
+  <meta property="og:locale:alternate" content="${en ? "zh_CN" : "en_US"}" />
   <meta property="og:site_name" content="Traffic Watch" />
   <meta property="og:locale" content="${en ? "en_US" : "zh_CN"}" />
-  <meta property="og:type" content="${path === "/guide" ? "article" : "website"}" />
+  <meta property="og:type" content="${guide ? "article" : "website"}" />
   <meta property="og:url" content="${canonical}" />
-  <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${summary}" />
+  <meta property="og:title" content="${escape(title)}" />
+  <meta property="og:description" content="${escape(summary)}" />
   <meta property="og:image" content="${image}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="${alt}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escape(title)}" />
+  <meta name="twitter:description" content="${escape(summary)}" />
+  <meta name="twitter:image:alt" content="${alt}" />
   <meta name="twitter:image" content="${image}" />
   ${indexable ? '<script type="application/ld+json">' + JSON.stringify(schema).replaceAll("<", "\\u003c") + "</script>" : ""}`;
 }

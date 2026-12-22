@@ -163,3 +163,96 @@ input {
     margin: 1.7rem 0;
   }
 }
+
+/* The guide and checker share typography. Keep the domain field prominent
+   and separate the two published examples from results for a user's site. */
+.checker {
+  --muted: light-dark(#566378, #b4bfce);
+  background: radial-gradient(ellipse 74% 32rem at 50% -7rem,
+    light-dark(#d6e9ff, #0c2a48), transparent), var(--background);
+}
+.checker header, .checker footer {
+  width: min(92%, 1100px);
+}
+.checker nav a {
+  font-weight: 550;
+  color: var(--ink);
+  text-decoration: none;
+}
+.checker nav a:hover, .checker nav a[data-language] {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+.checker .intro {
+  text-align: center;
+}
+.checker .lead {
+  max-width: 55ch;
+  margin-inline: auto;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.checker h1 {
+  margin-bottom: 1rem;
+}
+.checker .sheet {
+  margin-top: 2rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+}
+.checker .examples {
+  margin: .5rem 0;
+}
+.checker .hint {
+  line-height: 1.5;
+}
+#verify:not([hidden]) {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
+.samples {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.samples article {
+  padding: 1.5rem;
+  background: var(--surface);
+  border-radius: var(--tile);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.samples h3 {
+  font-size: 1rem;
+  color: var(--accent-dark);
+  margin: 0 0 .6rem;
+}
+.samples article + article h3 {
+  color: light-dark(#7044af, #cba5ff);
+}
+.samples p {
+  margin: .15rem 0;
+  font-size: 1rem;
+}
+.samples p:last-of-type {
+  margin: 1rem 0;
+}
+.samples button {
+  margin-top: auto;
+  font-size: .94rem;
+  border-color: transparent;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+}
+@media (max-width: 640px) {
+  .samples { grid-template-columns: 1fr; }
+  .checker header { justify-content: center; gap: .6rem; padding-block: 1rem; }
+  .checker nav { justify-content: center; column-gap: 1rem; font-size: .9rem; }
+  .checker main { padding-top: 2rem; }
+  .checker .examples { gap: 0 .75rem; }
+  .checker .intro { text-align: left; }
+  .checker .lead { margin-inline: 0; }
+}

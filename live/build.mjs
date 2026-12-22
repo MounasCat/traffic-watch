@@ -15,6 +15,7 @@ await cp("drizzle", "dist/drizzle", { recursive: true });
 await mkdir("dist/web", { recursive: true });
 for (const [name, entry] of [
   ["traffic", "traffic-client"],
+  ["language", "language"],
   ["challenge", "challenge"],
   ["english", "english"],
 ]) {

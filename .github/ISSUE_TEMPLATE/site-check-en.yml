@@ -1,0 +1,35 @@
+name: Site owner feedback
+description: Share a redacted self-check or describe a coverage gap.
+title: "[Self-check] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue and your GitHub username will be public. Leave out domains, exact counts, screenshots, logs and credentials.
+        Your feedback helps us understand coverage. We keep it separate from independent tests.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Which type of website did you check?
+      options:
+        - Business
+        - University or school
+        - Blog or personal website
+        - Community or publisher
+        - Other or prefer not to say
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Redacted summary or reason for missing data
+      description: Review the summary before pasting it here. If no estimate was available, include only the reason shown.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Review before posting
+      options:
+        - label: I have reviewed this text and want to share it publicly.
+          required: true

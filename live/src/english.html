@@ -6,90 +6,103 @@
     <meta name="theme-color" content="#f5f5f7" />
     <!-- metadata -->
     <script src="/theme.js"></script>
+    <script src="/language.js" defer></script>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/learn.css" />
     <script src="/english.js" defer></script>
   </head>
-  <body>
+  <body class="checker">
     <header>
-      <a class="wordmark" href="/en"
-        ><img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch</a
-      >
+      <a class="wordmark" href="/en">
+        <img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch
+      </a>
       <nav aria-label="Main">
-        <a
-          href="https://github.com/MounasCat/traffic-watch/blob/main/README.en.md"
-          >GitHub</a
-        ><a lang="zh-CN" href="/">中文</a>
+        <a href="/en/guide">Guide</a>
+        <a href="/en/challenge">Self-check</a>
+        <a href="https://github.com/MounasCat/traffic-watch">GitHub</a>
+        <a href="/?lang=zh" lang="zh-CN" hreflang="zh-CN" data-language="zh-CN">中文</a>
       </nav>
     </header>
     <main>
-      <p class="kicker">Open source website traffic checker</p>
-      <h1>How many pages did people view?</h1>
-      <p class="lead">
-        Look up a domain to see reported pageviews or a model estimate. Check
-        which dates and hosts the numbers cover.
-      </p>
-      <section class="sheet">
+      <div class="intro">
+        <p class="kicker">Open-source website traffic checker</p>
+        <h1>Check website traffic</h1>
+        <p class="lead">
+          Enter a domain to see reported pageviews or an estimated range.
+          Check the source, dates and domains behind each figure.
+        </p>
+      </div>
+      <section class="sheet" aria-label="Traffic lookup">
         <form id="lookup" autocomplete="off">
-          <label for="domain">Public domain</label>
+          <label for="domain">Website domain</label>
           <div class="entry">
-            <input
-              id="domain"
-              required
-              maxlength="512"
-              type="text"
-              placeholder="example.org"
-              inputmode="url"
-              spellcheck="false"
-              autocapitalize="none"
-            />
+            <input id="domain" required maxlength="512" type="text"
+              placeholder="example.org" inputmode="url" spellcheck="false"
+              autocapitalize="none" />
             <button type="submit" class="primary">Check traffic</button>
           </div>
         </form>
-        <p class="examples">
-          Try <button data-host="pengs.top">Public counter</button>
-          <button data-host="blog.diqigan.cn">Model estimate</button>
-          <button data-host="v2ex.com">Multiple periods</button>
-        </p>
+        <div class="examples" aria-label="Example domains">
+          Try
+          <button data-host="www.nasa.gov">NASA</button>
+          <button data-host="pengs.top">Public counter</button>
+          <button data-host="blog.diqigan.cn">Blog estimate</button>
+          <button data-host="v2ex.com">Two periods</button>
+        </div>
         <p class="hint">
-          Only the hostname goes to this server. Results come from a fixed
-          historical snapshot. No request goes to the site you enter.
+          Only the hostname goes to Traffic Watch. This historical lookup never
+          contacts the website you enter. Coverage varies by domain.
         </p>
-        <noscript
-          >Enable JavaScript or use the
-          <a href="/api/v1/estimates?url=pengs.top">JSON endpoint</a>.</noscript
-        >
+        <noscript>Enable JavaScript or use the
+          <a href="/api/v1/estimates?url=pengs.top">JSON endpoint</a>.</noscript>
         <p id="notice" role="status"></p>
         <div id="reports"></div>
+        <a class="cta" id="verify" href="/en/challenge" hidden>Check against my analytics</a>
       </section>
-      <h2>Compare like with like</h2>
+      <section id="sample" aria-labelledby="example-title">
+        <h2 id="example-title">How to read a result</h2>
+        <div class="samples">
+          <article>
+            <h3>Reported pageviews</h3>
+            <strong class="reading">223,443</strong>
+            <p>www.nasa.gov</p>
+            <p class="hint">Nov 11 – Dec 10, 2026 · 30 days</p>
+            <p>The US Digital Analytics Program counted pageviews for this host. Other NASA sites have separate totals.</p>
+            <button data-host="www.nasa.gov">View NASA’s source</button>
+          </article>
+          <article>
+            <h3>Estimated pageviews</h3>
+            <strong class="reading">3,269</strong>
+            <p>blog.diqigan.cn</p>
+            <p class="hint">November 2026 · Calendar month</p>
+            <p>The sitemap suggests a wide range of 524 to 11,862 pageviews. Use both bounds when making a decision.</p>
+            <button data-host="blog.diqigan.cn">Explore this estimate</button>
+          </article>
+        </div>
+      </section>
+      <h2>How accurate are estimates?</h2>
       <p>
-        A pageview counts a loaded page. A visit can include several pages.
-        Never add different scenarios together or treat a missing estimate as
-        zero. A rolling 30-day window may cross two calendar months.
+        In a November 2026 test of 171 French publishers, 161 sites had enough
+        evidence for an estimate. For 138 of those sites, the higher of the
+        measured and estimated counts was less than 1.8 times the lower one.
+        Results can vary considerably across countries and industries.
       </p>
-      <h2>How reliable are the estimates?</h2>
       <p>
-        In a November 2026 backtest on 171 French publisher sites, the display
-        rules yielded estimates for 161. For 138 of those sites, the larger of
-        the estimate and the observed count was less than 1.8 times the smaller.
-        Results can change substantially for other markets.
+        A visit can include several pageviews. Compare the same dates and hosts,
+        and keep a rolling 30-day window separate from a calendar month.
+        Missing data tells you nothing about how much traffic a site gets.
       </p>
       <div class="links">
-        <a class="cta" href="/api/v1/openapi.json">OpenAPI 3.1</a
-        ><a
-          href="https://github.com/MounasCat/traffic-watch/blob/main/README.en.md#self-hosting"
-          >Host your own copy</a
-        ><a href="/guide" lang="zh-CN">中文查询指南</a>
+        <a class="cta" href="/en/challenge">Check my site</a>
+        <a href="/en/guide">Read the traffic guide</a>
+        <a href="https://github.com/MounasCat/traffic-watch#self-hosting">Self-host Traffic Watch</a>
       </div>
     </main>
     <footer>
-      <a href="https://github.com/MounasCat/traffic-watch/blob/main/LICENSE"
-        >MIT license</a
-      ><a
-        href="https://github.com/MounasCat/traffic-watch/blob/main/docs/data-sources.md"
-        >Data sources and terms</a
-      >
+      <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
+      <a href="https://github.com/MounasCat/traffic-watch#query-the-api">HTTP API &amp; MCP</a>
+      <a href="https://github.com/MounasCat/traffic-watch/blob/main/LICENSE">MIT license</a>
+      <a href="/?lang=zh" data-language="zh-CN">Full dashboard (中文)</a>
     </footer>
   </body>
 </html>

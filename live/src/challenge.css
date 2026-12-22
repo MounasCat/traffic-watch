@@ -387,3 +387,46 @@ details p {
     margin-top: 3px;
   }
 }
+
+/* Let navigation wrap independently of the brand on narrow displays. */
+header,
+nav {
+  flex-wrap: wrap;
+}
+header {
+  column-gap: 14px;
+}
+.brand {
+  white-space: nowrap;
+}
+figure div {
+  gap: 10px;
+}
+@media (max-width: 460px) {
+  header {
+    justify-content: center;
+    border-radius: var(--tile);
+  }
+  nav {
+    width: 100%;
+    justify-content: space-evenly;
+  }
+  .top {
+    flex-wrap: wrap;
+  }
+  .field button.primary {
+    padding-inline: 0.8rem;
+  }
+  #measure .field {
+    padding-inline-start: 0.75rem;
+  }
+  .examples {
+    text-wrap: balance;
+  }
+  figure {
+    padding: 14px 16px;
+  }
+  textarea {
+    min-height: 14rem;
+  }
+}

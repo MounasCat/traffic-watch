@@ -34,7 +34,9 @@ test("all and only the public documents appear in an origin-relative sitemap", a
   );
   assert.deepEqual(
     urls,
-    ["/", "/challenge", "/guide", "/en"].map((path) => origin + path),
+    ["/", "/challenge", "/guide", "/en", "/en/challenge", "/en/guide"].map(
+      (path) => origin + path,
+    ),
   );
   const titles = new Set();
   for (const url of urls) {
@@ -54,12 +56,41 @@ test("all and only the public documents appear in an origin-relative sitemap", a
     assert.equal(one('link[rel="canonical"]').href, url);
     assert.equal(
       one('meta[property="og:image"]').content,
-      origin + "/social.jpg",
+      origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg"),
+    );
+    const zh = path.replace(/^\/en/, "") || "/";
+    const en = zh === "/" ? "/en" : "/en" + zh;
+    for (const [locale, target] of Object.entries({
+      "zh-CN": zh,
+      en,
+      "x-default": en,
+    }))
+      assert.equal(
+        one(`link[rel="alternate"][hreflang="${locale}"]`).href,
+        origin + target,
+      );
+    const lang = path === en ? "en" : "zh-CN";
+    assert.equal(doc.documentElement.lang, lang);
+    assert.equal(
+      new URL(
+        one(
+          lang === "en"
+            ? 'header a[data-language="zh-CN"]'
+            : 'header a[data-language="en"]',
+        ).href,
+        origin,
+      ).pathname,
+      lang === "en" ? zh : en,
     );
     const schema = JSON.parse(
       one('script[type="application/ld+json"]').textContent,
     );
     assert.equal(schema.url, url);
+    assert.equal(schema.inLanguage, lang);
+    assert.equal(
+      schema["@type"],
+      path.endsWith("/guide") ? "Article" : "WebApplication",
+    );
     assert.equal(schema.description, meta);
     assert.doesNotMatch(
       doc.head.innerHTML,
@@ -76,7 +107,7 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 4);
+  assert.equal(titles.size, 6);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {
@@ -94,6 +125,9 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
   }
   for (const path of [
     "/social.jpg",
+    "/social-en.jpg",
+    "/en/guide",
+    "/en/challenge",
     "/robots.txt",
     "/brand.svg",
     "/guide",
@@ -116,6 +150,15 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
 
 test("guide figures agree with the live snapshot and annual tables", async () => {
   const { document } = await page("/guide");
+  const en = (await page("/en/guide")).document;
+  const home = (await page("/en")).document;
+  const nasa = pageviewSnapshot(new URL("https://www.nasa.gov"));
+  for (const doc of [en, home])
+    assert.ok(
+      doc.body.textContent.includes(
+        nasa.observation.value.toLocaleString("en-US"),
+      ),
+    );
   const row = annualRows("www.suzhou.gov.cn").find((r) => r[0] === 2025);
   const snapshot = pageviewSnapshot(new URL("https://blog.diqigan.cn"));
   const [{ value, low, high }] = snapshot.estimates;
@@ -128,7 +171,9 @@ test("guide figures agree with the live snapshot and annual tables", async () =>
     pageviewSnapshot(new URL("https://pengs.top")).observation.value,
   ])
     assert.ok(
-      document.body.textContent.includes(n.toLocaleString("en-US")),
+      [document, en].every((doc) =>
+        doc.body.textContent.includes(n.toLocaleString("en-US")),
+      ),
       String(n),
     );
 });
@@ -156,6 +201,14 @@ test("English checks show public records, separate estimates and no-data outcome
   await query("blog.diqigan.cn");
   assert.match(get("reports").textContent, /Estimated pageviews3,269 PV/);
   assert.match(get("reports").textContent, /524 – 11,862/);
+  assert.equal(get("verify").hidden, false);
+  assert.equal(
+    get("verify").getAttribute("href"),
+    "/en/challenge#domain=blog.diqigan.cn",
+  );
+  get("domain").dispatchEvent(new window.Event("input"));
+  assert.equal(get("verify").hidden, true);
+  assert.equal(get("verify").getAttribute("href"), "/en/challenge");
   await query("v2ex.com");
   assert.equal(get("reports").children.length, 2);
   assert.match(get("reports").textContent, /Rolling 30 days/);
