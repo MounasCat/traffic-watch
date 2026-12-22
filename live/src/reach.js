@@ -21,10 +21,15 @@ function median(values) {
   const v = values.toSorted((a, b) => a - b);
   return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2;
 }
+// Input layout is recorded in reach-index.json and regional.json. Convert
+// raw counts to log features in the same order used by the Python fit.
+const dnsRankColumn = signals.fields.indexOf("dnsHomeRank");
 function features(domain, key, group) {
   const row = rows[domain];
   const [tranco, harmonic, pageRank, hosts] = row;
   const weights = row.slice(4, 10);
+  const latest = weights.at(-1);
+  const [origins, bestTier] = row.slice(10);
   const base = [
     Math.log(tranco ?? 2000000),
     Math.log(harmonic),
@@ -33,17 +38,17 @@ function features(domain, key, group) {
   ];
   if (key !== "regional")
     base.push(
-      Math.log(row[9]),
-      Math.log(row[10]),
+      Math.log(latest),
+      Math.log(origins),
       Math.log1p(sum(weights) / 6),
-      Math.log(1e6 / row[11]),
-      Math.log1p(row[9]) - Math.log1p(sum(weights.slice(0, 5)) / 5),
+      Math.log(1e6 / bestTier),
+      Math.log1p(latest) - Math.log1p(sum(weights.slice(0, 5)) / 5),
       weights.filter(Boolean).length,
     );
   const region = signals.rows[domain];
   for (const i of group.columns ?? []) {
     const v = region?.[i] ?? 0;
-    base.push(Math.log1p(i === 8 ? 1e6 / (v || 2e6) : v));
+    base.push(Math.log1p(i === dnsRankColumn ? 1e6 / (v || 2e6) : v));
   }
   return base;
 }
@@ -57,36 +62,26 @@ function linear(z, rule) {
 // Same contrasts and saturation as traffic_watch.lean.design. The coefficient
 // vectors already incorporate the training fold's centering and scaling.
 function design(x) {
-  const [
-    ,
-    ,
-    ,
-    ,
-    heat,
-    origins,
-    ,
-    ,
-    ,
-    ,
-    home,
-    globalHome,
-    ,
-    ,
-    localN,
-    localHeat,
-    strong,
-    peak,
-  ] = x;
+  // Indices refer to the assembled feature vector (lean.Feature), not
+  // either raw snapshot. "Home" counts the root and www, excluding siblings.
+  const heat = x[4],
+    origins = x[5];
+  const home = x[10],
+    globalHome = x[11];
+  const localOrigins = x[14],
+    localHeat = x[15];
+  const strong = x[16],
+    peak = x[17];
   const gaps = [
     localHeat - home,
     peak - home,
     peak - globalHome,
-    localN - localHeat,
+    localOrigins - localHeat,
     globalHome - heat,
     peak - localHeat,
-    origins - localN,
-    localN - strong,
-    (localN - strong) * peak,
+    origins - localOrigins,
+    localOrigins - strong,
+    (localOrigins - strong) * peak,
     (peak - localHeat) * peak,
     (globalHome - heat) * heat,
     (home - localHeat) * localHeat,
@@ -166,14 +161,21 @@ function compare(domain, key, original = false) {
     // For unusual signal mixes require independent support from the same
     // regional model that would have handled this site before the update.
     atypical = leverage > group.limit;
-    if (atypical && !supported(groupFor("fr"), x.slice(0, 14))) return null;
+    if (atypical) {
+      const fallback = groupFor("fr");
+      if (!supported(fallback, x.slice(0, fallback.scale.length))) return null;
+    }
   }
-  const a = group.core ? design(x) : null;
+  // Only the compact model uses the full fit for its point estimate.
+  // All models use each fold's own residuals to construct the CV+ interval.
+  const compactFeatures = group.core ? design(x) : null;
   const points = [],
     lo = [],
     hi = [];
   for (const rule of group.folds) {
-    const point = a ? linear(a, rule) : neighbors(group, rule, x);
+    const point = compactFeatures
+      ? linear(compactFeatures, rule)
+      : neighbors(group, rule, x);
     points.push(point);
     for (const error of rule.errors) {
       lo.push(point - error);
@@ -181,12 +183,18 @@ function compare(domain, key, original = false) {
     }
   }
   const j = Math.floor((lo.length + 1) * 0.1) - 1;
-  const p = a ? linear(a, group) : median(points);
+  const logEstimate = compactFeatures
+    ? linear(compactFeatures, group)
+    : median(points);
   const lower = lo.sort((a, b) => a - b)[j],
     upper = hi.sort((a, b) => b - a)[j];
-  const low = Math.floor(Math.exp(a ? Math.min(p, lower) : lower));
-  const high = Math.ceil(Math.exp(a ? Math.max(p, upper) : upper));
-  const estimate = Math.round(Math.exp(p));
+  const low = Math.floor(
+    Math.exp(compactFeatures ? Math.min(logEstimate, lower) : lower),
+  );
+  const high = Math.ceil(
+    Math.exp(compactFeatures ? Math.max(logEstimate, upper) : upper),
+  );
+  const estimate = Math.round(Math.exp(logEstimate));
   if (
     ![low, high, estimate].every(Number.isSafeInteger) ||
     low > estimate ||

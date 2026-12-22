@@ -2,6 +2,7 @@ import { BudgetExceeded, takeBudget } from "./server/budget.js";
 import { scheduled } from "./scheduler.js";
 import { servePage, serveAsset } from "./server/assets.js";
 import { body, json, readText } from "./server/http.js";
+import { publicApi } from "./server/api-v1.js";
 import { mcp } from "./server/mcp.js";
 import { queryTraffic } from "./server/query.js";
 import { maintenance } from "./server/maintenance.js";
@@ -22,6 +23,8 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  if (path === "/api/v1" || path.startsWith("/api/v1/"))
+    return publicApi(request, env, url);
   const lookupPage = /^\/lookup\/[a-z0-9.-]+\/?$/i.test(path);
   if ((path === "/" || lookupPage) && ["GET", "HEAD"].includes(method)) {
     if (method === "GET") {
@@ -87,7 +90,7 @@ async function route(request, env, ctx) {
       headers: { "Access-Control-Allow-Origin": origin, Vary: "Origin" },
     });
   }
-  if (method === "POST" && path === "/mcp") return mcp(request, env);
+  if (path === "/mcp") return mcp(request, env);
   const legacy = /^\/site\/([a-f0-9]{32})$/.exec(path);
   if (method === "GET" && legacy) {
     const target = await env.DB.prepare("SELECT url FROM targets WHERE id = ?")
