@@ -13,6 +13,10 @@ const pages = {
     "网站流量怎么看？PV、访问次数与排名的区别 · 流量观察",
     "用苏州市政府年报和中文博客的公开计数，学会核对网站访问量、辨别全站 PV 与估算区间，避免把年度数据直接换算成月度流量。",
   ],
+  "/lab": [
+    "批量核验与月度 PV 预测 · 流量观察",
+    "批量核对最多 20 个网站的公开数据和估算误差，或根据一个完整月份的逐日浏览量预测下个月。真实 PV 在浏览器本地处理。",
+  ],
   "/en": [
     "Website Traffic Checker · Traffic Watch",
     "Look up reported pageviews or an estimated range for a website. Check the dates, domains and sources, then compare with your own analytics.",
@@ -24,6 +28,10 @@ const pages = {
   "/en/challenge": [
     "Check a traffic estimate against your analytics · Traffic Watch",
     "Compare a historical traffic estimate with your own pageviews for the same period and hosts. Your analytics count stays in your browser.",
+  ],
+  "/en/lab": [
+    "Batch traffic checks and monthly pageview forecasts · Traffic Watch",
+    "Check traffic estimates for up to 20 sites or forecast next month from daily pageviews. Your analytics counts stay in your browser.",
   ],
   "/en/guide": [
     "Pageviews, visits and unique visitors explained · Traffic Watch",

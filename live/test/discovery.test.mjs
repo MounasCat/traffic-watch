@@ -38,9 +38,11 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       "/",
       "/challenge",
       "/guide",
+      "/lab",
       "/en",
       "/en/dashboard",
       "/en/challenge",
+      "/en/lab",
       "/en/guide",
     ].map((path) => origin + path),
   );
@@ -116,7 +118,7 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 7);
+  assert.equal(titles.size, 9);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {
@@ -137,6 +139,8 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
     "/social-en.jpg",
     "/en/guide",
     "/en/dashboard",
+    "/en/lab",
+    "/lab",
     "/en/challenge",
     "/robots.txt",
     "/brand.svg",
@@ -236,4 +240,29 @@ test("English checks show public records, separate estimates and no-data outcome
     get("live-reports").href,
     "/en/dashboard#domain=not-in-snapshot.example.org",
   );
+});
+
+test("owner tools use same-origin lookups, reject native form posts and have bilingual navigation", async () => {
+  for (const path of [
+    "/",
+    "/challenge",
+    "/guide",
+    "/en",
+    "/en/dashboard",
+    "/en/guide",
+    "/en/challenge",
+  ]) {
+    const { document } = await page(path);
+    const tools = path.startsWith("/en") ? "/en/lab" : "/lab";
+    assert.ok(document.querySelector('a[href="' + tools + '"]'), path);
+  }
+  for (const path of ["/lab", "/en/lab"]) {
+    const reply = await get(path);
+    const csp = reply.headers.get("content-security-policy");
+    assert.match(csp, /form-action 'none'/);
+    assert.match(csp, /connect-src 'self';/);
+    const { document } = parseHTML(await reply.text());
+    assert.equal(document.querySelectorAll("form [name]").length, 0);
+    assert.equal(document.querySelectorAll("form textarea").length, 2);
+  }
 });

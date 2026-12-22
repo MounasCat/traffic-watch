@@ -53,6 +53,8 @@ export async function checkDeployment(input, request = fetch) {
     "/",
     "/en",
     "/en/dashboard",
+    "/lab",
+    "/en/lab",
     "/challenge",
     "/guide",
     "/en/challenge",
@@ -75,6 +77,13 @@ export async function checkDeployment(input, request = fetch) {
       "Wrong sharing image on " + path,
     );
     const dashboard = path === "/en/dashboard";
+    if (path.endsWith("/lab")) {
+      for (const id of ["audit-text", "forecast-text", "forecast-month"])
+        assert.ok(html.includes('id="' + id + '"'));
+      assert.ok(
+        html.includes('src="/lab.js"') && html.includes('href="/lab.css"'),
+      );
+    }
     if (dashboard) {
       assert.ok(html.includes('src="/dashboard.js"'));
       assert.ok(html.includes('href="/dashboard.css"'));
@@ -90,6 +99,9 @@ export async function checkDeployment(input, request = fetch) {
       );
     }
   }
+  const labJs = await (await read("/lab.js", "text/javascript")).text();
+  assert.ok(labJs.includes("/api/v1/estimates/batch"));
+  await (await read("/lab.css", "text/css")).text();
   const dashboardJs = await (
     await read("/dashboard.js", "text/javascript")
   ).text();
@@ -146,7 +158,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, seven pages, dashboard assets, both social images, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, nine pages, dashboard and owner tools, both social images, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

@@ -2,6 +2,9 @@ import { crawlerAsset, metadata } from "./discovery.js";
 import { trafficResponse } from "./reports.js";
 import { wikiMonth } from "../wiki-month.js";
 import panel from "../data/wiki-month.json" with { type: "json" };
+import { labPage } from "../lab/page.js";
+import labCss from "../lab.css";
+import labJs from "../../dist/web/lab.bundle.txt";
 import dashboard from "../dashboard.html";
 import dashboardCss from "../dashboard.css";
 import dashboardJs from "../../dist/web/dashboard.bundle.txt";
@@ -70,6 +73,8 @@ const dashboardPage = dashboard.replace("{{DashboardExample}}", () =>
 );
 const documents = new Map([
   ["/", html],
+  ["/lab", labPage("zh-CN")],
+  ["/en/lab", labPage("en")],
   ["/en", english],
   ["/en/dashboard", dashboardPage],
   ["/en/guide", englishGuide],
@@ -78,6 +83,8 @@ const documents = new Map([
   ["/guide", guide],
 ]);
 const assets = new Map([
+  ["/lab.js", [labJs, "text/javascript"]],
+  ["/lab.css", [labCss, "text/css"]],
   ["/challenge.js", [challengeJs, "text/javascript"]],
   ["/challenge.css", [challengeCss, "text/css"]],
   ["/language.js", [language, "text/javascript"]],
@@ -101,7 +108,16 @@ export function servePage(url, method) {
     method === "HEAD"
       ? null
       : page.replace("<!-- metadata -->", () => metadata(url));
-  return response(body, "text/html; charset=utf-8");
+  const reply = response(body, "text/html; charset=utf-8");
+  if (url.pathname.endsWith("/lab")) {
+    // These forms are local. A native submission must never transmit data
+    // even if JavaScript fails to load or a field later gains a name.
+    reply.headers.set(
+      "Content-Security-Policy",
+      "default-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
+    );
+  }
+  return reply;
 }
 
 export function serveAsset(url, method) {

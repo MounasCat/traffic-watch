@@ -313,9 +313,12 @@ for (const [dataset, key, count, hits] of [
     import.meta.url,
   );
   const output = new URL("../src/data/" + dataset + ".json", import.meta.url);
-  // The independent panel is distributed starting with V26. Running this
-  // module on an earlier checkout still exercises the original frozen cases.
-  if (dataset === "cn-external" && !existsSync(input) && !existsSync(output))
+  // A standalone Worker contains the public summaries only. In the full
+  // project, missing research inputs must fail the replay rather than skip it.
+  if (
+    !existsSync(new URL("../../traffic_watch/", import.meta.url)) &&
+    !existsSync(input)
+  )
     continue;
   test(
     "reproduce all " +
@@ -357,4 +360,31 @@ for (const [dataset, key, count, hits] of [
       assert.equal(within, hits);
     },
   );
+}
+
+// The five newly verified months contain two complete consecutive pairs.
+// These cases remain outside both earlier benchmark panels.
+const extraFile = new URL(
+  "../../data/studies/cn-extra-months.json",
+  import.meta.url,
+);
+if (
+  existsSync(extraFile) ||
+  existsSync(new URL("../../traffic_watch/", import.meta.url))
+) {
+  test("replay the independent campus guide and product website with June daily counts", () => {
+    const input = read(extraFile);
+    for (const [host, estimate, actual] of [
+      ["bnbutech.cn", 879, 1111],
+      ["www.moecard.app", 225, 210],
+    ]) {
+      const series = input.sites[host].months;
+      const daily = series["2026-06"].hosts[host].days;
+      const result = forecastMonth("2026-06", daily, now);
+      assert.equal(result.month, "2026-07");
+      assert.equal(result.baseline, series["2026-06"].pageviews);
+      assert.equal(result.estimate, estimate);
+      assert.equal(series[result.month].pageviews, actual);
+    }
+  });
 }

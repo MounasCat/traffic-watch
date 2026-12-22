@@ -27,8 +27,17 @@ export function compareViews(
   directions = { high: "高估", low: "低估", equal: "相符" },
 ) {
   const inside = low <= actual && actual <= high;
-  if (value === null)
-    return { inside, direction: null, factor: null, hit: null };
+  return { inside, ...comparePoint(value, actual, directions) };
+}
+
+// Reuse the exact same error and target for historical forecasts. A point
+// forecast has no calibrated interval, so report no coverage for it.
+export function comparePoint(
+  value,
+  actual,
+  directions = { high: "high", low: "low", equal: "equal" },
+) {
+  if (value === null) return { direction: null, factor: null, hit: null };
   const direction =
     value > actual
       ? directions.high
@@ -38,7 +47,6 @@ export function compareViews(
   const min = Math.min(value, actual);
   const max = Math.max(value, actual);
   return {
-    inside,
     direction,
     factor: min === 0 ? null : max / min,
     // Compare against 9/5 exactly, even when the displayed ratio rounds to 1.8.

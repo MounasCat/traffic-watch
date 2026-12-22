@@ -77,3 +77,19 @@ test("handbook history and a product's earlier web counts cannot fill November",
     assert.equal(pageviewSnapshot(url(host)).observation, null);
   }
 });
+
+import { explanation, factText } from "../src/dashboard/labels.js";
+
+test("the English dashboard explains the scope and limitations of each new report", () => {
+  for (const [host, caution] of [
+    ["vinci.sdut.edu.cn", /robotics team subsite/],
+    ["bnbutech.cn", /homepage was unreachable/],
+    ["www.moecard.app", /excludes in-app/],
+  ]) {
+    const report = disclosureReport(url(host));
+    assert.match(explanation(report), caution);
+    const [label] = factText(report.facts[0], report.metric);
+    assert.match(label, /Monthly pageviews/);
+    assert.doesNotMatch(label, /\p{Script=Han}/u);
+  }
+});

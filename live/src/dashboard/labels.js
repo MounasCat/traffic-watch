@@ -228,6 +228,19 @@ const scopeNames = new Map(
     "中文个人站（境内归属未核实）":
       "Chinese-language personal site · location unverified",
     高校学生社区独立站: "Independent student site",
+    "中文个人站 · 境内归属未核实":
+      "Chinese-language personal site · location unverified",
+    "中文个人站 · 首页展示备案号":
+      "Chinese-language personal site · registration number on homepage",
+    "中文内容站 · 境内归属未核实":
+      "Chinese-language content site · location unverified",
+    "中文工具站 · 境内归属未核实":
+      "Chinese-language tools site · location unverified",
+    "商业产品网站（不含应用） · 境内归属未核实":
+      "Product website only · location unverified",
+    "校园手册独立项目 · 源码绑定":
+      "Independent campus guide · verified through source code",
+    "Vinci 机器人队分站": "Vinci robotics team subsite",
   }),
 );
 
@@ -385,6 +398,18 @@ const descriptions = new Map(
   }),
 );
 
+function counterScope(note = "") {
+  if (note?.includes("学生运营"))
+    return " An independent student community runs this site.";
+  if (note?.includes("未能访问首页"))
+    return " The homepage was unreachable. A published configuration and dashboard link identify this independent campus guide. It cannot represent university-wide traffic.";
+  if (note?.includes("机器人队分站"))
+    return " Only the robotics team subsite is covered. University-wide traffic is unknown.";
+  if (note?.includes("不含应用内"))
+    return " This product website count excludes in-app activity.";
+  return "";
+}
+
 export function explanation(report) {
   if (descriptions.has(report.source)) return descriptions.get(report.source);
   if (report.metric === "forum-counts")
@@ -393,9 +418,7 @@ export function explanation(report) {
     if (report.source.endsWith(" · Umami 公开统计"))
       return (
         "Public counter in Beijing time. Tracking coverage, blockers and bots can affect the count." +
-        (report.note?.includes("学生运营")
-          ? " An independent student community runs this site."
-          : "")
+        counterScope(report.note)
       );
     if (!report.sourceUrl)
       return "The published figures conflict. Check the original disclosures before reusing them.";

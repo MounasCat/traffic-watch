@@ -18,6 +18,7 @@ for (const [name, entry] of [
   ["language", "language"],
   ["challenge", "challenge"],
   ["english", "english"],
+  ["lab", "lab/client"],
   ["dashboard", "dashboard/client"],
 ]) {
   const web = await build({
