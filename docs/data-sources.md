@@ -8,13 +8,23 @@
 | [Numenta · NAB](https://github.com/numenta/NAB/tree/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140) | 17 条 AWS 序列及标注窗口，用于告警评测 | 保留 [MIT 许可及版权原文](NAB-LICENSE.txt) |
 | [Majestic · Majestic Million](https://majestic.com/reports/majestic-million) | 按域名筛选、提取名次与引用子网等列，压缩索引，并生成模型特征 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | [Google · Chrome UX Report](https://developer.chrome.com/docs/crux/methodology#license) | 通过 [zakird/crux-top-lists 月榜镜像](https://github.com/zakird/crux-top-lists) 获取来源排名分组，按月筛选、聚合、压缩并计算特征 | Google 对 CrUX 数据集标明 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Google CrUX 地区榜镜像](https://github.com/zakird/crux-top-lists/tree/main/data/country) | 2026 年 11 月 24 个地区及中国区 6 至 10 月来源档位，聚合根域、www 和子域的热度，保留高校主站月档 | Google CrUX，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注并加工，详见[地区评测](regional.md) |
+| [Cisco Umbrella Top 1M](https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m-2026-11-15.csv.zip) | 2026 年 11 月 15 日 DNS 热度，提取匹配数和主站最佳名次。DNS 查询不能视为页面访问 | 未附原始榜单。未确认开放再分发许可，公开发布或商业使用前须核实授权 |
 | [ACPM 大众网站](https://www.acpm.fr/classements/united-web-sites-gp) 与 [专业网站](https://www.acpm.fr/classements/united-web-sites-pro) | 2026 年 11 月合计访问次数和 PV，逐条核对品牌统计范围 | 保留链接和原文摘要校验值。仅取无需登录的合计数，不含付费明细、商标图片或页面原文。未确认开放再分发许可 |
+| [Common Crawl](https://commoncrawl.org/) 存档中的 [ACPM 公开月报](../data/studies/lean-archive.json) | 2026 年 5 月和 7 至 10 月，7 份榜单与 147 份品牌证据。保留月度 PV、统计范围核验结果、分段位置和校验值，仅用于跨月复核 | 未附页面或付费明细。存档可读取不表示原内容已授权再分发。详见[核验方法](lean.md) |
+| [Jansen、Jung、Salminen (2022)，PLOS ONE，S1](https://doi.org/10.1371/journal.pone.0268212.s001) | 摘取附表 1–3 中的匿名编号、国家、GA 与 Similarweb 月均访问次数，重算误差和留出校准 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，题名和来源见[原论文](https://doi.org/10.1371/journal.pone.0268212)。仅此部分数据按该许可署名 |
+| [Semrush](https://www.semrush.com/website/) 与 [Similarweb](https://www.similarweb.com/) 公开报告 | 保留小样本页面公开显示的舍入统计、响应摘要、取值状态和来源，仅用于[同月对照](provider-study.md) | 未附页面、用户轨迹或付费数据。未确认对商业使用或批量再分发的授权，项目查询不调用两家服务 |
+| [Umami 公开报表](../data/studies/cn-months.json) | 官网、站主公开分享页与首页跟踪标识匹配后，按精确主机取北京时间整月及逐日合计。保留公开地址、摘要与聚合事实 | 非审计样本。未保留访问者信息和临时授权令牌。面板运营者各自管理访问与使用条件 |
+| [中文独立博客目录](https://github.com/timqian/chinese-independent-blogs)和[网站地图](monthly.md) | 目录用于发现站点。12 月提取同主机站点地图的去重网址数、内容路径和目录计数、首页内链数以及文件摘要 | 原始首页、地图与目录不随包分发。发布或商业使用前应复核各站条件 |
+| [19 个社区的公开统计与主题列表](../data/studies/cn-communities.json) | 2026 年 12 月 21 日 UTC 采集各站 about.json 和 latest.json 的聚合计数，保留时间、链接与 SHA-256 | 仅分析公开计数，未随包附带主题正文、用户资料、帖子 ID 或原始接口响应。按站核实再分发及商业使用条款 |
+| [高校分站补充](../data/studies/campus-scopes.json)和[国内网站披露](../live/src/data/disclosures.json) | 学校信息公开报告、SEC 文件和网站说明中的计数与短引文，详见[回测说明](cn-sites.md) | 保留统计范围和出处，公开披露不代表第三方审计或统一再分发授权 |
 | [TOPlist 公开 RSS](https://www.toplist.cz/) | 651 个计数器的连续五日窗口。仅保存公开日合计，缺失数据留空。计数器可能只覆盖页面或合并多个站点 | 第三方统计，须核实再分发许可。来源 URL、时间和摘要见 data/studies/counter-days.json |
 | [Tranco 7462X](https://tranco-list.eu/list/7462X) | 2026 年 10 月 31 日的法国样本与域名信号索引匹配结果 | 同下文 Tranco 使用边界 |
 | [TabICLv2](https://huggingface.co/jingang/TabICL) | 使用 2026-02-12 回归模型做离线研究，仅保存本项目预测 | 模型卡标明 BSD-3-Clause，权重不随包分发 |
 | [TOPlist](https://www.toplist.cz/) | 2026 年 12 月 17 日的分类页日内快照，仅读取公开站点的当日访问和浏览量 | 只用于日内换算压力测试，保留来源、抓取时间和校验值。未确认开放再分发许可 |
 | [站长之家网站排行榜](https://top.chinaz.com/) | 原 97 个行业列表及补充的 45 个政府网站列表，仅摘录主机与分类对应关系和来源标识。记录见[原目录](../data/studies/directory.json)和[补充目录](../data/studies/precision-inputs.json) | 未确认开放再分发许可。仅用于本地研究，公开发布或商业使用前须核实使用条款和授权，必要时替换或移除 |
 | [中国行政区划代码](https://github.com/modood/Administrative-divisions-of-China) | 使用 cities 和 areas 表对政府门户名称进行唯一匹配，仅保留命中的代码 | 项目采用 WTFPL，行政区划变动可能影响匹配 |
+| [第三批地方政府网站年报](../live/src/data/cn-additional.json) | 2024 和 2025 年共 58 份。取自各地政府官网及[本溪](https://www.benxi.gov.cn/zw/zfwzjggz/ndbb)、[锦州](https://www.jz.gov.cn/zwgk/zfwzndbb1/n2025/xqwzndbb.htm)、[宁德](https://www.ningde.gov.cn/ztzl/zfwzgzndbb/)、[榆林](https://www.yl.gov.cn/zwgk/zfwzndbb/2025n/index.html)等年报目录 | 仅收录公示统计字段、原文链接和摘要。遵循各发布机关的公开信息使用要求，未附原文或站点标识图形 |
 | [补充政府门户年报](../live/src/data/cn-supplement.json) | 25 份 2025 年报的事实字段、官方来源及摘要，单独作模型固定后的核对 | 按各发布机关的公开信息使用要求，不包含原始 PDF 和网页 |
 | [Common Crawl Web Graphs](https://commoncrawl.org/web-graphs) | 2025 年秋季主机图与 2026 年秋季域名图，仅提取匹配项的两类排名及域名图主机数 | 保留来源和快照标识，参见[使用条款](https://commoncrawl.org/terms-of-use) |
 | [GSA Site Scanning](https://digital.gov/guides/site-scanning) | 2026-11-30 存档，仅聚合网站地图条目 | 不随包分发原始扫描文件，外部网站内容权利另计 |
@@ -31,7 +41,7 @@ Tranco 的作者为 Victor Le Pochat、Tom Van Goethem、Samaneh Tajalizadehkhoo
 
 Tranco 的来源说明列有 Cisco Umbrella、Majestic、Farsight、CrUX 和 Cloudflare Radar。其页面对 CrUX 的说明与 Google 当前数据集页面有差异，直接取自 CrUX 的数据和经 Tranco 获取的排名应分别核查。Cloudflare 对 [Radar API 数据](https://developers.cloudflare.com/radar/)标注 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。这项限制不能简单套用到整个项目，也不能忽略。
 
-本项目用于研究与作品展示。商业使用、镜像或批量再分发前，请核对具体版本及所需权限。授权范围不明确时，先取得许可，或移除相应快照及依赖它的派生产物，使用获授权的数据重新构建。免费访问本身不授予再分发权。
+[MIT 许可](../LICENSE)适用于原创代码与随附的软件说明。第三方数据快照用于研究和展示，商业使用、镜像或批量再分发前，请核对具体版本及所需权限。授权范围不明确时，先取得许可，或移除相应快照及依赖它的派生产物，使用获授权的数据重新构建。免费访问本身不授予再分发权。
 
 ## 逐日浏览量面板
 

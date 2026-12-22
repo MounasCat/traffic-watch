@@ -1,72 +1,76 @@
-# 流量观察 · Traffic Watch
+<div align="center">
 
-输入网址，查看公开流量、变化趋势和数据出处。每条结果都说明测量对象、统计周期和数据来源。没有实测浏览量时，看板会单独标注估算范围，或只展示可核实的参考指标。
+# Traffic Watch · 流量观察
 
-[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [网站对比](https://traffic-watch-status.workspace-039557.chatgpt.site/#compare) · [模型评测](https://traffic-watch-status.workspace-039557.chatgpt.site/#models) · [实验报告](docs/report.md) · [最新发布包](https://github.com/MounasCat/traffic-watch/releases/latest)
+**输入网址，查看流量、追溯来源、判断异常。**
 
-![CI](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)
+[![Checks](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/code-MIT-24735c)](LICENSE)
+[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
+[![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-![流量观察首页，展示网址查询入口和两种统计周期的浏览量示例](docs/images/overview.jpg)
+[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [HTTP API](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
-## 项目速览
+</div>
 
-| 方向 | 设计与验证 |
+Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统计、公开计数、官方披露和域名信号整理为独立报告，标注统计范围、日期和出处。缺少实测浏览量时，可查看模型参考区间或数据不足的原因。
+
+[![流量观察的查询入口与两种统计周期的示例](docs/images/overview.jpg)](https://traffic-watch-status.workspace-039557.chatgpt.site/)
+
+| 你想做什么 | 从这里开始 |
 | --- | --- |
-| 数据工程 | PySpark 聚合约 4,187 万行小时记录，按日期分区写入 Parquet。[处理管道](traffic_watch/pipeline.py) |
-| 机器学习 | 6 个维基站点的逐小时预测，按时间留出测试集，流量加权 WAPE 为 2.94%。[预测与异常检测](traffic_watch/detector.py) |
-| 跨站估算 | 42 个排名可用的政府门户按根域留一，多源模型的中位误差倍数从基线的 1.821 降至 1.659。[验证设计](docs/china.md) |
-| 在线服务 | Cloudflare Worker 与 D1 提供网页和 MCP 查询，共用服务端请求额度。定时任务通过数据库领取批次，避免重复更新。[系统架构](docs/architecture.md) |
+| 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
+| 对比网站趋势或检查异常 | [多站对比](https://traffic-watch-status.workspace-039557.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/zh.wikipedia.org) |
+| 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
+| 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
+| 验证估算误差与数据成本 | [月度 PV 回测](docs/lean.md) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
 
-## 新增评测
+## 快速开始
 
-- **国内高校与商业网站披露**。新增 21 个域名及分站的 65 条记录，保留原文、日期和渠道。对同站同口径的 5 次访客换算做历史核对，中位误差与沿用上年 PV 持平，均为 1.176 倍。[查看逐期结果与限制](docs/disclosures.md)
+安装 Node.js 24.5+（24.x）。在仓库根目录运行以下命令，开发服务器会初始化本地 D1 数据库。基础查询不需要密钥。
 
-- **缺少 Chrome 数据时的验证**。对 216 个国内政务站按地区留出，加入站点规模等信息后，中位误差从仅使用链接排名的 2.300 倍降至 1.826 倍，改善仍有不确定性。另核对 9 份后收录年报，旧版估计有 4 站在两倍以内。查询页支持追溯 2,175 个域名最近上榜的主机。[查看评测、来源与限制](docs/recovery.md)
-
-- **只凭网址估算**。联合 6 个月的 Chrome 热度、链接图和排名，在 64,883 个域名上提供公开信号。法国 171 站和美国 181 站的中位误差分别为 1.385 和 1.730 倍。多数 .cn 域名没有足够数据支持单点估算。[查看覆盖与适用条件](docs/reach.md)
-
-- **1 天、7 天和 30 天预测**。在 74 个留出语种的 164 个 Wikimedia 站点上逐期检验。稳健加权的 30 天中位误差从沿用上期的 1.423 倍降至 1.383 倍。旧模型在共同样本的流量加权误差更低。模型评测页可粘贴连续日 PV 试算。[方法、局限与复现](docs/horizons.md)
-
-- **小样本模型与区域校正**。实测 TabICLv2、CatBoost、中位数回归与集成方法。77 个固定留出县区站在有三个当地参考站时，中位误差从 2.078 倍降至 1.389 倍。640 个捷克计数器用于次日预测，浏览器可用三天访问次数和 PV 试算。只验证了一个目标日。[条件、误差和重训方法](docs/precision.md)
-
-- **同城年报较少时的校准**。对相同 77 个目标站逐步揭示 1、2、3 份参考年报。学习权重的中位误差分别为 1.729、1.616、1.475 倍。三份参考时沿用原方法更准。[实验与局限](docs/transfer.md)
-
-- **国内网站分类与年度估算**。按主机匹配 2,286 条目录分类，优先采用官方披露。新增 25 份政务年报，2025 年实测增至 508 站。216 个符合查询条件的门户按省留出，中位误差为 2.066 倍，单排名为 2.300 倍，尚不能确认稳定领先。另有 8 个新站可核对固定预测。[方法与复现](docs/domestic.md)
-
-- **跨行业迁移与预测区间**。新增 269 份法国 ACPM 网站月度测量和 651 份捷克 TOPlist 日内观测。对 171 个法国单域名网站逐站留出，同类数据训练的模型中位误差为 1.569 倍。目标网站的访问次数、历史流量和浏览量都不参与这项估算。[设计、局限与复现](docs/sector-study.md)
-
-- **没有历史浏览量时的公开指标**。比较 483 个国内政务网站和 395 个美国联邦根域。用 805 对相邻年度记录回测上年发文量，单列历史 PV 对照、极端误差与缺失情况。[实验设计、结果与离线报告生成方法](docs/signal-study.md)
-
-- **国内网站年报**。收录 306 个门户与 360 个部门网站的 2,136 条年报。对 245 个部门网站逐地区留出，分行业模型的中位误差为 3.001 倍，仍不足以提供可靠的单站预测。另收录 13 所高校的 54 条披露，保留各校原始单位和来源页码。[数据与实验](docs/china.md)
-
-- **公开信号推算同期浏览量**。在相同的 184 个美国联邦根域上比较单月与三个月信号，中位误差从 1.861 倍降至 1.771 倍。90 分位误差仍达 12.549 倍，跨行业应用只能作粗略参考。
-- **用历史数据预测未来 30 天**。新增 7 类 Wikimedia 项目、802 个站点和 840,864 条逐日观测。8,618 个留出窗口中，按流量分档的模型把 WAPE 从 5.10% 降至 4.41%，中位绝对百分比误差约 34.54%。两种指标反映不同的站点权重。
-- **已知访问次数换算 PV**。可区分单一主机和整个根域。单主机按规模平滑的换算模型使用 9,343 个 DAP 主机，按 566 个根域分组验证。
-
-见[评测、边界和复现步骤](docs/traffic-models.md)。以上结果对应当前源码中的固定快照。文首在线体验链接指向已部署版本，开发中的变化可在本机运行后通过 `/#models` 查看。
-
-## 试试这三个查询
-
-| 示例 | 可以验证什么 |
-| --- | --- |
-| [中文维基百科](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/zh.wikipedia.org) | 按小时查看实测 PV，在曲线上查阅读数和异常区间 |
-| [苏州市政府](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suzhou.gov.cn) | 对照[原始年报](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml)核实 2025 年的 19,519,093 次页面浏览 |
-| [苏州大学](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suda.edu.cn) | 检查可用的排名与参考信号，了解信息不足时如何展示同类网站的分布 |
-
-每个结果都标注来源、统计对象和时间范围。排名、引用、下载量和真实浏览量分开显示。公开信息有限时，模型会标注估算口径与不确定性。站点所有者也可通过 DNS 验证后接入自己的页面计数。详见[数据源和部署说明](live/README.md)。
-
-## 在本机启动
-
-只想体验模型回放时，可下载[最新发布版](https://github.com/MounasCat/traffic-watch/releases/latest)中名为 `traffic-watch-v*.zip` 的附件。解压后在项目根目录运行 `python -m traffic_watch serve --port 3001`，用 Python 3.12 标准库即可启动。GitHub 自动生成的 Source code 压缩包不含回放文件。
-
-**在线查询服务**使用 Node.js 24.5+。在仓库根目录安装在线版依赖后运行开发服务器。
-
-```sh
+~~~sh
+git clone https://github.com/MounasCat/traffic-watch.git
+cd traffic-watch
 npm --prefix live ci
 npm run dev
-```
+~~~
 
-访问 [127.0.0.1:3000](http://127.0.0.1:3000/)。基本查询无需配置密钥，实际结果受上游覆盖范围与限流影响。需要在无人访问时自动检查数据，可改用 `npm start` 启动带站内时钟的模式。两个模式使用独立的本地数据库。
+等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/)，或另开终端运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
+
+## 开放接口
+
+~~~sh
+# 使用固定快照，查询时不请求第三方网站
+curl -fsS 'http://127.0.0.1:3000/api/v1/estimates?url=pengs.top'
+
+# 查流量、来源与时间序列
+curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
+  -H 'Content-Type: application/json' \
+  --data '{"url":"www.suzhou.gov.cn","scope":"traffic"}'
+~~~
+
+第一个示例返回 2026 年 11 月公开计数 **2,301 PV**，统计范围包含裸域与 www。把域名换成 `blog.diqigan.cn` 会看到估算值和上下界。未覆盖的网站返回不可用原因，程序应保留缺失值。
+
+| 入口 | 用途 |
+| --- | --- |
+| `GET /api/v1/openapi.json` | 获取服务实际加载的接口规范 |
+| `GET · POST /api/v1/estimates` | 查首页对应的实测 PV 或分组估算，区分自然月和滚动 30 天 |
+| `GET · POST /api/v1/traffic` | 按来源读取报告、时间序列、排名、年度记录和异常提示 |
+| `POST /mcp` | 通过 `query_traffic` 获取适合助手读取的摘要 |
+
+[接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
+
+## 估算有多准
+
+2026 年 11 月法国出版站按域名五折回测。171 站中 161 站符合网页显示条件，138 站的误差严格小于 1.8 倍。中文小站另有 12 个样本，其中 10 站达标。样本和口径不同，不能用这些数字保证国内商业网站或高校官网的精度。
+
+[逐站误差与反例](docs/lean.md) · [中文小站的适用条件](docs/monthly.md) · [全部评测](docs/studies.md)
+
+<details>
+<summary>复现实验与离线回放</summary>
+
+只想体验模型回放时，可下载[最新发布版](https://github.com/MounasCat/traffic-watch/releases/latest)中名为 `traffic-watch-v*.zip` 的附件。解压后在项目根目录运行 `python -m traffic_watch serve --port 3001`，用 Python 3.12 标准库即可启动。GitHub 自动生成的 Source code 压缩包不含回放文件。
 
 **离线实验**使用 Python 3.12 和 Java 21。首次运行需要下载约 356 MB 的 Wikimedia 转储和 NAB 数据。先关闭占用 3000 端口的在线服务，或指定其他端口。
 
@@ -90,7 +94,11 @@ python3.12 -m venv .venv
 
 WAPE 衡量已有时序数据的预测表现。跨站估算使用独立的留出实验，年度政务站结果不能直接用于推断高校最近 30 天的流量。详见[完整实验报告](docs/report.md)、[国内年报评测](docs/china.md)和[逐站留出结果](data/china/holdouts.json)。
 
+</details>
+
 ## 项目导航
+
+从 [Worker 路由](live/src/worker.js) 进入 [v1 适配层](live/src/server/api-v1.js)，再按需阅读[数据源编排](live/src/sources.js)、[估算逻辑](live/src/reach.js)和[架构图](docs/architecture.md)。
 
 | 目录 | 内容 |
 | --- | --- |
@@ -106,9 +114,8 @@ WAPE 衡量已有时序数据的预测表现。跨站估算使用独立的留出
 
 默认实验由 [config.toml](config.toml) 固定数据日期、NAB 提交、模型和校准分位数。评测数据来自 [Wikimedia Pageviews](https://dumps.wikimedia.org/other/pageviews/readme.html)、[NAB](https://github.com/numenta/NAB/tree/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140)、[美国 DAP](https://analytics.usa.gov/data/) 和[中国政府网站公开年报](data/china/sources.json)。数据使用遵循各来源的许可与要求，仓库保留 [NAB 许可](docs/NAB-LICENSE.txt)。
 
-
 ## 贡献与使用
 
 - [贡献指南](CONTRIBUTING.md)包含开发环境、测试和发布步骤。安全问题请通过[私密渠道](SECURITY.md)报告。
-- 项目公开供技术评审与展示，作者保留原创部分的权利。详见[著作权说明](COPYRIGHT.md)。
+- 原创代码与随附的软件说明采用 [MIT 许可](LICENSE)，使用和分发时请保留许可与版权声明。详见[著作权说明](COPYRIGHT.md)。
 - 榜单、年报与第三方数据适用各自的条款。复用前请查阅[数据来源与许可](docs/data-sources.md)，尤其注意涉及非商业用途的限制。

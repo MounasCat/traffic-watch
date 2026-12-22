@@ -90,6 +90,6 @@ test("switching sites clears old quotes and the case study uses historical sourc
   assert.equal(document.querySelectorAll("#depth-study a").length, 2);
   assert.equal(
     document.querySelectorAll("#evidence-library option").length,
-    21,
+    36,
   );
 });

@@ -6,6 +6,8 @@
 flowchart LR
   Browser[浏览器] --> HTTP[Worker 路由]
   MCP[MCP 客户端] --> HTTP
+  HTTP --> SnapshotAPI[只读 PV 快照接口]
+  SnapshotAPI --> Budget
   HTTP --> Budget[按操作分组的请求额度]
   Budget --> Query[规范化网址与查询]
   Query --> Providers[公开数据和授权数据]
@@ -31,6 +33,13 @@ flowchart LR
 4. [周期计算](../live/src/periods.js) 保留原始报告区间。任一天缺测时，不补零计算环比。30 天滚动报表以截止日对齐，相互重叠的窗口不能相加。[CSV 导出](../live/src/workspace/export-rows.js) 保留统计对象、起止时间与来源。
 
 [请求额度](../live/src/server/budget.js)只在有效查询进入供应商逻辑前扣减。D1 的单次写语句同时判断客户端与全站计数，任一额度耗尽则两者都不变。刷新和管理使用独立分组，原生时钟不经过 HTTP 额度。详见[额度与重试规则](../live/README.md#请求额度)。
+
+## 开放接口的维护边界
+
+- [v1 适配层](../live/src/server/api-v1.js) 管理 GET 与 POST 参数、CORS、请求 ID 和错误格式。只有这组只读路由允许无凭据跨域访问。旧版 UI 和 MCP 保留各自的协议。
+- [实时查询](../live/src/server/query.js) 规范化网址并扣减一次额度，再调度提供方。[响应映射](../live/src/server/reports.js)显式选取公开字段，避免暴露上游错误、内部状态和原始凭据。面板的任意新增字段不会自动进入 v1。
+- [固定快照](../live/src/server/estimates.js) 在首页校验和额度检查后运行，读取发布包内的实测数据或域名模型。它只使用 D1 计量请求，查询时不访问第三方网站。
+- 接口有变动时，更新 [OpenAPI](../live/src/server/openapi.json)、[接入说明](api.md)与[契约测试](../live/test/api-v1.test.mjs)。测试用打包后的 Worker 处理请求、模拟上游并用规范校验响应。
 
 ## 更新和持久化
 

@@ -1,4 +1,5 @@
 import {
+  decodeReport,
   directories,
   discover,
   firstPage,
@@ -51,7 +52,7 @@ async function ingest(db, { url, depth }, now, fetcher) {
     return storeDap(db, JSON.parse(decoder.decode(bytes)), now);
   const pdf = decoder.decode(bytes.slice(0, 4)) === "%PDF";
   if (!pdf && /\.pdf$/i.test(url)) throw Error("format");
-  const text = pdf ? await firstPage(bytes) : decoder.decode(bytes);
+  const text = pdf ? await firstPage(bytes) : decodeReport(bytes);
   const row = parsePortal(text, url, now);
   if (row) return savePortal(db, row);
   if (pdf) return "unverified";

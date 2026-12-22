@@ -89,18 +89,25 @@ def linear(z, coef):
 
 
 class Model:
-    def __init__(self, x, y):
+    def __init__(self, x, y, weights=WEIGHTS, anchor=None):
+        self.anchor = anchor
+        self.weights = weights
         self.mean = x.mean(axis=0)
         self.std = np.maximum(x.std(axis=0), 0.25)
         self.z = (x - self.mean) / self.std
         self.y = y
         self.coef = regression(self.z, y)
+        if anchor is not None:
+            # Limit the effect of covariates whose scales shift across markets.
+            core = regression(self.z[:, :anchor], y)
+            self.coef = 0.25 * self.coef
+            self.coef[: len(core)] += 0.75 * core
         self.base = regression(self.z[:, :1], y)
         self.ch = regression(self.z[:, 4:6], y)
         self.density = float(np.quantile(self.match(self.z, True)[1], 0.95))
 
     def match(self, z, exclude_self=False):
-        distance = cdist(z * WEIGHTS, self.z * WEIGHTS)
+        distance = cdist(z * self.weights, self.z * self.weights)
         if exclude_self:
             np.fill_diagonal(distance, np.inf)
         order = distance.argsort(axis=1, kind="stable")
@@ -112,13 +119,21 @@ class Model:
         ids = order[:, :K]
         trend = linear(z, self.coef)
         residual = self.y - linear(self.z, self.coef)
+        correction = np.median(residual[ids], axis=1)
+        # Bucketed-only inputs can produce hundreds of identical feature vectors.
+        # Include the whole boundary tie instead of selecting by file order.
+        if len(self.z) > K:
+            boundary = np.linalg.norm((z - self.z[order[:, K]]) * self.weights, axis=1)
+            for i in np.flatnonzero(np.isclose(boundary, dist, rtol=1e-12, atol=0)):
+                radii = np.linalg.norm((self.z - z[i]) * self.weights, axis=1)
+                correction[i] = np.median(residual[radii <= dist[i] * (1 + 1e-12)])
         return (
             {
                 "rank": linear(z[:, :1], self.base),
                 "chrome": linear(z[:, 4:6], self.ch),
                 "trend": trend,
                 "peers": np.median(self.y[ids], axis=1),
-                "blend": trend + 0.5 * np.median(residual[ids], axis=1),
+                "blend": trend + 0.5 * correction,
             },
             order,
             dist,
@@ -133,7 +148,9 @@ class Model:
         self.errors = np.zeros(len(self.y))
         for tr, te in KFold(4, shuffle=True, random_state=seed).split(self.z):
             raw = self.z * self.std + self.mean
-            pred = Model(raw[tr], self.y[tr]).predict(raw[te])[0]["blend"]
+            pred = Model(raw[tr], self.y[tr], self.weights, self.anchor).predict(raw[te])[0][
+                "blend"
+            ]
             self.errors[te] = abs(pred - self.y[te])
         predictions, order, _ = self.predict(x)
         errors = np.abs(predictions["blend"] - y)
@@ -152,11 +169,11 @@ class Model:
 class Cross:
     """Cross-validation+ over training domains. Each residual uses the paired fold's query."""
 
-    def __init__(self, x, y, seed):
-        self.full = Model(x, y)
+    def __init__(self, x, y, seed, weights=WEIGHTS, anchor=None):
+        self.full = Model(x, y, weights, anchor)
         self.folds = []
         for tr, te in KFold(5, shuffle=True, random_state=seed).split(x):
-            model = Model(x[tr], y[tr])
+            model = Model(x[tr], y[tr], weights, anchor)
             errors = np.abs(y[te] - model.predict(x[te])[0]["blend"])
             self.folds.append((model, tr, errors))
 

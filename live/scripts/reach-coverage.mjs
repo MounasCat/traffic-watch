@@ -13,7 +13,8 @@ for (const host of Object.keys(snapshot.rows)) {
     const c = (counts[type] ??= {});
     c[label] = (c[label] || 0) + 1;
     c.point =
-      (c.point || 0) + Number(d.scenarios?.some((r) => !r.wide) ?? false);
+      (c.point || 0) +
+      Number(d.scenarios?.some((r) => !r.wide && r.estimate != null) ?? false);
   }
 }
 console.log(JSON.stringify(counts, null, 2));

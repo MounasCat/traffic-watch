@@ -1,5 +1,5 @@
 #reach,
-:is(#reach-study, #recovery-study) {
+:is(#reach-study, #recovery-study, #cn-sites-study, #cn-months-study) {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -18,7 +18,8 @@
   display: none;
 }
 #reach :is(h3, p),
-:is(#reach-study, #recovery-study) :is(h2, p) {
+:is(#reach-study, #recovery-study, #cn-sites-study, #cn-months-study)
+  :is(h2, p) {
   margin: 0;
 }
 #reach h3 {
@@ -26,7 +27,7 @@
   letter-spacing: -0.015em;
 }
 #reach p,
-:is(#reach-study, #recovery-study) p,
+:is(#reach-study, #recovery-study, #cn-sites-study, #cn-months-study) p,
 .reach-case span,
 .reach-stats span,
 .reach-months span {
@@ -65,6 +66,8 @@
 }
 :is(
   #reach-group,
+  #cn-sites-study select,
+  #cn-months-study select,
   #recovery-group,
   #evidence-library select,
   :is(#depth-study, #transfer-study) select
@@ -129,6 +132,8 @@
   }
   :is(
     #reach-group,
+    #cn-sites-study select,
+    #cn-months-study select,
     #recovery-group,
     #evidence-library select,
     :is(#depth-study, #transfer-study) select
@@ -278,4 +283,56 @@
   .claim-list summary::after {
     transition: none;
   }
+}
+#cn-sites-study h3,
+#cn-months-study h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+#cn-sites-study .reach-history a,
+#cn-months-study .reach-history a {
+  color: var(--accent);
+  display: inline-block;
+  margin-right: 1rem;
+  padding: 0.5rem 0;
+}
+#cn-site-check {
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+#cn-site-check p {
+  margin: 0;
+  color: var(--muted);
+}
+#cn-site-check a {
+  color: var(--accent);
+}
+
+#reach-study summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 9px 0;
+}
+#reach-study details p + p {
+  margin-top: 8px;
+}
+#reach-cost table {
+  border-collapse: collapse;
+  margin-block: 12px;
+  width: 100%;
+  max-width: 600px;
+  font-size: 0.9em;
+  text-align: right;
+}
+#reach-cost :is(th, td) {
+  text-align: inherit;
+  border-bottom: 1px solid var(--border);
+  padding-block: 7px;
+}
+#reach-cost th:first-child {
+  text-align: left;
+}
+#reach-cost td:nth-child(3) {
+  font-weight: 600;
 }

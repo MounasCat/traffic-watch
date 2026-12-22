@@ -2,10 +2,21 @@ import { graphLink } from "./domestic-links.js";
 import extension from "./data/portal-extension.json" with { type: "json" };
 import original from "./data/domestic.json" with { type: "json" };
 import verification from "./data/cn-verification.json" with { type: "json" };
+import additional from "./data/cn-additional.json" with { type: "json" };
+import growth from "./data/annual-growth.json" with { type: "json" };
 
 // Preserve the frozen estimates for auditing, including when a query has no D1 result.
 const forecasts = { ...extension.forecasts, ...original.forecasts };
-for (const row of verification) {
+for (const [host, item] of Object.entries(growth.forecasts)) {
+  const prior = forecasts[host];
+  if (
+    prior?.site === item.site &&
+    prior.year === item.year &&
+    prior.estimate === item.baseline
+  )
+    forecasts[host] = { ...item, group: "portal", check: "growth" };
+}
+for (const row of [...verification, ...additional]) {
   const h = row.host.replace(/^www\./, "");
   if (forecasts[h]?.year <= row.year) delete forecasts[h];
 }
@@ -69,7 +80,7 @@ export function profileFor(url, annual, { referencesOnly = false } = {}) {
     if (
       row &&
       row[0] === forecast.year - 1 &&
-      row[1] === forecast.estimate &&
+      row[1] === (forecast.baseline ?? forecast.estimate) &&
       row[5] === forecast.site
     )
       return { ...profile, forecast };

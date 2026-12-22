@@ -2,6 +2,12 @@
 
 按网址查询可用数据。查询会保留所有匹配来源，分别呈现浏览量、访问次数、估算、域名排名、平台下载量、项目活跃度与访问体验。
 
+## 对外接入
+
+- [HTTP API v1](../docs/api.md) 提供两个只读查询，`/api/v1/traffic` 按来源返回报告，`/api/v1/estimates` 读取固定快照。可从 `/api/v1/openapi.json` 下载 [OpenAPI 3.1 定义](src/server/openapi.json)。
+- [MCP 接入](../docs/mcp.md) 通过 `POST /mcp` 调用 `query_traffic`。原有网页继续使用 `/api/traffic`。
+- 仅开放 v1 的无凭据跨域读取。接入、验证、采集和批量更新沿用各自的访问规则。服务端配置的授权来源须允许对外展示。
+
 ## 免费来源与覆盖范围
 
 - **公开网站或内容**：Wikimedia Pageviews（包括其他维基项目）、Simple Analytics 公开统计、Matomo 演示站点、GoatCounter 公开计数、Stack Exchange 问题累计浏览量。
@@ -30,7 +36,7 @@ D1 在同一条 SQL 语句中检查并扣减客户端和全站额度。每个 UT
 
 | 入口 | 每客户端每分钟 | 全站每分钟 |
 | --- | ---: | ---: |
-| 网页 GET / POST 流量查询、MCP 查询工具共享 | 60 | 600 |
+| 网页查询、HTTP API v1 与 MCP 查询工具共享 | 60 | 600 |
 | 关注、接入和域名验证共享 | 20 | 120 |
 | HTTP 排名与数据刷新共享 | 65 | 120 |
 

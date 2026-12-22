@@ -1,3 +1,5 @@
+import { showSiteCheck } from "./cn-sites-view.js";
+import { communityReport, forumAddresses } from "./cn-sites.js";
 import { setupTransfer } from "./transfer-view.js";
 import {
   setupDisclosures,
@@ -6,7 +8,7 @@ import {
 } from "./disclosure-view.js";
 import { disclosureReport, evidenceHosts } from "./disclosures.js";
 import { showReach, setupReach } from "./reach-view.js";
-import { domainReach } from "./reach.js";
+import { domainReach, sparseHosts } from "./reach.js";
 import lookup from "./data/reach-index.json" with { type: "json" };
 import { auditedMonth, publication } from "./sector-report.js";
 import { setupHorizons, renderOutlook } from "./horizon-view.js";
@@ -46,6 +48,7 @@ function query(input) {
   }
   const annual = campusReport(url) ?? annualReport(url);
   const counter = dailyCounter(url);
+  const community = communityReport(url);
   const evidence = disclosureReport(url);
   showDisclosures(document, url, query);
   const profile = profileFor(url, annual);
@@ -60,10 +63,12 @@ function query(input) {
   const archive = wikiMonth(url);
   const audited = auditedMonth(url, Date.now());
   const reach = domainReach(url);
+  showSiteCheck(document, url, community);
   showReach(
     document,
     reach,
-    evidence ||
+    community ||
+      evidence ||
       annual ||
       counter ||
       archive ||
@@ -108,6 +113,19 @@ function query(input) {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.href = counter.sourceUrl;
+  } else if (community) {
+    line(community.source);
+    for (const f of community.facts)
+      line(
+        f.label + "　" + f.value.toLocaleString("zh-CN") + " " + f.unit,
+        "strong",
+      );
+    line(community.note);
+    sourceLink("核对社区统计", community.sourceUrl);
+    sourceLink(
+      "查看当前公开主题",
+      new URL("latest.json?order=created&page=0", community.sourceUrl).href,
+    );
   } else if (evidence) {
     line(evidence.source);
     for (const fact of evidence.facts) {
@@ -163,20 +181,24 @@ setupPrecision(document);
 const hosts = Object.keys(snapshot.catalog);
 id("stamp").textContent =
   "公开信号覆盖 " +
-  Object.keys(lookup.rows).length.toLocaleString("zh-CN") +
-  " 个域名";
+  (Object.keys(lookup.rows).length + sparseHosts.length).toLocaleString(
+    "zh-CN",
+  ) +
+  " 个域名或主机";
 const matches = [
   ...new Set(
     [
       ...hosts,
       ...Object.keys(lookup.rows),
       ...counterHosts,
-      ...evidenceHosts,
+
       ...Object.keys(wiki.rows),
       ...Object.keys(snapshot.forecasts),
       ...annualIndex().map((r) => r.host),
       ...campuses.map((r) => r.host),
-    ].map((host) => host.replace(/^www\./, "")),
+    ]
+      .map((host) => host.replace(/^www\./, ""))
+      .concat(forumAddresses, evidenceHosts, sparseHosts),
   ),
 ].sort();
 id("site").addEventListener("input", () => {
@@ -185,7 +207,7 @@ id("site").addEventListener("input", () => {
     .replace(/^www[.]/, "");
   id("match").replaceChildren(
     ...matches
-      .filter((h) => h.startsWith(term))
+      .filter((h) => h.replace(/^www\./, "").startsWith(term))
       .slice(0, 12)
       .map((h) => new Option(h, h)),
   );

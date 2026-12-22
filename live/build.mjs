@@ -1,5 +1,6 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { packIndex } from "./scripts/pack-index.mjs";
 
 await mkdir("dist/.openai", { recursive: true });
 await mkdir("dist/server", { recursive: true });
@@ -19,14 +20,19 @@ const web = await build({
   platform: "browser",
   format: "iife",
   target: "es2022",
+  charset: "utf8",
+  minifyWhitespace: true,
   legalComments: "none",
 });
 await writeFile("dist/web/traffic.bundle.txt", web.outputFiles[0].contents);
 await build({
   entryPoints: ["src/worker.js"],
   outfile: "dist/server/index.js",
+  plugins: [packIndex()],
   platform: "neutral",
   target: "es2022",
+  charset: "utf8",
+  minifyWhitespace: true,
   format: "esm",
   bundle: true,
   loader: { ".html": "text", ".css": "text", ".txt": "text" },

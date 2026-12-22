@@ -1,0 +1,986 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Traffic Watch API",
+    "version": "1.0.0",
+    "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 per client, 600 per deployment). The MIT software license does not cover third-party data."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/traffic": {
+      "get": {
+        "operationId": "getTraffic",
+        "summary": "Traffic by URL",
+        "description": "Public reports for a website or supported page. GET accepts query parameters. POST accepts only a JSON object.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Target"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Scope"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/TrafficResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postTraffic",
+        "summary": "Traffic by URL",
+        "description": "Public reports for a website or supported page. GET accepts query parameters. POST accepts only a JSON object.",
+        "requestBody": {
+          "required": true,
+          "description": "Maximum 4096 bytes of UTF-8 JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrafficInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/TrafficResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/WrongMedia"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/api/v1/estimates": {
+      "get": {
+        "operationId": "getEstimates",
+        "summary": "Estimates by URL",
+        "description": "Read the bundled pageview snapshot for a homepage, without contacting third-party providers. Check each period and basis separately.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Target"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SnapshotResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postEstimates",
+        "summary": "Estimates by URL",
+        "description": "Read the bundled pageview snapshot for a homepage, without contacting third-party providers. Check each period and basis separately.",
+        "requestBody": {
+          "required": true,
+          "description": "Maximum 4096 bytes of UTF-8 JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/SnapshotResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/WrongMedia"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "RequestId": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Server-generated identifier for troubleshooting."
+      }
+    },
+    "responses": {
+      "SnapshotResponse": {
+        "description": "Historical measurements or model scenarios for the exact site scope. Never sum scenarios.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SnapshotResponse"
+            }
+          }
+        }
+      },
+      "TrafficResponse": {
+        "description": "Reports and individual source availability. Inspect data.status even on HTTP 200.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TrafficResponse"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Invalid URL, scope, field or JSON.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Unknown public API path.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotAllowed": {
+        "description": "Method not allowed.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Allow": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Body exceeds 4096 UTF-8 bytes.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "WrongMedia": {
+        "description": "Expected application/json.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Limited": {
+        "description": "Per-client or deployment quota exhausted.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "description": "Wait this many seconds before retrying."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Internal": {
+        "description": "Unexpected service error.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Target": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "Public hostname or HTTP(S) URL. Query strings and fragments are discarded. Omit credentials and nonstandard ports.",
+        "examples": ["v2ex.com"]
+      },
+      "Scope": {
+        "type": "string",
+        "enum": ["all", "traffic", "references"],
+        "default": "all"
+      },
+      "TrafficInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          }
+        }
+      },
+      "EstimateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Target"
+          }
+        }
+      },
+      "Period": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "start", "end"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["calendar-month", "rolling-30d"]
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "sourceUrl", "hosts", "period", "value"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Peer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domain", "sourceUrl"],
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "Estimate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "basis",
+          "model",
+          "period",
+          "value",
+          "low",
+          "high",
+          "flags",
+          "sourceUrl",
+          "peers"
+        ],
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": ["fr-publishers", "us-federal", "small-sites"]
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "regional",
+              "global",
+              "regional-only",
+              "sitemap"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when only the bounds are publishable."
+          },
+          "low": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "high": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "wide-interval",
+                "interval-only",
+                "atypical",
+                "includes-subdomains"
+              ]
+            }
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Peer"
+            }
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "domain",
+          "metric",
+          "status",
+          "observation",
+          "estimates",
+          "reason"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "metric": {
+            "const": "pageviews"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["measured", "estimated", "unavailable"]
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Observation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Estimate"
+            }
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "group-only",
+                  "insufficient-signals",
+                  "outside-coverage"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "status"],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time", "value"],
+        "properties": {
+          "time": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Unix epoch milliseconds. Daily and monthly labels are encoded as midnight UTC. Retain the original reporting timezone when interpreting totals."
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "Fact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "value", "unit"],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": ["number", "string", "null"]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "Rank": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "date"],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Ranking": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "date", "coverage", "history"],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "coverage": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rank"
+            }
+          }
+        }
+      },
+      "Window": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end", "visits", "pageviews"],
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "visits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pageviews": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Anomaly": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "direction",
+          "center",
+          "lower",
+          "upper",
+          "historical"
+        ],
+        "properties": {
+          "time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "direction": {
+            "type": "string",
+            "enum": ["normal", "up", "down"]
+          },
+          "center": {
+            "type": "number"
+          },
+          "lower": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "upper": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "historical": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Year": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["year", "pageviews", "uv", "posts", "sourceUrl", "site"],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pageviews": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uv": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "posts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "source",
+          "sourceKind",
+          "sourceUrl",
+          "url",
+          "measuredHost",
+          "periodStart",
+          "asOf",
+          "bucket",
+          "timezone",
+          "points",
+          "facts",
+          "note",
+          "anomaly",
+          "years",
+          "ranking",
+          "windows"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceKind": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "measuredHost": {
+            "type": "string"
+          },
+          "periodStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bucket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            }
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anomaly": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Anomaly"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Year"
+            }
+          },
+          "ranking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ranking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Window"
+            }
+          }
+        }
+      },
+      "Traffic": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "scope", "status", "reports", "sources"],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "partial", "empty", "unavailable"]
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "TrafficResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "data"],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Traffic"
+          }
+        }
+      },
+      "SnapshotResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "data"],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "error"],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message", "requestId"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "invalid_request",
+                  "not_found",
+                  "method_not_allowed",
+                  "payload_too_large",
+                  "unsupported_media_type",
+                  "rate_limited",
+                  "internal_error"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,8 @@ import { graphLink } from "./domestic-links.js";
 import recovery from "./data/recovery.json" with { type: "json" };
 import field from "./data/domestic-field.json" with { type: "json" };
 import precision from "./data/precision.json" with { type: "json" };
+import growth from "./data/annual-growth.json" with { type: "json" };
+import review from "./data/annual-review.json" with { type: "json" };
 import checks from "./data/domestic-checks.json" with { type: "json" };
 import { setDigits } from "./showcase/digits.js";
 
@@ -55,12 +57,18 @@ export function renderProfile(doc, profile) {
   if (profile.note) identity.append(node(doc, "span", profile.note));
   if (!f) return;
   const warm = !!f.site;
-  const { coverage, estimate: s } = f.peers
-    ? { estimate: precision.fixed.methods.blend }
-    : checks[f.check];
+  const local = f.check === "growth";
+  const { coverage, estimate: s } = local
+    ? growth.summary
+    : f.peers
+      ? { estimate: precision.fixed.methods.blend }
+      : checks[f.check];
   const range = compact(f.lower) + " – " + compact(f.upper) + " PV";
   const value = node(doc, "div", "", "domestic-value");
-  const title = f.year + " 年 · " + (warm ? "持平情景推算" : "全年浏览量估算");
+  const title =
+    f.year +
+    " 年 · " +
+    (local ? "同城增速估算" : warm ? "持平情景推算" : "全年浏览量估算");
   value.append(
     node(doc, "span", title),
     node(
@@ -79,12 +87,17 @@ export function renderProfile(doc, profile) {
     ),
   );
   const body = node(doc, "div", "", "domestic-copy");
-  const year = warm ? f.year - 1 : f.year;
+  const year = warm && !local ? f.year - 1 : f.year;
   body.append(
     node(
       doc,
       "strong",
-      groupName[f.group] + " · " + year + " 年回测 " + s.n + " 站",
+      (local ? groupName.county : groupName[f.group]) +
+        " · " +
+        year +
+        " 年回测 " +
+        s.n +
+        " 站",
     ),
     node(
       doc,
@@ -98,7 +111,23 @@ export function renderProfile(doc, profile) {
           : " 在两倍以内。区间覆盖了 " + pct(coverage) + " 的实测值。"),
     ),
   );
-  if (f.peers) {
+  if (local) {
+    body.append(
+      node(
+        doc,
+        "p",
+        "上年实测 " +
+          f.baseline.toLocaleString("zh-CN") +
+          " PV。按同地市 " +
+          f.references.length +
+          " 个县区门户的年报增速中位数调整。区间用其他省级地区 " +
+          f.calibration +
+          " 条同期误差校准。这是回顾性估算。",
+      ),
+    );
+    for (const peer of f.references)
+      body.append(cite(doc, peer.host, peer.source), " ");
+  } else if (f.peers) {
     body.append(
       node(
         doc,
@@ -154,6 +183,7 @@ export function setupDomesticStudy(doc) {
     item.value = key;
     choice.append(item);
   }
+  option("growth", "2025 · 县区门户 · 同城增速校正");
   option("eligible", "2025 · 符合排名范围的门户");
   for (const kind of ["city", "county"])
     option(kind, "2025 · " + groupName[kind]);
@@ -177,27 +207,45 @@ export function setupDomesticStudy(doc) {
   const help = node(doc, "p", "", "dim");
   const update = () => {
     const key = choice.value;
+    const local = key === "growth";
     const warm = /\d{4}$/.test(key);
-    const { estimate: s, baseline, coverage, paired } = checks[key];
-    const [lo, hi] = (warm ? paired : checks[key].againstRank).ratioCI.estimate;
-    const method = warm
-      ? "以上一年 PV 为参考，按时间逐年回测。"
-      : "用行政层级和同期链接排名估算，每次留出一个省级地区。";
+    const {
+      estimate: s,
+      baseline,
+      coverage,
+      paired,
+    } = local ? growth.summary : checks[key];
+    const [lo, hi] = (warm || local ? paired : checks[key].againstRank).ratioCI
+      .estimate;
+    const method = local
+      ? "用本站上年 PV 和同地市至少三个其他县区门户的同期年报增速估算，逐站留出。"
+      : warm
+        ? "以上一年 PV 为参考，按时间逐年回测。"
+        : "用行政层级和同期链接排名估算，每次留出一个省级地区。";
     description.textContent =
       method + "共 " + s.n + " 站，覆盖 " + paired.regions + " 个省级地区。";
     [times(s.median), times(s.p90), pct(s.within2), pct(coverage)].forEach(
       (v, i) => setDigits(figures[i], v),
     );
-    const control = warm
-      ? "按同类站增速调整的中位误差为 " + times(baseline.median)
-      : "仅用调和中心性排名的中位误差为 " +
-        times(checks[key].rankOnly.median) +
-        "，同级门户中位数基线为 " +
-        times(baseline.median);
+    const control = local
+      ? "沿用上年 PV 的中位误差为 " +
+        times(baseline.median) +
+        "，90 分位误差为 " +
+        times(baseline.p90)
+      : warm
+        ? "按同类站增速调整的中位误差为 " + times(baseline.median)
+        : "仅用调和中心性排名的中位误差为 " +
+          times(checks[key].rankOnly.median) +
+          "，同级门户中位数基线为 " +
+          times(baseline.median);
     comparison.textContent =
       control +
       "。按省重采样，" +
-      (warm ? "持平与增速方案" : "模型与单排名方案") +
+      (local
+        ? "同城校正与持平方案"
+        : warm
+          ? "持平与增速方案"
+          : "模型与单排名方案") +
       "的中位误差比为 " +
       lo.toFixed(2) +
       " – " +
@@ -206,7 +254,17 @@ export function setupDomesticStudy(doc) {
       (lo <= 1 && hi >= 1 ? "无法确认哪种方法更准。" : "");
     help.textContent =
       "两倍以内指估算值在实测值的 0.5 至 2 倍之间。区间目标覆盖率为 90%，实际表现随样本变化。" +
-      (key === "county" ? "县区级模型未优于基线，查询仅显示范围。" : "");
+      (local
+        ? "同城校正依赖当年其他网站的年报，不能用于提前预测。另用新收录的 " +
+          review.growth.estimate.n +
+          " 站核对，中位误差从 " +
+          times(review.growth.baseline.median) +
+          " 降至 " +
+          times(review.growth.estimate.median) +
+          "，样本仅来自本溪和锦州。"
+        : key === "county"
+          ? "县区级模型未优于基线，查询仅显示范围。"
+          : "");
   };
   const result = node(doc, "div", "", "domestic-result");
   result.setAttribute("aria-live", "polite");
@@ -223,7 +281,7 @@ function fieldReview(doc) {
   select.id = "domestic-field-site";
   select.setAttribute("aria-label", "选择新收录的门户年报");
   const recent = recovery.audit;
-  const reports = [...recent.rows, ...field.rows];
+  const reports = [...review.rows, ...recent.rows, ...field.rows];
   for (const [i, row] of reports.entries()) {
     const item = node(doc, "option", row.name);
     item.value = String(i);
@@ -246,17 +304,28 @@ function fieldReview(doc) {
   function update() {
     const index = Number(select.value);
     const r = reports[index];
-    const newest = index < recent.count;
-    const batch = newest ? recent : field;
-    const score = newest ? recent.metrics.frozen : field.metrics;
+    const third = index < review.rows.length;
+    const newest = index < review.rows.length + recent.count;
+    const batch = third ? review : newest ? recent : field;
+    const score = third
+      ? review.metrics
+      : newest
+        ? recent.metrics.frozen
+        : field.metrics;
     text.textContent =
-      (newest
-        ? "第二批 · " + recent.count + " 份新年报均有原估算"
-        : "第一批 · " +
-          field.total +
-          " 份年报中有 " +
-          field.rows.length +
-          " 站有原估算") +
+      (third
+        ? "第三批 · " +
+          review.total +
+          " 份当年年报中有 " +
+          review.rows.length +
+          " 站有原估算"
+        : newest
+          ? "第二批 · " + recent.count + " 份新年报均有原估算"
+          : "第一批 · " +
+            field.total +
+            " 份年报中有 " +
+            field.rows.length +
+            " 站有原估算") +
       "。中位误差 " +
       times(score.median) +
       "，" +

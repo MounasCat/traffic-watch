@@ -87,7 +87,11 @@ try {
     await page.locator("#reach").waitFor();
     assert.match(await page.locator("#reach").innerText(), /第 47/);
     assert.match(
-      await page.locator(".reach-history").innerText(),
+      await page.locator("#reach").innerText(),
+      /主站进入前 50,000 档/,
+    );
+    assert.match(
+      await page.locator("#reach .reach-history").innerText(),
       /gsas\.yjs\.suda\.edu\.cn/,
     );
     assert.equal(await page.locator("#reach .reach-case").count(), 0);
@@ -95,6 +99,10 @@ try {
     await page.locator("#site-evidence summary").first().click();
     assert.match(await page.locator("#facts-grid").innerText(), /约9.24万/);
     assert.match(await page.locator("#site-evidence").innerText(), /7月21日/);
+    await checkWidth();
+    await page.goto(origin + "/lookup/forum.cocos.org");
+    await page.locator("#cn-site-check").waitFor();
+    assert.match(await page.locator("#facts-grid").textContent(), /148,610/);
     await checkWidth();
     await page.goto(origin + "/lookup/36kr.com");
     await page.locator("#reach summary").first().click();
@@ -142,6 +150,17 @@ try {
       .waitFor();
     await checkWidth();
     await page.goto(origin + "/lookup/www.jingjiang.gov.cn");
+    await page
+      .locator("#facts-grid")
+      .getByText(/4,236,219/)
+      .first()
+      .waitFor();
+    assert.equal(await page.locator("#domestic-estimate").isVisible(), false);
+    await page.goto(origin + "/lookup/www.qiaojia.gov.cn");
+    await page.getByText(/同城增速估算/).waitFor();
+    assert.equal(await page.locator("#domestic-estimate a").count(), 9);
+    await checkWidth();
+    await page.goto(origin + "/lookup/www.ahhs.gov.cn");
     await page.getByText(/不提供单点估算/).waitFor();
     await checkWidth();
     await page.goto(origin + "/lookup/www.lemonde.fr");
@@ -180,8 +199,46 @@ try {
       /1.389 倍/,
     );
     await checkWidth();
+    await page.selectOption("#cn-sites-group", "campus");
+    assert.match(
+      await page.locator("#cn-sites-study").textContent(),
+      /1.132 倍/,
+    );
+    await page.selectOption("#cn-sites-group", "paired");
+    assert.match(
+      await page.locator("#cn-sites-study").textContent(),
+      /1.208 倍/,
+    );
+    await checkWidth();
+    await page.selectOption("#reach-group", "lean");
+    await page.locator("#reach-cost summary").click();
+    await page.locator("#reach-cost table").waitFor({ state: "visible" });
+    assert.match(await page.locator("#reach-cost").innerText(), /144\.6/);
+    await page.locator("#reach-vendor summary").click();
+    await page.locator("#reach-vendor p").first().waitFor({ state: "visible" });
+    assert.match(
+      await page.locator("#reach-vendor").innerText(),
+      /本项目 13 个，Semrush 推算 8 个/,
+    );
+    await checkWidth();
+    await page.selectOption("#reach-group", "lean_all");
+    assert.match(
+      await page.locator("#reach-study").textContent(),
+      /146 \/ 171/,
+    );
+    await page.selectOption("#reach-group", "lean_oct");
+    assert.match(await page.locator("#reach-study").textContent(), /27 \/ 38/);
+    assert.equal(await page.locator("#reach-vendor").isVisible(), false);
     await page.selectOption("#reach-group", "us");
-    assert.match(await page.locator("#reach-study").textContent(), /1.730 倍/);
+    assert.match(await page.locator("#reach-study").textContent(), /1.630 倍/);
+    await page.selectOption("#reach-group", "commerce");
+    assert.match(await page.locator("#reach-study").textContent(), /1.731 倍/);
+    await page.selectOption("#reach-group", "education");
+    assert.match(
+      await page.locator("#reach-study").textContent(),
+      /不能代表中国高校/,
+    );
+    await checkWidth();
     await page.selectOption("#recovery-group", "us-absent");
     assert.match(
       await page.locator("#recovery-study").textContent(),
@@ -227,6 +284,16 @@ try {
       await page.locator(".domestic-field").textContent(),
       /16,719,360/,
     );
+    await page.selectOption("#domestic-field-site", {
+      label: "靖江市人民政府",
+    });
+    assert.match(
+      await page.locator(".domestic-field").textContent(),
+      /4,236,219/,
+    );
+    await page.selectOption("#domestic-scope", "growth");
+    assert.match(await page.locator("#domestic-study").textContent(), /111 站/);
+    await checkWidth();
     await page.selectOption("#domestic-scope", "county");
     assert.match(await page.locator("#domestic-study").textContent(), /184 站/);
     await page.selectOption("#domestic-scope", "department2025");

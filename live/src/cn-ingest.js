@@ -39,13 +39,35 @@ function clean(html) {
   return html
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<[^>]{0,2048}>/g, "")
-    .replace(/&nbsp;|&#160;/gi, "")
+    .replace(/&#(?:9745|x2611);/gi, "☑")
+    .replace(/&(?:nbsp|ensp|emsp|#160);/gi, "")
     .replace(/\s/g, "");
 }
 
+export function decodeReport(bytes) {
+  const header = new TextDecoder().decode(bytes.subarray(0, 4096));
+  const legacy =
+    /<meta\s[^>]{0,500}charset\s*=\s*["']?gb(?:2312|k|18030)\b/i.test(header);
+  return new TextDecoder(legacy ? "gb18030" : "utf-8").decode(bytes);
+}
+
+const benxiArticle =
+  /^https:\/\/www\.benxi\.gov\.cn\/zw\/zfwzjggz\/ndbb\/content_\d+$/;
 export function discover(html, url, depth, now) {
   const links = new Set();
   const year = reportYear(now);
+  // Benxi embeds the report in a PDF widget on a numbered article page.
+  const benxi = "https://www.benxi.gov.cn/zw/zfwzjggz/ndbb";
+  if (depth === 1 && benxiArticle.test(url)) {
+    for (const match of html.matchAll(
+      /<img\s[^>]{0,1000}?\bdata-powerurl=["'](\/Upload\/main\/ContentManage\/Article\/File\/\d{4}\/\d{2}\/\d{2}\/report_tb_\d{10}(?:\(\d+\))*\.pdf)["']/gi,
+    )) {
+      const target = new URL(match[1], url).href;
+      if (!archived.has(target)) links.add(target);
+      if (links.size === 90) break;
+    }
+    return [...links];
+  }
   for (const match of html.matchAll(
     /<a\s[^>]{0,1000}?\bhref\s*=\s*["']([^"'<>]{1,500})["'][^>]{0,1000}>([\s\S]{0,500}?)<\/a>/gi,
   )) {
@@ -85,6 +107,9 @@ export function discover(html, url, depth, now) {
     )
       continue;
     const pdf = /\.pdf$/i.test(target.pathname);
+    // Jinzhou places links to its entire annual archive alongside the PDFs.
+    if (url.startsWith("https://www.jz.gov.cn/zwgk/zfwzndbb1/") && !pdf)
+      continue;
     const title =
       /(?:网站|政府网).{0,14}(?:年报|年度|工作报表)|年度报表|门户网站工作/.test(
         label,
@@ -99,7 +124,17 @@ export function discover(html, url, depth, now) {
       !(/(?:ndbb|wzgzbb)/i.test(target.pathname) && /[县区州市]$/.test(label))
     )
       continue;
-    if (!pdf && (depth >= 2 || !/\/$|\.s?html?$/i.test(target.pathname)))
+    const article =
+      url === benxi &&
+      depth === 0 &&
+      benxiArticle.test(target.href) &&
+      label.includes(year + "年度") &&
+      label.includes("人民政府网站");
+    if (
+      !article &&
+      !pdf &&
+      (depth >= 2 || !/\/$|\.s?html?$/i.test(target.pathname))
+    )
       continue;
     links.add(target.href);
     if (links.size === 90) break;
@@ -138,7 +173,10 @@ export function parsePortal(text, url, now) {
   const start = header.lastIndexOf("网站名称");
   if (start < 0 || header.length - start > 450) return null;
   const info = header.slice(start);
-  const prefix = header.slice(Math.max(0, start - 240), start);
+  // A year selector immediately before the disclosure navigation is not a report title.
+  const prefix = header
+    .slice(Math.max(0, start - 240), start)
+    .replace(/(?:20\d{2}年){3,}(?=依申请信息公开)/g, "");
   const years = new Set(
     [...prefix.matchAll(/(20\d{2})年(?:度|(?=.{0,22}网站))/g)].map((m) =>
       Number(m[1]),

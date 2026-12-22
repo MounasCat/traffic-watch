@@ -1,6 +1,7 @@
 {
   "name": "traffic-watch",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "check": "prettier --check web/*.js web/*.html web/*.css scripts/*.mjs \"live/{src,test,scripts}/**/*.{mjs,js}\" \"live/*.mjs\" \"!live/src/data/**\"",

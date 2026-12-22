@@ -1,0 +1,127 @@
+# Traffic Watch HTTP API v1
+
+从公网网址查询可追溯的指标。两个查询接口均为只读，接受 GET 查询参数或 POST JSON，不需要在客户端保存上游凭据。
+
+[OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [模型验证](lean.md)
+
+| 方法与路径 | 适用场景 | 数据来源 |
+| --- | --- | --- |
+| `GET /api/v1/openapi.json` | 导入 API 客户端或生成类型 | 当前服务实际打包的规范 |
+| `GET` 或 `POST /api/v1/estimates` | 只知道网站域名，想查一个有明确起止日期的 PV 数字或区间 | 随服务发布的固定快照，查询不访问第三方 |
+| `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
+
+## 运行第一个请求
+
+使用 Node.js 24.5 或更新的 24.x 版本，在仓库根目录运行 `npm --prefix live ci` 和 `npm run dev`。等终端显示 `Ready at` 后，另开终端执行以下命令。部署后将 BASE 改为自己的 HTTPS 服务地址，先确认其提供 v1 规范。
+
+~~~sh
+BASE=http://127.0.0.1:3000
+curl -fsS "$BASE/api/v1/openapi.json" -o openapi.json
+curl -fsS --get "$BASE/api/v1/estimates" --data-urlencode 'url=blog.diqigan.cn'
+~~~
+
+当前快照的完整响应如下。网站地图提供结构特征，实际访问可能超出参考范围。
+
+~~~json
+{
+  "apiVersion": "v1",
+  "data": {
+    "url": "https://blog.diqigan.cn/",
+    "domain": "blog.diqigan.cn",
+    "metric": "pageviews",
+    "status": "estimated",
+    "observation": null,
+    "estimates": [
+      {
+        "basis": "small-sites",
+        "model": "sitemap",
+        "period": { "kind": "calendar-month", "start": "2026-11-01", "end": "2026-11-30" },
+        "value": 3269,
+        "low": 524,
+        "high": 11862,
+        "flags": [],
+        "sourceUrl": "https://blog.diqigan.cn/sitemap.xml",
+        "peers": []
+      }
+    ],
+    "reason": null
+  }
+}
+~~~
+
+### 输入约定
+
+- `url` 必填，最长 512 个字符。可传域名或使用标准端口的 HTTP(S) 网址。省略协议默认 HTTPS。拒绝 IP、本地域名、用户凭据和非标准端口。服务会去除查询串和片段。
+- GET 将参数分别进行 URL 编码。POST 使用 `Content-Type: application/json`，正文是一个 UTF-8 对象，最多 4,096 字节。不要同时在 POST 的地址上加查询参数。未知字段、重复的 GET 参数和不支持的 scope 会返回 400。
+- 只提交可公开的地址。访问日志可能记录 GET 原始地址。流量查询会将适用的域名或路径发送给对应数据源。请勿附带访问令牌、私有路径或个人信息。
+
+## 如何读取估算
+
+`/api/v1/estimates` 只接收首页。文章路径会返回 400。它查找固定报告期内的公开记录，优先返回同一统计范围的观测值。这里的日期由快照决定，不能据此推算当前月。
+
+| `data.status` | 要读的字段 | 处理方式 |
+| --- | --- | --- |
+| `measured` | `observation.value`、`hosts`、`sourceUrl` 和 `period` | 引用数值时保留来源和覆盖的主机。例子是 `pengs.top`，报告包含裸域和 www |
+| `estimated` | `estimates[]` 中每项的 `basis`、`model`、`period`、`value`、`low`、`high` | 各项代表独立的参考情景。只在日期与口径匹配时采用，不能相加 |
+| `unavailable` | `reason` | `outside-coverage` 未匹配快照，`insufficient-signals` 证据不足，`group-only` 只能查到多域名合计。保留缺失值 |
+
+日期范围含首尾两日。`calendar-month` 为自然月，`rolling-30d` 为连续 30 天。当前法国出版站和小型内容站使用 2026 年 11 月，美国联邦参考组使用 11 月 11 日至 12 月 10 日。DAP 实测仅覆盖参与统计的页面。中文计数器按北京时间统计。跨国家或行业使用时，模型误差可能明显增大。
+
+`interval-only` 或 `wide-interval` 表示只发布参考上下界，`value` 为 null。不要自行取中点。`atypical` 表示输入特征组合少见，`includes-subdomains` 特别提醒高校域名包含子域信号。一般域名的估算也可能包含子域。`peers` 仅用于追溯相近样本。
+
+下例只读取自然月。浏览器调用时可使用相同的 fetch 逻辑，将地址替换为部署域名。
+
+~~~js
+const endpoint = new URL("http://127.0.0.1:3000/api/v1/estimates");
+endpoint.searchParams.set("url", "v2ex.com");
+const response = await fetch(endpoint);
+const { data, error } = await response.json();
+if (!response.ok) throw new Error(error.code + " / " + error.requestId);
+
+const candidates = data.observation ? [data.observation] : data.estimates;
+const month = candidates.find(item => item.period.kind === "calendar-month");
+if (month) {
+  console.log(month.period, month.value ?? [month.low, month.high]);
+} else {
+  console.log(data.reason ?? "缺少自然月数据");
+}
+~~~
+
+## 查询来源和时间序列
+
+~~~sh
+curl -fsS "$BASE/api/v1/traffic" \
+  -H 'Content-Type: application/json' \
+  --data '{"url":"www.suzhou.gov.cn","scope":"traffic"}'
+~~~
+
+可选的 `scope` 默认为 `all`。`traffic` 请求流量、披露和平台数据，`references` 只取域名参考信息。返回的 `data.url` 是规范化后的请求地址。报告的 `url` 和 `measuredHost` 指明实际对象，可能与输入不同。网页路径只有在数据源支持时才会返回页面级统计。
+
+**先看可用性。** HTTP 200 表示查询已执行。`data.status` 为 `ready` 时有报告，`partial` 时有报告但部分来源出错，`empty` 时查不到记录，`unavailable` 时没有报告且有来源暂不可用。用 `sources[]` 的 `source` 和 `status` 区分未启用、未覆盖和上游失败。上游未配置或没有数据的情况通常无需重试。
+
+**再选择指标。** 通过 `reports[]` 的 `metric` 和 `sourceKind` 选择报告。允许新增来源和指标，客户端不要依赖数组顺序。每个报告都有来源名称，若有可公开引用的地址则提供 `sourceUrl`。
+
+| 字段 | 语义 |
+| --- | --- |
+| `points[].time`、`points[].value` | 毫秒时间戳和对应指标数值。日、月以 UTC 零点编码日期，实际统计时区看 `timezone` 和 `note`。访问次数、下载量、排名不得计入 PV |
+| `anomaly` | 对有足够历史数据的 PV 序列，返回最近一个完整统计桶的时刻、方向、历史中位数和正常范围。null 表示没有判断 |
+| `years[]` | 政务网站年报，包括年度、网站标识码、浏览量、访客、发文量和来源。核对同一标识后再做跨年比较 |
+| `windows[]` | 含起止日的 30 天滚动访问次数与 PV。相邻窗口可能重叠 |
+| `ranking` | 域名排名、榜单日期、覆盖范围和可用历史。未上榜不代表零访问 |
+| `facts[]`、`note` | 来源特有的标签、值、单位以及口径说明，适合展示。自动处理请优先使用结构化字段 |
+
+## 错误、跨域调用与兼容性
+
+出错时检查 HTTP 状态和 `error.code`，无需解析中文提示。错误响应中的 `error.requestId` 与 `X-Request-Id` 相同。排查时只分享请求 ID、时间和脱敏后的参数。
+
+| HTTP | `error.code` | 处理方式 |
+| --- | --- | --- |
+| 400 | `invalid_request` | 检查 URL、字段、JSON 与路径范围 |
+| 404 / 405 | `not_found` / `method_not_allowed` | 核对路径，405 另返回 Allow |
+| 413 / 415 | `payload_too_large` / `unsupported_media_type` | 缩短正文或改用 application/json |
+| 429 | `rate_limited` | 等待 Retry-After 指定的秒数再试，限制重试次数 |
+| 500 | `internal_error` | 记录请求 ID，稍后有限重试 |
+
+v1、旧版网页查询和 MCP 工具共用每客户端每分钟 60 次、每部署每分钟 600 次的额度，按 UTC 整分钟重置。每次查询扣一次，预检与规范下载不计入。部署者需确保入口覆盖 `CF-Connecting-IP` 并管理上游费用，详见[安全说明](../SECURITY.md)。
+
+v1 允许跨域无凭据读取，支持 OPTIONS 预检，不接受跨域凭据。旧版 `/api/traffic` 继续服务原有客户端。站点接入、采集、订阅、刷新和管理入口不属于本版本契约。新增可选字段、来源和指标可能随版本更新，破坏性变更将使用新主版本路径。接口数据的使用需遵守[各来源条款](data-sources.md)。

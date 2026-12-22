@@ -41,7 +41,12 @@ export async function readText(request, limit) {
 }
 
 export async function body(request) {
-  if (!request.headers.get("Content-Type")?.startsWith("application/json")) {
+  const type = request.headers
+    .get("Content-Type")
+    ?.split(";", 1)[0]
+    .trim()
+    .toLowerCase();
+  if (type !== "application/json") {
     throw new Problem("请发送 JSON 格式的查询。", 415);
   }
   const content = await readText(request, 4096);
