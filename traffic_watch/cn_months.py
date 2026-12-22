@@ -96,7 +96,7 @@ def verify_part(site, h, m, part, cache=None):
             raise ValueError("Invalid supporting metric")
 
 
-def validate_sites(data, cache=None):
+def validate_sites(data, cache=None, *, groups=("student", "blog")):
     sites = data["sites"]
     if data["timezone"] != TZ.key or len({s["tracker"] for s in sites.values()}) != len(sites):
         raise ValueError("Ambiguous tracker or timezone")
@@ -107,7 +107,7 @@ def validate_sites(data, cache=None):
             root in seen
             or name not in s["source"]
             or not s["months"]
-            or s["group"] not in ("student", "blog")
+            or s["group"] not in groups
             or not re.fullmatch(
                 r"https://[a-z0-9.-]+/share/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9._-]+)?", s["share"]
             )
@@ -290,6 +290,20 @@ def case(host, m, pv, pair, url):
     )
 
 
+def previous_case(host, site, month):
+    """Replay the existing weekday rule without any observations from the target month."""
+    start, n = period(month)
+    before = (start - timedelta(days=1)).strftime("%Y-%m")
+    last = site["months"].get(before)
+    if not last:
+        return None
+    history = np.sum([p["days"] for p in last["hosts"].values()], axis=0)
+    weeks = history[-28:].reshape(4, 7)
+    smooth = np.average(weeks, weights=[1, 1, 2, 4], axis=0)
+    pair = (last["pageviews"], np.resize(smooth, n).sum())
+    return case(host, month, site["months"][month]["pageviews"], pair, site["share"])
+
+
 def evaluate(sites, sparse):
     assisted = []
     previous = []
@@ -309,16 +323,8 @@ def evaluate(sites, sparse):
     for h, s in sites.items():
         for m, r in sorted(s["months"].items()):
             pv = r["pageviews"]
-            start, n = period(m)
-            before = (start - timedelta(days=1)).strftime("%Y-%m")
-            last = s["months"].get(before)
-            if last:
-                # Entire current month hidden. Match weekdays using the last four weeks.
-                history = np.sum([p["days"] for p in last["hosts"].values()], axis=0)
-                weeks = history[-28:].reshape(4, 7)
-                smooth = np.average(weeks, weights=[1, 1, 2, 4], axis=0)
-                pair = (last["pageviews"], np.resize(smooth, n).sum())
-                previous.append(case(h, m, pv, pair, s["share"]))
+            if trial := previous_case(h, s, m):
+                previous.append(trial)
             if m != "2026-11":
                 continue
             tier = sparse["hosts"].get(h)

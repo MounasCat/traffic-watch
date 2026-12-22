@@ -1,10 +1,20 @@
+import external from "./data/cn-external.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
 import { add, choices } from "./study-controls.js";
 
+const { estimated, sites: tested, inInterval } = external.coverage;
 const groups = {
   structure: [
     "只输入网址 · 首页与站点地图",
     "2026 年 11 月，逐站隐藏本站全部 PV。12 月采集首页和地图，属于事后检验。12 站中 8 站可试算，2 站规模越界，1 站无地图，1 站只给排名参考。后 4 站也纳入压力测试。",
+  ],
+  external: [
+    "新站检验 · 只输入网址",
+    `2026 年 11 月，${tested} 个新站中 ${estimated} 站可试算，原版区间覆盖 ${inInterval} 站。只用原来的 10 个站点训练，隐藏新站全部流量。12 月采集地图与首页，属于事后检验。候选模型将各特征权重向均分收缩，中位误差增加，保留原版。查询时优先显示公开计数，实测不计入模型命中。`,
+  ],
+  externalPrevious: [
+    "新站检验 · 已知上月逐日 PV",
+    "只比较相邻的完整月份。基准沿用上月合计，对照方案按星期匹配上月最后四周，越近权重越高。每站可以有多条记录，不能代表只输入网址的精度。",
   ],
   eligible: [
     "首页与地图 · 可试算的 8 站",
@@ -76,12 +86,13 @@ export function setupMonths(doc) {
   add(
     root,
     "p",
-    "11 个中文个人站中，4 个首页可见备案信息。两所高校的学生社区各自独立运营。公开计数可能漏掉未埋点页面，历史披露单独回测。",
+    "原样本的 11 个中文个人站中，4 个首页可见备案信息。两所高校的学生社区各自独立运营。公开计数可能漏掉未埋点页面，历史披露单独回测。",
   );
   function update() {
     const key = group.value || "structure";
-    const rows = months.cases[key];
-    const { count, sites, baseline, estimate, target } = months.checks[key];
+    const study = Object.hasOwn(external.cases, key) ? external : months;
+    const rows = study.cases[key];
+    const { count, sites, baseline, estimate, target } = study.checks[key];
     const old = months.checks[previous[key]];
     const reference = old?.estimate ?? baseline;
     const before = old?.target.estimate ?? target.baseline;
@@ -89,7 +100,10 @@ export function setupMonths(doc) {
     stats.replaceChildren();
     for (const [title, text] of [
       [old ? "旧版中位误差" : "基准中位误差", factor(reference.median)],
-      ["新方法中位误差", factor(estimate.median)],
+      [
+        key === "external" ? "候选中位误差" : "新方法中位误差",
+        factor(estimate.median),
+      ],
       ["误差低于 1.8 倍", target.estimate.hits + " / " + count],
       ["网站数 / 站月数", sites + " / " + count],
     ]) {
@@ -114,7 +128,14 @@ export function setupMonths(doc) {
       rows.map((r, i) => [String(i), r.host + " · " + r.month]),
     );
     select.id = "month-example";
-    const changed = rows.findIndex((r) => r.topics != null);
+    // Show the largest baseline miss first in the independent study.
+    const misses = rows.map((r) =>
+      Math.max(r.actual / r.baseline, r.baseline / r.actual),
+    );
+    const changed =
+      key === "external"
+        ? misses.indexOf(Math.max(...misses))
+        : rows.findIndex((r) => r.topics != null);
     if (changed >= 0)
       select.querySelector(`option[value="${changed}"]`).selected = true;
     function show() {
@@ -126,7 +147,7 @@ export function setupMonths(doc) {
         "strong",
         "公开值 " +
           number(r.actual) +
-          " PV，估算 " +
+          (key === "external" ? " PV，候选估算 " : " PV，估算 ") +
           number(r.estimate) +
           " PV",
       );
@@ -135,7 +156,11 @@ export function setupMonths(doc) {
         "p",
         (old ? "旧版 " : "基准 ") +
           number(old ? (r.unadjusted ?? r.estimate) : r.baseline) +
-          " PV，本次误差 " +
+          (key === "external"
+            ? " PV，原版误差 " +
+              factor(misses[Number(select.value || 0)]) +
+              "，候选误差 "
+            : " PV，本次误差 ") +
           factor(Math.max(r.actual / r.estimate, r.estimate / r.actual)) +
           "。",
       );

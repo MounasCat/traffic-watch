@@ -78,12 +78,12 @@ def topic_pages(pages, alternates):
     return result
 
 
-def read_maps(host, entry, fetch):
+def read_maps(host, entry, fetch, *, initial=None):
     docs = []
     alternates = {}
 
     def read(url):
-        raw = fetch(url)
+        raw = initial if url == entry and initial is not None else fetch(url)
         index, links = parse_map(raw, host, alternates)
         docs.append(dict(url=url, sha256=sha256(raw).hexdigest()))
         return index, links
@@ -182,13 +182,19 @@ def fetch_public(url, headers=None):
 def probe(host, raw=None, fetch=fetch_public):
     for name in ("sitemap.xml", "sitemap-index.xml"):
         try:
-            data = read_maps(host, f"https://{host}/{name}", fetch)
+            entry = f"https://{host}/{name}"
+            raw_map = fetch(entry)
+            # Some static hosts serve the HTML app (HTTP 200) for unknown
+            # paths. Only try the second same-origin name in this case or on
+            # HTTP 404. A malformed XML map must still fail closed.
+            if re.match(rb"\s*(?:<!doctype\s+html\b|<html\b)", raw_map, re.I):
+                continue
         except HTTPError as error:
             if error.code != 404:
                 raise
         else:
             return {
-                **data,
+                **read_maps(host, entry, fetch, initial=raw_map),
                 **home_links(raw if raw is not None else fetch(f"https://{host}/"), host),
             }
     raise ValueError("没有匹配的公开站点地图")
@@ -295,7 +301,9 @@ def lookup(name, fetch=fetch_public):
     from .public_month import measure
 
     sites = load(STUDIES / "cn-months.json")["sites"]
-    known = next((s for s in sites.values() if name in s["source"]), None)
+    # Keep the new measurements out of the frozen training pool.
+    external = load(STUDIES / "cn-external.json")["sites"]
+    known = next((s for s in (*sites.values(), *external.values()) if name in s["source"]), None)
     if known:
         result = {m: r["pageviews"] for m, r in sorted(known["months"].items())}
         return "公开计数器月 PV", dict(
@@ -312,8 +320,11 @@ def lookup(name, fetch=fetch_public):
     if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:
         raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
     snapshot = probe(name, raw, fetch)
+    study = load(PUBLIC / "cn-external.json")["checks"]["external"]
+    hits = study["target"]["baseline"]["hits"]
     return (
-        "小型独立内容站试算，参考 2026 年 11 月。仅供比较，无法保证误差低于 1.8 倍。",
+        f"小型独立内容站试算，参考 2026 年 11 月。另测 {study['sites']} 个可试算的新站，"
+        f"只有 {hits} 站误差低于 1.8 倍。工具站和高频访问站点可能严重低估。",
         forecast(training(sites, sparse, structured=True), name, snapshot),
     )
 

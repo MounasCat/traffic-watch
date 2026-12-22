@@ -11,7 +11,7 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[V25 annual audit](docs/v25.md#english-summary) · [Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
@@ -48,7 +48,7 @@ Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en) o
 
 **Check your own site.** Open the [English self-check](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge), look up your domain and select the same dates and hosts in your analytics. The hosted service receives the domain. Your actual pageview count stays in your browser. Review the redacted summary before [sharing feedback](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check-en.yml).
 
-**Work offline.** The [v24.1 ZIP](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) includes an English lookup and a Chinese self-check. For the English self-check too, run `npm --prefix live run build:check` from a current checkout. Keep the three HTML files together in `dist/`. Open `traffic-watch-en.html` to search or `traffic-watch-check-en.html` to compare pageviews. Both the domain and your count stay on your device.
+**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` to search or `traffic-watch-check-en.html` to compare pageviews. Both the domain and your count stay on your device.
 
 ## Query the API
 
@@ -81,8 +81,11 @@ For each held-out website, we divide the larger of its estimated and measured PV
 | --- | ---: | ---: | ---: |
 | [French publishers, five folds by domain](docs/lean.md) | 171 | 161 under the dashboard's display rules | 138 |
 | [Small Chinese-language sites, one site held out at a time](docs/monthly.md) | 12 | 8 with usable sitemap evidence | 8 |
+| [New Chinese-language sites, all held out](docs/v26.md#english-summary) | 12 | 9 with usable sitemap evidence | 2 |
 
-Counting missing estimates as misses gives **8 out of 12** small sites. A separate experiment forced estimates for all 12 and reached 10 out of 12. Some features were collected after the target month, and these samples informed model selection. Accuracy can differ substantially on new sites or in other markets. [More studies and limitations](docs/studies.md)
+On the original small-site sample, counting missing estimates as misses gives **8 out of 12**. On the new sites it gives **2 out of 12**. We kept the original model because the candidate increased median error from 2.31× to 2.45×. Some features were collected after the target month. The original samples informed model selection.
+
+The [monthly source audit](docs/v26.md#english-summary) covers 43 complete site-months across 15 new hosts. When an exact public measurement is available, it takes priority and is excluded from model scores. The [annual government audit](docs/v25.md#english-summary) covers a different period and population. [More studies and limitations](docs/studies.md)
 
 ## Self-hosting
 

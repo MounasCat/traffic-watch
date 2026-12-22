@@ -14,7 +14,7 @@
 | [Common Crawl](https://commoncrawl.org/) 存档中的 [ACPM 公开月报](../data/studies/lean-archive.json) | 2026 年 5 月和 7 至 10 月，7 份榜单与 147 份品牌证据。保留月度 PV、统计范围核验结果、分段位置和校验值，仅用于跨月复核 | 未附页面或付费明细。存档可读取不表示原内容已授权再分发。详见[核验方法](lean.md) |
 | [Jansen、Jung、Salminen (2022)，PLOS ONE，S1](https://doi.org/10.1371/journal.pone.0268212.s001) | 摘取附表 1–3 中的匿名编号、国家、GA 与 Similarweb 月均访问次数，重算误差和留出校准 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，题名和来源见[原论文](https://doi.org/10.1371/journal.pone.0268212)。仅此部分数据按该许可署名 |
 | [Semrush](https://www.semrush.com/website/) 与 [Similarweb](https://www.similarweb.com/) 公开报告 | 保留小样本页面公开显示的舍入统计、响应摘要、取值状态和来源，仅用于[同月对照](provider-study.md) | 未附页面、用户轨迹或付费数据。未确认对商业使用或批量再分发的授权，项目查询不调用两家服务 |
-| [Umami 公开报表](../data/studies/cn-months.json) | 官网、站主公开分享页与首页跟踪标识匹配后，按精确主机取北京时间整月及逐日合计。保留公开地址、摘要与聚合事实 | 非审计样本。未保留访问者信息和临时授权令牌。面板运营者各自管理访问与使用条件 |
+| [Umami 公开报表](../data/studies/cn-months.json)和[独立检验样本](../data/studies/cn-external.json) | 官网、站主公开分享页与首页跟踪标识匹配后，按精确主机取北京时间整月及逐日合计。保留公开地址、摘要与聚合事实 | 非审计样本。未保留访问者信息和临时授权令牌。面板运营者各自管理访问与使用条件 |
 | [中文独立博客目录](https://github.com/timqian/chinese-independent-blogs)和[网站地图](monthly.md) | 目录用于发现站点。12 月提取同主机站点地图的去重网址数、内容路径和目录计数、首页内链数以及文件摘要 | 原始首页、地图与目录不随包分发。发布或商业使用前应复核各站条件 |
 | [19 个社区的公开统计与主题列表](../data/studies/cn-communities.json) | 2026 年 12 月 21 日 UTC 采集各站 about.json 和 latest.json 的聚合计数，保留时间、链接与 SHA-256 | 仅分析公开计数，未随包附带主题正文、用户资料、帖子 ID 或原始接口响应。按站核实再分发及商业使用条款 |
 | [V25 政府网站年报](../live/src/data/cn-reviewed.json) | 2025 全年，按站点保留 94 份年报的汇总字段、来源、页码和摘要，详见[核验方法](v25.md) | 原件由各发布机构管理，未随包分发。复用前请核实来源条款 |

@@ -11,7 +11,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[V25 年报核验](docs/v25.md) · [中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
@@ -52,7 +52,7 @@ npm run dev
 
 [打开站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge)，选「小型博客」。2026 年 11 月的估算是 **3,269 PV**，参考区间为 **524 至 11,862 PV**。换到「公开计数」，你会看到另一个网站的 **2,301 PV**，覆盖裸域和 www。公开计数已有实测来源，不参与预测误差评分。
 
-在线实测会把待查域名发给本站。想让域名和后台数字都留在本机，可以[下载 V24.1 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
+在线实测会把待查域名发给本站。想让域名和后台数字都留在本机，可以从[最新发布版](https://github.com/MounasCat/traffic-watch/releases/latest)下载 `traffic-watch-check-v*.zip`，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
 
 先查公开域名，再用相同日期、相同站点范围的后台浏览量（PV）核对估值。请勿填入访客数或访问次数。浏览器在本地计算误差，不会自动上传实际 PV。你可以先查看脱敏摘要，再决定是否分享。
 
@@ -89,8 +89,11 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 | --- | --- | --- |
 | 法国出版站，按域名五折回测 | 171 站中有 161 站符合网页展示条件 | 138 站 |
 | 中文小站，逐站留出 | 12 站中有 8 站可用站点地图试算 | 8 站 |
+| 新增中文站，整组留出 | 12 站中有 9 站可用站点地图试算 | 2 站 |
 
-中文小站按全部样本计算为 **8/12**。研究中对另外 4 站也强制给分，才得到 **10/12**。部分特征采集晚于目标月，样本也参与了方案选择，不能据此保证新网站、国内商业网站或高校官网的精度。
+原有中文小站按全部样本计算为 **8/12**，独立新站只有 **2/12**。候选公式在新站上的中位误差从 2.31 倍增至 2.45 倍，因此保留原模型。部分特征采集晚于目标月，原样本也参与了方案选择。不能据此保证新网站、国内商业网站或高校官网的精度。
+
+[V26 新站核验](docs/v26.md)补充 15 个主机的 43 个完整站月。全库有 28 个公开计数器站点的 122 个完整站月。相同统计期和主机有公开计数时优先展示实测，实测不算模型命中。[V25 政府网站年报](docs/v25.md)按全年口径另行评估。
 
 [逐站误差与反例](docs/lean.md) · [中文小站的适用条件](docs/monthly.md) · [全部评测](docs/studies.md)
 
