@@ -18,6 +18,7 @@ for (const [name, entry] of [
   ["language", "language"],
   ["challenge", "challenge"],
   ["english", "english"],
+  ["dashboard", "dashboard/client"],
 ]) {
   const web = await build({
     entryPoints: [`src/${entry}.js`],

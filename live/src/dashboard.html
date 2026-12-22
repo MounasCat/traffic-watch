@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <!-- metadata -->
+    <script src="/theme.js"></script>
+    <script src="/language.js" defer></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script src="/dashboard.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/en"
+        ><img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch</a
+      >
+      <nav aria-label="Main">
+        <a href="/en">Checker</a>
+        <a href="/en/dashboard" aria-current="page">Dashboard</a>
+        <a href="/en/challenge">Self-check</a>
+        <a href="/en/guide">Guide</a>
+        <a href="/?lang=zh" data-language="zh-CN" hreflang="zh-CN" lang="zh-CN"
+          >中文</a
+        >
+      </nav>
+      <div class="theme" role="group" aria-label="Appearance">
+        <button
+          type="button"
+          data-theme-choice="system"
+          aria-label="System theme"
+          title="System theme"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="13" rx="2" />
+            <path d="M9 20h6m-3-3v3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-theme-choice="light"
+          aria-label="Light theme"
+          title="Light theme"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          data-theme-choice="dark"
+          aria-label="Dark theme"
+          title="Dark theme"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M21 14.5A9.5 9.5 0 0 1 9.5 3 9.5 9.5 0 1 0 21 14.5Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <h1>Traffic dashboard</h1>
+      <p class="lead">
+        Compare up to four websites. Check traffic trends, unusual activity and
+        the sources behind each number.
+      </p>
+      <section class="panel search" aria-label="Look up public reports">
+        <form id="search" autocomplete="off" novalidate>
+          <div class="controls">
+            <div id="targets"></div>
+            <label class="scope"
+              >Sources
+              <span class="selector">
+                <select id="scope">
+                  <option value="traffic" selected>Traffic reports</option>
+                  <option value="references">Rankings and references</option>
+                  <option value="all">All sources</option>
+                </select>
+              </span>
+            </label>
+            <button type="submit" id="run" class="primary">Analyze</button>
+            <button type="button" id="cancel" hidden>Cancel</button>
+          </div>
+          <div class="row">
+            <button type="button" class="quiet-button" id="add">
+              + Add site
+            </button>
+            <div
+              id="presets"
+              class="examples"
+              role="group"
+              aria-label="Fill in example websites"
+            >
+              <span>Examples</span>
+              <button type="button" data-preset="wiki">Wikipedia</button>
+              <button type="button" data-preset="dap">US agencies</button>
+              <button type="button" data-preset="publishers">
+                French publishers
+              </button>
+              <button type="button" data-preset="cities">Chinese cities</button>
+            </div>
+          </div>
+          <p class="muted" id="privacy">
+            Only Analyze sends the addresses to Traffic Watch, which may contact
+            data providers. Leave out private paths and login details.
+            <a href="/en">Use the historical checker</a> to avoid live provider
+            requests.
+          </p>
+          <div class="status-row">
+            <p id="message" role="status"></p>
+            <button type="button" id="reset" class="quiet-button" hidden>
+              Reset to archived example
+            </button>
+          </div>
+        </form>
+        <div class="saved-bar">
+          <details id="saved" hidden>
+            <summary id="saved-count">Saved searches</summary>
+            <p class="muted">
+              Up to 12 searches on this device. Opening one fills in the form
+              for review.
+            </p>
+            <ul id="saved-list"></ul>
+          </details>
+          <button
+            type="button"
+            id="save"
+            title="Keep these public addresses in this browser"
+            hidden
+          >
+            Save search
+          </button>
+        </div>
+        <p role="status" id="saved-note"></p>
+        <noscript
+          >Enable JavaScript to use the dashboard. You can also
+          <a href="/api/v1/openapi.json">read the API definition</a>.</noscript
+        >
+      </section>
+      <section id="results" aria-label="Reports and charts"></section>
+      <details class="help">
+        <summary>How does a comparison work?</summary>
+        <p>
+          Choose example websites or enter public URLs. Traffic reports include
+          pageviews, visits, disclosures and supported platform activity.
+          Rankings and references include domain rankings, archive dates and
+          links.
+        </p>
+        <p>
+          Each comparison uses a single source, reporting calendar and metric.
+          We leave gaps in the chart when readings are missing. Separate domains
+          can share the same published total. Count that total only once.
+        </p>
+        <p>
+          Move over a chart or use the date slider to inspect a period. Indexing
+          rescales each line to 100 at the first displayed date, while the
+          values and CSV keep their original units. Anomaly checks use the
+          latest closed pageview period with sufficient history.
+        </p>
+        <a href="/en/guide">Read the traffic guide</a>
+      </details>
+    </main>
+    <footer>
+      <a href="https://github.com/MounasCat/traffic-watch">GitHub</a>
+      <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
+      <a href="/en/challenge">Verify an estimate</a>
+      <a
+        href="https://github.com/MounasCat/traffic-watch/blob/main/docs/data-sources.md"
+        >Data terms (Chinese)</a
+      >
+    </footer>
+    <script type="application/json" id="sample">
+      {{DashboardExample}}
+    </script>
+  </body>
+</html>

@@ -52,6 +52,8 @@ async function buildPage(name, styles, title, template = name) {
     " " +
     hash(js);
   const html = (await read("src/" + template + ".html"))
+    // Dashboard requests need a running service. Omit those links entirely.
+    .replace(/<a\b[^>]*\bdata-online\b[^>]*>[\s\S]*?<\/a\s*>/g, "")
     .replace(
       /<!-- metadata -->[\s\S]*?<\/head>/,
       () => `

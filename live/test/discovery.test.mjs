@@ -34,9 +34,15 @@ test("all and only the public documents appear in an origin-relative sitemap", a
   );
   assert.deepEqual(
     urls,
-    ["/", "/challenge", "/guide", "/en", "/en/challenge", "/en/guide"].map(
-      (path) => origin + path,
-    ),
+    [
+      "/",
+      "/challenge",
+      "/guide",
+      "/en",
+      "/en/dashboard",
+      "/en/challenge",
+      "/en/guide",
+    ].map((path) => origin + path),
   );
   const titles = new Set();
   for (const url of urls) {
@@ -58,10 +64,13 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       one('meta[property="og:image"]').content,
       origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg"),
     );
-    const zh = path.replace(/^\/en/, "") || "/";
-    const en = zh === "/" ? "/en" : "/en" + zh;
+    const dashboard = path === "/en/dashboard";
+    const zh = dashboard ? "/" : path.replace(/^\/en/, "") || "/";
+    const en = dashboard ? path : zh === "/" ? "/en" : "/en" + zh;
+    if (dashboard)
+      assert.equal(doc.querySelector('link[hreflang="zh-CN"]'), null);
     for (const [locale, target] of Object.entries({
-      "zh-CN": zh,
+      ...(dashboard ? {} : { "zh-CN": zh }),
       en,
       "x-default": en,
     }))
@@ -107,7 +116,7 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 6);
+  assert.equal(titles.size, 7);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {
@@ -127,6 +136,7 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
     "/social.jpg",
     "/social-en.jpg",
     "/en/guide",
+    "/en/dashboard",
     "/en/challenge",
     "/robots.txt",
     "/brand.svg",
@@ -201,6 +211,11 @@ test("English checks show public records, separate estimates and no-data outcome
   await query("blog.diqigan.cn");
   assert.match(get("reports").textContent, /Estimated pageviews3,269 PV/);
   assert.match(get("reports").textContent, /524 – 11,862/);
+  assert.equal(get("live-reports").hidden, false);
+  assert.equal(
+    get("live-reports").href,
+    "/en/dashboard#domain=blog.diqigan.cn",
+  );
   assert.equal(get("verify").hidden, false);
   assert.equal(
     get("verify").getAttribute("href"),
@@ -208,6 +223,8 @@ test("English checks show public records, separate estimates and no-data outcome
   );
   get("domain").dispatchEvent(new window.Event("input"));
   assert.equal(get("verify").hidden, true);
+  assert.equal(get("live-reports").hidden, true);
+  assert.equal(get("live-reports").href, "/en/dashboard");
   assert.equal(get("verify").getAttribute("href"), "/en/challenge");
   await query("v2ex.com");
   assert.equal(get("reports").children.length, 2);
@@ -215,4 +232,8 @@ test("English checks show public records, separate estimates and no-data outcome
   await query("not-in-snapshot.example.org");
   assert.equal(get("reports").children.length, 0);
   assert.match(get("notice").textContent, /outside/);
+  assert.equal(
+    get("live-reports").href,
+    "/en/dashboard#domain=not-in-snapshot.example.org",
+  );
 });

@@ -1,4 +1,10 @@
 import { crawlerAsset, metadata } from "./discovery.js";
+import { trafficResponse } from "./reports.js";
+import { wikiMonth } from "../wiki-month.js";
+import panel from "../data/wiki-month.json" with { type: "json" };
+import dashboard from "../dashboard.html";
+import dashboardCss from "../dashboard.css";
+import dashboardJs from "../../dist/web/dashboard.bundle.txt";
 import cardStyles from "../share-card.css";
 import challenge from "../challenge.html";
 import challengeCss from "../challenge.css";
@@ -46,9 +52,26 @@ const styles = [
   reach,
   horizons,
 ].join("\n");
+// The initial comparison contains two frozen reports from the same panel
+// as the API. No browser lookup or provider call is needed to open the page.
+const sample = ["fr.wikipedia.org", "de.wikipedia.org"].flatMap((host) => {
+  const url = new URL("https://" + host);
+  const report = wikiMonth(url, Date.parse(panel.end) + 86_400_000);
+  if (!report) return [];
+  const result = {
+    targetUrl: url.href,
+    reports: [report],
+    sources: [{ source: report.source, status: "ready" }],
+  };
+  return [{ url: url.href, data: trafficResponse(result, "traffic") }];
+});
+const dashboardPage = dashboard.replace("{{DashboardExample}}", () =>
+  JSON.stringify(sample).replaceAll("<", "\\u003c"),
+);
 const documents = new Map([
   ["/", html],
   ["/en", english],
+  ["/en/dashboard", dashboardPage],
   ["/en/guide", englishGuide],
   ["/en/challenge", englishCheck],
   ["/challenge", challenge],
@@ -59,6 +82,8 @@ const assets = new Map([
   ["/challenge.css", [challengeCss, "text/css"]],
   ["/language.js", [language, "text/javascript"]],
   ["/english.js", [englishJs, "text/javascript"]],
+  ["/dashboard.js", [dashboardJs, "text/javascript"]],
+  ["/dashboard.css", [dashboardCss, "text/css"]],
   ["/learn.css", [learn, "text/css"]],
   ["/brand.svg", [logo, "image/svg+xml"]],
   ["/style.css", [commonCss, "text/css"]],

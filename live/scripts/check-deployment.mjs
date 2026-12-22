@@ -48,6 +48,7 @@ export async function checkDeployment(input, request = fetch) {
   for (const path of [
     "/",
     "/en",
+    "/en/dashboard",
     "/challenge",
     "/guide",
     "/en/challenge",
@@ -69,13 +70,27 @@ export async function checkDeployment(input, request = fetch) {
       html.includes(`property="og:image" content="${image}"`),
       "Wrong sharing image on " + path,
     );
-    for (const lang of ["en", "zh-CN", "x-default"]) {
+    const dashboard = path === "/en/dashboard";
+    if (dashboard) {
+      assert.ok(html.includes('src="/dashboard.js"'));
+      assert.ok(html.includes('href="/dashboard.css"'));
+      assert.ok(html.includes('id="sample"'));
+      assert.ok(!html.includes("{{DashboardExample}}"));
+    }
+    for (const lang of dashboard
+      ? ["en", "x-default"]
+      : ["en", "zh-CN", "x-default"]) {
       assert.ok(
-        html.includes(`hreflang="${lang}"`),
+        html.includes(`rel="alternate" hreflang="${lang}"`),
         "Missing language " + lang + " on " + path,
       );
     }
   }
+  const dashboardJs = await (
+    await get("/dashboard.js", "text/javascript")
+  ).text();
+  assert.ok(dashboardJs.includes("/api/v1/traffic"));
+  await (await get("/dashboard.css", "text/css")).text();
   for (const path of ["/social.jpg", "/social-en.jpg"]) {
     const cover = await (await get(path, "image/jpeg")).bytes();
     assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
@@ -103,7 +118,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, six pages, both social images and both PV examples.",
+      "Verified OpenAPI, sitemap, seven pages, dashboard assets, both social images and both PV examples.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

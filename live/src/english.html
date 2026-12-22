@@ -17,9 +17,9 @@
         <img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch
       </a>
       <nav aria-label="Main">
+        <a data-online href="/en/dashboard">Dashboard</a>
         <a href="/en/guide">Guide</a>
         <a href="/en/challenge">Self-check</a>
-        <a href="https://github.com/MounasCat/traffic-watch">GitHub</a>
         <a href="/?lang=zh" lang="zh-CN" hreflang="zh-CN" data-language="zh-CN">中文</a>
       </nav>
     </header>
@@ -58,6 +58,7 @@
         <p id="notice" role="status"></p>
         <div id="reports"></div>
         <a class="cta" id="verify" href="/en/challenge" hidden>Check against my analytics</a>
+        <a data-online id="live-reports" href="/en/dashboard" hidden>Explore live sources in the dashboard</a>
       </section>
       <section id="sample" aria-labelledby="example-title">
         <h2 id="example-title">How to read a result</h2>
@@ -101,6 +102,7 @@
       </div>
     </main>
     <footer>
+      <a href="https://github.com/MounasCat/traffic-watch">GitHub</a>
       <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
       <a href="https://github.com/MounasCat/traffic-watch#query-the-api">HTTP API &amp; MCP</a>
       <a href="https://github.com/MounasCat/traffic-watch/blob/main/LICENSE">MIT license</a>
