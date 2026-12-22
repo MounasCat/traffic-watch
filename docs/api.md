@@ -10,6 +10,10 @@
 | `GET` 或 `POST /api/v1/estimates` | 只知道网站域名，想查一个有明确起止日期的 PV 数字或区间 | 随服务发布的固定快照，查询不访问第三方 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
 
+## 在线试用
+
+用浏览器打开[在线规范](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/openapi.json)、[实测示例](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/estimates?url=pengs.top)或[估算示例](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/estimates?url=blog.diqigan.cn)即可查看原始 JSON。在线请求只使用可公开的域名，服务会按客户端和全站共享额度限流。
+
 ## 运行第一个请求
 
 使用 Node.js 24.5 或更新的 24.x 版本，在仓库根目录运行 `npm --prefix live ci` 和 `npm run dev`。等终端显示 `Ready at` 后，另开终端执行以下命令。部署后将 BASE 改为自己的 HTTPS 服务地址，先确认其提供 v1 规范。

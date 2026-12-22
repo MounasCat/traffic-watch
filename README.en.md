@@ -11,15 +11,17 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[Live demo](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [Offline self-check (ZIP)](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) · [API reference](live/src/server/openapi.json) · [Self-hosting](#self-hosting)
+[Try in English](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/) · [Offline self-check (ZIP)](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) · [API reference](live/src/server/openapi.json) · [Self-hosting](#self-hosting)
 
 </div>
 
 Traffic Watch is a web analytics tool you can host yourself. Enter a public URL to see which pages or hosts a traffic figure covers, who published it, and when. If measured pageviews (PV) are missing, Traffic Watch offers an estimated range or explains why it can't produce one.
 
-[![Traffic Watch dashboard with a URL search field and two example reports](docs/images/overview.jpg)](https://traffic-watch-status.workspace-039557.chatgpt.site/)
+[![Traffic Watch dashboard with a URL search field and two example reports](docs/images/overview.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/)
 
-Try [hourly pageviews for Chinese Wikipedia](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/zh.wikipedia.org), or check [Suzhou's annual figures](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suzhou.gov.cn) against the [city's original report](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml). The dashboard and most project notes are in Chinese.
+Try [hourly pageviews for Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org), or check [Suzhou's annual figures](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) against the [city's original report](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml). The dashboard and most project notes are in Chinese.
+
+On the [English checker](https://traffic-watch.verdantelm2048.chatgpt.site/en), compare `blog.diqigan.cn` (an estimate of 3,269 pageviews with a range of 524 to 11,862) with `pengs.top` (a public count of 2,301). Both examples cover November 2026. Check the source and host coverage before comparing numbers.
 
 ## Run locally
 
@@ -36,7 +38,7 @@ Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en) o
 
 **No installation needed.** Extract the [offline ZIP](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) and open `traffic-watch-en.html` for English domain lookups. Both files use a fixed historical snapshot and run without a network connection.
 
-**Own a site?** Open `traffic-watch-check.html` for the Chinese self-check, or open the [local self-check in Chinese](http://127.0.0.1:3000/challenge). Look up your public domain first, then compare the estimate with pageviews for the same dates and hosts in your analytics. Your actual PV count stays in the browser. You can review a redacted summary before deciding whether to share it.
+**Own a site?** Try the [online self-check in Chinese](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) or open `traffic-watch-check.html` offline. The online version sends the domain to the service. The offline version keeps it on your device. Look up your public domain first, then compare the estimate with pageviews for the same dates and hosts in your analytics. Your actual PV count stays in the browser. You can review a redacted summary before deciding whether to share it.
 
 ## Query the API
 
