@@ -1,12 +1,13 @@
 import {
   decodeReport,
   directories,
-  discover,
+  discoverReports,
   firstPage,
   parsePortal,
   savePortal,
   reportYear,
 } from "./cn-ingest.js";
+import { reviewedOutcome, reviewURLs } from "./reviewed.js";
 import { dapUrl, initialEnd, storeDap } from "./dap.js";
 
 const hour = 3600000;
@@ -52,15 +53,25 @@ async function ingest(db, { url, depth }, now, fetcher) {
     return storeDap(db, JSON.parse(decoder.decode(bytes)), now);
   const pdf = decoder.decode(bytes.slice(0, 4)) === "%PDF";
   if (!pdf && /\.pdf$/i.test(url)) throw Error("format");
+  if (pdf) {
+    const result = await reviewedOutcome(url, bytes, reportYear(now));
+    if (result) return result;
+  }
   const text = pdf ? await firstPage(bytes) : decodeReport(bytes);
   const row = parsePortal(text, url, now);
   if (row) return savePortal(db, row);
   if (pdf) return "unverified";
+  // A government information-disclosure annual report is a different form.
+  if (
+    /<title[^>]*>\s*政府信息公开(?:工作)?年(?:度)?报/.test(text) &&
+    !/网站工作年度报表|网站年度工作报表/.test(text)
+  )
+    return "excluded";
   if (!/(?:网站.{0,16}年[度报]|年度报表|政府网.{0,10}工作年|\.pdf)/i.test(text))
     throw Error("format");
-  const links = discover(text, url, depth, now);
+  const { links, covered } = discoverReports(text, url, depth, now);
   if (links.length) await insertJobs(db, links, depth + 1, now).run();
-  if (depth && !links.length) return "unverified";
+  if (depth && !links.length) return covered ? "archived" : "unverified";
   return "scanned";
 }
 
@@ -70,6 +81,11 @@ export async function updateStatus(db, now = Date.now()) {
       .prepare(
         `SELECT count(*) AS total, max(checked) AS checked, max(succeeded) AS succeeded,
       count(CASE WHEN outcome LIKE 'failed:%' THEN 1 END) AS failed,
+      count(CASE WHEN outcome='archived' THEN 1 END) AS archived,
+      count(CASE WHEN outcome='verified' THEN 1 END) AS verified,
+      count(CASE WHEN outcome='conflict' THEN 1 END) AS conflicts,
+      count(CASE WHEN outcome='unverified' AND lower(url) LIKE '%.pdf' THEN 1 END) AS unverifiedPDF,
+      count(CASE WHEN outcome LIKE 'failed:http-%' THEN 1 END) AS httpErrors,
       count(CASE WHEN outcome='excluded' THEN 1 END) AS excluded,
       count(CASE WHEN outcome IN ('conflict','unverified') THEN 1 END) AS review
       FROM source_jobs WHERE url<>?`,
@@ -105,6 +121,21 @@ export async function refreshSources(db, now = Date.now(), fetcher = fetch) {
       .prepare("DELETE FROM source_jobs WHERE season < ? AND url<>?")
       .bind(reportYear(now), dapUrl),
     insertJobs(db, [dapUrl, ...roots], 0, now),
+    // Recheck only unresolved legacy entries. Keep the regular lease and
+    // upstream retry timers. Never mark a job successful without fetching it.
+    db
+      .prepare(
+        `UPDATE source_jobs SET due=0 WHERE season=? AND depth>0
+      AND outcome='unverified' AND failures=0 AND due>?
+      AND (url IN (SELECT value FROM json_each(?)) OR
+        (lower(url) NOT LIKE '%.pdf' AND checked<?))`,
+      )
+      .bind(
+        reportYear(now),
+        now,
+        JSON.stringify(reviewURLs(reportYear(now))),
+        Date.UTC(2026, 11, 22, 17, 35),
+      ),
     // A terminated Worker cannot run a catch block. Delay interrupted documents
     // so that one oversized PDF cannot starve the rest of the daily queue.
     db
@@ -154,7 +185,10 @@ export async function refreshSources(db, now = Date.now(), fetcher = fetch) {
       (job.url === dapUrl || fail || season ? 20 * hour : 7 * day - 4 * hour);
     if (fail && job.failures >= 2 && job.url !== dapUrl)
       due = now + 7 * day - 4 * hour;
-    if (job.depth && ["verified", "added", "conflict"].includes(outcome))
+    if (
+      job.depth &&
+      ["verified", "added", "conflict", "archived"].includes(outcome)
+    )
       due = Date.UTC(reportYear(now) + 2, 0, 1);
     await db
       .prepare(
