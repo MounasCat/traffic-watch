@@ -20,8 +20,8 @@ node scripts/check-deployment.mjs https://your-domain.example
 
 ## 对外接入
 
-- [HTTP API v1](../docs/api.md) 提供两个只读查询，`/api/v1/traffic` 按来源返回报告，`/api/v1/estimates` 读取固定快照。可从 `/api/v1/openapi.json` 下载 [OpenAPI 3.1 定义](src/server/openapi.json)。
-- [MCP 接入](../docs/mcp.md) 通过 `POST /mcp` 调用 `query_traffic`。原有网页继续使用 `/api/traffic`。
+- [HTTP API v1](../docs/api.md) 提供三个只读查询，`/api/v1/traffic` 按来源返回报告，`/api/v1/estimates` 读取固定快照，[`POST /api/v1/estimates/batch`](../docs/v29.md) 批量比较最多 20 个主机。可从 `/api/v1/openapi.json` 下载 [OpenAPI 3.1 定义](src/server/openapi.json)。
+- [MCP 接入](../docs/mcp.md) 通过 `POST /mcp` 调用 `query_traffic` 或 `compare_pageviews`。原有网页继续使用 `/api/traffic`。
 - 仅开放 v1 的无凭据跨域读取。接入、验证、采集和批量更新沿用各自的访问规则。服务端配置的授权来源须允许对外展示。
 
 ## 免费来源与覆盖范围
@@ -56,7 +56,7 @@ D1 在同一条 SQL 语句中检查并扣减客户端和全站额度。每个 UT
 | 关注、接入和域名验证共享 | 20 | 120 |
 | HTTP 排名与数据刷新共享 | 65 | 120 |
 
-网页一次完整查询通常并行请求流量与参考数据各一次。MCP 的工具发现、静态文件、页面计数和原生定时事件不占用查询额度。新站接入还受原有的每日限制。超限会返回 HTTP 429 和 `Retry-After` 秒数。MCP 同时返回请求 ID 和重试时间。
+批量查询按去重主机数一次性扣除额度。网页一次完整查询通常并行请求流量与参考数据各一次。MCP 的工具发现、静态文件、页面计数和原生定时事件不占用查询额度。新站接入还受原有的每日限制。超限会返回 HTTP 429 和 `Retry-After` 秒数。MCP 同时返回请求 ID 和重试时间。
 
 客户端键为入口提供的 `CF-Connecting-IP` 与窗口、操作组共同计算的摘要。缺少该头时共享匿名额度。部署时只信任会覆盖该头的入口。每组新窗口的首次成功请求清理过期计数。分钟额度不能替代上游账户的账单限制或边缘层防护。
 

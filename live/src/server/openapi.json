@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Traffic Watch API",
-    "version": "1.0.0",
-    "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 per client, 600 per deployment). The MIT software license does not cover third-party data."
+    "version": "1.1.0",
+    "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 units per client, 600 per deployment. A batch uses one unit per distinct hostname). The MIT software license does not cover third-party data."
   },
   "servers": [
     {
@@ -143,6 +143,47 @@
         "responses": {
           "200": {
             "$ref": "#/components/responses/SnapshotResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/WrongMedia"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
+    },
+    "/api/v1/estimates/batch": {
+      "post": {
+        "operationId": "comparePageviews",
+        "summary": "Batch homepage snapshots and comparable PV groups",
+        "description": "Supply 1–20 public homepages. Inputs are validated together before reserving one unit per unique normalized hostname. Results are returned in input order, including duplicates and unavailable sites. No third-party requests are made. Compare only items in the same group. Dates, provider, measurement status and model must match.",
+        "requestBody": {
+          "required": true,
+          "description": "Maximum 4096 bytes of UTF-8 JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchResponse"
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -320,6 +361,21 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BatchResponse": {
+        "description": "Ordered results with unique-host counts and separate comparable groups.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BatchResponse"
             }
           }
         }
@@ -978,6 +1034,144 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "BatchInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["urls"],
+        "properties": {
+          "urls": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "description": "Public hostnames or HTTP(S) homepages. Query strings and fragments are discarded. Never include credentials. The JSON body limit is 4096 bytes."
+          }
+        }
+      },
+      "ComparisonEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "value"],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19,
+            "description": "Zero-based index into items. Aliases use the first applicable index."
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Comparison": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "basis", "model", "period", "entries"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["measured", "estimated"]
+          },
+          "basis": {
+            "type": "string",
+            "description": "The analytics provider for measured counts or model basis for estimates."
+          },
+          "model": {
+            "type": ["string", "null"]
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ComparisonEntry"
+            }
+          }
+        }
+      },
+      "Batch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requested",
+          "uniqueHosts",
+          "counts",
+          "items",
+          "comparisons"
+        ],
+        "properties": {
+          "requested": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "uniqueHosts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["measured", "estimated", "unavailable"],
+            "properties": {
+              "measured": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "estimated": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "unavailable": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              }
+            },
+            "description": "Counts for distinct input hostnames only."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Snapshot"
+            }
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comparison"
+            },
+            "description": "Single-host observations or unflagged visible estimates only. PV descending, then original index. An empty list means no comparable pair."
+          }
+        }
+      },
+      "BatchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "data"],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Batch"
           }
         }
       }

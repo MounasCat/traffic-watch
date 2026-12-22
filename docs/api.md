@@ -1,6 +1,6 @@
 # Traffic Watch HTTP API v1
 
-从公网网址查询可追溯的指标。两个查询接口均为只读，接受 GET 查询参数或 POST JSON，不需要在客户端保存上游凭据。
+从公网网址查询可追溯的指标。查询均为只读。单站接受 GET 查询参数或 POST JSON，批量查询只接受 POST JSON，不需要在客户端保存上游凭据。
 
 [OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [模型验证](lean.md)
 
@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `GET /api/v1/openapi.json` | 导入 API 客户端或生成类型 | 当前服务实际打包的规范 |
 | `GET` 或 `POST /api/v1/estimates` | 只知道网站域名，想查一个有明确起止日期的 PV 数字或区间 | 随服务发布的固定快照，查询不访问第三方 |
+| `POST /api/v1/estimates/batch` | [批量查询和同口径对比](v29.md)，一次 1 至 20 个网站首页 | 固定快照，按唯一主机扣费 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
 
 ## 在线试用
@@ -55,9 +56,19 @@ curl -fsS --get "$BASE/api/v1/estimates" --data-urlencode 'url=blog.diqigan.cn'
 
 ### 输入约定
 
-- `url` 必填，最长 512 个字符。可传域名或使用标准端口的 HTTP(S) 网址。省略协议默认 HTTPS。拒绝 IP、本地域名、用户凭据和非标准端口。服务会去除查询串和片段。
+- 单站查询的 `url` 必填，最长 512 个字符。可传域名或使用标准端口的 HTTP(S) 网址。省略协议默认 HTTPS。拒绝 IP、本地域名、用户凭据和非标准端口。服务会去除查询串和片段。
 - GET 将参数分别进行 URL 编码。POST 使用 `Content-Type: application/json`，正文是一个 UTF-8 对象，最多 4,096 字节。不要同时在 POST 的地址上加查询参数。未知字段、重复的 GET 参数和不支持的 scope 会返回 400。
 - 只提交可公开的地址。访问日志可能记录 GET 原始地址。流量查询会将适用的域名或路径发送给对应数据源。请勿附带访问令牌、私有路径或个人信息。
+
+## 批量查询
+
+~~~sh
+curl -fsS "$BASE/api/v1/estimates/batch" \
+  -H 'Content-Type: application/json' \
+  --data '{"urls":["www.nasa.gov","www.nih.gov","blog.diqigan.cn"]}'
+~~~
+
+`data.items` 对应输入顺序。只比较同一个 `data.comparisons` 组内的数据。重复输入保留原位。格式错误会拒绝整批，缺少证据的主机返回 `unavailable`。详见[批量契约与离线 CSV](v29.md)。
 
 ## 如何读取估算
 
@@ -126,6 +137,6 @@ curl -fsS "$BASE/api/v1/traffic" \
 | 429 | `rate_limited` | 等待 Retry-After 指定的秒数再试，限制重试次数 |
 | 500 | `internal_error` | 记录请求 ID，稍后有限重试 |
 
-v1、旧版网页查询和 MCP 工具共用每客户端每分钟 60 次、每部署每分钟 600 次的额度，按 UTC 整分钟重置。每次查询扣一次，预检与规范下载不计入。部署者需确保入口覆盖 `CF-Connecting-IP` 并管理上游费用，详见[安全说明](../SECURITY.md)。
+v1、旧版网页查询和 MCP 工具共用每客户端每分钟 60 次、每部署每分钟 600 次的额度，按 UTC 整分钟重置。单站查询扣 1 个单位。批量按去重后的主机名数一次性扣除，未通过校验或额度不足时不扣费。预检与规范下载不计入。部署者需确保入口覆盖 `CF-Connecting-IP` 并管理上游费用，详见[安全说明](../SECURITY.md)。
 
 v1 允许跨域无凭据读取，支持 OPTIONS 预检，不接受跨域凭据。旧版 `/api/traffic` 继续服务原有客户端。站点接入、采集、订阅、刷新和管理入口不属于本版本契约。新增可选字段、来源和指标可能随版本更新，破坏性变更将使用新主版本路径。接口数据的使用需遵守[各来源条款](data-sources.md)。

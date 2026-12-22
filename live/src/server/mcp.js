@@ -1,6 +1,8 @@
 import { BudgetExceeded } from "./budget.js";
 import { body, json, response } from "./http.js";
 import { Problem } from "../public-url.js";
+import { queryBatch } from "./batch.js";
+import spec from "./openapi.json" with { type: "json" };
 import { queryTraffic } from "./query.js";
 
 // Older clients use initialize. The discovery-based client already shipped
@@ -28,6 +30,18 @@ const agentTool = {
   annotations: { readOnlyHint: true },
 };
 
+const batchTool = {
+  name: "compare_pageviews",
+  description:
+    "Look up 1 to 20 public homepages from a fixed snapshot. Results preserve input order. Compare only entries in the same returned group, using zero-based item indexes. Distinguish measured pageviews, estimates and missing evidence.",
+  inputSchema: spec.components.schemas.BatchInput,
+  annotations: {
+    readOnlyHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
+};
+
 const isObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -52,7 +66,7 @@ function initialize(id, params) {
     result: {
       protocolVersion,
       capabilities,
-      serverInfo: { name: "traffic-watch", version: "1.0.0" },
+      serverInfo: { name: "traffic-watch", version: spec.info.version },
     },
   });
 }
@@ -84,17 +98,36 @@ function compactReport({ points, reports, sources, ...summary }) {
 async function callTool(request, env, envelope, params) {
   if (typeof params?.name !== "string")
     return rpcError(envelope.id, -32602, "Missing tool name");
-  if (params.name !== agentTool.name)
+  const batch = params.name === batchTool.name;
+  if (!batch && params.name !== agentTool.name)
     return rpcError(envelope.id, -32601, "Method not found");
   const args = params.arguments;
   if (
-    !isObject(args) ||
-    typeof args.url !== "string" ||
-    Object.keys(args).length !== 1
+    batch &&
+    (!isObject(args) ||
+      !Array.isArray(args.urls) ||
+      Object.keys(args).length !== 1)
+  )
+    return rpcError(envelope.id, -32602, "Expected a single urls array");
+  if (
+    !batch &&
+    (!isObject(args) ||
+      typeof args.url !== "string" ||
+      Object.keys(args).length !== 1)
   )
     return rpcError(envelope.id, -32602, "Expected a single url string");
 
   try {
+    if (batch) {
+      const data = await queryBatch(env, request, args);
+      return json({
+        ...envelope,
+        result: {
+          content: [{ type: "text", text: JSON.stringify(data) }],
+          structuredContent: data,
+        },
+      });
+    }
     const data = await queryTraffic(env, request, args.url);
     return json({
       ...envelope,
@@ -175,7 +208,7 @@ export async function mcp(request, env) {
     case "ping":
       return json({ ...envelope, result: {} });
     case "tools/list":
-      return json({ ...envelope, result: { tools: [agentTool] } });
+      return json({ ...envelope, result: { tools: [agentTool, batchTool] } });
     case "tools/call":
       return callTool(request, env, envelope, params);
     default:
