@@ -87,6 +87,8 @@ On the original small-site sample, counting missing estimates as misses gives **
 
 The [monthly source audit](docs/v26.md#english-summary) covers 43 complete site-months across 15 new hosts. When an exact public measurement is available, it takes priority and is excluded from model scores. The [annual government audit](docs/v25.md#english-summary) covers a different period and population. [More studies and limitations](docs/studies.md)
 
+The [US federal study](docs/v27.md) uses a rolling 30-day window. In a separate research check across 181 domains, 106 estimates were below 1.8×, up from 99. After calibration, 164 intervals covered the reported PV. Every interval returned by the display model in this test was too wide to show a single estimate. On 18 additional domains with weaker matching evidence, only one estimate met the threshold.
+
 ## Self-hosting
 
 Use a Cloudflare account with Workers and D1 access. Check your plan's Worker size and database limits before deploying. For a **new deployment**, open a separate terminal in the repository root after installing the dependencies above.
