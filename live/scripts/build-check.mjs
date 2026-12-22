@@ -2,12 +2,20 @@
 // models and definitions as the HTTP endpoint. No service worker or localhost.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { labPage } from "../src/lab/page.js";
 import { build } from "esbuild";
 import { packIndex } from "./pack-index.mjs";
 
 const localSnapshot = {
   name: "offline-snapshot",
   setup(builder) {
+    builder.onLoad({ filter: /[\\/]lab[\\/]lookup\.js$/ }, () => ({
+      resolveDir: process.cwd(),
+      contents: `import {pageviewSnapshot} from "./src/server/estimates.js";
+        export async function lookupHosts(hosts) {
+          return hosts.map(host=>pageviewSnapshot(new URL("https://"+host+"/")));
+        }`,
+    }));
     builder.onLoad({ filter: /[\\/]challenge-fetch\.js$/ }, () => ({
       resolveDir: process.cwd(),
       contents: `import {pageviewSnapshot} from "./src/server/estimates.js";
@@ -51,7 +59,13 @@ async function buildPage(name, styles, title, template = name) {
     hash(theme) +
     " " +
     hash(js);
-  const html = (await read("src/" + template + ".html"))
+  const source =
+    typeof template === "function"
+      ? template()
+      : await read("src/" + template + ".html");
+  const html = source
+    .replaceAll('href="/en/lab"', 'href="traffic-watch-batch-en.html"')
+    .replaceAll('href="/lab"', 'href="traffic-watch-batch.html"')
     // Dashboard requests need a running service. Omit those links entirely.
     .replace(/<a\b[^>]*\bdata-online\b[^>]*>[\s\S]*?<\/a\s*>/g, "")
     .replace(
@@ -137,8 +151,29 @@ const english = (await buildPage("english", "learn", "Offline Traffic Watch"))
       `<details><summary>MIT software license</summary><p>Third-party data is subject to separate terms.</p><p>${license}</p></details></main>`,
   );
 
+async function buildLab(lang) {
+  const en = lang === "en";
+  const name = en
+    ? "Offline owner tools · Traffic Watch"
+    : "离线站长工具 · 流量观察";
+  const html = await buildPage("lab/client", "lab", name, () =>
+    labPage(lang, true),
+  );
+  const caption = en ? "License and data sources" : "许可与数据来源";
+  const note = en
+    ? "Third-party data uses separate terms. External links need a connection."
+    : "第三方数据遵循原有条款，外部链接需要联网。";
+  return html.replace(
+    "</main>",
+    () =>
+      `<details><summary>${caption}</summary><p>${note} <a href="${repo}/blob/main/docs/data-sources.md">${caption}</a></p><p lang="en">${license}</p></details></main>`,
+  );
+}
+
 await mkdir("../dist", { recursive: true });
 for (const [page, html] of [
+  ["batch", await buildLab("zh-CN")],
+  ["batch-en", await buildLab("en")],
   ["check", challenge],
   ["en", english],
   ["check-en", englishCheck],
@@ -156,3 +191,6 @@ for (const [page, html] of [
     );
   await writeFile("../dist/traffic-watch-" + page + ".html", html);
 }
+
+// Verify the final HTML, including the inline CSP hashes, after bundling.
+await import("./check-offline.mjs");

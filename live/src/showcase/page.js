@@ -131,6 +131,7 @@ function hero() {
  <div class="stage"><canvas id="waves" aria-hidden="true"></canvas>${heroArt()}</div>
  <div class="hero-links"><button type="button" data-source="https://zh.wikipedia.org/">查看示例${icon("right")}</button>
  <a class="text-link" href="/challenge">站长实测</a>
+ <a class="text-link" href="/lab">批量核验与预测</a>
  <button type="button" id="discover">探索功能${icon("right")}</button></div>
  </div></section>`;
 }

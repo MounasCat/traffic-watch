@@ -23,7 +23,7 @@ export function batchHosts(values, maximum = 20) {
   });
 }
 
-function comparisons(items) {
+export function comparisons(items) {
   const groups = new Map();
   function include(index, identity, basis, model, period, value) {
     const status = items[index].status;

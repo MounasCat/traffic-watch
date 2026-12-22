@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import Ajv2020 from "ajv/dist/2020.js";
 import { batchHosts, batchReport } from "../src/batch-snapshot.js";
-import { evidenceHosts } from "../src/disclosures.js";
+import { analyze, parseAudit } from "../src/lab/analysis.js";
+import { evidenceHosts, disclosures } from "../src/disclosures.js";
 import { pageviewSnapshot } from "../src/server/estimates.js";
 import spec from "../src/server/openapi.json" with { type: "json" };
+import examples from "../src/data/sitemap-examples.json" with { type: "json" };
 import reach from "../src/data/reach-index.json" with { type: "json" };
 import sparse from "../src/data/sparse-month.json" with { type: "json" };
 import sectors from "../src/data/sectors.json" with { type: "json" };
@@ -24,6 +26,8 @@ const names = [
     ...Object.keys(sparse.hosts),
     ...sectors.published.flatMap((r) => r.domains),
     ...evidenceHosts,
+    ...Object.keys(examples),
+    ...disclosures.flatMap((r) => r.hosts ?? []),
   ]),
 ].sort();
 
@@ -35,6 +39,17 @@ for (let i = 0; i < names.length; i += limit) {
   const data = batchReport(hosts, pageviewSnapshot);
   assert.ok(valid({ apiVersion: "v1", data }), JSON.stringify(valid.errors));
   assert.equal(data.uniqueHosts, hosts.length);
+  // Verify the client with every public result, including broad intervals,
+  // aliased publishers and observations that can never count as model hits.
+  const audit = analyze(parseAudit(hosts.join("\n")), data.items);
+  assert.deepEqual(audit.counts, { sites: hosts.length, ...data.counts });
+  assert.equal(audit.groups.length, 0);
+  assert.equal(audit.comparisons.length, data.comparisons.length);
+  assert.ok(
+    audit.records.every(
+      (r) => r.factor === null && r.hit === null && r.inside === null,
+    ),
+  );
   for (const [status, n] of Object.entries(data.counts)) totals[status] += n;
   for (const [index, item] of data.items.entries()) {
     assert.equal(new URL(item.url).hostname, hosts[index]);

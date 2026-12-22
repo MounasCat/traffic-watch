@@ -303,11 +303,34 @@ def lookup(name, fetch=fetch_public):
     sites = load(STUDIES / "cn-months.json")["sites"]
     # Keep the new measurements out of the frozen training pool.
     external = load(STUDIES / "cn-external.json")["sites"]
-    known = next((s for s in (*sites.values(), *external.values()) if name in s["source"]), None)
+    extra = load(STUDIES / "cn-extra-months.json")["sites"]
+    known = [
+        site
+        for cohort in (sites, external, extra)
+        for site in cohort.values()
+        if name in site["source"]
+    ]
     if known:
-        result = {m: r["pageviews"] for m, r in sorted(known["months"].items())}
-        return "公开计数器月 PV", dict(
-            hosts=list(known["source"]), source=known["share"], months=result
+        first = known[0]
+        result = {}
+        for site in known:
+            # A supplement may extend the same counter, never overwrite an earlier month.
+            if (
+                site["tracker"] != first["tracker"]
+                or site["share"] != first["share"]
+                or set(site["source"]) != set(first["source"])
+                or result.keys() & site["months"].keys()
+            ):
+                raise ValueError("同一主机的计数器范围不一致或月份重复")
+            result.update({m: r["pageviews"] for m, r in site["months"].items()})
+        label = "公开计数器月 PV"
+        if name in extra:
+            from .cn_extra_months import PROFILES
+
+            _, _, scope, note = PROFILES[name]
+            label += f" · {scope}。{note}"
+        return label, dict(
+            hosts=list(first["source"]), source=first["share"], months=dict(sorted(result.items()))
         )
     raw = fetch(f"https://{name}/")
     try:
