@@ -129,6 +129,7 @@ function hero() {
  <div class="hero-show">
  <div class="stage"><canvas id="waves" aria-hidden="true"></canvas>${heroArt()}</div>
  <div class="hero-links"><button type="button" data-source="https://zh.wikipedia.org/">查看示例${icon("right")}</button>
+ <a class="text-link" href="/challenge">站长实测</a>
  <button type="button" id="discover">探索功能${icon("right")}</button></div>
  </div></section>`;
 }
@@ -194,18 +195,21 @@ function footer() {
      ["首页", "#overview"],
      ["网站对比", "#compare"],
      ["我的关注", "#watch"],
+     ["English", "/en"],
    ],
    [
      "公开数据",
      ["国内年报", "#annual"],
      ["数据源目录", "#catalog"],
      ["统计口径", "#how"],
+     ["流量查询指南", "/guide"],
    ],
    [
      "示例与评测",
      ["苏州大学", "/lookup/www.suda.edu.cn"],
      ["中文维基百科", "/lookup/zh.wikipedia.org"],
      ["模型评测", "#models"],
+     ["GitHub 开源仓库", "https://github.com/MounasCat/traffic-watch"],
    ],
  ]
    .map(

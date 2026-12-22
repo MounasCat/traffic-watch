@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <!-- metadata -->
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/learn.css" />
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="/"
+        ><img src="/brand.svg" alt="" width="30" height="30" />流量观察</a
+      >
+      <nav aria-label="网站导航">
+        <a href="/challenge">站长实测</a><a href="/en" lang="en">English</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <p class="kicker">网站流量查询指南</p>
+        <h1>一个网站到底有多少人看？</h1>
+        <p class="lead">
+          一个人访问两次，每次打开三页，就产生了 6 次浏览（PV）、2 次访问和 1
+          位访客（UV）。查到一个数字，先看看它在数什么。
+        </p>
+        <figure class="sheet">
+          <figcaption>苏州市政府门户 · 2025 年报</figcaption>
+          <dl>
+            <div>
+              <dt>页面浏览量（PV）</dt>
+              <dd>19,519,093</dd>
+            </div>
+            <div>
+              <dt>独立访客数（UV）</dt>
+              <dd>10,260,520</dd>
+            </div>
+          </dl>
+          <p>
+            两个数来自同一个网站、同一份年报。将 PV 除以
+            UV，得到的是这一年每位访客平均浏览约 1.90
+            页，不能用它推断每次访问打开了多少页。
+          </p>
+          <div class="links">
+            <a href="/lookup/www.suzhou.gov.cn">查看网站报告</a
+            ><a
+              href="https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml"
+              >核对年报原文</a
+            >
+          </div>
+        </figure>
+        <h2>查月流量，先对齐日期和范围</h2>
+        <p>
+          全年浏览量除以 12
+          只能得到月均值。招生季、节假日和突发新闻都会改变某个月的结果。自然月与滚动
+          30 天也可能只重叠一部分。
+        </p>
+        <p>
+          以
+          <a href="/api/v1/estimates?url=pengs.top">pengs.top 的公开快照</a>
+          为例，2026 年 11 月的 2,301 PV 合并了裸域和
+          www。只统计一个主机，或把其他子域也加进去，结果都很难直接比较。
+        </p>
+        <h2>排名靠前，月浏览量就一定高吗？</h2>
+        <p>
+          排名反映相对热度。读者在新闻网站可能连续打开多篇文章，在工具网站则可能只停留一页。即使访问次数相近，PV
+          也可能相差很大。
+        </p>
+        <h2>没有公开计数，该怎么读估算？</h2>
+        <p>
+          小型博客
+          <a href="/api/v1/estimates?url=blog.diqigan.cn"
+            >blog.diqigan.cn 的同月估算</a
+          >
+          为 3,269 PV，参考区间是 524 到 11,862
+          PV。站点地图能描述内容规模，却看不到每篇文章的实际读者。区间越宽，越不适合拿单个数字做预算。
+        </p>
+        <p>
+          只返回区间时不要自行取中点。查不到记录也不等于流量为零。站长可以用同一范围的后台
+          PV 来核对，实际数字只在浏览器里计算。
+        </p>
+        <div class="links">
+          <a class="cta" href="/challenge">核对我的网站</a
+          ><a href="/">查询其他网站</a>
+        </div>
+      </article>
+    </main>
+    <footer>
+      <a
+        href="https://github.com/MounasCat/traffic-watch/blob/main/docs/data-sources.md"
+        >数据来源与许可</a
+      ><a href="/#models">查看模型误差</a>
+    </footer>
+  </body>
+</html>

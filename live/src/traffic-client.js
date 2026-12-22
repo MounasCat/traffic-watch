@@ -1,3 +1,4 @@
+import { setupShareCard } from "./share-card.js";
 import { showSiteCheck } from "./cn-sites-view.js";
 import { setupTransfer } from "./transfer-view.js";
 import {
@@ -48,6 +49,7 @@ const setText = (id, content) => {
   else byId(id).textContent = content;
 };
 const pvPanel = setupPageviews();
+const updateShareCard = setupShareCard(document);
 const loadAnnual = setupAnnual();
 const input = byId("traffic-url");
 const form = byId("traffic-form");
@@ -282,24 +284,23 @@ function showDataset(data, animate = false) {
     new URL(target),
     reports.find((r) => r.metric === "forum-counts"),
   );
-  showReach(
-    document,
-    data.reach,
+  const measured =
     publication(new URL(target)) ||
-      reports.some((r) =>
-        [
-          "annual-pv",
-          "annual-estimate",
-          "pageviews",
-          "counter-days",
-          "forum-counts",
-          "audited-month",
-          "campus-annual",
-          "disclosure",
-        ].includes(r.metric),
-      ) ||
-      !!data.profile?.forecast,
-  );
+    reports.some((r) =>
+      [
+        "annual-pv",
+        "annual-estimate",
+        "pageviews",
+        "counter-days",
+        "forum-counts",
+        "audited-month",
+        "campus-annual",
+        "disclosure",
+      ].includes(r.metric),
+    ) ||
+    !!data.profile?.forecast;
+  showReach(document, data.reach, measured);
+  updateShareCard(data, current, measured ? null : data.reach);
   renderReportCards(reports, current.source);
   workspace.updateStar(target);
   syncOverviewLink();
@@ -559,6 +560,7 @@ function resultMode(enabled, direct = false) {
 }
 function busy(pending) {
   byId("traffic-submit").disabled = pending;
+  byId("share-report").disabled = pending;
   form.setAttribute("aria-busy", String(pending));
   byId("lookup-placeholder").hidden = !pending;
 }

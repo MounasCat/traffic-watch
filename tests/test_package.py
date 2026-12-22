@@ -56,6 +56,7 @@ class DistributionTests(unittest.TestCase):
             build(dest, replay)
             with ZipFile(dest) as archive:
                 for name in (
+                    "README.en.md",
                     "LICENSE",
                     "COPYRIGHT.md",
                     "docs/data-sources.md",

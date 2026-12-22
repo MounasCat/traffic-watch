@@ -25,19 +25,17 @@ async function route(request, env, ctx) {
   const method = request.method;
   if (path === "/api/v1" || path.startsWith("/api/v1/"))
     return publicApi(request, env, url);
-  const lookupPage = /^\/lookup\/[a-z0-9.-]+\/?$/i.test(path);
-  if ((path === "/" || lookupPage) && ["GET", "HEAD"].includes(method)) {
-    if (method === "GET") {
+  if (method === "GET" || method === "HEAD") {
+    const page = servePage(url, method);
+    if (page && method === "GET") {
       ctx.waitUntil(
         countPage(env.DB, url.hostname).catch(() =>
           console.error("Pageview write failed"),
         ),
       );
     }
-    return servePage(method);
-  }
-  if (method === "GET" || method === "HEAD") {
-    const asset = serveAsset(path, method);
+    if (page) return page;
+    const asset = serveAsset(url, method);
     if (asset) return asset;
   }
   if (method === "GET" && path === "/api/annual")

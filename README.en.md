@@ -1,0 +1,101 @@
+<div align="center">
+
+# Traffic Watch
+
+[简体中文](README.md) · English
+
+**Look up a website's traffic, check the source, and spot unusual changes.**
+
+[![Checks](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/code-MIT-24735c)](LICENSE)
+[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
+[![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
+
+[Live demo](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [Offline self-check (ZIP)](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip) · [API reference](live/src/server/openapi.json) · [Self-hosting](#self-hosting)
+
+</div>
+
+Traffic Watch is a web analytics tool you can host yourself. Enter a public URL to see which pages or hosts a traffic figure covers, who published it, and when. If measured pageviews (PV) are missing, Traffic Watch offers an estimated range or explains why it can't produce one.
+
+[![Traffic Watch dashboard with a URL search field and two example reports](docs/images/overview.jpg)](https://traffic-watch-status.workspace-039557.chatgpt.site/)
+
+Try [hourly pageviews for Chinese Wikipedia](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/zh.wikipedia.org), or check [Suzhou's annual figures](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suzhou.gov.cn) against the [city's original report](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml). The dashboard and most project notes are in Chinese.
+
+## Run locally
+
+Use Node.js 24.x (24.5 or later). Basic queries need no API keys. The development server sets up a local D1 database.
+
+```sh
+git clone https://github.com/MounasCat/traffic-watch.git
+cd traffic-watch
+npm --prefix live ci
+npm run dev
+```
+
+Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en) or the [Chinese dashboard](http://127.0.0.1:3000/). Reports with supported metrics can be exported as PNG cards with their date, scope and source. The hosted demo and release archives may lag behind this branch.
+
+**No installation needed.** Extract the [offline ZIP](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip) and open `traffic-watch-en.html` for English domain lookups. Both files use a fixed historical snapshot and run without a network connection.
+
+**Own a site?** Open `traffic-watch-check.html` for the Chinese self-check, or open the [local self-check in Chinese](http://127.0.0.1:3000/challenge). Look up your public domain first, then compare the estimate with pageviews for the same dates and hosts in your analytics. Your actual PV count stays in the browser. You can review a redacted summary before deciding whether to share it.
+
+## Query the API
+
+In a second terminal, try a measured count, a model estimate, and a report with sources.
+
+```sh
+BASE=http://127.0.0.1:3000
+curl -fsS "$BASE/api/v1/estimates?url=pengs.top"
+curl -fsS "$BASE/api/v1/estimates?url=blog.diqigan.cn"
+curl -fsS "$BASE/api/v1/traffic" -H 'Content-Type: application/json' \
+  --data '{"url":"www.suzhou.gov.cn","scope":"traffic"}'
+```
+
+The first request returns **2,301 pageviews** for November 2026 across `pengs.top` and `www.pengs.top`. The second returns an estimate of **3,269**, with a range of **524–11,862**. Both use a fixed snapshot. Always read the reporting period, and preserve missing values as unknown.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET` or `POST /api/v1/estimates` | Looks up a domain or homepage in the bundled snapshot without contacting third parties. Calendar months and rolling 30-day windows are labeled separately. |
+| `GET` or `POST /api/v1/traffic` | Returns reports by source, including time series, rankings, annual disclosures, and anomaly flags. This query may contact upstream providers. |
+| `GET /api/v1/openapi.json` | Returns the [OpenAPI 3.1 definition](live/src/server/openapi.json) for the running service. |
+| `POST /mcp` | Connect an HTTP MCP client and call the read-only `query_traffic` tool with a public `url`. |
+
+Use only public URLs. The dashboard, HTTP API, and MCP share a budget of 60 queries per client and 600 per deployment per UTC minute. On HTTP 429, wait for the number of seconds in `Retry-After`. See the [HTTP examples](docs/api.md) and [MCP handshake](docs/mcp.md).
+
+## How accurate are URL-only estimates?
+
+For each held-out website, we divide the larger of its estimated and measured PV counts by the smaller. A perfect match scores 1. The table counts errors **strictly below 1.8×** for November 2026.
+
+| Study | Total sites | Eligible for an estimate | Below 1.8× |
+| --- | ---: | ---: | ---: |
+| [French publishers, five folds by domain](docs/lean.md) | 171 | 161 under the dashboard's display rules | 138 |
+| [Small Chinese-language sites, one site held out at a time](docs/monthly.md) | 12 | 8 with usable sitemap evidence | 8 |
+
+Counting missing estimates as misses gives **8 out of 12** small sites. A separate experiment forced estimates for all 12 and reached 10 out of 12. Some features were collected after the target month, and these samples informed model selection. Accuracy can differ substantially on new sites or in other markets. [More studies and limitations](docs/studies.md)
+
+## Self-hosting
+
+Use a Cloudflare account with Workers and D1 access. Check your plan's Worker size and database limits before deploying. For a **new deployment**, open a separate terminal in the repository root after installing the dependencies above.
+
+```sh
+cd live
+cp -n wrangler.example.toml wrangler.toml
+npx wrangler login
+npx wrangler d1 create traffic-watch
+```
+
+Set `database_id` in the existing `[[d1_databases]]` block in `wrangler.toml` to the returned ID. Keep the binding named `DB`. For an existing deployment, skip the setup above and use your existing configuration and database. Run the following from `live/` to apply migrations and publish.
+
+```sh
+npx wrangler d1 migrations apply DB --remote
+npx wrangler deploy
+```
+
+The [template](live/wrangler.example.toml) enables a scheduled check every ten minutes. Visit `/api/updates/status` on your deployment to inspect refresh activity. Keep optional provider credentials in server-side secrets and enable only data you have permission to display publicly. Review the [deployment guide](live/README.md) and [security notes](SECURITY.md).
+
+## Reproduce and contribute
+
+- **Replay recorded data** with Python 3.12. Download the `traffic-watch-v*.zip` asset from [Releases](https://github.com/MounasCat/traffic-watch/releases/latest), extract it, and run `python -m traffic_watch serve --port 3001` from the project root. GitHub's automatic source archives omit the replay data.
+- **Explore the code** in the [Worker routes](live/src/worker.js), [estimate adapter](live/src/server/estimates.js), [domain models](live/src/reach.js), and [Python and Spark pipeline](traffic_watch/).
+- **Contribute** via a feature branch and pull request. From the repository root with both sets of dependencies installed (`npm ci` and `npm --prefix live ci`), run `npm run verify`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the Python 3.12 and Java 21 tests. Report security concerns [privately](SECURITY.md).
+
+Original code and accompanying software documentation are [MIT licensed](LICENSE). Retain the copyright and license notice when redistributing them. Datasets, snapshots, and third-party materials have their own terms, which may restrict commercial use. Check the [data sources](docs/data-sources.md) and [copyright notice](COPYRIGHT.md) before reuse.
