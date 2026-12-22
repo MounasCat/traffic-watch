@@ -11,6 +11,7 @@ from threadpoolctl import threadpool_limits
 
 from . import lean, monthly, provider_study
 from .io import staged_file, write_json
+from .lean import TrialColumn
 from .lean_archive import load_rows
 from .provider_study import metrics
 from .reach import SEED, linear
@@ -21,58 +22,70 @@ RESULTS = STUDIES / "lean-results.json"
 
 
 def records(sites, y, t):
-    rows = monthly.records([s.domain for s in sites], y, t[:, 5], t[:, :5])
-    for r, site, result in zip(rows, sites, t, strict=True):
-        updated, global_only, point, low, high, unusual = result[6:]
-        supported = bool(r["near"] or global_only)
-        visible = supported and np.ceil(np.exp(high)) <= 100 * np.floor(np.exp(low))
-        r.update(
+    """Convert log-scale trials to PV, retaining the audit and the browser outcome."""
+    names = [s.domain for s in sites]
+    rows = monthly.records(names, y, t[:, TrialColumn.BASELINE], t[:, : TrialColumn.FOLD + 1])
+    for row, site, result in zip(rows, sites, t, strict=True):
+        use_global = bool(result[TrialColumn.GLOBAL_FALLBACK])
+        use_compact = bool(result[TrialColumn.UPDATED])
+        if use_global:
+            route = "global"
+        elif use_compact:
+            route = "compact"
+        elif row["near"]:
+            route = "regional"
+        else:
+            route = "none"
+
+        # Match the browser's 100x cutoff after rounding the bounds outwards.
+        # Both versions use the same global fallback, so compare it to itself.
+        point, low, high = np.exp(result[lean.PAGE_VALUES])
+        visible = route != "none" and np.ceil(high) <= 100 * np.floor(low)
+        previous = float(point) if use_global else row["baseline"]
+        row.update(
             source=site.source,
-            updated=bool(updated),
-            atypical=bool(unusual),
-            route="global"
-            if global_only
-            else "compact"
-            if updated
-            else "regional"
-            if r["near"]
-            else "none",
+            updated=use_compact,
+            atypical=bool(result[TrialColumn.ATYPICAL]),
+            route=route,
             displayed=bool(visible),
-            page=float(np.exp(point)) if visible else None,
-            oldPage=float(np.exp(point) if global_only else r["baseline"]) if visible else None,
-            pageLow=float(np.exp(low)) if visible else None,
-            pageHigh=float(np.exp(high)) if visible else None,
+            page=float(point) if visible else None,
+            oldPage=previous if visible else None,
+            pageLow=float(low) if visible else None,
+            pageHigh=float(high) if visible else None,
         )
     return rows
 
 
 def report(rows, page=False):
-    # Hide known-site identity during evaluation, as if this were an unfamiliar URL.
-    a, b, c, d = (
+    """Score all audit rows by default, or only displayed browser estimates."""
+    baseline, estimate, low, high = (
         ("oldPage", "page", "pageLow", "pageHigh")
         if page
         else ("baseline", "estimate", "low", "high")
     )
     selected = [r for r in rows if not page or r["displayed"]]
-    y = np.log([r["actual"] for r in selected])
-    values = np.log([[r[b], r[c], r[d]] for r in selected])
+    actual = np.log([r["actual"] for r in selected])
+    previous = np.log([r[baseline] for r in selected])
+    values = np.log([[r[estimate], r[low], r[high]] for r in selected])
+    # Keep the seven-column layout accepted by the original monthly scorecard.
     trial = np.column_stack(
         (
             values,
             [r["near"] for r in selected],
             [r["fold"] for r in selected],
-            np.log([r[a] for r in selected]),
+            previous,
             [r["updated"] for r in selected],
         )
     )
-    old, new = abs(trial[:, 5] - y), abs(trial[:, 0] - y)
-    hit, prev = new < np.log(1.8), old < np.log(1.8)
+    old_error = abs(previous - actual)
+    new_error = abs(trial[:, TrialColumn.ESTIMATE] - actual)
+    was_hit, is_hit = old_error < np.log(1.8), new_error < np.log(1.8)
     return dict(
-        **monthly.report(y, trial),
+        **monthly.report(actual, trial),
         total=len(rows),
-        gained=int((hit & ~prev).sum()),
-        lost=int((~hit & prev).sum()),
-        previousWorst=round(float(np.exp(old.max())), 4),
+        gained=int((is_hit & ~was_hit).sum()),
+        lost=int((~is_hit & was_hit).sum()),
+        previousWorst=round(float(np.exp(old_error.max())), 4),
     )
 
 
@@ -96,8 +109,9 @@ def historical(rows, archive):
 
 
 def paired(rows):
-    records, _ = provider_study.panels(provider_study.join(load(provider_study.DATA)))
-    vendor = {r["host"]: r for r in records if r["provider"] == "Semrush"}
+    """Attach provider data to the November rows and score matched sites only."""
+    panels, _ = provider_study.panels(provider_study.join(load(provider_study.DATA)))
+    vendor = {r["host"]: r for r in panels if r["provider"] == "Semrush"}
     for r in rows:
         if r["domain"] in vendor:
             v = vendor[r["domain"]]
@@ -114,21 +128,21 @@ def paired(rows):
         have = [r for r in selected if r["vendor"] is not None]
         valid = [r for r in have if not page or r["displayed"]]
         before, current = ("oldPage", "page") if page else ("baseline", "estimate")
-        y = np.array([r["actual"] for r in valid])
-        p = np.array([r[current] for r in valid])
-        q = np.array([r["vendor"] for r in valid])
+        actual = np.array([r["actual"] for r in valid])
+        ours = np.array([r[current] for r in valid])
+        theirs = np.array([r["vendor"] for r in valid])
         out = dict(
             sample=len(selected),
             available=len(have),
             ours=sum(r["displayed"] or not page for r in selected),
-            vendor=metrics(y, q),
-            baseline=metrics(y, [r[before] for r in valid]),
-            current=metrics(y, p),
-            blend=metrics(y, np.sqrt(p * q)),
-            wins=int((abs(np.log(p / y)) < abs(np.log(q / y))).sum()),
+            vendor=metrics(actual, theirs),
+            baseline=metrics(actual, [r[before] for r in valid]),
+            current=metrics(actual, ours),
+            blend=metrics(actual, np.sqrt(ours * theirs)),
+            wins=int((abs(np.log(ours / actual)) < abs(np.log(theirs / actual))).sum()),
         )
         if all(r["adjusted"] for r in valid):
-            out["adjusted"] = metrics(y, [r["adjusted"] for r in valid])
+            out["adjusted"] = metrics(actual, [r["adjusted"] for r in valid])
         return out
 
     return {
@@ -148,16 +162,24 @@ def depth(sites, x, y, trial):
         for r in independent(load(STUDIES / "sectors.json")["fr"]["rows"])
         if len(r["domains"]) == 1
     }
-    v = np.log([visits[s.domain] for s in sites])
-    a = lean.design(x)
-    pred = trial[:, 0].copy()
+    log_visits = np.log([visits[s.domain] for s in sites])
+    log_depth = y - log_visits
+    design = lean.design(x)
+    direct = trial[:, TrialColumn.ESTIMATE]
+    split = direct.copy()
     for train, test in KFold(5, shuffle=True, random_state=SEED).split(x):
-        ids = test[trial[test, 6].astype(bool)]
-        n, d = [linear(a[ids], lean.coefficients(a[train], target[train])) for target in (v, y - v)]
-        pred[ids] = n + np.maximum(d, 0)
+        ids = test[trial[test, TrialColumn.UPDATED].astype(bool)]
+        visits_coef = lean.coefficients(design[train], log_visits[train])
+        depth_coef = lean.coefficients(design[train], log_depth[train])
+        # A visit includes at least one page, so predicted log depth is nonnegative.
+        split[ids] = linear(design[ids], visits_coef) + np.maximum(
+            linear(design[ids], depth_coef), 0
+        )
     return {
-        k: metrics(np.exp(y), np.exp(p))
-        for k, p in dict(direct=trial[:, 0], split=pred, blend=(pred + trial[:, 0]) / 2).items()
+        name: metrics(np.exp(y), np.exp(predictions))
+        for name, predictions in dict(
+            direct=direct, split=split, blend=(split + direct) / 2
+        ).items()
     }
 
 
@@ -263,7 +285,9 @@ def learning_curve(sites, x, y, primary):
                 order = np.random.default_rng([seed, fold]).permutation(train)
                 chosen = np.sort(order[:n])
                 t[test] = lean.evaluate(x[chosen], y[chosen], x[test], seed + fold, fold)
-            if not np.all(np.isfinite(t)) or not np.array_equal(full[:, 4], t[:, 4]):
+            if not np.all(np.isfinite(t)) or not np.array_equal(
+                full[:, TrialColumn.FOLD], t[:, TrialColumn.FOLD]
+            ):
                 raise ValueError("Incomplete or mismatched outer folds")
             rows = records(sites, y, t)
             samples[str(quarter * 25)] = dict(

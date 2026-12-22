@@ -9,26 +9,53 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 
 from traffic_watch import lean, lean_study
+from traffic_watch.lean import TrialColumn
 from traffic_watch.lean_archive import load_rows
+from traffic_watch.reach import Sample
 from traffic_watch.signal_sources import PUBLIC, load
 
 
 class CompactTest(unittest.TestCase):
     def test_features_and_unseen_target(self):
         rng = np.random.default_rng(11)
-        x = rng.normal(size=(65, 18)) * 4
+        x = rng.normal(size=(65, len(lean.Feature))) * 4
         y = rng.normal(size=65)
         design = lean.design(x)
-        np.testing.assert_array_equal(design[:, :10], x[:, lean.CORE])
-        self.assertLessEqual(np.max(abs(design[:, 10:])), 3)
+        np.testing.assert_array_equal(design[:, : len(lean.CORE)], x[:, lean.CORE])
+        self.assertLessEqual(np.max(abs(design[:, len(lean.CORE) :])), 3)
         with threadpool_limits(limits=1):
             t = lean.compare(x, y)
             y[2] += 30
             np.testing.assert_allclose(lean.compare(x, y)[2], t[2])
-        self.assertTrue(np.all(t[:, 1] <= t[:, 0]))
-        self.assertTrue(np.all(t[:, 0] <= t[:, 2]))
-        self.assertFalse(np.any(t[:, 6] > t[:, 3]))
-        self.assertFalse(np.any(t[:, 7] * t[:, 3]))
+        self.assertEqual(t.shape, (len(x), len(TrialColumn)))
+        self.assertTrue(np.all(t[:, TrialColumn.LOW] <= t[:, TrialColumn.ESTIMATE]))
+        self.assertTrue(np.all(t[:, TrialColumn.ESTIMATE] <= t[:, TrialColumn.HIGH]))
+        supported = t[:, TrialColumn.SUPPORTED].astype(bool)
+        self.assertFalse(t[~supported, TrialColumn.UPDATED].any())
+        self.assertFalse(t[supported, TrialColumn.GLOBAL_FALLBACK].any())
+
+    def test_trial_columns_keep_page_fallback_separate_from_audit(self):
+        sites = [Sample(f"site-{i}.fr", "gp", 100, "") for i in range(5)]
+        trial = np.zeros((len(sites), len(TrialColumn)))
+        trial[:, lean.AUDIT_VALUES] = np.log([110, 80, 150])
+        trial[:, lean.PAGE_VALUES] = trial[:, lean.AUDIT_VALUES]
+        trial[:, TrialColumn.BASELINE] = np.log(90)
+        trial[:, TrialColumn.SUPPORTED] = [1, 1, 0, 0, 1]
+        trial[0, TrialColumn.UPDATED] = 1
+        trial[2, TrialColumn.GLOBAL_FALLBACK] = 1
+        trial[2, lean.PAGE_VALUES] = np.log([85, 60, 140])
+        # Rounding outwards makes these bounds more than 100x apart.
+        trial[4, lean.PAGE_VALUES] = np.log([110, 11.1, 1100.1])
+
+        rows = lean_study.records(sites, np.log([s.pv for s in sites]), trial)
+        self.assertEqual(
+            [r["route"] for r in rows], ["compact", "regional", "global", "none", "regional"]
+        )
+        self.assertAlmostEqual(rows[2]["estimate"], 110)
+        self.assertAlmostEqual(rows[2]["page"], 85)
+        self.assertEqual(rows[2]["page"], rows[2]["oldPage"])
+        self.assertIsNone(rows[3]["page"])
+        self.assertIsNone(rows[4]["page"])
 
     def test_frozen_page_and_all_routes(self):
         data = load(lean_study.RESULTS)
