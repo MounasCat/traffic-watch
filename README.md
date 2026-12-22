@@ -69,11 +69,18 @@ The first request returns **2,301 pageviews** for November 2026 across `pengs.to
 | Endpoint | What it does |
 | --- | --- |
 | `GET` or `POST /api/v1/estimates` | Looks up a domain or homepage in the bundled snapshot without contacting third parties. Calendar months and rolling 30-day windows are labeled separately. |
+| `POST /api/v1/estimates/batch` | [Compare up to 20 homepages](docs/v29.md) in one snapshot request. Matching periods and sources are grouped separately. |
 | `GET` or `POST /api/v1/traffic` | Returns reports by source, including time series, rankings, annual disclosures, and anomaly flags. This query may contact upstream providers. |
 | `GET /api/v1/openapi.json` | Returns the [OpenAPI 3.1 definition](live/src/server/openapi.json) for the running service. |
-| `POST /mcp` | Connect an HTTP MCP client and call the read-only `query_traffic` tool with a public `url`. |
+| `POST /mcp` | Connect an HTTP MCP client and call `query_traffic` with one public `url` or `compare_pageviews` with a list of `urls`. |
 
-Use only public URLs. The dashboard, HTTP API, and MCP share a budget of 60 queries per client and 600 per deployment per UTC minute. On HTTP 429, wait for the number of seconds in `Retry-After`. See the [HTTP examples](docs/api.md) and [MCP handshake](docs/mcp.md).
+Use only public URLs. The dashboard, HTTP API, and MCP share a budget of 60 units per client and 600 per deployment per UTC minute. Each distinct hostname in a batch costs one unit. On HTTP 429, wait for the number of seconds in `Retry-After`. See the [HTTP examples](docs/api.md) and [MCP handshake](docs/mcp.md).
+
+To process a private list, run the [local batch client](docs/v29.md#work-offline) after installing the live dependencies. It makes no network requests.
+
+```sh
+printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch.mjs --csv
+```
 
 ## How accurate are URL-only estimates?
 
