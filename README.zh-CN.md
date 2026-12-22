@@ -31,7 +31,7 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 
 [英文查询](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [英文实测](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [英文指南](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide)
 
-直接打开官网首页时，中文浏览器进入完整看板，其他语言的浏览器进入英文查询页。页首可以切换语言，选择保存在当前浏览器中。分享给他人时可以直接使用对应语言的链接。国内年报、多站对比、关注列表与模型研究仍在中文看板。
+直接打开官网首页时，中文浏览器进入完整看板，其他语言的浏览器进入英文查询页。页首可以切换语言，选择保存在当前浏览器中。分享给他人时可以直接使用对应语言的链接。[英文看板](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard)支持四站对比、异常标记、保存搜索与 CSV 导出。打开时先显示注明日期的历史示例，点击 Analyze 后才会发起流量查询。年报目录、关注列表与模型研究仍在中文看板。
 
 ## 快速开始
 

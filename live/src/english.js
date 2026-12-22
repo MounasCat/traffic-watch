@@ -77,12 +77,29 @@ export function setupEnglish(doc, load = fetchSnapshot) {
   const sample = doc.querySelector("#sample");
   const verify = doc.querySelector("#verify");
   const checkPath = verify.getAttribute("href");
+  const live = doc.querySelector("#live-reports");
+  const dashboardPath = live?.getAttribute("href");
+  // Keep transfers between the two English tools local to the browser until
+  // the user confirms each request. Offline pages have no dashboard link.
+  if (live && doc.location?.hash?.startsWith("#domain=")) {
+    try {
+      input.value = publicHost(
+        new URLSearchParams(doc.location.hash.slice(1)).get("domain"),
+      );
+    } catch {
+      // Ignore invalid or private addresses.
+    }
+  }
   // An edited field invalidates any pending request as well as visible results.
   let revision = 0;
   function clear() {
     sample.hidden = false;
     verify.hidden = true;
     verify.setAttribute("href", checkPath);
+    if (live) {
+      live.hidden = true;
+      live.setAttribute("href", dashboardPath);
+    }
     reports.replaceChildren();
     notice.textContent = "";
     revision++;
@@ -111,6 +128,13 @@ export function setupEnglish(doc, load = fetchSnapshot) {
           : "Historical snapshot");
       const rows = data.observation ? [data.observation] : data.estimates;
       reports.replaceChildren(...rows.map((row) => section(doc, row)));
+      if (live) {
+        live.setAttribute(
+          "href",
+          dashboardPath + "#domain=" + encodeURIComponent(host),
+        );
+        live.hidden = false;
+      }
       if (data.status === "estimated" && rows.length) {
         verify.setAttribute(
           "href",

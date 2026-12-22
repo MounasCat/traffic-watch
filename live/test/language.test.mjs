@@ -22,6 +22,7 @@ test("only the bare home follows saved choice, then browser language", () => {
     "/challenge",
     "/guide",
     "/en",
+    "/en/dashboard",
     "/en/guide",
     "/en/challenge",
   ]) {

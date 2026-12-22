@@ -17,6 +17,10 @@ const pages = {
     "Website Traffic Checker · Traffic Watch",
     "Look up reported pageviews or an estimated range for a website. Check the dates, domains and sources, then compare with your own analytics.",
   ],
+  "/en/dashboard": [
+    "Compare website traffic and trends · Traffic Watch",
+    "Compare pageviews, visits or ranks for up to four websites. Inspect reporting dates, source coverage and unusual traffic, then download the chart as CSV.",
+  ],
   "/en/challenge": [
     "Check a traffic estimate against your analytics · Traffic Watch",
     "Compare a historical traffic estimate with your own pageviews for the same period and hosts. Your analytics count stays in your browser.",
@@ -30,6 +34,9 @@ const pages = {
 // Keep a language pair on the same task. A guide or self-check should never
 // send a search visitor to the other language's homepage.
 function alternates(path) {
+  // The Chinese dashboard shares / with the checker. That URL is already
+  // paired with /en, so avoid advertising a nonexistent /dashboard.
+  if (path === "/en/dashboard") return { en: path, "x-default": path };
   const zh = path.replace(/^\/en(?=\/|$)/, "") || "/";
   const en = zh === "/" ? "/en" : "/en" + zh;
   return { "zh-CN": zh, en, "x-default": en };
@@ -83,7 +90,7 @@ export function metadata(url) {
   <link rel="icon" href="/brand.svg" type="image/svg+xml" />
   <link rel="canonical" href="${canonical}" />
   ${indexable ? locales : ""}
-  <meta property="og:locale:alternate" content="${en ? "zh_CN" : "en_US"}" />
+  ${path === "/en/dashboard" ? "" : '<meta property="og:locale:alternate" content="' + (en ? "zh_CN" : "en_US") + '" />'}
   <meta property="og:site_name" content="Traffic Watch" />
   <meta property="og:locale" content="${en ? "en_US" : "zh_CN"}" />
   <meta property="og:type" content="${guide ? "article" : "website"}" />

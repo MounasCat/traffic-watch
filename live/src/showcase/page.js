@@ -197,6 +197,7 @@ function footer() {
      ["网站对比", "#compare"],
      ["我的关注", "#watch"],
      ["English", "/en"],
+     ["English dashboard", "/en/dashboard"],
    ],
    [
      "公开数据",
@@ -215,7 +216,7 @@ function footer() {
  ]
    .map(
      ([name, ...links]) =>
-       `<details open><summary>${name}${icon("plus")}</summary>${links.map(([v, url]) => `<a href="${url}"${url === "/en" ? ' lang="en" data-language="en"' : ""}>${v}</a>`).join("")}</details>`,
+       `<details open><summary>${name}${icon("plus")}</summary>${links.map(([v, url]) => `<a href="${url}"${url.startsWith("/en") ? ' lang="en" data-language="en"' : ""}>${v}</a>`).join("")}</details>`,
    )
    .join("")}
  </div><p>流量观察 <span>免费使用，无需注册。统计时间以各来源为准。</span></p></div></footer>`;
