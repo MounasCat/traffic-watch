@@ -5,6 +5,7 @@ import { trafficTarget } from "../traffic.js";
 import { BudgetExceeded, takeBudget } from "./budget.js";
 import { pageviewSnapshot } from "./estimates.js";
 import { body, json, response } from "./http.js";
+import { queryBatch } from "./batch.js";
 import { queryTraffic } from "./query.js";
 import { trafficResponse } from "./reports.js";
 import spec from "./openapi.json" with { type: "json" };
@@ -12,6 +13,7 @@ import spec from "./openapi.json" with { type: "json" };
 const specPath = "/api/v1/openapi.json";
 const trafficPath = "/api/v1/traffic";
 const estimatePath = "/api/v1/estimates";
+const batchPath = "/api/v1/estimates/batch";
 const errorCodes = {
   400: "invalid_request",
   404: "not_found",
@@ -49,6 +51,10 @@ async function parameters(request, url) {
 }
 
 async function lookup(request, env, url) {
+  if (url.pathname === batchPath) {
+    if (url.search) throw new Problem("POST 请求的参数只能放在 JSON 对象中。");
+    return queryBatch(env, request, await body(request));
+  }
   const input = await parameters(request, url);
   if (url.pathname === trafficPath) {
     // queryTraffic already charges the shared HTTP/MCP budget exactly once.
@@ -86,11 +92,15 @@ export async function publicApi(request, env, url) {
   const specRequest = url.pathname === specPath;
   const methods = specRequest
     ? ["GET", "HEAD", "OPTIONS"]
-    : ["GET", "POST", "OPTIONS"];
+    : url.pathname === batchPath
+      ? ["POST", "OPTIONS"]
+      : ["GET", "POST", "OPTIONS"];
   const allow = methods.join(", ");
   let res;
   try {
-    if (![trafficPath, estimatePath, specPath].includes(url.pathname))
+    if (
+      ![trafficPath, estimatePath, batchPath, specPath].includes(url.pathname)
+    )
       throw new Problem("没有这个公开接口。", 404);
     if (!methods.includes(request.method))
       throw new Problem("该接口不支持此 HTTP 方法。", 405);

@@ -76,10 +76,11 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 | --- | --- |
 | `GET /api/v1/openapi.json` | 获取服务实际加载的接口规范 |
 | `GET · POST /api/v1/estimates` | 查首页对应的实测 PV 或分组估算，区分自然月和滚动 30 天 |
+| `POST /api/v1/estimates/batch` | 一次提交 1 至 20 个首页，按来源、模型和统计期分组比较 |
 | `GET · POST /api/v1/traffic` | 按来源读取报告、时间序列、排名、年度记录和异常提示 |
-| `POST /mcp` | 通过 `query_traffic` 获取适合助手读取的摘要 |
+| `POST /mcp` | 通过 `query_traffic` 获取单项摘要，或用 `compare_pageviews` 批量比较 |
 
-[接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
+[接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度，批量按主机去重后扣费。私有清单可以用[本地命令](docs/v29.md#中文用法)离线处理，最多 1,000 行，支持 JSON 和 CSV。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
 
 ## 估算有多准
 

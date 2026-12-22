@@ -57,7 +57,11 @@ test("MCP negotiates initialization, discovery and tool metadata without D1", as
     "MCP-Protocol-Version": "2026-07-28",
   });
   const { tools } = (await list.json()).result;
-  assert.equal(tools.length, 1);
+  assert.equal(tools.length, 2);
+  assert.equal(tools[1].name, "compare_pageviews");
+  assert.equal(tools[1].annotations.readOnlyHint, true);
+  assert.equal(tools[1].inputSchema.properties.urls.maxItems, 20);
+  assert.equal(tools[1].inputSchema.additionalProperties, false);
   assert.equal(tools[0].name, "query_traffic");
   assert.equal(tools[0].annotations.readOnlyHint, true);
   assert.deepEqual(tools[0].inputSchema.required, ["url"]);
@@ -218,4 +222,34 @@ test("query_traffic retains measurements and sources while omitting raw time ser
   assert.ok(wide.high > 100 * wide.low);
   assert.equal(wide.estimate, null);
   assert.equal(budgets, 2);
+});
+
+test("batch tool shape errors precede storage and private invalid values stay out of tool errors", async () => {
+  const DB = { prepare: test.mock.fn() };
+  for (const args of [
+    { url: "site.org" },
+    { urls: "site.org" },
+    { urls: ["site.org"], extra: true },
+  ]) {
+    const reply = await post(
+      rpc("tools/call", { name: "compare_pageviews", arguments: args }),
+      {},
+      { DB },
+    );
+    assert.equal((await reply.json()).error.code, -32602);
+  }
+  const invalid = await post(
+    rpc("tools/call", {
+      name: "compare_pageviews",
+      arguments: {
+        urls: ["www.nasa.gov", "https://credential:secret@site.org"],
+      },
+    }),
+    {},
+    { DB },
+  );
+  const body = await invalid.json();
+  assert.equal(body.result.isError, true);
+  assert.doesNotMatch(JSON.stringify(body), /secret|credential|site.org|nasa/);
+  assert.equal(DB.prepare.mock.callCount(), 0);
 });

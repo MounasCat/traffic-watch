@@ -1,6 +1,6 @@
 # 用 MCP 查询网站流量
 
-将支持 HTTP 的 MCP 客户端连接到 `POST /mcp`。服务只提供只读工具 `query_traffic`，返回公开或已授权公开的汇总指标和来源。查询会调用适用的上游服务，请勿发送含敏感信息的网址。
+将支持 HTTP 的 MCP 客户端连接到 `POST /mcp`。服务提供两个只读工具。`query_traffic` 返回公开或已授权公开的汇总指标和来源，可能访问上游。`compare_pageviews` 使用随包的历史快照，请勿发送含敏感信息的网址。
 
 [公开演示](https://traffic-watch.verdantelm2048.chatgpt.site/)的网页和 [HTTP API v1](api.md) 可匿名访问。Sites 托管的 MCP 入口 `https://traffic-watch.verdantelm2048.chatgpt.site/mcp` 需要授权，直接匿名请求会返回 HTTP 401。连接后可以用 `query_traffic` 查询 `www.suzhou.gov.cn`，对照 2025 年报的 19,519,093 PV。下方命令使用本地服务。
 
@@ -42,7 +42,15 @@ mcp_request '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"que
 
 第一条通知返回 HTTP 202 和空正文。第二条在 `result.tools` 列出参数。第三条发起一次查询，唯一参数 `url` 是公网域名或标准端口的 HTTP(S) 地址。工具会去掉查询参数和片段，拒绝凭据、IP 地址及本地域名。
 
-## 读取结果
+## 批量比较
+
+~~~sh
+mcp_request '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"compare_pageviews","arguments":{"urls":["www.nasa.gov","www.nih.gov"]}}}'
+~~~
+
+批量工具只接受 `urls` 数组，最多 20 个公开域名或首页，同一主机在同一批次只扣一次额度。成功时 `result.structuredContent` 与首个文本内容中的 JSON 相同，均为 [HTTP 批量响应](v29.md) 中的 `data`。分组按测量类型、来源、模型和日期匹配，不跨组汇总。
+
+## 读取单站结果
 
 先检查顶层 `error` 和 `result.isError`。查询成功时，`result.content[0].text` 是序列化的 JSON 字符串。下面的函数接收已解析的 JSON-RPC 响应。
 
@@ -72,7 +80,7 @@ function readTraffic({ error, result }) {
 | `ping` | 返回空结果对象 |
 | `server/discover` | 保留已有发现流程的 `supportedVersions: ["2026-07-28"]` 与工具能力 |
 | `tools/list` | 列出工具名、说明和输入结构 |
-| `tools/call` | 仅接受 `query_traffic`，工具参数仅含 `url` |
+| `tools/call` | `query_traffic` 仅含 `url`，`compare_pageviews` 仅含 `urls` |
 
 查询与网页和 HTTP 接口共用[请求额度](../live/README.md#请求额度)。只有通过 URL 校验的实际查询会尝试扣减额度。初始化、发现、通知和探活均不扣减查询额度。
 

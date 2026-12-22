@@ -348,3 +348,132 @@ test("the bundled Worker serves measured PV, safe estimates and scoped live repo
   assert.ok(all.reports.some((r) => r.windows.length > 0));
   assert.ok(outbound.length > 0);
 });
+
+test("batch endpoint validates every item before I/O and accepts POST only", async () => {
+  const path = "/estimates/batch";
+  const allow = await call(path, { method: "OPTIONS" });
+  assert.equal(
+    allow.headers.get("Access-Control-Allow-Methods"),
+    "POST, OPTIONS",
+  );
+  const get = await call(path);
+  assert.equal(get.headers.get("Allow"), "POST, OPTIONS");
+  await failure(get, 405, "method_not_allowed");
+  const inputs = [
+    {},
+    null,
+    [],
+    { urls: [] },
+    { urls: Array(21).fill("www.nasa.gov") },
+    { urls: ["www.nasa.gov", "http://private:password@www.nih.gov/"] },
+    { urls: ["www.nasa.gov", false] },
+    { urls: ["www.nasa.gov", "example.org/post"] },
+    { urls: ["www.nih.gov"], extra: true },
+  ];
+  for (const input of inputs) {
+    const error = await failure(
+      await call(path, post(input)),
+      400,
+      "invalid_request",
+    );
+    assert.doesNotMatch(JSON.stringify(error), /private|password|nasa|nih/);
+  }
+  await failure(
+    await call(path + "?url=site.org", post({ urls: ["example.org"] })),
+    400,
+    "invalid_request",
+  );
+  await failure(
+    await call(path, post({ urls: ["site.org"] }, "text/plain")),
+    415,
+    "unsupported_media_type",
+  );
+  await failure(
+    await call(
+      path,
+      post({ urls: Array(10).fill("site.org?" + "x".repeat(420)) }),
+    ),
+    413,
+    "payload_too_large",
+  );
+});
+
+test("batch contracts reuse snapshots, return every item, and count only unique hosts", async (t) => {
+  const body = {
+    urls: [
+      "www.nasa.gov",
+      "http://www.nasa.gov./?redact=me",
+      "www.nih.gov",
+      "example.org",
+      "blog.diqigan.cn",
+      "v2ex.com",
+    ],
+  };
+  checkSchema("BatchInput", body);
+  const schema = document.paths["/api/v1/estimates/batch"].post;
+  assert.equal(schema.operationId, "comparePageviews");
+  assert.equal(
+    schema.responses["200"].$ref,
+    "#/components/responses/BatchResponse",
+  );
+  assert.deepEqual(Object.keys(document.paths["/api/v1/estimates/batch"]), [
+    "post",
+  ]);
+  let debits = 0;
+  const DB = {
+    prepare() {
+      return {
+        bind(shared, limit, client, cap, expiry, cost, needed) {
+          assert.equal(cost, 5);
+          assert.equal(needed, cost);
+          assert.equal(limit, 600);
+          assert.equal(cap, 60);
+          debits++;
+          return {
+            all: async () => ({
+              results: [
+                { bucket: shared, count: 10 },
+                { bucket: client, count: 10 },
+              ],
+            }),
+          };
+        },
+      };
+    },
+  };
+  const network = t.mock.method(globalThis, "fetch", async () => {
+    throw Error("unexpected network request");
+  });
+  const res = await call("/estimates/batch", post(body), { DB });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*");
+  const result = await res.json();
+  checkSchema("BatchResponse", result);
+  const { items, comparisons, requested, uniqueHosts, counts } = result.data;
+  assert.equal(debits, 1);
+  assert.equal(network.mock.callCount(), 0);
+  assert.equal(requested, 6);
+  assert.equal(uniqueHosts, 5);
+  assert.equal(items.length, 6);
+  assert.deepEqual(items[0], items[1]);
+  assert.deepEqual(counts, { measured: 2, estimated: 2, unavailable: 1 });
+  assert.equal(comparisons.length, 1);
+  assert.equal(comparisons[0].basis, "DAP");
+  assert.doesNotMatch(JSON.stringify(result), /redact/);
+  const rpc = await worker.fetch(
+    new Request(
+      origin + "/mcp",
+      post({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: { name: "compare_pageviews", arguments: body },
+      }),
+    ),
+    { DB },
+  );
+  const response = await rpc.json();
+  assert.deepEqual(response.result.structuredContent, result.data);
+  assert.deepEqual(JSON.parse(response.result.content[0].text), result.data);
+  assert.equal(debits, 2);
+});

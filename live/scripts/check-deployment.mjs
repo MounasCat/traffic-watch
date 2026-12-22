@@ -18,8 +18,9 @@ function deploymentOrigin(input) {
 
 export async function checkDeployment(input, request = fetch) {
   const origin = deploymentOrigin(input);
-  async function get(path, type) {
+  async function read(path, type, options = {}) {
     const response = await request(origin + path, {
+      ...options,
       redirect: "manual",
       signal: AbortSignal.timeout(15000),
     });
@@ -38,13 +39,16 @@ export async function checkDeployment(input, request = fetch) {
 
   const api = "/api/v1";
   const spec = await (
-    await get(api + "/openapi.json", "application/json")
+    await read(api + "/openapi.json", "application/json")
   ).json();
   assert.match(spec.openapi, /^3\.1\./);
   for (const name of ["traffic", "estimates"])
     assert.ok(spec.paths?.[api + "/" + name]?.get, "Missing GET " + name);
 
-  const map = await (await get("/sitemap.xml", "application/xml")).text();
+  const batch = api + "/estimates/batch";
+  assert.equal(spec.paths?.[batch]?.post?.operationId, "comparePageviews");
+
+  const map = await (await read("/sitemap.xml", "application/xml")).text();
   for (const path of [
     "/",
     "/en",
@@ -61,7 +65,7 @@ export async function checkDeployment(input, request = fetch) {
       map.includes("<loc>" + page + "</loc>"),
       "Missing sitemap entry " + path,
     );
-    const html = await (await get(path, "text/html")).text();
+    const html = await (await read(path, "text/html")).text();
     assert.ok(
       html.includes(`rel="canonical" href="${page}"`),
       "Wrong canonical URL on " + path,
@@ -87,17 +91,20 @@ export async function checkDeployment(input, request = fetch) {
     }
   }
   const dashboardJs = await (
-    await get("/dashboard.js", "text/javascript")
+    await read("/dashboard.js", "text/javascript")
   ).text();
   assert.ok(dashboardJs.includes("/api/v1/traffic"));
-  await (await get("/dashboard.css", "text/css")).text();
+  await (await read("/dashboard.css", "text/css")).text();
   for (const path of ["/social.jpg", "/social-en.jpg"]) {
-    const cover = await (await get(path, "image/jpeg")).bytes();
+    const cover = await (await read(path, "image/jpeg")).bytes();
     assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
   }
 
   async function example(domain) {
-    const res = await get(api + "/estimates?url=" + domain, "application/json");
+    const res = await read(
+      api + "/estimates?url=" + domain,
+      "application/json",
+    );
     const { data } = await res.json();
     assert.equal(data.domain, domain);
     assert.equal(data.metric, "pageviews");
@@ -112,13 +119,34 @@ export async function checkDeployment(input, request = fetch) {
   assert.equal(estimated.observation, null);
   const { low, value, high } = estimated.estimates[0];
   assert.deepEqual([low, value, high], [524, 3269, 11862]);
+
+  // Compare two known, single-host measurements. Repeating a host must not
+  // change either the quota cost or the positions in the comparison.
+  const reply = await read(batch, "application/json", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      urls: ["www.nasa.gov", "www.nih.gov", "www.nasa.gov"],
+    }),
+  });
+  const { data } = await reply.json();
+  assert.equal(data.uniqueHosts, 2);
+  assert.equal(data.counts.measured, 2);
+  assert.equal(data.items.length, 3);
+  assert.deepEqual(data.items[0], data.items[2]);
+  assert.equal(data.comparisons.length, 1);
+  assert.equal(data.comparisons[0].basis, "DAP");
+  assert.deepEqual(
+    data.comparisons[0].entries.map((row) => row.index).sort(),
+    [0, 1],
+  );
 }
 
 if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, seven pages, dashboard assets, both social images and both PV examples.",
+      "Verified OpenAPI, sitemap, seven pages, dashboard assets, both social images, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

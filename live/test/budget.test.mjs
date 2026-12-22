@@ -144,3 +144,76 @@ test("REST and MCP share a query limit before provider work, with retry times an
     400,
   );
 });
+
+test("atomic weighted reservations cannot overspend either cap on concurrent batches", async (t) => {
+  const db = await database(t);
+  const now = 111500;
+  const req = request("192.0.2.90");
+  for (const cost of [0, -1, 0.5, 61, NaN])
+    await assert.rejects(takeBudget(db, req, "query", now, cost), RangeError);
+  await takeBudget(db, req, "query", now, 39);
+  const competing = await Promise.allSettled(
+    [1, 2, 3].map(() => takeBudget(db, req, "query", now, 20)),
+  );
+  assert.equal(competing.filter((r) => r.status === "fulfilled").length, 1);
+  const counts = async () =>
+    (
+      await db.prepare("SELECT count FROM request_budget ORDER BY count").all()
+    ).results.map((r) => r.count);
+  assert.deepEqual(await counts(), [59, 59]);
+  await assert.rejects(takeBudget(db, req, "query", now, 2), BudgetExceeded);
+  assert.deepEqual(await counts(), [59, 59]);
+  await takeBudget(db, req, "query", now);
+  assert.deepEqual(await counts(), [60, 60]);
+  await db
+    .prepare(
+      "UPDATE request_budget SET count=599 WHERE bucket='api:query:120000'",
+    )
+    .run();
+  await assert.rejects(
+    takeBudget(db, request("192.0.2.91"), "query", now, 2),
+    BudgetExceeded,
+  );
+  assert.deepEqual(await counts(), [60, 599]);
+});
+
+test("HTTP and MCP reserve the same per-host budget without partial results", async (t) => {
+  const DB = await database(t);
+  t.mock.method(Date, "now", () => 111500);
+  const body = { urls: ["www.nasa.gov", "www.nih.gov"] };
+  await DB.prepare(
+    "INSERT INTO request_budget VALUES ('api:query:120000',120000,599)",
+  ).run();
+  const post = (path, payload) =>
+    worker.fetch(
+      new Request("https://watch.example.org" + path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+      { DB },
+    );
+  const http = await post("/api/v1/estimates/batch", body);
+  assert.equal(http.status, 429);
+  assert.equal(http.headers.get("retry-after"), "9");
+  assert.equal((await http.json()).error.code, "rate_limited");
+  const rpc = await post("/mcp", {
+    jsonrpc: "2.0",
+    id: 7,
+    method: "tools/call",
+    params: { name: "compare_pageviews", arguments: body },
+  });
+  assert.equal(rpc.status, 429);
+  const error = await rpc.json();
+  assert.equal(error.error.data.retryAfter, 9);
+  assert.equal(error.id, 7);
+  assert.equal(
+    (await DB.prepare("SELECT sum(count) AS n FROM request_budget").first()).n,
+    599,
+  );
+  const single = await post("/api/v1/estimates/batch", {
+    urls: ["www.nasa.gov", "WWW.NASA.GOV"],
+  });
+  assert.equal(single.status, 200);
+  assert.equal((await single.json()).data.uniqueHosts, 1);
+});
