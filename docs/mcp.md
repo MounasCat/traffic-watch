@@ -2,6 +2,8 @@
 
 将支持 HTTP 的 MCP 客户端连接到 `POST /mcp`。服务只提供只读工具 `query_traffic`，返回公开或已授权公开的汇总指标和来源。查询会调用适用的上游服务，请勿发送含敏感信息的网址。
 
+[公开演示](https://traffic-watch.verdantelm2048.chatgpt.site/)的网页和 [HTTP API v1](api.md) 可匿名访问。Sites 托管的 MCP 入口 `https://traffic-watch.verdantelm2048.chatgpt.site/mcp` 需要授权，直接匿名请求会返回 HTTP 401。连接后可以用 `query_traffic` 查询 `www.suzhou.gov.cn`，对照 2025 年报的 19,519,093 PV。下方命令使用本地服务。
+
 ## 本地试用
 
 在仓库根目录用 Node.js 24 运行以下命令。开发服务会准备本地 D1 数据库。

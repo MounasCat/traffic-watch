@@ -33,5 +33,5 @@ jobs:
           package-manager-cache: false
       - name: Drain due jobs and verify saved progress
         env:
-          TRAFFIC_WATCH_URL: ${{ vars.TRAFFIC_WATCH_URL || 'https://traffic-watch-status.workspace-039557.chatgpt.site' }}
+          TRAFFIC_WATCH_URL: ${{ github.repository == 'MounasCat/traffic-watch' && 'https://traffic-watch.verdantelm2048.chatgpt.site' || vars.TRAFFIC_WATCH_URL }}
         run: node scripts/refresh-traffic.mjs

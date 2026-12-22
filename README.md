@@ -4,25 +4,25 @@
 
 简体中文 · [English](README.en.md)
 
-**输入网址，查看流量、追溯来源、判断异常。**
+**输入域名，查网站浏览量，看清哪些有公开记录，哪些来自估算。**
 
 [![Checks](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/code-MIT-24735c)](LICENSE)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [站长实测](#站长实测) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[在线体验](https://traffic-watch.verdantelm2048.chatgpt.site/) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
 Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统计、公开计数、官方披露和域名信号整理为独立报告，标注统计范围、日期和出处。缺少实测浏览量时，可查看模型参考区间或数据不足的原因。
 
-[![流量观察的查询入口与两种统计周期的示例](docs/images/overview.jpg)](https://traffic-watch-status.workspace-039557.chatgpt.site/)
+[![流量观察的查询入口与两种统计周期的示例](docs/images/overview.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/)
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
-| 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
-| 对比网站趋势或检查异常 | [多站对比](https://traffic-watch-status.workspace-039557.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch-status.workspace-039557.chatgpt.site/lookup/zh.wikipedia.org) |
+| 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
+| 对比网站趋势或检查异常 | [多站对比](https://traffic-watch.verdantelm2048.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
 | 验证估算误差与数据成本 | [月度 PV 回测](docs/lean.md) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
@@ -42,11 +42,13 @@ npm run dev
 
 ## 站长实测
 
-想知道自己的站估得准不准？[下载 V24.1 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
+[打开站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge)，选「小型博客」。2026 年 11 月的估算是 **3,269 PV**，参考区间为 **524 至 11,862 PV**。换到「公开计数」，你会看到另一个网站的 **2,301 PV**，覆盖裸域和 www。公开计数已有实测来源，不参与预测误差评分。
+
+在线实测会把待查域名发给本站。想让域名和后台数字都留在本机，可以[下载 V24.1 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
 
 先查公开域名，再用相同日期、相同站点范围的后台浏览量（PV）核对估值。请勿填入访客数或访问次数。浏览器在本地计算误差，不会自动上传实际 PV。你可以先查看脱敏摘要，再决定是否分享。
 
-试用示例时，选「小型博客」查看估算和区间，选「公开计数」核对实测来源。已有实测数据的站点不参与误差评分。详见 [V24.1 说明](docs/v24.md)。
+愿意帮忙改进覆盖范围？请先检查工具生成的脱敏摘要，再[自愿提交反馈](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check.yml)。未覆盖的站点只需写类别和页面提示。反馈公开可见，请不要提交域名、后台数字、截图或日志。[查看实测说明](docs/v24.md)
 
 ## 开放接口
 
@@ -127,7 +129,7 @@ WAPE 衡量已有时序数据的预测表现。跨站估算使用独立的留出
 | [data/china/](data/china/) | 666 个政务网站的 2,136 条年度样本、元数据与实验输出 |
 | [tests/](tests/) · [live/test/](live/test/) · [scripts/](scripts/) | Python 与 JavaScript 测试、烟测和发布工具 |
 
-公开站点支持每天北京时间 10 点批量更新。[更新部署说明](live/README.md#现有-sites-托管)区分站内时钟、定时脚本和 ChatGPT 任务，只需启用一种。可以通过[更新状态](https://traffic-watch-status.workspace-039557.chatgpt.site/api/updates/status)核对触发方式和数据日期。新增年报写入线上数据库，固定评测样本保持不变。
+公开站点通过 [GitHub Actions](https://github.com/MounasCat/traffic-watch/actions/workflows/traffic-refresh.yml) 每天刷新到期数据，计划时间为北京时间 10 点，实际执行可能延迟。[更新部署说明](live/README.md#现有-sites-托管)区分站内时钟、定时脚本和 ChatGPT 任务，只需启用一种。可以通过[更新状态](https://traffic-watch.verdantelm2048.chatgpt.site/api/updates/status)核对触发方式和数据日期。新增年报写入线上数据库，固定评测样本保持不变。
 
 ## 数据与复现
 

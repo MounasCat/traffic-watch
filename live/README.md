@@ -139,7 +139,7 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 
 ### 现有 Sites 托管
 
-当前 Sites 托管没有为此项目开放原生 Cron，原网址使用 `http` 模式。网站负责挑选目标、请求数据、核实来源、写库和控制重试。触发它的可以是普通定时程序，也可以是 ChatGPT 任务。两者都无需访客打开网页，只有后者会唤起 AI。`lastHttp` 只记录有效写入，无法从它判断是谁触发。
+[公开演示](https://traffic-watch.verdantelm2048.chatgpt.site/)使用 `http` 模式。网站负责挑选目标、请求数据、核实来源、写库和控制重试。触发它的可以是普通定时程序，也可以是 ChatGPT 任务。两者都无需访客打开网页，只有后者会唤起 AI。`lastHttp` 只记录有效写入，无法从它判断是谁触发。
 
 #### 使用普通程序定时触发
 
@@ -149,7 +149,7 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 TRAFFIC_WATCH_URL=https://your-site.example node scripts/refresh-traffic.mjs
 ```
 
-- GitHub Actions 方式使用 `.github/workflows/traffic-refresh.yml`。文件须在默认分支并允许 Actions 运行。原仓库使用原公开网址，其他仓库默认跳过。用仓库 Actions 变量 `TRAFFIC_WATCH_URL` 可以指定自己的站点。计划时间为北京时间每天 10 点，实际运行可能推迟。公开仓库连续 60 天没有活动时 GitHub 可能停用计划任务，详见[官方说明](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)。
+- GitHub Actions 方式使用 `.github/workflows/traffic-refresh.yml`。文件须在默认分支并允许 Actions 运行。原仓库使用工作流中指定的公开演示地址。其他仓库默认跳过，需将仓库 Actions 变量 `TRAFFIC_WATCH_URL` 设为自己的公开 HTTPS 根地址。计划时间为北京时间每天 10 点，实际运行可能推迟。公开仓库连续 60 天没有活动时 GitHub 可能停用计划任务，详见[官方说明](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)。
 - 也可用常开服务器的系统定时器每天执行同一命令。没有持续运行保证的开发会话不适合作为定时服务器。若具备原生 Cron 权限，优先使用上一节的站内时钟，它完全不需要外部请求。
 - 切换时先在 Actions 中运行一次，核对运行摘要与站点状态。遇到 `not-due` 表示没有到期项目，不能证明实际写入。观察一次有工作量的定时运行和 `lastHttp` 变化后，再暂停旧 ChatGPT 任务。未完成验证时保留原调度，避免中断。不要同时长期启用两套调度。回退时停用工作流并恢复原任务，无须迁移数据库。独立部署的原生时钟使用不同数据库。
 - 摘要中 `native` 表示已跳过启用内部时钟的站点，`busy` 表示另有任务在执行，`partial` 表示部分上游失败或有资料需要核实，`incomplete` 表示队列异常、写入未确认或 DAP 失败并返回非零退出码。请检查运行日志中的阶段和站点状态，避免连续强行重试。
