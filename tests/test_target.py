@@ -52,6 +52,25 @@ class TargetTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             earlier_cases(sites, keys + keys[:1], reference)
 
+    def test_monthly_url_replay_preserves_denominators_and_old_predictions(self):
+        output = load(OUTPUT)
+        for key, count, before, after in (
+            ("structure", 12, 9, 10),
+            ("eligible", 8, 7, 8),
+            ("earlier", 21, 17, 17),
+        ):
+            previous = "legacy" + key.title()
+            rows = output["cases"][key]
+            self.assertEqual(len(rows), count)
+            self.assertEqual(target_metrics(output["cases"][previous])["hits"], before)
+            self.assertEqual(target_metrics(rows)["hits"], after)
+            changed = {r["host"] for r in rows if "unadjusted" in r}
+            self.assertEqual(len(changed), 1)
+        supported = [r for r in output["cases"]["earlier"] if r["support"] == "structure"]
+        self.assertEqual(len(supported), 12)
+        self.assertEqual(len({r["host"] for r in supported}), 5)
+        self.assertEqual(target_metrics(supported), dict(hits=11, worst=3.5927))
+
     def test_duration_cannot_learn_from_target_or_future(self):
         sites = validate_sites(load(INPUT))
         rows = dwell_cases(sites)

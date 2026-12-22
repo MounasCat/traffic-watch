@@ -163,10 +163,21 @@ def export_model():
     packed["digest"] = sha256(REGIONAL.read_bytes()).hexdigest()
     write_json(PUBLIC / "lean-model.json", packed)
     parity = {}
-    for domain in ("v2ex.com", "36kr.com", "douban.com", "pku.edu.cn", "seu.edu.cn", "jd.com"):
-        q = raw(domain)[None, :]
-        result = evaluate(x, y, q, SEED, 0)[0]
-        order = model.full.predict(q)[1][0]
+    domains = (
+        "v2ex.com",
+        "36kr.com",
+        "douban.com",
+        "pku.edu.cn",
+        "seu.edu.cn",
+        "jd.com",
+        "acfun.cn",
+        "4399.cn",
+        "blcu.edu.cn",
+    )
+    q = np.stack([raw(domain) for domain in domains])
+    trial = evaluate(x, y, q, SEED, 0)
+    orders = model.full.predict(q)[1]
+    for domain, result, order in zip(domains, trial, orders, strict=True):
         parity[domain] = dict(
             updated=bool(result[6]),
             atypical=bool(result[11]),

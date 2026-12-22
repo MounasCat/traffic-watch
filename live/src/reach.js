@@ -3,7 +3,7 @@ import snapshot from "./data/reach-index.json" with { type: "json" };
 import history from "./data/reach-history.json" with { type: "json" };
 import small from "./data/sitemap-examples.json" with { type: "json" };
 import sparse from "./data/sparse-month.json" with { type: "json" };
-import monthly from "./data/monthly-model.json" with { type: "json" };
+import monthly from "./data/lean-model.json" with { type: "json" };
 import single from "./data/cn-single-market.json" with { type: "json" };
 import model from "./data/regional-model.json" with { type: "json" };
 import signals from "./data/regional.json" with { type: "json" };
@@ -54,63 +54,126 @@ function standardized(raw, rule) {
 function linear(z, rule) {
   return z.reduce((s, v, j) => s + v * rule.coef[j + 1], rule.coef[0]);
 }
-function neighbors(pool, group, rule, x) {
-  const z = standardized(x, rule);
-  const trend = linear(z, rule);
-  const ordered = pool
-    .map((i) => {
-      const diff = group.raw[i].map(
-        (v, j) => ((v - x[j]) / rule.scale[j]) * group.weights[j],
-      );
-      return { i, d2: sum(diff.map((v) => v * v)) };
-    })
-    .sort((a, b) => a.d2 - b.d2);
-  const best = ordered.slice(0, model.k);
-  const radius = best.at(-1).d2 * (1 + 2e-12);
-  const residuals = ordered
-    .filter((r) => r.d2 <= radius)
-    .map(
-      ({ i }) =>
-        Math.log(group.pv[i]) - linear(standardized(group.raw[i], rule), rule),
-    );
-  return { point: trend + median(residuals) * 0.5, best };
+// Same contrasts and saturation as traffic_watch.lean.design. The coefficient
+// vectors already incorporate the training fold's centering and scaling.
+function design(x) {
+  const [
+    ,
+    ,
+    ,
+    ,
+    heat,
+    origins,
+    ,
+    ,
+    ,
+    ,
+    home,
+    globalHome,
+    ,
+    ,
+    localN,
+    localHeat,
+    strong,
+    peak,
+  ] = x;
+  const gaps = [
+    localHeat - home,
+    peak - home,
+    peak - globalHome,
+    localN - localHeat,
+    globalHome - heat,
+    peak - localHeat,
+    origins - localN,
+    localN - strong,
+    (localN - strong) * peak,
+    (peak - localHeat) * peak,
+    (globalHome - heat) * heat,
+    (home - localHeat) * localHeat,
+  ];
+  return monthly.core
+    .map((i) => x[i])
+    .concat(gaps.map((v) => Math.min(3, Math.max(-3, v))));
+}
+
+// Keep a stable top K. For residual corrections retain *all* boundary ties.
+function neighbors(group, rule, x) {
+  const k = group.k ?? model.k;
+  const best = [];
+  const distances = rule.residuals ? new Float64Array(group.raw.length) : null;
+  for (const i of rule.train) {
+    const raw = group.raw[i];
+    let d2 = 0;
+    for (let j = 0; j < x.length; j++) {
+      const v = ((raw[j] - x[j]) / rule.scale[j]) * group.weights[j];
+      d2 += v * v;
+    }
+    if (distances) distances[i] = d2;
+    if (best.length === k && d2 >= best[k - 1].d2) continue;
+    let pos = best.length;
+    while (pos > 0 && best[pos - 1].d2 > d2) pos--;
+    best.splice(pos, 0, { i, d2 });
+    if (best.length > k) best.pop();
+  }
+  if (!distances) return best;
+  const radius = best[k - 1].d2 * (1 + 2e-12);
+  const errors = [];
+  for (const i of rule.train)
+    if (distances[i] <= radius) errors.push(rule.residuals[i]);
+  return linear(standardized(x, rule), rule) + median(errors) * 0.5;
 }
 const cache = new Map();
-function groupFor(key, original) {
+function groupFor(key, original = false) {
   const id = original ? "legacy-" + key : key;
   if (!cache.has(id)) {
     const group =
       key === "month" ? monthly : (original ? legacy : model).models[key];
+    const raw = group.names.map((h) => features(h, key, group));
+    const folds = group.core
+      ? group.folds
+      : group.folds.map((rule) => {
+          const residuals = new Float64Array(raw.length);
+          for (const i of rule.train)
+            residuals[i] =
+              Math.log(group.pv[i]) - linear(standardized(raw[i], rule), rule);
+          return { ...rule, residuals };
+        });
     cache.set(id, {
       weights: legacy.weights,
       ...group,
-      raw: group.names.map((h) => features(h, key, group)),
+      raw,
+      folds,
+      train: raw.map((_, i) => i),
     });
   }
   return cache.get(id);
 }
+function supported(group, x) {
+  const best = neighbors(group, group, x);
+  return Math.sqrt(best.at(-1).d2) <= group.density ? best : null;
+}
 function compare(domain, key, original = false) {
   const group = groupFor(key, original);
   const x = features(domain, key, group);
+  const best = supported(group, x);
+  if (!best) return null;
+  let atypical = false;
   if (group.precision) {
     const z = standardized(x, group);
     const leverage = sum(
       group.precision.map((row, i) => z[i] * sum(row.map((v, j) => v * z[j]))),
     );
-    if (leverage > group.limit) return null;
+    // For unusual signal mixes require independent support from the same
+    // regional model that would have handled this site before the update.
+    atypical = leverage > group.limit;
+    if (atypical && !supported(groupFor("fr"), x.slice(0, 14))) return null;
   }
-  const { best } = neighbors(
-    group.names.map((_, i) => i),
-    group,
-    group,
-    x,
-  );
-  if (Math.sqrt(best.at(-1).d2) > group.density) return null;
+  const a = group.core ? design(x) : null;
   const points = [],
     lo = [],
     hi = [];
   for (const rule of group.folds) {
-    const { point } = neighbors(rule.train, group, rule, x);
+    const point = a ? linear(a, rule) : neighbors(group, rule, x);
     points.push(point);
     for (const error of rule.errors) {
       lo.push(point - error);
@@ -118,9 +181,12 @@ function compare(domain, key, original = false) {
     }
   }
   const j = Math.floor((lo.length + 1) * 0.1) - 1;
-  const low = Math.floor(Math.exp(lo.sort((a, b) => a - b)[j]));
-  const high = Math.ceil(Math.exp(hi.sort((a, b) => b - a)[j]));
-  const estimate = Math.round(Math.exp(median(points)));
+  const p = a ? linear(a, group) : median(points);
+  const lower = lo.sort((a, b) => a - b)[j],
+    upper = hi.sort((a, b) => b - a)[j];
+  const low = Math.floor(Math.exp(a ? Math.min(p, lower) : lower));
+  const high = Math.ceil(Math.exp(a ? Math.max(p, upper) : upper));
+  const estimate = Math.round(Math.exp(p));
   if (
     ![low, high, estimate].every(Number.isSafeInteger) ||
     low > estimate ||
@@ -129,7 +195,7 @@ function compare(domain, key, original = false) {
     return null;
   return {
     key: key === "month" ? "fr" : key,
-    ...(key === "month" ? { monthly: true } : {}),
+    ...(key === "month" ? { monthly: true, atypical } : {}),
     original,
     ...(key === "regional" ? {} : { estimate }),
     wide: high > 100 * low,

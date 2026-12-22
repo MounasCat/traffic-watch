@@ -46,10 +46,20 @@ test("blind, assisted and time-based evaluations remain distinct", () => {
   const select = document.querySelector("#month-group");
   const root = document.querySelector("#cn-months-study");
   assert.match(root.textContent, /事后检验/);
-  assert.match(root.textContent, /9 \/ 12/);
+  assert.match(root.textContent, /10 \/ 12/);
   assert.match(root.textContent, /4\.755 倍/);
+  assert.match(root.textContent, /从 9 条变为 10 条/);
+  assert.match(root.textContent, /仅 1 站的估值改变/);
+  assert.match(root.textContent, /公开值 560 PV，估算 988 PV/);
+  assert.match(root.textContent, /旧版 1,221 PV/);
+  assert.match(root.textContent, /48 个内容页、3 个父目录/);
+  assert.match(root.textContent, /几何平均/);
+  const example = document.querySelector("#month-example");
+  example.querySelector('option[value="0"]').selected = true;
+  example.dispatchEvent(new window.Event("change"));
+  assert.doesNotMatch(root.textContent, /48 个内容页/);
   for (const [key, re] of [
-    ["eligible", /7 \/ 8/],
+    ["eligible", /8 \/ 8/],
     ["earlier", /17 \/ 21/],
     ["dwell", /62 \/ 62/],
     ["blind", /11 站/],

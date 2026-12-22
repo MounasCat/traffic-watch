@@ -210,6 +210,25 @@ try {
       /1.208 倍/,
     );
     await checkWidth();
+    await page.selectOption("#reach-group", "lean");
+    await page.locator("#reach-cost summary").click();
+    await page.locator("#reach-cost table").waitFor({ state: "visible" });
+    assert.match(await page.locator("#reach-cost").innerText(), /144\.6/);
+    await page.locator("#reach-vendor summary").click();
+    await page.locator("#reach-vendor p").first().waitFor({ state: "visible" });
+    assert.match(
+      await page.locator("#reach-vendor").innerText(),
+      /本项目 13 个，Semrush 推算 8 个/,
+    );
+    await checkWidth();
+    await page.selectOption("#reach-group", "lean_all");
+    assert.match(
+      await page.locator("#reach-study").textContent(),
+      /146 \/ 171/,
+    );
+    await page.selectOption("#reach-group", "lean_oct");
+    assert.match(await page.locator("#reach-study").textContent(), /27 \/ 38/);
+    assert.equal(await page.locator("#reach-vendor").isVisible(), false);
     await page.selectOption("#reach-group", "us");
     assert.match(await page.locator("#reach-study").textContent(), /1.630 倍/);
     await page.selectOption("#reach-group", "commerce");

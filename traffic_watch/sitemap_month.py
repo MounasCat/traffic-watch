@@ -17,7 +17,7 @@ from .cn_campus import NoRedirect
 from .signal_sources import PUBLIC, STUDIES, load
 
 
-def parse_map(raw, host):
+def parse_map(raw, host, alternates=None):
     if len(raw) > 4_000_000 or b"<!DOCTYPE" in raw or not raw.strip():
         raise ValueError("Unsupported sitemap")
     root = etree.fromstring(raw, parser=etree.XMLParser(resolve_entities=False, no_network=True))
@@ -34,17 +34,57 @@ def parse_map(raw, host):
         if index and not re.fullmatch(r"/(?:[a-zA-Z0-9_-]+/)*sitemap[a-zA-Z0-9_-]*\.xml", u.path):
             raise ValueError("Unsupported child sitemap")
         result.add(loc)
+        if not index and alternates is not None:
+            for link in item.findall("{http://www.w3.org/1999/xhtml}link"):
+                language = link.get("hreflang", "").strip().lower()
+                href = link.get("href", "").strip()
+                if (
+                    link.get("rel") == "alternate"
+                    and re.fullmatch(r"[a-z]{2,3}(?:-[a-z0-9]{2,8})*", language)
+                    and href.startswith(f"https://{host}/")
+                ):
+                    alternates.setdefault(loc, set()).add((href, language))
     if not result or (index and len(result) > 4):
         raise ValueError("Empty or large sitemap")
     return index, result
 
 
+def topic_pages(pages, alternates):
+    """Only collapse complete, reciprocal same-host groups. Never follow an alternate."""
+    groups = {}
+    languages = {}
+    for page, links in alternates.items():
+        peers = {page}
+        for href, language in links:
+            if href in pages:
+                peers.add(href)
+                languages.setdefault(href, set()).add(language)
+        if len(peers) > 1:
+            groups.setdefault(frozenset(peers), set()).add(page)
+
+    def key(url):
+        path = urlsplit(url).path
+        return path.count("/"), len(path), url
+
+    result = pages.copy()
+    for peers, members in groups.items():
+        # Every member must declare the same set of siblings. Reject ambiguous labels.
+        if members != peers or any(len(languages[u]) != 1 for u in members):
+            continue
+        if len({next(iter(languages[u])) for u in members}) != len(members):
+            continue
+        result.difference_update(members)
+        result.add(min(members, key=key))
+    return result
+
+
 def read_maps(host, entry, fetch):
     docs = []
+    alternates = {}
 
     def read(url):
         raw = fetch(url)
-        index, links = parse_map(raw, host)
+        index, links = parse_map(raw, host, alternates)
         docs.append(dict(url=url, sha256=sha256(raw).hexdigest()))
         return index, links
 
@@ -58,6 +98,18 @@ def read_maps(host, entry, fetch):
             pages.update(urls)
     else:
         pages = links
+    content, directories = content_counts(pages)
+    counts = dict(pages=len(pages), content=content, directories=directories, documents=docs)
+    if alternates:
+        distinct = topic_pages(pages, alternates)
+        if len(distinct) < len(pages):
+            topics, parents = content_counts(distinct)
+            if 0 < topics < content:
+                counts.update(topics=topics, parents=parents)
+    return counts
+
+
+def content_counts(pages):
     # Ignore listing pages when counting content and its parent directories.
     listings = {"tags", "tag", "categories", "category", "page"}
 
@@ -72,7 +124,7 @@ def read_maps(host, entry, fetch):
     paths = [unquote(urlsplit(page).path).strip("/").split("/") for page in pages]
     content = [p for p in paths if is_content(p)]
     parents = {tuple(p[:-1]) for p in content if len(p) > 1}
-    return dict(pages=len(pages), content=len(content), directories=len(parents), documents=docs)
+    return len(content), len(parents)
 
 
 def home_links(raw, host):
@@ -162,7 +214,19 @@ def structure(snapshot):
         or not re.fullmatch(r"[0-9a-f]{64}", snapshot["homeSha256"])
     ):
         raise ValueError("Invalid content counts or homepage digest")
+    if "topics" in snapshot or "parents" in snapshot:
+        if not (
+            type(snapshot.get("topics")) is int
+            and type(snapshot.get("parents")) is int
+            and 0 < snapshot["topics"] < snapshot["content"]
+            and 0 <= snapshot["parents"] <= min(snapshot["topics"], snapshot["directories"])
+        ):
+            raise ValueError("Invalid alternate counts")
     return [snapshot[k] for k in fields]
+
+
+def without_alternates(snapshot):
+    return {k: v for k, v in snapshot.items() if k not in ("topics", "parents")}
 
 
 def fit_structure(rows, target):
@@ -173,8 +237,18 @@ def fit_structure(rows, target):
     y = np.log([pv for _, pv in rows])
     z = x - x.mean(axis=0)
     slopes = np.linalg.solve(z.T @ z + np.eye(x.shape[1]), z.T @ (y - y.mean()))
-    delta = np.clip(np.log1p(structure(target)), x.min(axis=0), x.max(axis=0)) - x.mean(axis=0)
-    return float(np.exp(y.mean() + delta @ np.clip(slopes, 0, 1)))
+
+    def predict(features):
+        delta = np.clip(np.log1p(features), x.min(axis=0), x.max(axis=0)) - x.mean(axis=0)
+        return y.mean() + delta @ np.clip(slopes, 0, 1)
+
+    # Fit only on observed page counts. At inference, translations may reach new readers
+    # or share demand. Average those two scenarios on the fitted log scale.
+    point = predict(structure(target))
+    if "topics" in target:
+        distinct = predict([target["topics"], target["parents"], target["links"]])
+        point = (point + distinct) / 2
+    return float(np.exp(point))
 
 
 def training(sites, ranked, *, structured=False):
@@ -201,13 +275,20 @@ def forecast(pool, host, target):
         point = predict(rest, target)
         lower.append(point / factor)
         upper.append(point * factor)
-    return dict(
+    result = dict(
         pages=pages,
         sites=len(rows),
         estimate=round(predict(rows, target)),
         low=int(min(lower)),
         high=int(np.ceil(max(upper))),
     )
+    if structured and "topics" in target:
+        result.update(
+            topics=target["topics"],
+            parents=target["parents"],
+            unadjusted=round(predict(rows, without_alternates(target))),
+        )
+    return result
 
 
 def lookup(name, fetch=fetch_public):

@@ -4,11 +4,11 @@ import { add, choices } from "./study-controls.js";
 const groups = {
   structure: [
     "只输入网址 · 首页与站点地图",
-    "2026 年 11 月，逐站隐藏本站全部 PV。对比只数网址和同时统计内容页、目录、首页内链的方法。12 月采集页面，属于事后检验。12 站中 8 站可试算，2 站规模越界，1 站无地图，1 站只给排名参考。此处把后 4 站也纳入压力测试。",
+    "2026 年 11 月，逐站隐藏本站全部 PV。12 月采集首页和地图，属于事后检验。12 站中 8 站可试算，2 站规模越界，1 站无地图，1 站只给排名参考。后 4 站也纳入压力测试。",
   ],
   eligible: [
     "首页与地图 · 可试算的 8 站",
-    "同一批 11 月站点，限有地图且网址总数处于其他训练站范围内的 8 站。基准只用网址总数。首页与地图晚于目标月，未验证未来月份。",
+    "11 月 12 站中，8 站有可用地图且网址总数处于其他训练站范围内。首页与地图晚于目标月。把其余 4 站无法试算也计为失败时，只有 8 / 12 达标。",
   ],
   earlier: [
     "补测 · 4 至 6 月的 21 个站月",
@@ -47,8 +47,14 @@ const groups = {
     "只用目标月开始前已公开的月 PV。基准采用最近已披露的同月份数据，对照最近已披露的任一月份。仅为单个企业历史案例。",
   ],
 };
+const previous = {
+  structure: "legacyStructure",
+  eligible: "legacyEligible",
+  earlier: "legacyEarlier",
+};
 const factor = (n) => n.toFixed(3) + " 倍";
 const number = (n) => n.toLocaleString("zh-CN");
+const change = (a, b) => (a === b ? `仍为 ${b}` : `从 ${a}变为 ${b}`);
 export function setupMonths(doc) {
   const root = doc.getElementById("cn-months-study");
   if (!root) return;
@@ -76,10 +82,13 @@ export function setupMonths(doc) {
     const key = group.value || "structure";
     const rows = months.cases[key];
     const { count, sites, baseline, estimate, target } = months.checks[key];
+    const old = months.checks[previous[key]];
+    const reference = old?.estimate ?? baseline;
+    const before = old?.target.estimate ?? target.baseline;
     context.textContent = groups[key][1];
     stats.replaceChildren();
     for (const [title, text] of [
-      ["基准中位误差", factor(baseline.median)],
+      [old ? "旧版中位误差" : "基准中位误差", factor(reference.median)],
       ["新方法中位误差", factor(estimate.median)],
       ["误差低于 1.8 倍", target.estimate.hits + " / " + count],
       ["网站数 / 站月数", sites + " / " + count],
@@ -89,11 +98,15 @@ export function setupMonths(doc) {
       add(card, "strong", text);
     }
     notes.textContent =
-      `低于 1.8 倍的记录从 ${target.baseline.hits} 条变为 ${target.estimate.hits} 条。最差误差 ${factor(target.estimate.worst)}。第 90 百分位误差从 ` +
-      factor(baseline.p90) +
-      " 变为 " +
-      factor(estimate.p90) +
-      "。";
+      `低于 1.8 倍的记录${change(before.hits + " 条", target.estimate.hits + " 条")}。` +
+      `第 90 百分位误差${change(factor(reference.p90), factor(estimate.p90))}。` +
+      `最差误差${change(factor(before.worst), factor(target.estimate.worst))}。`;
+    if (old) {
+      const adjusted = new Set(
+        rows.filter((r) => r.topics != null).map((r) => r.host),
+      );
+      notes.textContent += `按网址总数及缺测回退规则计算，${target.baseline.hits} 条达标。旧版统计内容页、目录和首页内链。新版校正相互标注的译文，仅 ${adjusted.size} 站的估值改变，不能据此推断其他网站的精度。`;
+    }
     example.querySelector("select")?.remove();
     const select = choices(
       example,
@@ -101,6 +114,9 @@ export function setupMonths(doc) {
       rows.map((r, i) => [String(i), r.host + " · " + r.month]),
     );
     select.id = "month-example";
+    const changed = rows.findIndex((r) => r.topics != null);
+    if (changed >= 0)
+      select.querySelector(`option[value="${changed}"]`).selected = true;
     function show() {
       const r = rows[Number(select.value || 0)];
       details.replaceChildren();
@@ -117,8 +133,8 @@ export function setupMonths(doc) {
       add(
         details,
         "p",
-        "基准 " +
-          number(r.baseline) +
+        (old ? "旧版 " : "基准 ") +
+          number(old ? (r.unadjusted ?? r.estimate) : r.baseline) +
           " PV，本次误差 " +
           factor(Math.max(r.actual / r.estimate, r.estimate / r.actual)) +
           "。",
@@ -137,6 +153,12 @@ export function setupMonths(doc) {
             details,
             "p",
             `内容页 ${number(r.content)} 个，父目录 ${number(r.directories)} 个，首页内链 ${number(r.links)} 个。`,
+          );
+        if (r.topics != null)
+          add(
+            details,
+            "p",
+            `同一主机的译文互相标注，合并后有 ${number(r.topics)} 个内容页、${number(r.parents)} 个父目录。训练使用原始计数，试算取合并前后两次估值的几何平均。无需抓取译文。`,
           );
       }
       if (r.dwell)

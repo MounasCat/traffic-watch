@@ -33,6 +33,8 @@ SOURCE_GLOBS = (
     "data/studies/reach-results.json",
     "data/studies/regional-results.json",
     "data/studies/monthly-results.json",
+    "data/studies/lean-results.json",
+    "data/studies/lean-archive.json",
     "data/studies/provider-study.json",
     "data/studies/cn-months.json",
     "data/studies/counter-signals.json",

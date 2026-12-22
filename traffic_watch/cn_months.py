@@ -17,7 +17,7 @@ from .disclosures import MANIFEST, validate
 from .io import write_json
 from .reach import score
 from .signal_sources import PUBLIC, STUDIES, load
-from .sitemap_month import fit, fit_structure, forecast, training
+from .sitemap_month import fit, fit_structure, forecast, training, without_alternates
 from .sparse_month import estimate
 
 TZ = ZoneInfo("Asia/Shanghai")
@@ -212,8 +212,11 @@ def dwell_cases(sites):
     return rows
 
 
-def structure_cases(sites, ranked, reference):
+def structure_cases(sites, ranked, reference, *, legacy=False):
     pool = training(sites, ranked, structured=True)
+    if legacy:
+        # Also restore the old held-out residuals used to construct the interval.
+        pool = {h: (without_alternates(d), pv) for h, (d, pv) in pool.items()}
     rows = []
     for old in reference:
         h = old["host"]
@@ -229,6 +232,12 @@ def structure_cases(sites, ranked, reference):
                 support="structure" if ok else "outside",
                 **{k: target[k] for k in ("content", "directories", "links")},
             )
+            if "topics" in target:
+                row.update(
+                    topics=target["topics"],
+                    parents=target["parents"],
+                    unadjusted=round(fit_structure(train, without_alternates(target))),
+                )
             if ok:
                 trial = forecast(pool, h, target)
                 if trial["estimate"] != row["estimate"]:
@@ -354,7 +363,10 @@ def evaluate(sites, sparse):
             if len(train) >= 5:
                 assisted.append(case(h, m, pv, depth(train, signals), s["share"]))
     structured = structure_cases(sites, ranked, retrospective)
+    legacy = structure_cases(sites, ranked, retrospective, legacy=True)
     return dict(
+        legacyStructure=legacy,
+        legacyEligible=[r for r in legacy if r["support"] == "structure"],
         structure=structured,
         eligible=[r for r in structured if r["support"] == "structure"],
         dwell=dwell_cases(sites),
@@ -397,6 +409,9 @@ def run(args):
     sparse = load(PUBLIC / "sparse-month.json")
     cases = evaluate(sites, sparse)
     cases["earlier"] = earlier_cases(sites, dataset["supplement"]["keys"], cases["structure"])
+    cases["legacyEarlier"] = earlier_cases(
+        sites, dataset["supplement"]["keys"], cases["legacyStructure"]
+    )
     cases["commercial"] = commercial(disclosures)
     checks = {k: summary(v) for k, v in cases.items() if v}
     print(checks)
@@ -463,9 +478,15 @@ def run(args):
                     "访问次数",
                     "访问总时长（秒）",
                     "校准秒数",
+                    "合并互认译文后内容页",
+                    "合并互认译文后目录",
+                    "合并前结构估算PV",
                 ]
             )
             labels = {
+                "legacyEarlier": "旧版纯网址 · 11 月留站估计回看 4 至 6 月 · 全部",
+                "legacyStructure": "旧版纯网址 · 12 月首页及地图回看 11 月 · 全部",
+                "legacyEligible": "旧版纯网址 · 首页及地图 · 仅规模范围内",
                 "earlier": "纯网址 · 11 月留站估计回看 4 至 6 月 · 全部",
                 "structure": "纯网址 · 12 月首页及地图回看 11 月 · 全部",
                 "eligible": "纯网址 · 首页及地图 · 仅规模范围内",
@@ -524,6 +545,9 @@ def run(args):
                                     "visits",
                                     "seconds",
                                     "dwell",
+                                    "topics",
+                                    "parents",
+                                    "unadjusted",
                                 ]
                             ],
                         ]

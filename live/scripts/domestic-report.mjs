@@ -2,6 +2,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { packIndex } from "./pack-index.mjs";
 
 const output = process.argv[2];
 if (!output) throw new Error("Supply an HTML destination");
@@ -10,6 +11,7 @@ const result = await build({
     fileURLToPath(new URL("../src/domestic-offline.js", import.meta.url)),
   ],
   bundle: true,
+  plugins: [packIndex()],
   write: false,
   target: "es2022",
   minify: true,

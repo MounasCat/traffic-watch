@@ -308,3 +308,31 @@
 #cn-site-check a {
   color: var(--accent);
 }
+
+#reach-study summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 9px 0;
+}
+#reach-study details p + p {
+  margin-top: 8px;
+}
+#reach-cost table {
+  border-collapse: collapse;
+  margin-block: 12px;
+  width: 100%;
+  max-width: 600px;
+  font-size: 0.9em;
+  text-align: right;
+}
+#reach-cost :is(th, td) {
+  text-align: inherit;
+  border-bottom: 1px solid var(--border);
+  padding-block: 7px;
+}
+#reach-cost th:first-child {
+  text-align: left;
+}
+#reach-cost td:nth-child(3) {
+  font-weight: 600;
+}
