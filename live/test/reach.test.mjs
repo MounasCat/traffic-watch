@@ -4,6 +4,7 @@ import { parseHTML } from "linkedom";
 import study from "./fixtures/reach-results.json" with { type: "json" };
 import months from "./fixtures/lean.json" with { type: "json" };
 import regional from "./fixtures/regional.json" with { type: "json" };
+import dap from "./fixtures/dap-calibration.json" with { type: "json" };
 import { domainReach } from "../src/reach.js";
 import { setupReach, showReach } from "../src/reach-view.js";
 import { campusReport, campuses } from "../src/campus.js";
@@ -27,7 +28,8 @@ test("CV+ and reference names reproduce Python with regional inputs and global f
         assert.equal(Boolean(row.monthly), Boolean(updated));
       if (!near) continue;
       assert.equal(row.original, Boolean(legacy));
-      const [point, lo, hi] = values;
+      const [point, lo, hi] = key === "us" && !legacy ? dap[h] : values;
+      assert.equal(row.wide, Math.ceil(hi) > 100 * Math.floor(lo));
       assert.deepEqual(
         [row.estimate, row.low, row.high],
         [
@@ -73,7 +75,11 @@ test("report changes do not expose wide point values or override disclosed stati
   showReach(document, reach, false);
   assert.match(panel.textContent, /2,184,848 PV/);
   assert.match(panel.textContent, /区间过宽/);
-  assert.doesNotMatch(panel.textContent, /3,564,715 PV/);
+  assert.match(panel.textContent, /强制评分时，106\/181/);
+  assert.match(panel.textContent, /另测 18 站中仅 1 站达标/);
+  const us = reach.scenarios.find((r) => r.key === "us");
+  assert.ok(us.wide);
+  assert.ok(!panel.textContent.includes(us.estimate.toLocaleString("zh-CN")));
   showReach(document, reach, true);
   assert.equal(panel.querySelectorAll(".reach-case").length, 0);
   showReach(document, null, false);
@@ -166,12 +172,20 @@ test("the page separates coverage, forced estimates and fixed-snapshot month che
     ["lean_pro", /11 \/ 14/],
     ["lean_transfer", /92 \/ 181/],
     ["month", /144 \/ 171/],
+    ["us", /106 \/ 181/],
+    ["transfer_fr", /124 \/ 171/],
   ]) {
     select.querySelector('option[value="' + key + '"]').selected = true;
     select.dispatchEvent(new window.Event("change"));
     assert.match(root.textContent, expected);
     assert.doesNotMatch(root.textContent, /undefined|NaN/);
     assert.equal(vendor.hidden, key !== "lean_all");
+    if (key === "us") {
+      assert.match(root.textContent, /174 站区间、0 站单点/);
+      assert.match(root.textContent, /320 降到 181/);
+      assert.match(root.textContent, /平均 P90 从 8\.853 倍变为 9\.105 倍/);
+      assert.match(root.textContent, /区间仅覆盖 9 站/);
+    }
     if (key === "lean_all")
       assert.match(
         vendor.textContent,

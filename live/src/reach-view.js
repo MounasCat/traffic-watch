@@ -6,6 +6,9 @@ import cnMonths from "./data/cn-months.json" with { type: "json" };
 import lean from "./data/lean-summary.json" with { type: "json" };
 import monthly from "./data/monthly-summary.json" with { type: "json" };
 import summary from "./data/regional-summary.json" with { type: "json" };
+import calibration from "./data/dap-calibration.json" with { type: "json" };
+
+const dap = calibration.checks.us;
 
 const number = (x) => x.toLocaleString("zh-CN");
 const pct = (x) => (100 * x).toFixed(1) + "%";
@@ -75,7 +78,13 @@ function scenario(parent, r) {
   );
   if (regional)
     add(box, "p", "全球榜缺少当月记录，按地区榜、链接图和 Tranco 估算。");
-  if (!regional && !r.original) {
+  if (!fr && !r.original) {
+    add(
+      box,
+      "p",
+      `美国 DAP 只统计参与主机。强制评分时，${dap.target.hits}/${dap.count} 站的误差低于 1.8 倍。对未通过原匹配条件的域名，另测 ${dap.unmatched.n} 站中仅 ${dap.unmatched.hits} 站达标。`,
+    );
+  } else if (!regional && !r.original) {
     const group = r.monthly ? lean.lean : summary[r.key];
     add(
       box,
@@ -398,19 +407,24 @@ export function setupReach(doc) {
       gained,
       lost,
       previousWorst,
-    } = lean[key] ?? monthly[key] ?? summary[key];
-    doc.getElementById("reach-next").textContent = compact
-      ? "新版估算"
-      : updated != null
-        ? "加入地区分布"
-        : "加入地区信号";
+    } = calibration.checks[key] ?? lean[key] ?? monthly[key] ?? summary[key];
+    const calibrated = Object.hasOwn(calibration.checks, key);
+    doc.getElementById("reach-next").textContent = calibrated
+      ? "校准后"
+      : compact
+        ? "新版估算"
+        : updated != null
+          ? "加入地区分布"
+          : "加入地区信号";
     const counters = ["cz", "commerce", "education", "other"].includes(key);
     const regional = ["regional", "absent"].includes(key);
-    doc.getElementById("reach-base").textContent = counters
-      ? "仅全球榜"
-      : regional
-        ? "排名和链接图"
-        : "原模型";
+    doc.getElementById("reach-base").textContent = calibrated
+      ? "旧版地区模型"
+      : counters
+        ? "仅全球榜"
+        : regional
+          ? "排名和链接图"
+          : "原模型";
     const context = {
       lean: `将 ${total} 个法国出版网站逐折当作陌生网址，按网页规则试算 2026 年 11 月全站 PV。其中 ${total - count} 站因相似样本不足未显示。参照 ACPM 认证月报。`,
       lean_all:
@@ -426,9 +440,9 @@ export function setupReach(doc) {
       month_transfer:
         "在美国 DAP 参与主机的滚动 30 日数据上做压力测试。国家、行业与统计期均有差异，不能据此推算国内误差。",
       fr: "法国 ACPM 11 月认证月报。新增 Chrome 地区榜和 Cisco DNS 热度。",
-      us: "美国 DAP 11 月 11 日至 12 月 10 日参与主机合计。新增 Chrome 地区榜和 Cisco DNS 热度，部分站点统计不完整。",
+      us: `美国 DAP 11 月 11 日至 12 月 10 日参与主机合计。用 Chrome 和 DNS 热度校准，低估和高估分别处理。达标数按全部站点强制评分。按网页规则可给 ${dap.ranges} 站区间、${dap.visible} 站单点。区间上界与下界之比的中位数从 ${Math.round(dap.oldRatio)} 降到 ${Math.round(dap.ratio)}。五次分组的平均 P90 从 ${factor(dap.repeatedP90.baseline)}变为 ${factor(dap.repeatedP90.current)}。另有 ${dap.unmatched.n} 站未通过原匹配条件，区间仅覆盖 ${dap.unmatched.covered} 站。`,
       transfer_fr:
-        "仅用美国联邦网站训练，在法国出版网站上验证。区间很宽，高覆盖率不能说明估算精确。",
+        "仅用美国联邦网站训练并校准，整组留出法国出版网站。按所有站点强制评分。区间很宽，高覆盖率不能说明估算精确。",
       transfer_us:
         "仅用法国出版网站训练，在美国联邦网站上验证。区间覆盖率低于目标，跨地区使用需要谨慎。",
       professional: "只用大众站训练和校准，整组留出法国专业站。样本较少。",

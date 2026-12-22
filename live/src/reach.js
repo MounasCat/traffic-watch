@@ -6,6 +6,7 @@ import sparse from "./data/sparse-month.json" with { type: "json" };
 import monthly from "./data/lean-model.json" with { type: "json" };
 import single from "./data/cn-single-market.json" with { type: "json" };
 import model from "./data/regional-model.json" with { type: "json" };
+import dap from "./data/dap-calibration.json" with { type: "json" };
 import signals from "./data/regional.json" with { type: "json" };
 import campus from "./data/campus-tiers.json" with { type: "json" };
 import legacy from "./data/reach-model.json" with { type: "json" };
@@ -172,14 +173,26 @@ function compare(domain, key, original = false) {
   const points = [],
     lo = [],
     hi = [];
-  for (const rule of group.folds) {
-    const point = compactFeatures
+  // Only the 14-signal US fit uses the calibrated overlay. A global
+  // fallback keeps its original coefficients and symmetric residuals.
+  const calibration = key === "us" && !original ? dap : null;
+  const anchor = calibration
+    ? 0.5 * (x[4] + Math.log(Math.min(calibration.dnsCap, Math.expm1(x[13]))))
+    : 0;
+  for (const [i, rule] of group.folds.entries()) {
+    const adjustment = calibration?.folds[i];
+    let point = compactFeatures
       ? linear(compactFeatures, rule)
       : neighbors(group, rule, x);
+    if (adjustment) {
+      // Same log-scale blend and signed CV+ scores as dap_calibration.py.
+      const corrected = anchor + linear(standardized(x, rule), adjustment);
+      point = 0.5 * (point + corrected);
+    }
     points.push(point);
-    for (const error of rule.errors) {
-      lo.push(point - error);
-      hi.push(point + error);
+    for (const score of adjustment?.scores ?? rule.errors) {
+      lo.push(point - (adjustment?.lowerScale ?? 1) * score);
+      hi.push(point + score);
     }
   }
   const j = Math.floor((lo.length + 1) * 0.1) - 1;
