@@ -59,10 +59,10 @@ npm run verify
 node live/scripts/domestic-report.mjs precision.html
 ```
 
-完整重训需单独安装可选依赖。预训练回归权重来自 [TabICL 固定版本](https://huggingface.co/jingang/TabICL/resolve/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-regressor-v2-20260212.ckpt)，约 114 MB。运行前校验 SHA-256，模型加载关闭自动下载。下列命令使用新建的 Python 3.12 环境。
+完整重训需单独安装可选依赖。预训练回归权重来自 [TabICL 固定版本](https://huggingface.co/jingang/TabICL/resolve/4dcd344ece2c00be9e831fdd35bed57b5ad83e19/tabicl-regressor-v2-20260212.ckpt)，约 114 MB。运行前校验 SHA-256，模型加载关闭自动下载。下列命令使用新建的 Python 3.12 环境。此前安装过旧版可选训练依赖的用户，建议在新环境按此处版本重建。查询、离线实测及回放已有结果无需安装 PyTorch。
 
 ```sh
-python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements-precision.txt
 python -m traffic_watch.precision_models /path/to/tabicl-regressor-v2-20260212.ckpt
 python -m traffic_watch.precision_study

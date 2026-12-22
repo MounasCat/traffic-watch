@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import Ajv2020 from "ajv/dist/2020.js";
+import { checkDeployment } from "../scripts/check-deployment.mjs";
 import worker from "../dist/server/index.js";
 import { runtime, Response as EdgeResponse } from "../scripts/runtime.mjs";
 import document from "../src/server/openapi.json" with { type: "json" };
@@ -234,6 +235,28 @@ test("PV anomalies use the last completed bucket and never apply to visits", () 
   assert.equal(reports[1].anomaly, null);
 });
 
+test("deployment checks reject credentials, paths, redirects and HTML fallbacks", async () => {
+  for (const url of [
+    "https://user@watch.test",
+    "http://watch.test",
+    origin + "/en",
+    origin + "/?t=1",
+  ]) {
+    await assert.rejects(checkDeployment(url, assert.fail), /HTTPS origin/);
+  }
+  await assert.rejects(
+    checkDeployment("http://localhost:3000", async (url, init) => {
+      assert.equal(init.redirect, "manual");
+      return Response.redirect(origin);
+    }),
+    /HTTP 302/,
+  );
+  await assert.rejects(
+    checkDeployment(origin, async () => new Response("<html></html>")),
+    /expected application\/json/,
+  );
+});
+
 test("the bundled Worker serves measured PV, safe estimates and scoped live reports", async (t) => {
   const outbound = [];
   const mf = runtime("public-api", {
@@ -307,6 +330,8 @@ test("the bundled Worker serves measured PV, safe estimates and scoped live repo
   // individual and shared counters from the latest window are guaranteed.
   assert.ok(usage.used >= 2 && usage.used <= 22);
   assert.equal(usage.used % 2, 0);
+  await checkDeployment(origin, (url, init) => mf.dispatchFetch(url, init));
+  assert.equal(outbound.length, 0);
   const traffic = await get("/traffic?url=www.suzhou.gov.cn&scope=traffic");
   const annual = traffic.reports.find((r) => r.metric === "annual-pv");
   assert.equal(annual.years.find((r) => r.year === 2025).pageviews, 19519093);

@@ -11,7 +11,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[Live demo](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [Offline self-check (ZIP)](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip) · [API reference](live/src/server/openapi.json) · [Self-hosting](#self-hosting)
+[Live demo](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [Offline self-check (ZIP)](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) · [API reference](live/src/server/openapi.json) · [Self-hosting](#self-hosting)
 
 </div>
 
@@ -34,7 +34,7 @@ npm run dev
 
 Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en) or the [Chinese dashboard](http://127.0.0.1:3000/). Reports with supported metrics can be exported as PNG cards with their date, scope and source. The hosted demo and release archives may lag behind this branch.
 
-**No installation needed.** Extract the [offline ZIP](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip) and open `traffic-watch-en.html` for English domain lookups. Both files use a fixed historical snapshot and run without a network connection.
+**No installation needed.** Extract the [offline ZIP](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip) and open `traffic-watch-en.html` for English domain lookups. Both files use a fixed historical snapshot and run without a network connection.
 
 **Own a site?** Open `traffic-watch-check.html` for the Chinese self-check, or open the [local self-check in Chinese](http://127.0.0.1:3000/challenge). Look up your public domain first, then compare the estimate with pageviews for the same dates and hosts in your analytics. Your actual PV count stays in the browser. You can review a redacted summary before deciding whether to share it.
 
@@ -90,10 +90,13 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler deploy
 ```
 
+After deployment, run `node scripts/check-deployment.mjs https://your-domain.example` from `live/` with your own HTTPS origin. This checks OpenAPI, four public pages, the sitemap, the social image and two snapshot examples. It uses two public queries and needs no credentials.
+
 The [template](live/wrangler.example.toml) enables a scheduled check every ten minutes. Visit `/api/updates/status` on your deployment to inspect refresh activity. Keep optional provider credentials in server-side secrets and enable only data you have permission to display publicly. Review the [deployment guide](live/README.md) and [security notes](SECURITY.md).
 
 ## Reproduce and contribute
 
+- **Rebuild optional training environments** in a fresh Python 3.12 virtual environment when upgrading to V24.1. Update pip, then follow the [annual](docs/china.md) or [precision](docs/precision.md) steps. Optional training libraries are unnecessary for normal lookups, offline checks and replay. See the [dependency notes](docs/v24.md#可选训练环境升级).
 - **Replay recorded data** with Python 3.12. Download the `traffic-watch-v*.zip` asset from [Releases](https://github.com/MounasCat/traffic-watch/releases/latest), extract it, and run `python -m traffic_watch serve --port 3001` from the project root. GitHub's automatic source archives omit the replay data.
 - **Explore the code** in the [Worker routes](live/src/worker.js), [estimate adapter](live/src/server/estimates.js), [domain models](live/src/reach.js), and [Python and Spark pipeline](traffic_watch/).
 - **Contribute** via a feature branch and pull request. From the repository root with both sets of dependencies installed (`npm ci` and `npm --prefix live ci`), run `npm run verify`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the Python 3.12 and Java 21 tests. Report security concerns [privately](SECURITY.md).

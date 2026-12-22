@@ -6,6 +6,16 @@
 
 主页可以生成带来源和日期的查询结果图片。`/challenge` 提供站长实测，`/en` 提供英文查询，`/guide` 提供统计口径指南。四个页面均列在 `/sitemap.xml`，查询结果不会加入站点地图。浏览器使用同一部署的 API，站长录入的实际 PV 仅在本机计算。另有[脱离服务器运行的双语查询包](../docs/v24.md)。
 
+### 发布前验收
+
+在 `live/` 目录中使用 Node.js 24.5+。将示例域名替换为待验收站点的 HTTPS 根地址。本地开发可使用 `http://127.0.0.1:3000`。
+
+```sh
+node scripts/check-deployment.mjs https://your-domain.example
+```
+
+命令核对 OpenAPI 3.1、站点地图、四个公开页面的规范链接和分享图，以及一条实测和一条估算的固定示例。只发起公开 GET 请求，占用两次快照查询额度，不访问第三方数据源。检查失败会返回非零退出码。若 OpenAPI 返回 404，先核实目标版本和反向代理路由。示例随快照更新时，请同步核对脚本和[实测说明](../docs/v24.md)。
+
 ## 对外接入
 
 - [HTTP API v1](../docs/api.md) 提供两个只读查询，`/api/v1/traffic` 按来源返回报告，`/api/v1/estimates` 读取固定快照。可从 `/api/v1/openapi.json` 下载 [OpenAPI 3.1 定义](src/server/openapi.json)。
@@ -119,7 +129,7 @@ Miniflare 5 将本地常驻模式的 D1 文件放在 `.local/clock/d1/`。如果
 
 在本目录使用 Node.js 24.5+ 和 `npm ci` 安装依赖后，执行 `npm start`。站点进程启动时检查是否错过任务，之后每逢整十分钟检查一次数据库里的截止时间。它在进程内调用 `scheduled`，无需浏览器、定时 HTTP 请求或单独的脚本。使用持久目录 `.local/clock`，与纯开发命令 `npm run dev` 和线上数据库隔离。常驻模式使用 Miniflare 在本机运行，默认只监听回环地址，进程停止期间不会执行。需要长期对外提供服务时，使用下述原生托管方式。
 
-独立部署到有管理权限的 Cloudflare Workers 时，复制 `wrangler.example.toml` 为 `wrangler.toml`，填入自己的 D1 库 ID 和对应库名，先运行 `npx wrangler d1 migrations apply DB --remote`，再执行 `npx wrangler deploy`。使用能容纳当前 Worker 大小和 D1 查询量的配额。定时事件由 `[triggers]` 绑定，`UPDATE_MODE=native` 禁用两个 HTTP 刷新入口。只有变量没有定时器时不会执行任务。独立数据库不会自动继承 Sites 上的记录。
+独立部署到有管理权限的 Cloudflare Workers 时，复制 `wrangler.example.toml` 为 `wrangler.toml`，填入自己的 D1 库 ID 和对应库名，先运行 `npx wrangler d1 migrations apply DB --remote`，再执行 `npx wrangler deploy`。V24.1 的 Wrangler 预检显示 Worker 经 gzip 压缩约为 7.18 MiB。可先用 `npx wrangler deploy --dry-run` 核对当前构建体积。使用能容纳当前 Worker 大小和 D1 查询量的配额。定时事件由 `[triggers]` 绑定，`UPDATE_MODE=native` 禁用两个 HTTP 刷新入口。只有变量没有定时器时不会执行任务。独立数据库不会自动继承 Sites 上的记录。
 
 `src/scheduler.js` 通过原子领取和十分钟租约防止并发重复。每轮最多处理四批年报或 DAP、两批排名，剩余任务在后续时钟事件继续。单个来源失败保留已有值，按来源期限重试。排名未刷新或任务组异常时最多追加两轮间隔一小时的检查。任务组互不阻塞。关停后重启会补查已到期的数据，不生成离线期间的虚假记录。
 
