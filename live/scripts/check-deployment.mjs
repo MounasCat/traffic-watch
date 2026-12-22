@@ -1,0 +1,96 @@
+// A public launch check. Only read our own published pages and fixed snapshots.
+// Do not follow redirects to a login page or send a query to a live provider.
+import assert from "node:assert/strict";
+
+function deploymentOrigin(input) {
+  const message =
+    "Pass an HTTPS origin, or use HTTP on localhost for development.";
+  assert.ok(URL.canParse(input), message);
+  const url = new URL(input);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  assert.ok(
+    url.href === url.origin + "/" &&
+      (url.protocol === "https:" || (local && url.protocol === "http:")),
+    message,
+  );
+  return url.origin;
+}
+
+export async function checkDeployment(input, request = fetch) {
+  const origin = deploymentOrigin(input);
+  async function get(path, type) {
+    const response = await request(origin + path, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(
+      response.status,
+      200,
+      path + " returned HTTP " + response.status,
+    );
+    assert.equal(
+      response.headers.get("content-type")?.split(";")[0],
+      type,
+      path + " expected " + type,
+    );
+    return response;
+  }
+
+  const api = "/api/v1";
+  const spec = await (
+    await get(api + "/openapi.json", "application/json")
+  ).json();
+  assert.match(spec.openapi, /^3\.1\./);
+  for (const name of ["traffic", "estimates"])
+    assert.ok(spec.paths?.[api + "/" + name]?.get, "Missing GET " + name);
+
+  const map = await (await get("/sitemap.xml", "application/xml")).text();
+  const image = origin + "/social.jpg";
+  for (const path of ["/", "/en", "/challenge", "/guide"]) {
+    const page = origin + path;
+    assert.ok(
+      map.includes("<loc>" + page + "</loc>"),
+      "Missing sitemap entry " + path,
+    );
+    const html = await (await get(path, "text/html")).text();
+    assert.ok(
+      html.includes(`rel="canonical" href="${page}"`),
+      "Wrong canonical URL on " + path,
+    );
+    assert.ok(
+      html.includes(`property="og:image" content="${image}"`),
+      "Wrong sharing image on " + path,
+    );
+  }
+  const cover = await (await get("/social.jpg", "image/jpeg")).bytes();
+  assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
+
+  async function example(domain) {
+    const res = await get(api + "/estimates?url=" + domain, "application/json");
+    const { data } = await res.json();
+    assert.equal(data.domain, domain);
+    assert.equal(data.metric, "pageviews");
+    return data;
+  }
+  const measured = await example("pengs.top");
+  assert.equal(measured.status, "measured");
+  assert.equal(measured.observation.value, 2301);
+  assert.equal(measured.estimates.length, 0);
+  const estimated = await example("blog.diqigan.cn");
+  assert.equal(estimated.status, "estimated");
+  assert.equal(estimated.observation, null);
+  const { low, value, high } = estimated.estimates[0];
+  assert.deepEqual([low, value, high], [524, 3269, 11862]);
+}
+
+if (import.meta.main) {
+  try {
+    await checkDeployment(process.argv[2]);
+    console.log(
+      "Verified OpenAPI, sitemap, four pages, social image and both PV examples.",
+    );
+  } catch (error) {
+    console.error("Deployment check failed:", error.message);
+    process.exitCode = 1;
+  }
+}

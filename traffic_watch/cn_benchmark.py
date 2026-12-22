@@ -8,7 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import HuberRegressor
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 from sklearn.pipeline import make_pipeline
@@ -39,6 +39,7 @@ def features(row, signals):
 
 
 def model(name):
+    """Build a fresh estimator for a single training fold."""
     if name == "forest":
         return RandomForestRegressor(n_estimators=80, min_samples_leaf=3, random_state=42, n_jobs=1)
     if name == "xgb":
@@ -47,17 +48,16 @@ def model(name):
         return XGBRegressor(
             n_estimators=50, max_depth=2, learning_rate=0.055, n_jobs=1, random_state=42
         )
-    if name == "light":
-        from lightgbm import LGBMRegressor
-
-        return LGBMRegressor(
-            n_estimators=50,
-            num_leaves=5,
-            min_child_samples=4,
+    if name == "hist":
+        # These folds can have fewer than 42 sites. Keep all training rows
+        # and use a fixed tree budget instead of a validation split.
+        return HistGradientBoostingRegressor(
+            max_iter=50,
+            max_leaf_nodes=5,
+            min_samples_leaf=4,
             learning_rate=0.055,
-            n_jobs=1,
             random_state=42,
-            verbosity=-1,
+            early_stopping=False,
         )
     if name == "cat":
         from catboost import CatBoostRegressor
@@ -71,7 +71,9 @@ def model(name):
             verbose=False,
             allow_writing_files=False,
         )
-    return make_pipeline(StandardScaler(), HuberRegressor(max_iter=800, alpha=0.1))
+    if name in {"rank", "public", "posts"}:
+        return make_pipeline(StandardScaler(), HuberRegressor(max_iter=800, alpha=0.1))
+    raise ValueError(f"Unknown annual benchmark model: {name}")
 
 
 def folds(rows, regional):
@@ -88,7 +90,7 @@ def compare(rows, signals, regional, full):
     y = np.log(pv)
     plans = {"rank": x[:, :1], "public": x, "forest": x}
     if full:
-        plans.update(xgb=x, light=x, cat=x)
+        plans.update(xgb=x, hist=x, cat=x)
     if all(r["posts"] for r in rows):
         plans["posts"] = np.column_stack([x, np.log([r["posts"] for r in rows])])
     result = {}

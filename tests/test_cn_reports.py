@@ -1,8 +1,12 @@
+import json
 import unittest
+from pathlib import Path
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
-from traffic_watch.cn_benchmark import features, folds, paired, signals_of, temporal
+from traffic_watch.cn_benchmark import features, folds, model, paired, signals_of, temporal
+from traffic_watch.cn_common import score
 from traffic_watch.cn_reports import government, parse
 
 SOURCE = "https://www.suzhou.gov.cn/sample"
@@ -14,6 +18,26 @@ FORM = """门户网站工作年度报表（2025年度）
 
 
 class Reports(unittest.TestCase):
+    def test_histogram_baseline_and_published_folds(self):
+        # A retired model name must not silently run a different regressor.
+        with self.assertRaises(ValueError):
+            model("light")
+        with threadpool_limits(limits=1):
+            x = np.arange(16).reshape(-1, 1)
+            reg = model("hist").fit(x, np.log1p(x[:, 0]))
+            self.assertEqual(reg.n_iter_, 50)
+            self.assertTrue(np.isfinite(reg.predict(x)).all())
+
+        root = Path(__file__).resolve().parents[1]
+        held = json.loads((root / "data/china/holdouts.json").read_text())
+        metrics = json.loads((root / "live/src/data/cn-metrics.json").read_text())
+        for key in ("rankedSite", "rankedRegion", "allSite", "allRegion"):
+            with self.subTest(split=key):
+                actual = np.array([row["pv"] for row in held[key]])
+                predicted = np.array([row["hist"] for row in held[key]])
+                self.assertEqual(score(actual, predicted), metrics[key]["hist"])
+                self.assertEqual(len(actual), metrics[key]["public"]["n"])
+
     def test_annual_form_and_pdf_order(self):
         row = parse(FORM, SOURCE)
         self.assertEqual((row["pv"], row["uv"], row["posts"]), (19519093, 10260520, 15646))

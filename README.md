@@ -42,11 +42,11 @@ npm run dev
 
 ## 站长实测
 
-想知道自己的站估得准不准？[下载 V24 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
+想知道自己的站估得准不准？[下载 V24.1 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24.1/traffic-watch-check-v24.1.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
 
 先查公开域名，再用相同日期、相同站点范围的后台浏览量（PV）核对估值。请勿填入访客数或访问次数。浏览器在本地计算误差，不会自动上传实际 PV。你可以先查看脱敏摘要，再决定是否分享。
 
-试用示例时，选「小型博客」查看估算和区间，选「公开计数」核对实测来源。已有实测数据的站点不参与误差评分。详见 [V24 说明](docs/v24.md)。
+试用示例时，选「小型博客」查看估算和区间，选「公开计数」核对实测来源。已有实测数据的站点不参与误差评分。详见 [V24.1 说明](docs/v24.md)。
 
 ## 开放接口
 
@@ -88,6 +88,8 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 <summary>复现实验与离线回放</summary>
 
 只想体验模型回放时，可下载[最新发布版](https://github.com/MounasCat/traffic-watch/releases/latest)中名为 `traffic-watch-v*.zip` 的附件。解压后在项目根目录运行 `python -m traffic_watch serve --port 3001`，用 Python 3.12 标准库即可启动。GitHub 自动生成的 Source code 压缩包不含回放文件。
+
+**V24.1 更新了可选训练依赖。**曾安装年报或精度实验依赖的用户，请按[升级说明](docs/v24.md#可选训练环境升级)新建环境。日常查询和离线实测无需安装这些依赖。
 
 **离线实验**使用 Python 3.12 和 Java 21。首次运行需要下载约 356 MB 的 Wikimedia 转储和 NAB 数据。先关闭占用 3000 端口的在线服务，或指定其他端口。
 

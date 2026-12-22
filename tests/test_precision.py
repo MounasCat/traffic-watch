@@ -1,11 +1,15 @@
 import unittest
 from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 
 from traffic_watch.cn_common import level, root
 from traffic_watch.peer_calibration import adjust, trial, unique_peers
 from traffic_watch.precision_cases import tasks
+from traffic_watch.precision_models import main as train_models
 from traffic_watch.precision_models import predict
 from traffic_watch.precision_sources import graph_scale, parse_feed
 from traffic_watch.signal_sources import PUBLIC, STUDIES, load
@@ -44,6 +48,14 @@ class CounterTests(unittest.TestCase):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_unverified_checkpoint_rejected_before_training(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "model.ckpt"
+            path.write_bytes(b"invalid")
+            with patch("sys.argv", ["precision_models", str(path)]):
+                with self.assertRaisesRegex(ValueError, "Unverified model checkpoint"):
+                    train_models()
+
     @classmethod
     def setUpClass(cls):
         cls.cn, cls.fr, cls.cz = tasks()

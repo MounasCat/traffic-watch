@@ -50,7 +50,7 @@ const names = {
   rank: "仅排名 · Huber",
   public: "多源 · Huber",
   forest: "随机森林",
-  light: "LightGBM",
+  hist: "直方图梯度提升",
   xgb: "XGBoost",
   cat: "CatBoost",
   posts: "另加当年发布量 · 回顾分析",
