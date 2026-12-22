@@ -1,5 +1,7 @@
 # Estimate next month's pageviews from a full month of daily counts
 
+[Run the forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast) · [Replay a real month](v30.md#try-a-real-historical-forecast) · [中文说明](v30.md#中文使用说明)
+
 Use this local forecast if you already have daily pageviews (PV) for a
 complete calendar month. The model uses the last four weeks of that month.
 It cannot estimate an unfamiliar site from its URL. No domain, account,

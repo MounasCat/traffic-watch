@@ -11,7 +11,7 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
@@ -33,6 +33,8 @@ A visitor can make several visits and load many pages. Compare pageviews for the
 
 The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) compares up to four sites. It opens with a dated Wikipedia example. Choose **US agencies** and select **Analyze** to compare two real host reports. Inspect the date range and sources before exporting the chart as CSV. [How the dashboard handles gaps and aliases](docs/v28.md)
 
+**Check a list or forecast next month.** Use [owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) to check up to 20 sites against your analytics and export CSV. Only the hostnames go to the snapshot service. For a [monthly forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast), enter a completed month of daily pageviews. The forecast and optional historical backtest run locally. [Try a real month](docs/v30.md#try-a-real-historical-forecast)
+
 The [full dashboard in Chinese](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) also offers [cross-site comparisons](https://traffic-watch.verdantelm2048.chatgpt.site/#compare), [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org), watchlists, anomaly detection and [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn). Use the language switch in the header to save your preference for future visits.
 
 ## Run locally
@@ -50,7 +52,7 @@ Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en), 
 
 **Check your own site.** Open the [English self-check](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge), look up your domain and select the same dates and hosts in your analytics. The hosted service receives the domain. Your actual pageview count stays in your browser. Review the redacted summary before [sharing feedback](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check-en.yml).
 
-**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` to search or `traffic-watch-check-en.html` to compare pageviews. Both the domain and your count stay on your device.
+**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` for a single search, `traffic-watch-check-en.html` for a self-check or `traffic-watch-batch-en.html` for batch checks and forecasts. Both the domain and your count stay on your device.
 
 ## Query the API
 
@@ -94,7 +96,7 @@ For each held-out website, we divide the larger of its estimated and measured PV
 
 On the original small-site sample, counting missing estimates as misses gives **8 out of 12**. On the new sites it gives **2 out of 12**. We kept the original model because the candidate increased median error from 2.31× to 2.45×. Some features were collected after the target month. The original samples informed model selection.
 
-The [monthly source audit](docs/v26.md#english-summary) covers 43 complete site-months across 15 new hosts. When an exact public measurement is available, it takes priority and is excluded from model scores. The [annual government audit](docs/v25.md#english-summary) covers a different period and population. [More studies and limitations](docs/studies.md)
+The [V26 source audit](docs/v26.md#english-summary) covers 43 complete site-months across 15 new hosts. With [five more months](docs/v30-evidence.md#english-summary), the public counter library now covers **127 complete site-months across 30 sites**. The campus guide and robotics team subsite each have their own scope. University-wide traffic remains unknown. When an exact public measurement is available, it takes priority and is excluded from model scores. The [annual government audit](docs/v25.md#english-summary) covers a different period and population. [More studies and limitations](docs/studies.md)
 
 The [US federal study](docs/v27.md) uses a rolling 30-day window. In a separate research check across 181 domains, 106 estimates were below 1.8×, up from 99. After calibration, 164 intervals covered the reported PV. Every interval returned by the display model in this test was too wide to show a single estimate. On 18 additional domains with weaker matching evidence, only one estimate met the threshold.
 
@@ -116,7 +118,7 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler deploy
 ```
 
-After deployment, run `node scripts/check-deployment.mjs https://your-domain.example` from `live/` with your own HTTPS origin. This checks OpenAPI, six public pages, their language links, the sitemap, both social images and two snapshot examples. It uses two public queries and needs no credentials.
+After deployment, run `node scripts/check-deployment.mjs https://your-domain.example` from `live/` with your own HTTPS origin. This checks OpenAPI, nine public pages, their language links, the sitemap, both social images, dashboard and owner tools assets, two individual snapshots and a batch comparison. It uses four quota units and needs no credentials.
 
 The [template](live/wrangler.example.toml) enables a scheduled check every ten minutes. Visit `/api/updates/status` on your deployment to inspect refresh activity. Keep optional provider credentials in server-side secrets and enable only data you have permission to display publicly. Review the [deployment guide](live/README.md) and [security notes](SECURITY.md).
 

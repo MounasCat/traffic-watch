@@ -4,6 +4,8 @@
 
 Look up reported pageviews and estimated ranges in the [English checker](https://traffic-watch.verdantelm2048.chatgpt.site/en). Compare up to four sites in the [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) and export comparable periods as CSV. Read the [traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) or [check your estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) against your own analytics.
 
+[Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) check up to 20 public sites in one batch. The [forecast tool](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast) uses a complete month of daily pageviews and runs locally. [Try an example or use the offline package](docs/v30.md).
+
 ## Run locally
 
 See [installation and offline use](README.md#run-locally).
