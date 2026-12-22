@@ -1,9 +1,14 @@
 # 著作权与使用说明
 
-Copyright © 2026 MounasCat. All rights reserved.
+Copyright (c) 2026 MounasCat
 
-作者保留其对 Traffic Watch 原创代码、设计及文档所享有的权利。仓库公开供技术评审和项目展示。本声明不另行授予复制、修改、再分发、商业使用或再许可的权利。法律允许的使用以及 [GitHub 服务条款](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content)规定的查看与站内 Fork 等权利不受影响。
+## 原创代码
 
-如需其他授权，可通过 [GitHub](https://github.com/MounasCat/traffic-watch/issues) 说明拟使用的范围。提出问题时请勿提交隐私信息。
+Traffic Watch 的原创代码及随附的软件说明采用 [MIT 许可证](LICENSE)。可以使用、修改、分发和商用。在软件的副本或实质性部分中，请保留版权声明和许可声明。软件按现状提供，不作担保。完整条款见许可证原文。
 
-第三方代码、依赖、数据与其他贡献者享有的权利归各自权利人所有，适用各自的许可和条款。详见[数据来源与许可](docs/data-sources.md)及 [NAB 许可原文](docs/NAB-LICENSE.txt)。
+## 其他内容
+
+- 第三方代码、依赖、数据集、榜单、页面原文和引文适用各自的许可或使用条款。随包快照、从第三方数据生成的索引及接口返回的数据也需要按来源核对使用条件。请查阅[数据来源与许可](docs/data-sources.md)和 [NAB 许可原文](docs/NAB-LICENSE.txt)。
+- 项目名称、商标、标识及独立的图片和设计素材由各自权利人保留相应权利。代码的 MIT 许可不授予商标权，也不表示原作者或数据提供方认可衍生产品。
+
+如需核对某份材料的授权范围，可在 [GitHub Issues](https://github.com/MounasCat/traffic-watch/issues) 提供文件路径或公开来源链接。请勿提交密钥或隐私信息。

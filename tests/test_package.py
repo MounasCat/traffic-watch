@@ -3,15 +3,22 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
-from scripts.package import build, source_files
+from scripts.package import ROOT, build, source_files
 
 
 class DistributionTests(unittest.TestCase):
     def test_release_selects_templates_and_excludes_private_files(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            expected = {"live/src/server/query.js", "live/.openai/hosting.example.json"}
+            expected = {
+                "docs/api.md",
+                "docs/mcp.md",
+                "live/src/server/openapi.json",
+                "live/src/server/query.js",
+                "live/.openai/hosting.example.json",
+            }
             private = {
                 "data/china/local-notes.json",
                 "live/.openai/hosting.json",
@@ -40,6 +47,23 @@ class DistributionTests(unittest.TestCase):
             (root / "docs/local-notes.md").touch()
             subprocess.run(["git", "add", "docs/public.md"], cwd=root, check=True)
             self.assertEqual(set(source_files(root)), {"docs/public.md"})
+
+    def test_release_preserves_code_and_data_notices(self):
+        with TemporaryDirectory() as directory:
+            replay = Path(directory)
+            (replay / "index.json").write_text(json.dumps({"schema_version": 2, "series": []}))
+            dest = replay / "release.zip"
+            build(dest, replay)
+            with ZipFile(dest) as archive:
+                for name in (
+                    "LICENSE",
+                    "COPYRIGHT.md",
+                    "docs/data-sources.md",
+                    "docs/NAB-LICENSE.txt",
+                ):
+                    self.assertEqual(
+                        archive.read(f"traffic-watch/{name}"), (ROOT / name).read_bytes()
+                    )
 
     def test_corrupt_replay_cannot_replace_a_valid_archive(self):
         with TemporaryDirectory() as directory:

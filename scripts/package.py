@@ -85,6 +85,7 @@ ROOT_FILES = (
     ".gitignore",
     "CONTRIBUTING.md",
     "COPYRIGHT.md",
+    "LICENSE",
     "SECURITY.md",
     "README.md",
     "config.toml",
