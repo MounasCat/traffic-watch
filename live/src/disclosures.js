@@ -1,9 +1,10 @@
 // Evidence belongs to a specific homepage and period. Never promote subsite counts.
 import records from "./data/disclosures.json" with { type: "json" };
 import external from "./data/cn-external.json" with { type: "json" };
+import extra from "./data/cn-extra-months.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
 
-const counters = [...months.rows, ...external.rows];
+const counters = [...months.rows, ...external.rows, ...extra.rows];
 export const disclosures = [...records, ...counters];
 const exact = new Map(counters.flatMap((r) => r.hosts.map((h) => [h, r.host])));
 const byHost = new Map();
@@ -61,9 +62,10 @@ export const caution = (rows) => {
       "北京时间完整自然月，统计范围为 " +
       rows[0].hosts.join("、") +
       " 的公开计数器。未安装统计代码、脚本被拦截或机器人访问可能影响计数。" +
-      (rows[0].scope.includes("高校")
-        ? "学生运营的独立网站，不能代表学校官网。"
-        : "")
+      (rows.find((row) => row.scopeNote)?.scopeNote ??
+        (rows[0].scope.includes("高校")
+          ? "学生运营的独立网站，不能代表学校官网。"
+          : ""))
     );
   if (rows[0].monthlyPv)
     return "企业在发行文件中披露的历史自然月 PV，域名运营方可能已变更。不能代表当前流量。";
