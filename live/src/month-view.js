@@ -2,6 +2,22 @@ import months from "./data/cn-months.json" with { type: "json" };
 import { add, choices } from "./study-controls.js";
 
 const groups = {
+  structure: [
+    "只输入网址 · 首页与站点地图",
+    "2026 年 11 月，逐站隐藏本站全部 PV。对比只数网址和同时统计内容页、目录、首页内链的方法。12 月采集页面，属于事后检验。12 站中 8 站可试算，2 站规模越界，1 站无地图，1 站只给排名参考。此处把后 4 站也纳入压力测试。",
+  ],
+  eligible: [
+    "首页与地图 · 可试算的 8 站",
+    "同一批 11 月站点，限有地图且网址总数处于其他训练站范围内的 8 站。基准只用网址总数。首页与地图晚于目标月，未验证未来月份。",
+  ],
+  earlier: [
+    "补测 · 4 至 6 月的 21 个站月",
+    "沿用 11 月留出本站时的估算值，回看 9 站新核对的完整月份。没有用这些月份重新训练。12 个站月符合试算范围，3 个越界，6 个无地图。相同站点多次参与，属于事后检验。",
+  ],
+  dwell: [
+    "访问次数与时长 · 跨站跨月校准",
+    "需要本站当月访问次数和总时长。只从其他站更早的月份学习每多浏览一页的典型秒数，与按平均会话时长回归比较。79 个站月中 62 个有足够数据，不能代表单凭网址的精度。",
+  ],
   sitemap: [
     "只输入网址 · 补充站点地图",
     "2026 年 11 月，整站留出。基准按排名档位估算或用未匹配组的中位数。用 12 月 21 日公开站点地图的链接数补充 10 站。地图晚于目标月，属于事后检验。另 2 站沿用基准。",
@@ -57,15 +73,15 @@ export function setupMonths(doc) {
     "11 个中文个人站中，4 个首页可见备案信息。两所高校的学生社区各自独立运营。公开计数可能漏掉未埋点页面，历史披露单独回测。",
   );
   function update() {
-    const key = group.value || "sitemap";
+    const key = group.value || "structure";
     const rows = months.cases[key];
-    const { count, sites, baseline, estimate } = months.checks[key];
+    const { count, sites, baseline, estimate, target } = months.checks[key];
     context.textContent = groups[key][1];
     stats.replaceChildren();
     for (const [title, text] of [
       ["基准中位误差", factor(baseline.median)],
       ["新方法中位误差", factor(estimate.median)],
-      ["误差在两倍内", (100 * estimate.within2).toFixed(1) + "%"],
+      ["误差低于 1.8 倍", target.estimate.hits + " / " + count],
       ["网站数 / 站月数", sites + " / " + count],
     ]) {
       const card = add(stats, "div");
@@ -73,7 +89,7 @@ export function setupMonths(doc) {
       add(card, "strong", text);
     }
     notes.textContent =
-      "误差倍数越接近 1 越好。第 90 百分位误差从 " +
+      `低于 1.8 倍的记录从 ${target.baseline.hits} 条变为 ${target.estimate.hits} 条。最差误差 ${factor(target.estimate.worst)}。第 90 百分位误差从 ` +
       factor(baseline.p90) +
       " 变为 " +
       factor(estimate.p90) +
@@ -107,6 +123,28 @@ export function setupMonths(doc) {
           factor(Math.max(r.actual / r.estimate, r.estimate / r.actual)) +
           "。",
       );
+      if (r.support) {
+        const note = {
+          missing:
+            "没有可用地图。仅用其他缺排名站点的中位数做压力测试，查询时不给估值。",
+          outside: "网址总数超出训练站范围。仅作压力测试，查询时不给估值。",
+          tier: "只能匹配排名档位。此处用同档参考站的几何平均数评分。",
+          structure: "规模在可试算范围内。",
+        };
+        add(details, "p", note[r.support]);
+        if (r.content != null)
+          add(
+            details,
+            "p",
+            `内容页 ${number(r.content)} 个，父目录 ${number(r.directories)} 个，首页内链 ${number(r.links)} 个。`,
+          );
+      }
+      if (r.dwell)
+        add(
+          details,
+          "p",
+          `访问 ${number(r.visits)} 次，累计 ${number(r.seconds)} 秒。另 ${r.peers} 站估得每增加一页约用 ${r.dwell.toFixed(1)} 秒。`,
+        );
       const a = add(
         add(details, "div", null, "claim-links"),
         "a",

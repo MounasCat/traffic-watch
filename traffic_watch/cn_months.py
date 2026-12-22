@@ -17,7 +17,7 @@ from .disclosures import MANIFEST, validate
 from .io import write_json
 from .reach import score
 from .signal_sources import PUBLIC, STUDIES, load
-from .sitemap_month import fit, forecast, training
+from .sitemap_month import fit, fit_structure, forecast, training
 from .sparse_month import estimate
 
 TZ = ZoneInfo("Asia/Shanghai")
@@ -132,11 +132,11 @@ def validate_sites(data, cache=None):
 
 
 def counters(record):
-    parts = list(record["hosts"].values())
-    if any(not p["visits"] or p["seconds"] is None for p in parts):
+    signals = visit_totals(record)
+    if not signals:
         return None
-    visits = sum(p["visits"] for p in parts)
-    return visits, np.log1p(sum(p["seconds"] for p in parts) / visits)
+    visits, seconds = signals
+    return visits, np.log1p(seconds / visits)
 
 
 def depth(others, signals):
@@ -149,10 +149,129 @@ def depth(others, signals):
     return visits * np.exp(base), visits * np.exp(max(0, y.mean() + slope * (time - x.mean())))
 
 
+def visit_totals(record):
+    parts = list(record["hosts"].values())
+    if any(not p["visits"] or p["seconds"] is None for p in parts):
+        return None
+    return sum(p["visits"] for p in parts), sum(p["seconds"] for p in parts)
+
+
+def dwell_training(sites, target, month):
+    # One vote per *other* site. Use only months that ended before the target month.
+    peers = []
+    for host, site in sites.items():
+        if host.removeprefix("www.") == target.removeprefix("www."):
+            continue
+        samples = []
+        for m, r in site["months"].items():
+            if m >= month or not (signals := visit_totals(r)):
+                continue
+            visits, seconds = signals
+            extra = r["pageviews"] - visits
+            if extra > 0 and seconds > 0:
+                samples.append(
+                    [seconds / extra, np.log1p(seconds / visits), np.log(r["pageviews"] / visits)]
+                )
+        if samples:
+            peers.append(np.median(samples, axis=0))
+    return np.asarray(peers)
+
+
+def dwell_estimate(train, visits, seconds):
+    if type(visits) is not int or visits <= 0 or type(seconds) is not int or seconds < 0:
+        raise ValueError("访问次数须为正整数，累计秒数须为非负整数")
+    if len(train) < 5:
+        raise ValueError("需要至少五个其他网站的历史统计")
+    dwell = float(np.median(train[:, 0]))
+    return dict(estimate=round(visits + seconds / dwell), dwell=dwell, peers=len(train))
+
+
+def dwell_cases(sites):
+    rows = []
+    for h, s in sites.items():
+        for m, r in sorted(s["months"].items()):
+            signals = visit_totals(r)
+            if not signals:
+                continue
+            train = dwell_training(sites, h, m)
+            if len(train) < 5:
+                continue
+            visits, seconds = signals
+            baseline = depth(train[:, 1:], (visits, np.log1p(seconds / visits)))[1]
+            prediction = dwell_estimate(train, visits, seconds)
+            row = case(h, m, r["pageviews"], (baseline, prediction["estimate"]), s["share"])
+            rows.append(
+                dict(
+                    **row,
+                    visits=visits,
+                    seconds=seconds,
+                    dwell=prediction["dwell"],
+                    peers=prediction["peers"],
+                )
+            )
+    return rows
+
+
+def structure_cases(sites, ranked, reference):
+    pool = training(sites, ranked, structured=True)
+    rows = []
+    for old in reference:
+        h = old["host"]
+        row = dict(old, baseline=old["estimate"], support="tier" if h in ranked else "missing")
+        if h in pool:
+            target = pool[h][0]
+            train = [v for k, v in pool.items() if h != k]
+            point = fit_structure(train, target)
+            sizes = [d["pages"] for d, _ in train]
+            ok = min(sizes) <= target["pages"] <= max(sizes)
+            row.update(
+                estimate=round(point),
+                support="structure" if ok else "outside",
+                **{k: target[k] for k in ("content", "directories", "links")},
+            )
+            if ok:
+                trial = forecast(pool, h, target)
+                if trial["estimate"] != row["estimate"]:
+                    raise ValueError("Inconsistent production forecast")
+                row.update(low=trial["low"], high=trial["high"])
+        rows.append(row)
+    return rows
+
+
+def earlier_cases(sites, keys, trials):
+    """Reuse November leave-site-out estimates verbatim, without refitting on earlier PV."""
+    matched = {r["host"]: r for r in trials}
+    missing = [r["actual"] for r in trials if r["support"] != "tier"]
+    fallback = np.exp(np.median(np.log(missing)))
+    rows = []
+    seen = set()
+    for h, m in keys:
+        if (h, m) in seen or m not in ("2026-04", "2026-05", "2026-06"):
+            raise ValueError("Unexpected supplementary sample")
+        seen.add((h, m))
+        s = sites[h]
+        pv = s["months"][m]["pageviews"]
+        if h in matched:
+            row = matched[h]
+            rows.append(dict(row, month=m, actual=pv))
+        else:
+            # No November label and no usable map. Preserve this failure in the denominator.
+            if "map" in s or "2026-11" in s["months"]:
+                raise ValueError("Unmatched supplementary site")
+            rows.append(dict(**case(h, m, pv, (fallback, fallback), s["share"]), support="missing"))
+    return rows
+
+
+def target_metrics(rows, field="estimate"):
+    factors = [max(r[field] / r["actual"], r["actual"] / r[field]) for r in rows]
+    return dict(hits=sum(v < 1.8 for v in factors), worst=round(max(factors), 4))
+
+
 def summary(rows):
     result = dict(count=len(rows), sites=len({r["host"] for r in rows}))
     for method in ("baseline", "estimate"):
         result[method] = score(np.abs(np.log([r[method] / r["actual"] for r in rows])))
+    result["target"] = {k: target_metrics(rows, k) for k in ("baseline", "estimate")}
     return result
 
 
@@ -234,7 +353,11 @@ def evaluate(sites, sparse):
                     train.append((metrics[1], np.log(entry["pageviews"] / metrics[0])))
             if len(train) >= 5:
                 assisted.append(case(h, m, pv, depth(train, signals), s["share"]))
+    structured = structure_cases(sites, ranked, retrospective)
     return dict(
+        structure=structured,
+        eligible=[r for r in structured if r["support"] == "structure"],
+        dwell=dwell_cases(sites),
         cold=cold,
         blind=blind,
         assisted=assisted,
@@ -273,6 +396,7 @@ def run(args):
     validate(disclosures)
     sparse = load(PUBLIC / "sparse-month.json")
     cases = evaluate(sites, sparse)
+    cases["earlier"] = earlier_cases(sites, dataset["supplement"]["keys"], cases["structure"])
     cases["commercial"] = commercial(disclosures)
     checks = {k: summary(v) for k, v in cases.items() if v}
     print(checks)
@@ -303,12 +427,16 @@ def run(args):
                 )
             )
     write_json(OUTPUT, dict(rows=compact, checks=checks, cases=cases))
-    pool = training(sites, sparse["hosts"])
+    pool = training(sites, sparse["hosts"], structured=True)
     examples = {}
     for h, entry in dataset.get("examples", {}).items():
         if h in sites or not entry["documents"][0]["url"].startswith(f"https://{h}/"):
             raise ValueError("Invalid example host")
-        examples[h] = dict(**forecast(pool, h, entry["pages"]), url=entry["documents"][0]["url"])
+        examples[h] = dict(
+            **forecast(pool, h, entry),
+            url=entry["documents"][0]["url"],
+            **{k: entry[k] for k in ("content", "directories", "links")},
+        )
     write_json(PUBLIC / "sitemap-examples.json", examples)
     if args.csv:
         with args.csv.open("w", encoding="utf-8-sig", newline="") as f:
@@ -327,9 +455,21 @@ def run(args):
                     "来源",
                     "站点地图网址数",
                     "站点地图",
+                    "误差严格小于1.8倍",
+                    "适用性",
+                    "内容页",
+                    "内容目录",
+                    "首页内链",
+                    "访问次数",
+                    "访问总时长（秒）",
+                    "校准秒数",
                 ]
             )
             labels = {
+                "earlier": "纯网址 · 11 月留站估计回看 4 至 6 月 · 全部",
+                "structure": "纯网址 · 12 月首页及地图回看 11 月 · 全部",
+                "eligible": "纯网址 · 首页及地图 · 仅规模范围内",
+                "dwell": "额外使用当月访问次数与时长 · 仅以其他网站更早月份校准",
                 "supported": "纯网址 · 12 月站点地图回看 11 月 · 规模在范围内",
                 "sitemap": "纯网址 · 12 月站点地图回看 11 月",
                 "cold": "纯网址 · 地区档位",
@@ -362,6 +502,30 @@ def run(args):
                             row["url"],
                             r.get("pages", ""),
                             r.get("map", ""),
+                            (
+                                "是"
+                                if max(r["estimate"] / actual, actual / r["estimate"]) < 1.8
+                                else "否"
+                            )
+                            if r
+                            else "",
+                            {
+                                "missing": "无地图，仅压力测试",
+                                "outside": "规模越界，仅压力测试",
+                                "tier": "仅档位参考",
+                                "structure": "可试算",
+                            }.get(r.get("support"), ""),
+                            *[
+                                r.get(k, "")
+                                for k in [
+                                    "content",
+                                    "directories",
+                                    "links",
+                                    "visits",
+                                    "seconds",
+                                    "dwell",
+                                ]
+                            ],
                         ]
                     )
 

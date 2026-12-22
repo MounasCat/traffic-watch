@@ -43,7 +43,7 @@ class CalendarTest(unittest.TestCase):
         data = load(INPUT)
         sites = validate_sites(data)
         self.assertEqual(len(sites), 13)
-        self.assertEqual(sum(len(s["months"]) for s in sites.values()), 58)
+        self.assertEqual(sum(len(s["months"]) for s in sites.values()), 79)
         row = sites["pengs.top"]["months"]["2026-11"]
         self.assertEqual(row["pageviews"], 2301)
         self.assertEqual(row["hosts"]["pengs.top"]["pageviews"], 1740)
@@ -180,14 +180,15 @@ class SitemapTest(unittest.TestCase):
         from traffic_watch.sitemap_month import forecast, training
 
         data = load(INPUT)
-        pool = training(data["sites"], load(PUBLIC / "sparse-month.json")["hosts"])
+        pool = training(data["sites"], load(PUBLIC / "sparse-month.json")["hosts"], structured=True)
         examples = load(PUBLIC / "sitemap-examples.json")
         self.assertEqual(len(pool), 10)
         for h, row in examples.items():
-            self.assertEqual(forecast(pool, h, row["pages"])["estimate"], row["estimate"])
+            self.assertEqual(forecast(pool, h, data["examples"][h])["estimate"], row["estimate"])
             self.assertTrue(row["low"] <= row["estimate"] <= row["high"])
-        a = forecast(pool, "www.pengs.top", 185)
-        pool["pengs.top"] = (185, 3000000)
-        self.assertEqual(forecast(pool, "pengs.top", 185), a)
+        sample = data["sites"]["pengs.top"]["map"]
+        a = forecast(pool, "www.pengs.top", sample)
+        pool["pengs.top"] = (sample, 3000000)
+        self.assertEqual(forecast(pool, "pengs.top", sample), a)
         with self.assertRaises(ValueError):
-            forecast(pool, "other.org", 1)
+            forecast(pool, "other.org", sample | {"pages": 1})

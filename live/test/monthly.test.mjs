@@ -46,7 +46,12 @@ test("blind, assisted and time-based evaluations remain distinct", () => {
   const select = document.querySelector("#month-group");
   const root = document.querySelector("#cn-months-study");
   assert.match(root.textContent, /事后检验/);
+  assert.match(root.textContent, /9 \/ 12/);
+  assert.match(root.textContent, /4\.755 倍/);
   for (const [key, re] of [
+    ["eligible", /7 \/ 8/],
+    ["earlier", /17 \/ 21/],
+    ["dwell", /62 \/ 62/],
     ["blind", /11 站/],
     ["cold", /78,147 PV/],
     ["assisted", /平均会话时长/],
@@ -64,10 +69,10 @@ test("independent content site estimates require the exact host and yield to mea
   const el = document.querySelector("#reach");
   const hit = domainReach(url("blog.diqigan.cn"));
   assert.equal(hit.sitemap.pages, 143);
-  assert.equal(hit.sitemap.estimate, 1968);
+  assert.equal(hit.sitemap.estimate, 3269);
   assert.equal(domainReach(url("blog.diqigan.cn/help")), null);
   showReach(document, hit, false);
-  assert.match(el.textContent, /303 – 7,909 PV/);
+  assert.match(el.textContent, /524 – 11,862 PV/);
   showReach(document, hit, true);
-  assert.doesNotMatch(el.textContent, /1,968/);
+  assert.doesNotMatch(el.textContent, /3,269/);
 });

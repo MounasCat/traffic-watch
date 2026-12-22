@@ -12,7 +12,7 @@
 | [Cisco Umbrella Top 1M](https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m-2026-11-15.csv.zip) | 2026 年 11 月 15 日 DNS 热度，提取匹配数和主站最佳名次。DNS 查询不能视为页面访问 | 未附原始榜单。未确认开放再分发许可，公开发布或商业使用前须核实授权 |
 | [ACPM 大众网站](https://www.acpm.fr/classements/united-web-sites-gp) 与 [专业网站](https://www.acpm.fr/classements/united-web-sites-pro) | 2026 年 11 月合计访问次数和 PV，逐条核对品牌统计范围 | 保留链接和原文摘要校验值。仅取无需登录的合计数，不含付费明细、商标图片或页面原文。未确认开放再分发许可 |
 | [Umami 公开报表](../data/studies/cn-months.json) | 官网、站主公开分享页与首页跟踪标识匹配后，按精确主机取北京时间整月及逐日合计。保留公开地址、摘要与聚合事实 | 非审计样本。未保留访问者信息和临时授权令牌。面板运营者各自管理访问与使用条件 |
-| [中文独立博客目录](https://github.com/timqian/chinese-independent-blogs)和[网站地图](monthly.md) | 目录用于发现站点。提取公开同主机地图的去重网址数和文件摘要，12 月采集 | 原始地图与目录不随包分发。发布或商业使用前应复核各站条件 |
+| [中文独立博客目录](https://github.com/timqian/chinese-independent-blogs)和[网站地图](monthly.md) | 目录用于发现站点。12 月提取同主机站点地图的去重网址数、内容路径和目录计数、首页内链数以及文件摘要 | 原始首页、地图与目录不随包分发。发布或商业使用前应复核各站条件 |
 | [19 个社区的公开统计与主题列表](../data/studies/cn-communities.json) | 2026 年 12 月 21 日 UTC 采集各站 about.json 和 latest.json 的聚合计数，保留时间、链接与 SHA-256 | 仅分析公开计数，未随包附带主题正文、用户资料、帖子 ID 或原始接口响应。按站核实再分发及商业使用条款 |
 | [高校分站补充](../data/studies/campus-scopes.json)和[国内网站披露](../live/src/data/disclosures.json) | 学校信息公开报告、SEC 文件和网站说明中的计数与短引文，详见[回测说明](cn-sites.md) | 保留统计范围和出处，公开披露不代表第三方审计或统一再分发授权 |
 | [TOPlist 公开 RSS](https://www.toplist.cz/) | 651 个计数器的连续五日窗口。仅保存公开日合计，缺失数据留空。计数器可能只覆盖页面或合并多个站点 | 第三方统计，须核实再分发许可。来源 URL、时间和摘要见 data/studies/counter-days.json |

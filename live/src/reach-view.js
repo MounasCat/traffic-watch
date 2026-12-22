@@ -2,6 +2,7 @@ import { setupMonths } from "./month-view.js";
 import { setupSiteStudy } from "./cn-sites-view.js";
 import { setupRecovery } from "./recovery-view.js";
 import { setDigits } from "./showcase/digits.js";
+import cnMonths from "./data/cn-months.json" with { type: "json" };
 import monthly from "./data/monthly-summary.json" with { type: "json" };
 import summary from "./data/regional-summary.json" with { type: "json" };
 
@@ -73,6 +74,14 @@ function scenario(parent, r) {
   );
   if (regional)
     add(box, "p", "全球榜缺少当月记录，按地区榜、链接图和 Tranco 估算。");
+  if (!regional && !r.original) {
+    const group = r.monthly ? monthly.month : summary[r.key];
+    add(
+      box,
+      "p",
+      `参考组回测中 ${group.target.hits}/${group.count} 站的误差低于 1.8 倍。目标站可能超出这个范围。`,
+    );
+  }
   if (r.cnMonths)
     add(
       box,
@@ -113,17 +122,18 @@ export function showReach(doc, item, measured) {
     add(
       panel,
       "p",
-      `2026 年 12 月 21 日，公开站点地图列出 ${number(r.pages)} 个不同网址。地图可能遗漏页面或包含归档。`,
+      `2026 年 12 月 21 日，公开站点地图列出 ${number(r.pages)} 个不同网址。其中约 ${number(r.content)} 个内容页，分布在 ${number(r.directories)} 个父目录中。12 月 22 日首页有 ${number(r.links)} 个不同内链。`,
     );
     link(panel, "核对站点地图", r.url);
     if (measured) return;
     const box = add(panel, "div", null, "reach-case");
+    const study = cnMonths.checks.eligible;
     add(box, "span", "小型内容网站 · 月 PV 试算");
     add(box, "strong", number(r.estimate) + " PV");
     add(
       box,
       "p",
-      `参考范围 ${number(r.low)} – ${number(r.high)} PV。按 ${r.sites} 个小站的 2026 年 11 月公开计数拟合。地图采集时间较晚，结果仅供比较。网站规模与实际流量可能差异很大。`,
+      `参考范围 ${number(r.low)} – ${number(r.high)} PV。按 ${r.sites} 个小站的 2026 年 11 月公开计数拟合。地图采集时间较晚，结果仅供比较。符合规模条件的 ${study.count} 个回测站中有 ${study.target.estimate.hits} 个低于 1.8 倍，最差 ${factor(study.target.estimate.worst)}。`,
     );
     return;
   }
@@ -149,6 +159,13 @@ export function showReach(doc, item, measured) {
       "p",
       "这是这些参考网站的实测最小值与最大值，不能当作目标网站的置信区间。缺少链接图，国内验证样本仅有一个学生社区，暂不提供单点。",
     );
+    const bound = Math.sqrt(Math.max(...pv) / Math.min(...pv));
+    if (bound >= 1.8)
+      add(
+        box,
+        "p",
+        `仅凭这个档位给所有参考站同一个估值，最差误差至少为 ${factor(bound)}，无法全部低于 1.8 倍。`,
+      );
     const more = add(box, "details");
     add(more, "summary", "查看同档网站的认证月报");
     for (const p of peers) {
@@ -310,14 +327,22 @@ export function setupReach(doc) {
  <option value="regional">法国 · 不使用全球榜</option><option value="absent">法国 · 当月全球榜缺失</option>
  <option value="cz">捷克计数器 · 全部</option><option value="commerce">捷克计数器 · 电商和商业</option><option value="education">捷克计数器 · 教育类</option><option value="other">捷克计数器 · 其他站点</option></select></div>
  <p id="reach-context"></p>
- <div class="reach-stats"><div><span id="reach-base">原模型</span><strong></strong></div><div><span id="reach-next">加入地区信号</span><strong></strong></div><div><span>误差在两倍内</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
+ <div class="reach-stats"><div><span id="reach-base">原模型</span><strong></strong></div><div><span id="reach-next">加入地区信号</span><strong></strong></div><div><span>误差低于 1.8 倍</span><strong></strong></div><div><span>区间覆盖率</span><strong></strong></div></div>
  <p id="reach-compare"></p>
  <p>前两项是中位误差倍数，越接近 1 越好。参考区间目标覆盖率为 90%。跨地区、行业和时期的误差可能更大。</p>`;
   const select = doc.getElementById("reach-group");
   function update() {
     const key = select.value || "month";
-    const { count, baseline, current, coverage, ratio95, wins, updated } =
-      monthly[key] ?? summary[key];
+    const {
+      count,
+      baseline,
+      current,
+      coverage,
+      ratio95,
+      wins,
+      updated,
+      target,
+    } = monthly[key] ?? summary[key];
     doc.getElementById("reach-next").textContent =
       updated != null ? "加入地区分布" : "加入地区信号";
     const counters = ["cz", "commerce", "education", "other"].includes(key);
@@ -364,14 +389,14 @@ export function setupReach(doc) {
     const values = [
       factor(baseline.median),
       factor(current.median),
-      pct(current.within2),
+      target.hits + " / " + count,
       pct(coverage),
     ];
     root
       .querySelectorAll("strong")
       .forEach((node, i) => setDigits(node, values[i]));
     doc.getElementById("reach-compare").textContent =
-      `${wins} 个站的误差降低。第 90 百分位误差从 ${factor(baseline.p90)} 变为 ${factor(current.p90)}。中位误差比的 95% 重采样区间为 ${ratio95[0]} – ${ratio95[1]}。` +
+      `低于 1.8 倍的站数从 ${target.baseline} 变为 ${target.hits}，最差误差 ${factor(target.worst)}。${wins} 个站的误差降低。第 90 百分位误差从 ${factor(baseline.p90)} 变为 ${factor(current.p90)}。中位误差比的 95% 重采样区间为 ${ratio95[0]} – ${ratio95[1]}。` +
       (ratio95[0] <= 1 && ratio95[1] >= 1 ? "区间包含 1，改善尚不确定。" : "");
   }
   select.addEventListener("change", update);

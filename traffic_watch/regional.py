@@ -55,6 +55,11 @@ def summary(y, old, new):
         coverage=round(float(np.mean((lo <= y) & (y <= hi))), 5),
         near=int(near.sum()),
         wins=int(np.sum(after < before)),
+        target=dict(
+            baseline=int(np.sum(before < np.log(1.8))),
+            hits=int(np.sum(after < np.log(1.8))),
+            worst=round(float(np.exp(after.max())), 4),
+        ),
         ratio95=paired_interval(before, after),
     )
 

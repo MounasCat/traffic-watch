@@ -7,11 +7,11 @@ from hashlib import sha256
 from ipaddress import ip_address
 from socket import getaddrinfo
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import Request, build_opener
 
 import numpy as np
-from lxml import etree
+from lxml import etree, html
 
 from .cn_campus import NoRedirect
 from .signal_sources import PUBLIC, STUDIES, load
@@ -58,7 +58,41 @@ def read_maps(host, entry, fetch):
             pages.update(urls)
     else:
         pages = links
-    return dict(pages=len(pages), documents=docs)
+    # Ignore listing pages when counting content and its parent directories.
+    listings = {"tags", "tag", "categories", "category", "page"}
+
+    def is_content(p):
+        if p[0].lower() in {"archive", "archives"}:
+            # A blog can publish posts as /archives/title or /archives/123.
+            return len(p) > 1 and p[1].lower() not in listings
+        return p[0].lower() not in listings and not (
+            len(p) == 1 and len(p[0]) <= 3 and p[0].isdigit()
+        )
+
+    paths = [unquote(urlsplit(page).path).strip("/").split("/") for page in pages]
+    content = [p for p in paths if is_content(p)]
+    parents = {tuple(p[:-1]) for p in content if len(p) > 1}
+    return dict(pages=len(pages), content=len(content), directories=len(parents), documents=docs)
+
+
+def home_links(raw, host):
+    if not raw.strip() or len(raw) > 4_000_000:
+        raise ValueError("Unsupported homepage")
+    # Do not follow any of these links. Collapse anchors, queries and repeated navigation.
+    tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+    paths = set()
+    for link in tree.xpath("//a/@href"):
+        try:
+            target = urlsplit(urljoin("https://" + host + "/", link.strip()))
+        except ValueError:
+            continue
+        if (
+            target.scheme in ("http", "https")
+            and target.netloc.lower() == host
+            and target.path not in ("", "/")
+        ):
+            paths.add(target.path)
+    return dict(links=len(paths), homeSha256=sha256(raw).hexdigest())
 
 
 def homepage(text):
@@ -76,22 +110,35 @@ def homepage(text):
     return u.hostname
 
 
-def probe(host):
-    if not all(ip_address(item[4][0]).is_global for item in getaddrinfo(host, 443)):
-        raise ValueError("Public websites only")
+def fetch_public(url, headers=None):
+    host = homepage("https://" + urlsplit(url).netloc)
+    if urlsplit(url).scheme != "https" or not all(
+        ip_address(item[4][0]).is_global for item in getaddrinfo(host, 443)
+    ):
+        raise ValueError("Public HTTPS websites only")
     client = build_opener(NoRedirect())
+    req = Request(
+        url, headers={"User-Agent": "TrafficWatch/1.0 (public website metadata)", **(headers or {})}
+    )
+    with client.open(req, timeout=12) as response:
+        raw = response.read(4_000_001)
+        if len(raw) > 4_000_000:
+            raise ValueError("Public document too large")
+        return raw
 
-    def fetch(url):
-        req = Request(url, headers={"User-Agent": "TrafficWatch/1.0 (public sitemap metadata)"})
-        with client.open(req, timeout=12) as response:
-            return response.read(4_000_001)
 
+def probe(host, raw=None, fetch=fetch_public):
     for name in ("sitemap.xml", "sitemap-index.xml"):
         try:
-            return read_maps(host, f"https://{host}/{name}", fetch)
+            data = read_maps(host, f"https://{host}/{name}", fetch)
         except HTTPError as error:
             if error.code != 404:
                 raise
+        else:
+            return {
+                **data,
+                **home_links(raw if raw is not None else fetch(f"https://{host}/"), host),
+            }
     raise ValueError("没有匹配的公开站点地图")
 
 
@@ -104,56 +151,108 @@ def fit(rows, pages):
     return float(np.exp(np.median(y - slope * x) + slope * np.log(pages)))
 
 
-def training(sites, ranked):
+def structure(snapshot):
+    fields = ("content", "directories", "links")
+    if (
+        any(type(snapshot[k]) is not int or snapshot[k] < 0 for k in (*fields, "pages"))
+        or not (
+            0 < snapshot["content"] <= snapshot["pages"]
+            and snapshot["directories"] <= snapshot["content"]
+        )
+        or not re.fullmatch(r"[0-9a-f]{64}", snapshot["homeSha256"])
+    ):
+        raise ValueError("Invalid content counts or homepage digest")
+    return [snapshot[k] for k in fields]
+
+
+def fit_structure(rows, target):
+    """Regularize the log counts. No domain identity or PV from target in the design."""
+    if len(rows) < 5:
+        raise ValueError("Not enough comparable sites")
+    x = np.log1p([structure(d) for d, _ in rows])
+    y = np.log([pv for _, pv in rows])
+    z = x - x.mean(axis=0)
+    slopes = np.linalg.solve(z.T @ z + np.eye(x.shape[1]), z.T @ (y - y.mean()))
+    delta = np.clip(np.log1p(structure(target)), x.min(axis=0), x.max(axis=0)) - x.mean(axis=0)
+    return float(np.exp(y.mean() + delta @ np.clip(slopes, 0, 1)))
+
+
+def training(sites, ranked, *, structured=False):
     return {
-        name: (s["map"]["pages"], s["months"]["2026-11"]["pageviews"])
+        name: (s["map"] if structured else s["map"]["pages"], s["months"]["2026-11"]["pageviews"])
         for name, s in sites.items()
         if name not in ranked and "map" in s and "2026-11" in s["months"]
     }
 
 
-def forecast(pool, host, pages):
+def forecast(pool, host, target):
+    structured = isinstance(target, dict)
+    predict = fit_structure if structured else fit
+    pages = target["pages"] if structured else target
     # A www alias cannot reintroduce the target as a training observation.
     rows = [v for h, v in pool.items() if h.removeprefix("www.") != host.removeprefix("www.")]
-    counts = [x for x, _ in rows]
+    counts = [x["pages"] if structured else x for x, _ in rows]
     if not counts or not min(counts) <= pages <= max(counts):
         raise ValueError("站点规模超出参考样本范围")
     lower, upper = [], []
     for i, (size, pv) in enumerate(rows):
         rest = rows[:i] + rows[i + 1 :]
-        factor = np.exp(abs(np.log(fit(rest, size) / pv)))
-        point = fit(rest, pages)
+        factor = np.exp(abs(np.log(predict(rest, size) / pv)))
+        point = predict(rest, target)
         lower.append(point / factor)
         upper.append(point * factor)
     return dict(
         pages=pages,
         sites=len(rows),
-        estimate=round(fit(rows, pages)),
+        estimate=round(predict(rows, target)),
         low=int(min(lower)),
         high=int(np.ceil(max(upper))),
+    )
+
+
+def lookup(name, fetch=fetch_public):
+    from .public_month import measure
+
+    sites = load(STUDIES / "cn-months.json")["sites"]
+    known = next((s for s in sites.values() if name in s["source"]), None)
+    if known:
+        result = {m: r["pageviews"] for m, r in sorted(known["months"].items())}
+        return "公开计数器月 PV", dict(
+            hosts=list(known["source"]), source=known["share"], months=result
+        )
+    raw = fetch(f"https://{name}/")
+    try:
+        report = measure(name, raw, fetch)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, etree.LxmlError):
+        report = None
+    if report:
+        return "公开计数器月 PV（仅此主机，已核对每日合计）", report
+    sparse = load(PUBLIC / "sparse-month.json")["hosts"]
+    if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:
+        raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
+    snapshot = probe(name, raw, fetch)
+    return (
+        "小型独立内容站试算，参考 2026 年 11 月。仅供比较，无法保证误差低于 1.8 倍。",
+        forecast(training(sites, sparse, structured=True), name, snapshot),
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
+    parser.add_argument("--visits", type=int, help="可选，额外提供 2026 年 11 月访问次数")
+    parser.add_argument("--seconds", type=int, help="可选，同月访问总时长（秒）")
     args = parser.parse_args()
     try:
         name = homepage(args.url)
-        sites = load(STUDIES / "cn-months.json")["sites"]
-        sparse = load(PUBLIC / "sparse-month.json")["hosts"]
-        known = next((s for s in sites.values() if name in s["source"]), None)
-        if known:
-            result = {m: r["pageviews"] for m, r in known["months"].items()}
-            print("公开计数器月 PV", json.dumps(result))
+        if args.visits is None and args.seconds is None:
+            label, result = lookup(name)
         else:
-            if (
-                name in sparse
-                or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]
-            ):
-                raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
-            snapshot = probe(name)
-            print("仅适用于小型独立内容站，以 2026 年 11 月的公开月 PV 为参照。范围为探索性估计。")
-            print(json.dumps(forecast(training(sites, sparse), name, snapshot["pages"])))
-    except (OSError, ValueError, etree.XMLSyntaxError) as error:
+            from .cn_months import INPUT, dwell_estimate, dwell_training
+
+            train = dwell_training(load(INPUT)["sites"], name, "2026-11")
+            label = "已知 2026 年 11 月访问次数和总时长的辅助估算（PV）"
+            result = dwell_estimate(train, args.visits, args.seconds)
+        print(label, json.dumps(result, ensure_ascii=False))
+    except (OSError, ValueError, etree.LxmlError) as error:
         parser.error(str(error))
