@@ -2,7 +2,7 @@
 
 [English documentation](README.md) · [简体中文](README.zh-CN.md)
 
-Look up reported pageviews and estimated ranges in the [English checker](https://traffic-watch.verdantelm2048.chatgpt.site/en). Read the [traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) or [check your estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) against your own analytics.
+Look up reported pageviews and estimated ranges in the [English checker](https://traffic-watch.verdantelm2048.chatgpt.site/en). Compare up to four sites in the [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) and export comparable periods as CSV. Read the [traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) or [check your estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) against your own analytics.
 
 ## Run locally
 
