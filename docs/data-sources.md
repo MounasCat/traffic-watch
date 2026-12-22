@@ -41,7 +41,7 @@ Tranco 的作者为 Victor Le Pochat、Tom Van Goethem、Samaneh Tajalizadehkhoo
 
 Tranco 的来源说明列有 Cisco Umbrella、Majestic、Farsight、CrUX 和 Cloudflare Radar。其页面对 CrUX 的说明与 Google 当前数据集页面有差异，直接取自 CrUX 的数据和经 Tranco 获取的排名应分别核查。Cloudflare 对 [Radar API 数据](https://developers.cloudflare.com/radar/)标注 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。这项限制不能简单套用到整个项目，也不能忽略。
 
-本项目用于研究与作品展示。商业使用、镜像或批量再分发前，请核对具体版本及所需权限。授权范围不明确时，先取得许可，或移除相应快照及依赖它的派生产物，使用获授权的数据重新构建。免费访问本身不授予再分发权。
+[MIT 许可](../LICENSE)适用于原创代码与随附的软件说明。第三方数据快照用于研究和展示，商业使用、镜像或批量再分发前，请核对具体版本及所需权限。授权范围不明确时，先取得许可，或移除相应快照及依赖它的派生产物，使用获授权的数据重新构建。免费访问本身不授予再分发权。
 
 ## 逐日浏览量面板
 
