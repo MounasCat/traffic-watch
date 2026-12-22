@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
+import external from "../src/data/cn-external.json" with { type: "json" };
 import {
   disclosureReport,
   evidenceFor,
@@ -90,6 +91,6 @@ test("switching sites clears old quotes and the case study uses historical sourc
   assert.equal(document.querySelectorAll("#depth-study a").length, 2);
   assert.equal(
     document.querySelectorAll("#evidence-library option").length,
-    36,
+    36 + new Set(external.rows.map((row) => row.host)).size,
   );
 });

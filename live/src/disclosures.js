@@ -1,12 +1,11 @@
 // Evidence belongs to a specific homepage and period. Never promote subsite counts.
 import records from "./data/disclosures.json" with { type: "json" };
-
+import external from "./data/cn-external.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
 
-export const disclosures = [...records, ...months.rows];
-const exact = new Map(
-  months.rows.flatMap((r) => r.hosts.map((h) => [h, r.host])),
-);
+const counters = [...months.rows, ...external.rows];
+export const disclosures = [...records, ...counters];
+const exact = new Map(counters.flatMap((r) => r.hosts.map((h) => [h, r.host])));
 const byHost = new Map();
 for (const r of disclosures) {
   if (!byHost.has(r.host)) byHost.set(r.host, []);

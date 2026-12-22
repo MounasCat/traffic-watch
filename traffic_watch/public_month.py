@@ -20,14 +20,23 @@ def dashboard(raw):
         tracker = script.get("data-website-id")
         if loc.scheme == "https" and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", tracker):
             scripts.add((loc.netloc, tracker))
+            # Older hosted installations use this one script URL with modern
+            # cloud.umami.is dashboards. Never transfer a share between origins.
+            if loc.geturl() == "https://analytics.umami.is/script.js":
+                scripts.add(("cloud.umami.is", tracker))
     hits = set()
     for ref in tree.xpath("//a/@href"):
         match = re.fullmatch(
-            r"https://([a-z0-9.-]+)/share/([a-zA-Z0-9_-]{1,128})(?:/[a-zA-Z0-9._-]+)?", ref
+            r"https://([a-z0-9.-]+)(/analytics/(?:us|eu))?"
+            r"/share/([a-zA-Z0-9_-]{1,128})(?:/[a-zA-Z0-9._-]+)?"
+            r"(?:\?theme=(?:light|dark))?",
+            ref,
         )
         if not match:
             continue
-        server, share = match.groups()
+        server, region, share = match.groups()
+        if region and server != "cloud.umami.is":
+            continue
         for domain, tracker in scripts:
             if server == domain:
                 hits.add((homepage(server), share, tracker, ref))
@@ -43,6 +52,8 @@ def measure(host, raw, fetch, month="2026-11"):
     server, share, tracker, ref = found
     base = "https://" + server
     prefixes = ("/analytics/us", "/analytics/eu") if server == "cloud.umami.is" else ("",)
+    if urlsplit(ref).path.startswith("/analytics/"):
+        prefixes = (urlsplit(ref).path.split("/share/")[0],)
     for prefix in prefixes:
         api = base + prefix + "/api/"
         try:
@@ -65,6 +76,12 @@ def measure(host, raw, fetch, month="2026-11"):
             endAt=int((start + timedelta(days=n)).timestamp() * 1000) - 1,
         )
         url = api + "websites/" + tracker + "/"
+        if not domain:
+            # Some public panels omit the domain from the share descriptor.
+            # Require the dashboard's own website metadata to bind the host.
+            website = json.loads(fetch(url.rstrip("/"), headers))
+            if not isinstance(website, dict) or website.get("domain") != host:
+                return None
         stats = json.loads(fetch(url + "stats?" + urlencode(params), headers))
         daily = json.loads(
             fetch(
