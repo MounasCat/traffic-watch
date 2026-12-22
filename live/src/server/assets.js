@@ -1,3 +1,14 @@
+import { crawlerAsset, metadata } from "./discovery.js";
+import cardStyles from "../share-card.css";
+import challenge from "../challenge.html";
+import challengeCss from "../challenge.css";
+import challengeJs from "../../dist/web/challenge.bundle.txt";
+import english from "../english.html";
+import englishJs from "../../dist/web/english.bundle.txt";
+import guide from "../guide.html";
+import learn from "../learn.css";
+import logo from "../brand.svg";
+import cover from "../social.jpg";
 import { response } from "./http.js";
 import { studyPage } from "../dap.js";
 import feedback from "../showcase/feedback.css";
@@ -23,6 +34,7 @@ const styles = [
   showroom,
   motion,
   feedback,
+  cardStyles,
   signals,
   sectors,
   domestic,
@@ -30,7 +42,18 @@ const styles = [
   reach,
   horizons,
 ].join("\n");
+const documents = new Map([
+  ["/", html],
+  ["/en", english],
+  ["/challenge", challenge],
+  ["/guide", guide],
+]);
 const assets = new Map([
+  ["/challenge.js", [challengeJs, "text/javascript"]],
+  ["/challenge.css", [challengeCss, "text/css"]],
+  ["/english.js", [englishJs, "text/javascript"]],
+  ["/learn.css", [learn, "text/css"]],
+  ["/brand.svg", [logo, "image/svg+xml"]],
   ["/style.css", [commonCss, "text/css"]],
   ["/traffic.css", [styles, "text/css"]],
   ["/theme.js", [theme, "text/javascript"]],
@@ -38,13 +61,26 @@ const assets = new Map([
   ["/tracker.js", [tracker, "text/javascript"]],
 ]);
 
-export function servePage(method) {
-  return response(method === "HEAD" ? null : html, "text/html; charset=utf-8");
+export function servePage(url, method) {
+  const lookup = /^\/lookup\/[a-z0-9.-]+\/?$/i.test(url.pathname);
+  const page = lookup ? html : documents.get(url.pathname);
+  if (!page) return null;
+  const body =
+    method === "HEAD"
+      ? null
+      : page.replace("<!-- metadata -->", () => metadata(url));
+  return response(body, "text/html; charset=utf-8");
 }
 
-export function serveAsset(path, method) {
+export function serveAsset(url, method) {
+  const path = url.pathname;
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
-  const asset = assets.get(path);
+  if (path === "/social.jpg") {
+    const res = response(method === "HEAD" ? null : cover, "image/jpeg");
+    res.headers.set("Cache-Control", "public, max-age=86400");
+    return res;
+  }
+  const asset = assets.get(path) ?? crawlerAsset(url);
   if (!asset) return null;
   const [content, type] = asset;
   return response(method === "HEAD" ? null : content, type + "; charset=utf-8");

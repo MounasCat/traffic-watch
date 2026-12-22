@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <!-- metadata -->
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/learn.css" />
+    <script src="/english.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="/en"
+        ><img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch</a
+      >
+      <nav aria-label="Main">
+        <a
+          href="https://github.com/MounasCat/traffic-watch/blob/main/README.en.md"
+          >GitHub</a
+        ><a lang="zh-CN" href="/">中文</a>
+      </nav>
+    </header>
+    <main>
+      <p class="kicker">Open source website traffic checker</p>
+      <h1>How many pages did people view?</h1>
+      <p class="lead">
+        Look up a domain to see reported pageviews or a model estimate. Check
+        which dates and hosts the numbers cover.
+      </p>
+      <section class="sheet">
+        <form id="lookup" autocomplete="off">
+          <label for="domain">Public domain</label>
+          <div class="entry">
+            <input
+              id="domain"
+              required
+              maxlength="512"
+              type="text"
+              placeholder="example.org"
+              inputmode="url"
+              spellcheck="false"
+              autocapitalize="none"
+            />
+            <button type="submit" class="primary">Check traffic</button>
+          </div>
+        </form>
+        <p class="examples">
+          Try <button data-host="pengs.top">Public counter</button>
+          <button data-host="blog.diqigan.cn">Model estimate</button>
+          <button data-host="v2ex.com">Multiple periods</button>
+        </p>
+        <p class="hint">
+          Only the hostname goes to this server. Results come from a fixed
+          historical snapshot. No request goes to the site you enter.
+        </p>
+        <noscript
+          >Enable JavaScript or use the
+          <a href="/api/v1/estimates?url=pengs.top">JSON endpoint</a>.</noscript
+        >
+        <p id="notice" role="status"></p>
+        <div id="reports"></div>
+      </section>
+      <h2>Compare like with like</h2>
+      <p>
+        A pageview counts a loaded page. A visit can include several pages.
+        Never add different scenarios together or treat a missing estimate as
+        zero. A rolling 30-day window may cross two calendar months.
+      </p>
+      <h2>How reliable are the estimates?</h2>
+      <p>
+        In a November 2026 backtest on 171 French publisher sites, the display
+        rules yielded estimates for 161. For 138 of those sites, the larger of
+        the estimate and the observed count was less than 1.8 times the smaller.
+        Results can change substantially for other markets.
+      </p>
+      <div class="links">
+        <a class="cta" href="/api/v1/openapi.json">OpenAPI 3.1</a
+        ><a
+          href="https://github.com/MounasCat/traffic-watch/blob/main/README.en.md#self-hosting"
+          >Host your own copy</a
+        ><a href="/guide" lang="zh-CN">中文查询指南</a>
+      </div>
+    </main>
+    <footer>
+      <a href="https://github.com/MounasCat/traffic-watch/blob/main/LICENSE"
+        >MIT license</a
+      ><a
+        href="https://github.com/MounasCat/traffic-watch/blob/main/docs/data-sources.md"
+        >Data sources and terms</a
+      >
+    </footer>
+  </body>
+</html>

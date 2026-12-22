@@ -13,18 +13,24 @@ try {
 }
 await cp("drizzle", "dist/drizzle", { recursive: true });
 await mkdir("dist/web", { recursive: true });
-const web = await build({
-  entryPoints: ["src/traffic-client.js"],
-  bundle: true,
-  write: false,
-  platform: "browser",
-  format: "iife",
-  target: "es2022",
-  charset: "utf8",
-  minifyWhitespace: true,
-  legalComments: "none",
-});
-await writeFile("dist/web/traffic.bundle.txt", web.outputFiles[0].contents);
+for (const [name, entry] of [
+  ["traffic", "traffic-client"],
+  ["challenge", "challenge"],
+  ["english", "english"],
+]) {
+  const web = await build({
+    entryPoints: [`src/${entry}.js`],
+    bundle: true,
+    write: false,
+    platform: "browser",
+    format: "iife",
+    target: "es2022",
+    charset: "utf8",
+    minifyWhitespace: true,
+    legalComments: "none",
+  });
+  await writeFile(`dist/web/${name}.bundle.txt`, web.outputFiles[0].contents);
+}
 await build({
   entryPoints: ["src/worker.js"],
   outfile: "dist/server/index.js",
@@ -35,6 +41,12 @@ await build({
   minifyWhitespace: true,
   format: "esm",
   bundle: true,
-  loader: { ".html": "text", ".css": "text", ".txt": "text" },
+  loader: {
+    ".html": "text",
+    ".css": "text",
+    ".txt": "text",
+    ".svg": "text",
+    ".jpg": "binary",
+  },
   legalComments: "none",
 });

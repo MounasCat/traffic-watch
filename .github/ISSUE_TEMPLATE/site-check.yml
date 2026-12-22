@@ -1,0 +1,35 @@
+name: 站长实测反馈
+description: 自愿分享站长实测页生成的脱敏结果，或报告未覆盖的站点类型
+title: "[站长实测] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这是公开讨论，GitHub 用户名也会公开。请勿粘贴域名、后台数字、截图、日志或凭据。
+        如不便公开，请将结果保存在本地。公开自测仅用于了解覆盖情况，不作为独立盲测数据。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 网站类型
+      options:
+        - 商业网站
+        - 高校或教育网站
+        - 博客或个人网站
+        - 社区或内容网站
+        - 其他或不便说明
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 脱敏摘要或未覆盖原因
+      description: 使用「复制摘要」，粘贴后请再次检查。如无法估算，只需填写页面显示的原因。
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 发布前核对
+      options:
+        - label: 我已检查内容，确认愿意公开这些信息。
+          required: true

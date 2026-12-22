@@ -74,6 +74,8 @@ SOURCE_GLOBS = (
         )
     ),
     "live/scripts/*.mjs",
+    "live/src/brand.svg",
+    "live/src/social.jpg",
     "live/scripts/*.py",
     "live/test/**/*.mjs",
     "live/test/fixtures/*.json",
@@ -88,6 +90,7 @@ ROOT_FILES = (
     "LICENSE",
     "SECURITY.md",
     "README.md",
+    "README.en.md",
     "config.toml",
     "package.json",
     "package-lock.json",

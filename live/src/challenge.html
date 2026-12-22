@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <!-- metadata -->
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/challenge.css" />
+    <script src="/challenge.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">
+        <svg aria-hidden="true" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="11" fill="#0068db" />
+          <path
+            d="M9.5 23v7m7-16v16m7-21v21m7-12v12"
+            fill="none"
+            stroke="white"
+            stroke-linecap="round"
+            stroke-width="4.5"
+          />
+        </svg>
+        流量观察
+      </a>
+      <nav aria-label="主导航">
+        <a href="/#models">模型评测</a>
+        <a href="https://github.com/MounasCat/traffic-watch">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow">站长实测</p>
+        <h1 id="title">流量估得准吗？</h1>
+        <p>先查网站的历史估算，再用你后台的同期全站浏览量（PV）核对。</p>
+        <form id="lookup" class="field" autocomplete="off">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="10" cy="10" r="7.3" />
+            <path d="m15.5 15.5 6 6" />
+          </svg>
+          <label class="visually-hidden" for="domain">公开域名或网站首页</label>
+          <input
+            id="domain"
+            type="text"
+            inputmode="url"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="输入公开域名或首页"
+            maxlength="512"
+            required
+          />
+          <button class="primary" type="submit">获取估算</button>
+        </form>
+        <div class="examples">
+          <span>试一试</span>
+          <button type="button" data-site="blog.diqigan.cn">小型博客</button>
+          <button type="button" data-site="v2ex.com">多种周期</button>
+          <button type="button" data-site="pengs.top">公开计数</button>
+        </div>
+        <p class="privacy">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+          </svg>
+          仅提交公开域名。后台 PV 只在本页计算，不上传、不保存。
+        </p>
+        <noscript>请启用 JavaScript 后再核对流量。</noscript>
+        <p id="message" role="status"></p>
+      </section>
+
+      <section class="panel" id="worked" aria-labelledby="worked-title">
+        <div>
+          <p class="eyebrow">历史回测 · 2026 年 11 月</p>
+          <h2 id="worked-title">双语博客的误差从哪来？</h2>
+          <p>
+            在 noneback.github.io
+            的回测中，把同一篇文章的两种译文当成独立内容，会高估站点规模。调整后，误差从
+            2.18 倍降到 1.76 倍，仍高估了 428 PV。
+          </p>
+          <a
+            href="https://github.com/MounasCat/traffic-watch/blob/main/docs/monthly.md"
+            >查看样本与计算方法</a
+          >
+        </div>
+        <figure aria-label="双语博客全站月浏览量对比">
+          <figcaption>全站月浏览量（PV）</figcaption>
+          <div>初始估算 <strong>1,221</strong></div>
+          <progress aria-hidden="true" value="1221" max="1221"></progress>
+          <div>调整后估算 <strong>988</strong></div>
+          <progress aria-hidden="true" value="988" max="1221"></progress>
+          <div>公开计数 <strong>560</strong></div>
+          <progress aria-hidden="true" value="560" max="1221"></progress>
+        </figure>
+      </section>
+
+      <section class="panel" id="snapshot" aria-labelledby="target" hidden>
+        <div class="top">
+          <h2 id="target" tabindex="-1"></h2>
+          <button type="button" id="reset">重新查询</button>
+        </div>
+        <p id="captured" class="meta"></p>
+        <div id="scenarios" role="group" aria-label="选择对照周期"></div>
+        <div class="reading">
+          <p id="period"></p>
+          <strong id="point"></strong>
+          <p id="bounds"></p>
+        </div>
+        <p id="context"></p>
+        <a id="source" target="_blank" rel="noopener noreferrer" hidden
+          >查看公开来源</a
+        >
+
+        <form id="measure" autocomplete="off" hidden>
+          <label for="actual">后台同期全站浏览量（PV）</label>
+          <p id="scope"></p>
+          <label class="consent">
+            <input type="checkbox" id="match" required />
+            <span>已核对起止日期、统计域名和页面范围一致</span>
+          </label>
+          <div class="field">
+            <input
+              id="actual"
+              type="text"
+              inputmode="numeric"
+              spellcheck="false"
+              maxlength="24"
+              aria-describedby="scope"
+              placeholder="填写整数"
+              required
+            />
+            <button class="primary" type="submit">核对结果</button>
+          </div>
+          <p id="input-error" role="alert"></p>
+        </form>
+
+        <section id="comparison" aria-labelledby="outcome" hidden>
+          <h3 id="outcome" tabindex="-1"></h3>
+          <p id="explanation"></p>
+          <label for="summary">脱敏摘要</label>
+          <textarea id="summary" readonly rows="4"></textarea>
+          <div class="share">
+            <button type="button" id="copy">复制摘要</button>
+            <span role="status" id="copied"></span>
+          </div>
+          <p>
+            可私下留存，或自行粘贴到
+            <a
+              href="https://github.com/MounasCat/traffic-watch/issues/new?template=site-check.yml"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub 反馈页</a
+            >。Issue 对所有人公开，请勿提交域名、后台数字、截图或其他敏感信息。
+          </p>
+        </section>
+      </section>
+
+      <aside aria-label="核对说明">
+        <details>
+          <summary>该填哪一项后台数据？</summary>
+          <p>
+            填写完整统计期内的页面浏览次数，包括重复浏览。请按所列域名和日期汇总，勿填访客数（UV）、会话数或局部页面流量。若后台只覆盖部分子域，或时区、过滤规则差异明显，请跳过本次核对。
+          </p>
+        </details>
+        <details>
+          <summary>怎样读懂误差倍数和参考区间？</summary>
+          <p>
+            用估值和实测值中的较大值除以较小值，越接近 1 越准。任一值为 0
+            时不计算倍数。误差严格小于 1.8
+            倍才达标，判定使用未四舍五入的数值。区间命中只表示实测值落在上下界内，包含边界。宽区间也可能命中。
+          </p>
+        </details>
+        <details>
+          <summary>这次自测会参与模型训练吗？</summary>
+          <p>
+            不会。页面只读取已发布的历史快照，估值可能使用统计期之后采集的信号。这里的结果仅供自查，不属于独立盲测。刷新或重新查询会清空本页输入的后台数据。
+          </p>
+        </details>
+      </aside>
+    </main>
+  </body>
+</html>

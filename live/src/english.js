@@ -1,0 +1,114 @@
+import { publicHost } from "./challenge-score.js";
+import { fetchSnapshot } from "./challenge-fetch.js";
+
+const sources = {
+  "fr-publishers": "French publishers",
+  "us-federal": "US federal sites",
+  "small-sites": "Small content sites",
+};
+const reasons = {
+  "outside-coverage": "This domain is outside the historical snapshot.",
+  "insufficient-signals": "There is too little evidence for an estimate.",
+  "group-only": "Only a multi-domain total is available.",
+};
+
+function section(doc, row) {
+  const el = doc.createElement("section");
+  const append = (tag, text, klass = "") => {
+    const node = doc.createElement(tag);
+    node.className = klass;
+    node.textContent = text;
+    el.append(node);
+    return node;
+  };
+  const format = (value) => value.toLocaleString("en-US");
+  const { start, end, kind } = row.period;
+  const scope =
+    kind === "calendar-month" ? "Calendar month" : "Rolling 30 days";
+  const measured = Array.isArray(row.hosts);
+  append("h2", measured ? "Observed pageviews" : "Estimated pageviews");
+  append(
+    "p",
+    row.value === null ? "Range only" : format(row.value) + " PV",
+    "reading",
+  );
+  append("p", scope + " · " + start + " – " + end);
+  if (measured) {
+    append("p", "Includes " + row.hosts.join(", "));
+  } else {
+    append(
+      "p",
+      "Reference range " + format(row.low) + " – " + format(row.high) + " PV",
+    );
+    append(
+      "p",
+      "Reference group · " +
+        (sources[row.basis] ?? row.basis) +
+        " · " +
+        row.model,
+    );
+    if (row.flags.includes("atypical"))
+      append("p", "The signals are unusual for this group. Use caution.");
+    if (row.model !== "sitemap")
+      append("p", "Domain signals may include subdomains.");
+  }
+  if (row.sourceUrl && /^https?:\/\//i.test(row.sourceUrl)) {
+    append("a", measured ? "View public source" : "View sitemap").href =
+      row.sourceUrl;
+  }
+  return el;
+}
+
+export function setupEnglish(doc, load = fetchSnapshot) {
+  const form = doc.querySelector("#lookup");
+  const input = doc.querySelector("#domain");
+  const notice = doc.querySelector("#notice");
+  const reports = doc.querySelector("#reports");
+  // An edited field invalidates any pending request as well as visible results.
+  let revision = 0;
+  function clear() {
+    reports.replaceChildren();
+    notice.textContent = "";
+    revision++;
+  }
+  async function lookup() {
+    clear();
+    const current = revision;
+    let host;
+    try {
+      host = publicHost(input.value);
+    } catch {
+      notice.textContent =
+        "Enter a public domain without a page path, query or credentials.";
+      return;
+    }
+    notice.textContent = "Checking " + host + "…";
+    try {
+      const data = await load(host);
+      if (current !== revision) return;
+      notice.textContent =
+        host +
+        " · " +
+        (data.status === "unavailable"
+          ? (reasons[data.reason] ?? "No data available.")
+          : "Historical snapshot");
+      const rows = data.observation ? [data.observation] : data.estimates;
+      reports.replaceChildren(...rows.map((row) => section(doc, row)));
+    } catch {
+      if (current === revision)
+        notice.textContent = "The lookup failed. Wait a minute and try again.";
+    }
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    lookup();
+  });
+  input.addEventListener("input", clear);
+  for (const option of doc.querySelectorAll("[data-host]")) {
+    option.addEventListener("click", () => {
+      input.value = option.dataset.host;
+      lookup();
+    });
+  }
+}
+if (typeof document !== "undefined") setupEnglish(document);

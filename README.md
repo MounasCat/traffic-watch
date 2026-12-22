@@ -2,6 +2,8 @@
 
 # Traffic Watch · 流量观察
 
+简体中文 · [English](README.en.md)
+
 **输入网址，查看流量、追溯来源、判断异常。**
 
 [![Checks](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MounasCat/traffic-watch/actions/workflows/ci.yml)
@@ -9,7 +11,7 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [HTTP API](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[在线体验](https://traffic-watch-status.workspace-039557.chatgpt.site/) · [站长实测](#站长实测) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
@@ -36,7 +38,15 @@ npm --prefix live ci
 npm run dev
 ~~~
 
-等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/)，或另开终端运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
+等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/)、[查询指南](http://127.0.0.1:3000/guide)或[英文查询页](http://127.0.0.1:3000/en)。查询结果中可用「分享图片」保存带来源和日期的 PNG。另开终端可运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
+
+## 站长实测
+
+想知道自己的站估得准不准？[下载 V24 离线实测包](https://github.com/MounasCat/traffic-watch/releases/download/v24/traffic-watch-check-v24.zip)，解压后用新版浏览器打开 `traffic-watch-check.html`，无需安装软件。英文域名查询使用同包的 `traffic-watch-en.html`。也可以用上面的命令启动[本地实测页](http://127.0.0.1:3000/challenge)。
+
+先查公开域名，再用相同日期、相同站点范围的后台浏览量（PV）核对估值。请勿填入访客数或访问次数。浏览器在本地计算误差，不会自动上传实际 PV。你可以先查看脱敏摘要，再决定是否分享。
+
+试用示例时，选「小型博客」查看估算和区间，选「公开计数」核对实测来源。已有实测数据的站点不参与误差评分。详见 [V24 说明](docs/v24.md)。
 
 ## 开放接口
 
@@ -63,7 +73,14 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 ## 估算有多准
 
-2026 年 11 月法国出版站按域名五折回测。171 站中 161 站符合网页显示条件，138 站的误差严格小于 1.8 倍。中文小站另有 12 个样本，其中 10 站达标。样本和口径不同，不能用这些数字保证国内商业网站或高校官网的精度。
+2026 年 11 月回测中，误差倍数等于估值与实测值中较大的数除以较小的数。误差严格小于 1.8 倍才算达标。
+
+| 样本 | 能提供估值的站点 | 达标站点 |
+| --- | --- | --- |
+| 法国出版站，按域名五折回测 | 171 站中有 161 站符合网页展示条件 | 138 站 |
+| 中文小站，逐站留出 | 12 站中有 8 站可用站点地图试算 | 8 站 |
+
+中文小站按全部样本计算为 **8/12**。研究中对另外 4 站也强制给分，才得到 **10/12**。部分特征采集晚于目标月，样本也参与了方案选择，不能据此保证新网站、国内商业网站或高校官网的精度。
 
 [逐站误差与反例](docs/lean.md) · [中文小站的适用条件](docs/monthly.md) · [全部评测](docs/studies.md)
 

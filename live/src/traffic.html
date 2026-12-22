@@ -4,11 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f5f7" />
-    <meta
-      name="description"
-      content="查询网址的公开浏览量、访问量估算和域名流行度排名。"
-    />
-    <title>流量观察 · 网站流量监控</title>
+    <!-- metadata -->
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/traffic.css" />
@@ -48,8 +44,20 @@
                   关注
                 </button>
                 <button type="button" id="copy-report">复制链接</button>
+                <button type="button" id="share-report" aria-controls="share-card" aria-expanded="false" hidden>分享图片</button>
               </div>
             </div>
+            <section class="panel" id="share-card" aria-label="分享图片" hidden>
+              <canvas id="card-preview" role="img" hidden></canvas>
+              <div>
+                <select id="card-source" aria-label="选择分享内容"></select>
+                <p class="dim" id="card-status" role="status"></p>
+                <div class="actions">
+                  <button type="button" class="primary" id="save-card" disabled>下载 PNG</button>
+                  <button type="button" id="send-card" hidden>系统分享</button>
+                </div>
+              </div>
+            </section>
 
             <div id="industry" hidden></div>
             <p class="dim" id="traffic-coverage"></p>
