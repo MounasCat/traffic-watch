@@ -21,7 +21,7 @@ const localSnapshot = {
 const read = (path) =>
   readFile(path, "utf8").then((s) => s.replaceAll("\r\n", "\n"));
 
-async function buildPage(name, styles, title) {
+async function buildPage(name, styles, title, template = name) {
   const bundle = await build({
     entryPoints: ["src/" + name + ".js"],
     bundle: true,
@@ -51,7 +51,7 @@ async function buildPage(name, styles, title) {
     hash(theme) +
     " " +
     hash(js);
-  const html = (await read("src/" + name + ".html"))
+  const html = (await read("src/" + template + ".html"))
     .replace(
       /<!-- metadata -->[\s\S]*?<\/head>/,
       () => `
@@ -72,7 +72,8 @@ const license = (await read("../LICENSE"))
 const challenge = (
   await buildPage("challenge", "challenge", "离线站长实测 · 流量观察")
 )
-  .replace('href="/"', 'href="' + repo + '"')
+  .replace('href="/?lang=zh"', 'href="' + repo + '/blob/main/README.zh-CN.md"')
+  .replace('href="/en/challenge"', 'href="traffic-watch-check-en.html"')
   .replace('href="/#models"', 'href="' + repo + '/blob/main/docs/studies.md"')
   .replace(">站长实测<", ">站长实测 · 离线版<")
   .replace(
@@ -85,14 +86,37 @@ const challenge = (
 <p>代码采用 MIT 许可。随附的第三方数据按各自条款使用。<a href="${repo}/blob/main/docs/data-sources.md">查看来源与许可说明</a></p>
 <p lang="en">${license}</p></details></aside>`,
   );
+const englishCheck = (
+  await buildPage(
+    "challenge",
+    "challenge",
+    "Offline self-check · Traffic Watch",
+    "challenge.en",
+  )
+)
+  .replace('href="/en"', 'href="traffic-watch-en.html"')
+  .replace('href="/en/guide"', 'href="' + repo + '#how-to-read-a-report"')
+  .replace('href="/challenge"', 'href="traffic-watch-check.html"')
+  .replace(
+    /Only the domain is sent\.[\s\S]*?tab\./,
+    "Offline mode. Your domain and pageview count stay on this device. External links need a connection.",
+  )
+  .replace(
+    "</aside>",
+    () =>
+      `<details><summary>MIT software license</summary><p>Third-party data is subject to separate terms. <a href="${repo}/blob/main/docs/data-sources.md">Data sources</a></p><p>${license}</p></details></aside>`,
+  );
 const icon = (await read("src/brand.svg")).replace(
   "<svg ",
   '<svg width="30" height="30" aria-hidden="true" ',
 );
 const english = (await buildPage("english", "learn", "Offline Traffic Watch"))
   .replace(/<img src="\/brand.svg"[^>]+>/, () => icon)
-  .replace('href="/en"', 'href="' + repo + '/blob/main/README.en.md"')
-  .replace('href="/"', 'href="traffic-watch-check.html"')
+  .replace('href="/en"', 'href="traffic-watch-en.html"')
+  .replaceAll('href="/en/guide"', 'href="' + repo + '#how-to-read-a-report"')
+  .replaceAll('href="/en/challenge"', 'href="traffic-watch-check-en.html"')
+  .replaceAll('href="/?lang=zh"', 'href="traffic-watch-check.html"')
+  .replace("Full dashboard (中文)", "离线站长实测")
   .replace(
     /<p class="hint">[\s\S]*?<\/p>/,
     '<p class="hint">Offline snapshot. This check runs entirely in your browser. Only external links need a connection.</p>',
@@ -106,10 +130,6 @@ const english = (await buildPage("english", "learn", "Offline Traffic Watch"))
     'href="' + repo + '/blob/main/live/src/server/openapi.json"',
   )
   .replace(
-    'href="/guide" lang="zh-CN">中文查询指南',
-    'href="traffic-watch-check.html" lang="zh-CN">站长实测',
-  )
-  .replace(
     "</main>",
     () =>
       `<details><summary>MIT software license</summary><p>Third-party data is subject to separate terms.</p><p>${license}</p></details></main>`,
@@ -119,11 +139,13 @@ await mkdir("../dist", { recursive: true });
 for (const [page, html] of [
   ["check", challenge],
   ["en", english],
+  ["check-en", englishCheck],
 ]) {
   if (
     html.includes("/api/v1/estimates") ||
     /<(?:script|link|img) [^>]*(src|href)=/.test(html) ||
     html.includes('href="/') ||
+    html.includes("Only the domain is sent") ||
     html.includes("Only the hostname goes") ||
     html.includes("仅提交公开域名")
   )

@@ -141,6 +141,31 @@ footer a,
   white-space: nowrap;
   height: 44px;
 }
+.header .language {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.9rem;
+  min-height: 44px;
+  color: var(--accent-dark);
+  text-decoration: none;
+}
+.header .language:hover {
+  text-decoration: underline;
+}
+@media (max-width: 385px) {
+  .header .theme-switch button {
+    min-width: 34px;
+    width: 34px;
+  }
+  .shell.header .brand {
+    gap: 3px;
+  }
+}
+@media (max-width: 350px) {
+  .shell.header .brand .glyph {
+    display: none;
+  }
+}
 .brand .glyph {
   height: 23px;
   width: 23px;

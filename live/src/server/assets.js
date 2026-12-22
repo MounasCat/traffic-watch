@@ -3,11 +3,15 @@ import cardStyles from "../share-card.css";
 import challenge from "../challenge.html";
 import challengeCss from "../challenge.css";
 import challengeJs from "../../dist/web/challenge.bundle.txt";
+import language from "../../dist/web/language.bundle.txt";
+import englishGuide from "../guide.en.html";
+import englishCheck from "../challenge.en.html";
 import english from "../english.html";
 import englishJs from "../../dist/web/english.bundle.txt";
 import guide from "../guide.html";
 import learn from "../learn.css";
 import logo from "../brand.svg";
+import englishCover from "../social-en.jpg";
 import cover from "../social.jpg";
 import { response } from "./http.js";
 import { studyPage } from "../dap.js";
@@ -45,12 +49,15 @@ const styles = [
 const documents = new Map([
   ["/", html],
   ["/en", english],
+  ["/en/guide", englishGuide],
+  ["/en/challenge", englishCheck],
   ["/challenge", challenge],
   ["/guide", guide],
 ]);
 const assets = new Map([
   ["/challenge.js", [challengeJs, "text/javascript"]],
   ["/challenge.css", [challengeCss, "text/css"]],
+  ["/language.js", [language, "text/javascript"]],
   ["/english.js", [englishJs, "text/javascript"]],
   ["/learn.css", [learn, "text/css"]],
   ["/brand.svg", [logo, "image/svg+xml"]],
@@ -75,8 +82,9 @@ export function servePage(url, method) {
 export function serveAsset(url, method) {
   const path = url.pathname;
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
-  if (path === "/social.jpg") {
-    const res = response(method === "HEAD" ? null : cover, "image/jpeg");
+  if (path === "/social.jpg" || path === "/social-en.jpg") {
+    const card = path === "/social-en.jpg" ? englishCover : cover;
+    const res = response(method === "HEAD" ? null : card, "image/jpeg");
     res.headers.set("Cache-Control", "public, max-age=86400");
     return res;
   }

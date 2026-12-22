@@ -1,6 +1,11 @@
 import { publicHost } from "./challenge-score.js";
 import { fetchSnapshot } from "./challenge-fetch.js";
 
+const dates = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+
 const sources = {
   "fr-publishers": "French publishers",
   "us-federal": "US federal sites",
@@ -32,8 +37,13 @@ function section(doc, row) {
     row.value === null ? "Range only" : format(row.value) + " PV",
     "reading",
   );
-  append("p", scope + " · " + start + " – " + end);
+  append(
+    "p",
+    scope + " · " + dates.formatRange(new Date(start), new Date(end)),
+  );
   if (measured) {
+    if (row.source === "DAP") append("p", "US Digital Analytics Program");
+    if (row.source === "ACPM") append("p", "ACPM · French publishers");
     append("p", "Includes " + row.hosts.join(", "));
   } else {
     append(
@@ -64,9 +74,15 @@ export function setupEnglish(doc, load = fetchSnapshot) {
   const input = doc.querySelector("#domain");
   const notice = doc.querySelector("#notice");
   const reports = doc.querySelector("#reports");
+  const sample = doc.querySelector("#sample");
+  const verify = doc.querySelector("#verify");
+  const checkPath = verify.getAttribute("href");
   // An edited field invalidates any pending request as well as visible results.
   let revision = 0;
   function clear() {
+    sample.hidden = false;
+    verify.hidden = true;
+    verify.setAttribute("href", checkPath);
     reports.replaceChildren();
     notice.textContent = "";
     revision++;
@@ -82,6 +98,7 @@ export function setupEnglish(doc, load = fetchSnapshot) {
         "Enter a public domain without a page path, query or credentials.";
       return;
     }
+    sample.hidden = true;
     notice.textContent = "Checking " + host + "…";
     try {
       const data = await load(host);
@@ -94,6 +111,13 @@ export function setupEnglish(doc, load = fetchSnapshot) {
           : "Historical snapshot");
       const rows = data.observation ? [data.observation] : data.estimates;
       reports.replaceChildren(...rows.map((row) => section(doc, row)));
+      if (data.status === "estimated" && rows.length) {
+        verify.setAttribute(
+          "href",
+          checkPath + "#domain=" + encodeURIComponent(host),
+        );
+        verify.hidden = false;
+      }
     } catch {
       if (current === revision)
         notice.textContent = "The lookup failed. Wait a minute and try again.";
@@ -107,6 +131,7 @@ export function setupEnglish(doc, load = fetchSnapshot) {
   for (const option of doc.querySelectorAll("[data-host]")) {
     option.addEventListener("click", () => {
       input.value = option.dataset.host;
+      if (sample.contains(option)) input.focus();
       lookup();
     });
   }

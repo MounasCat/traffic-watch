@@ -1,63 +1,15 @@
 import { fetchSnapshot } from "./challenge-fetch.js";
-import {
-  compareViews,
-  feedbackText,
-  groups,
-  intervalLabel,
-  models,
-  parseViews,
-  periodLabel,
-  periods,
-  publicHost,
-} from "./challenge-score.js";
-
-const number = new Intl.NumberFormat("zh-CN").format;
-const missing = {
-  "outside-coverage": "当前历史快照未收录这个网站。",
-  "insufficient-signals": "可用的域名信号不足，暂时无法可靠估算。",
-  "group-only": "公开总量覆盖多个域名，不能分配给单个网站。",
-};
-
-function scopeHint(row, domain) {
-  const scope =
-    row.model === "sitemap"
-      ? "仅核对该主机下的全部页面。"
-      : "域名信号包含子域，请核对全站范围。";
-  const period =
-    row.period.kind === "rolling-30d"
-      ? "请按上方日期选择完整的 30 天，不能用自然月替代。"
-      : "请核对上方完整自然月。";
-  return domain + " · " + scope + period;
-}
-
-function estimateNote(row) {
-  const notes = [groups[row.basis] + " · " + models[row.model] + "模型。"];
-  if (row.model === "sitemap") notes.push("地图采集晚于统计月，仅供历史对照。");
-  else notes.push("跨行业或国家使用时可能有较大偏差。");
-  if (row.flags.includes("atypical")) notes.push("该信号组合较少见。");
-  if (row.value === null) {
-    if (row.flags.includes("wide-interval")) notes.push("参考区间过宽。");
-    notes.push("只能检验区间是否覆盖实测值，不计算误差倍数。");
-  }
-  return notes.join("");
-}
-
-function explainScore(score) {
-  if (score.factor === null)
-    return score.direction === null
-      ? "模型未提供单点估值。"
-      : "有一项为零，无法计算误差倍数。";
-  const threshold = score.hit ? "低于 1.8 倍" : "达到或超过 1.8 倍";
-  return (
-    "误差约 " + number(score.factor) + " 倍，按原值判断" + threshold + "。"
-  );
-}
+import { compareViews, parseViews, publicHost } from "./challenge-score.js";
+import { challengeText } from "./challenge-text.js";
 
 export function setupChallenge(
   doc,
   load = fetchSnapshot,
   clipboard = navigator.clipboard,
 ) {
+  const language = doc.documentElement.lang === "en" ? "en" : "zh-CN";
+  const text = challengeText(language);
+  const { copy, number } = text;
   const byId = (id) => doc.getElementById(id);
   const domain = byId("domain");
   const actual = byId("actual");
@@ -67,6 +19,18 @@ export function setupChallenge(
   const scenarios = byId("scenarios");
   const source = byId("source");
   const summary = byId("summary");
+  // A link from the checker may suggest a domain. Never request it until
+  // the user submits, and ignore invalid or private-looking fragments.
+  const hash = doc.location?.hash;
+  if (hash?.startsWith("#domain=")) {
+    try {
+      domain.value = publicHost(
+        new URLSearchParams(hash.slice(1)).get("domain"),
+      );
+    } catch {
+      domain.value = "";
+    }
+  }
   let selected = null;
   let revision = 0;
 
@@ -118,29 +82,29 @@ export function setupChallenge(
       option.setAttribute("aria-pressed", String(option === button));
     }
     reading(
-      periodLabel(row.period),
+      text.periodLabel(row.period),
       row.value === null
-        ? "仅提供参考区间"
-        : "估算 " + number(row.value) + " PV",
-      "参考区间 " + number(row.low) + " – " + number(row.high) + " PV",
-      estimateNote(row),
+        ? copy.noPoint
+        : copy.estimate + " " + number(row.value) + " PV",
+      copy.range + " " + number(row.low) + " – " + number(row.high) + " PV",
+      text.estimateNote(row),
       row.sourceUrl,
     );
     byId("measure").hidden = false;
-    byId("scope").textContent = scopeHint(row, host);
+    byId("scope").textContent = text.scopeHint(row, host);
   }
 
   function display(data) {
-    const time = new Date().toLocaleString("zh-CN", { hour12: false });
+    const time = new Date().toLocaleString(language, { hour12: false });
     byId("target").textContent = data.domain;
-    byId("captured").textContent = "快照读取时间（本机） " + time;
+    byId("captured").textContent = copy.captured + " " + time;
     if (data.status === "measured") {
       const row = data.observation;
       reading(
-        periodLabel(row.period),
-        "公开计数 " + number(row.value) + " PV",
-        row.source + " · " + row.hosts.join("、"),
-        "已有公开实测值，没有独立估算可供核对。本次不计算模型误差。",
+        text.periodLabel(row.period),
+        copy.count + " " + number(row.value) + " PV",
+        text.sourceLabel(row),
+        copy.measured,
         row.sourceUrl,
       );
     } else if (data.status === "estimated" && data.estimates.length) {
@@ -148,7 +112,7 @@ export function setupChallenge(
         for (const row of data.estimates) {
           const button = doc.createElement("button");
           button.type = "button";
-          button.textContent = periods[row.period.kind];
+          button.textContent = copy.periods[row.period.kind];
           button.addEventListener("click", () =>
             selectEstimate(row, data.domain, button),
           );
@@ -161,13 +125,7 @@ export function setupChallenge(
         scenarios.firstElementChild,
       );
     } else {
-      reading(
-        "覆盖范围",
-        "暂无可核对的估算",
-        "",
-        (missing[data.reason] ?? "缺少匹配的模型。") +
-          "这不表示流量为零。请换一个域名，或试试小型博客示例。",
-      );
+      reading(copy.coverage, copy.unavailable, "", text.missing(data.reason));
     }
     byId("worked").hidden = true;
     snapshot.hidden = false;
@@ -177,9 +135,18 @@ export function setupChallenge(
   async function lookup() {
     reset();
     const current = revision;
-    message.textContent = "正在读取历史快照…";
+    let host;
     try {
-      const data = await load(publicHost(domain.value));
+      host = publicHost(domain.value);
+    } catch (error) {
+      message.dataset.error = "";
+      message.textContent =
+        language === "en" ? copy.invalidDomain : error.message;
+      return;
+    }
+    message.textContent = copy.loading;
+    try {
+      const data = await load(host);
       // Typing or starting a second lookup supersedes any earlier response.
       if (current !== revision) return;
       message.textContent = "";
@@ -188,7 +155,8 @@ export function setupChallenge(
       if (current !== revision) return;
       reset();
       message.dataset.error = "";
-      message.textContent = error.message || "无法读取快照，请稍后再试。";
+      message.textContent =
+        language === "en" ? copy.loadError : error.message || copy.loadError;
     }
   }
 
@@ -218,32 +186,31 @@ export function setupChallenge(
     let views;
     try {
       views = parseViews(actual.value);
-    } catch (error) {
-      byId("input-error").textContent = error.message;
+    } catch {
+      byId("input-error").textContent = copy.invalidCount;
       actual.focus();
       return;
     }
-    const score = compareViews(selected, views);
+    const score = compareViews(selected, views, copy.directions);
     const direction = score.direction ? score.direction + " · " : "";
-    byId("outcome").textContent =
-      direction + "实测值" + intervalLabel(score.inside);
-    byId("explanation").textContent = explainScore(score);
-    summary.value = feedbackText(selected, score);
+    byId("outcome").textContent = direction + text.interval(score.inside);
+    byId("explanation").textContent = text.explainScore(score);
+    summary.value = text.feedbackText(selected, score);
     byId("comparison").hidden = false;
     byId("outcome").focus();
   });
 
   byId("copy").addEventListener("click", async () => {
-    const text = summary.value;
-    if (!text) return;
+    const redacted = summary.value;
+    if (!redacted) return;
     try {
-      await clipboard.writeText(text);
-      if (summary.value === text) byId("copied").textContent = "已复制脱敏摘要";
+      await clipboard.writeText(redacted);
+      if (summary.value === redacted) byId("copied").textContent = copy.copied;
     } catch {
-      if (summary.value !== text) return;
+      if (summary.value !== redacted) return;
       summary.focus();
       summary.select();
-      byId("copied").textContent = "请手动复制已选文字";
+      byId("copied").textContent = copy.manualCopy;
     }
   });
 }

@@ -45,9 +45,17 @@ export async function checkDeployment(input, request = fetch) {
     assert.ok(spec.paths?.[api + "/" + name]?.get, "Missing GET " + name);
 
   const map = await (await get("/sitemap.xml", "application/xml")).text();
-  const image = origin + "/social.jpg";
-  for (const path of ["/", "/en", "/challenge", "/guide"]) {
+  for (const path of [
+    "/",
+    "/en",
+    "/challenge",
+    "/guide",
+    "/en/challenge",
+    "/en/guide",
+  ]) {
     const page = origin + path;
+    const image =
+      origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg");
     assert.ok(
       map.includes("<loc>" + page + "</loc>"),
       "Missing sitemap entry " + path,
@@ -61,9 +69,17 @@ export async function checkDeployment(input, request = fetch) {
       html.includes(`property="og:image" content="${image}"`),
       "Wrong sharing image on " + path,
     );
+    for (const lang of ["en", "zh-CN", "x-default"]) {
+      assert.ok(
+        html.includes(`hreflang="${lang}"`),
+        "Missing language " + lang + " on " + path,
+      );
+    }
   }
-  const cover = await (await get("/social.jpg", "image/jpeg")).bytes();
-  assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
+  for (const path of ["/social.jpg", "/social-en.jpg"]) {
+    const cover = await (await get(path, "image/jpeg")).bytes();
+    assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
+  }
 
   async function example(domain) {
     const res = await get(api + "/estimates?url=" + domain, "application/json");
@@ -87,7 +103,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, four pages, social image and both PV examples.",
+      "Verified OpenAPI, sitemap, six pages, both social images and both PV examples.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

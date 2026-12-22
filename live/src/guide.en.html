@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <!-- metadata -->
+    <script src="/theme.js"></script>
+    <script src="/language.js" defer></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/learn.css" />
+  </head>
+  <body>
+    <header>
+      <a class="wordmark" href="/en"
+        ><img src="/brand.svg" alt="" width="30" height="30" />Traffic Watch</a
+      >
+      <nav aria-label="Main">
+        <a href="/en/challenge">Self-check</a>
+        <a href="/guide" data-language="zh-CN" lang="zh-CN">中文</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <p class="kicker">Website traffic guide</p>
+        <h1>Pageviews, visits and visitors</h1>
+        <p class="lead">
+          One reader visits a site twice and opens three pages each time. The
+          site records six pageviews, two visits and one unique visitor. Which
+          number answers your question?
+        </p>
+        <figure class="sheet">
+          <figcaption>
+            Suzhou city government website · 2025 annual report
+          </figcaption>
+          <dl>
+            <div>
+              <dt>Pageviews (PV)</dt>
+              <dd>19,519,093</dd>
+            </div>
+            <div>
+              <dt>Unique visitors (UV)</dt>
+              <dd>10,260,520</dd>
+            </div>
+          </dl>
+          <p>
+            Divide pageviews by unique visitors and you get about
+            <strong>1.90 pages per visitor</strong> over the year. To work out
+            pages per visit, you would need the number of visits instead.
+          </p>
+          <div class="links">
+            <a
+              href="https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml"
+              hreflang="zh-CN"
+              >Read the annual report (Chinese)</a
+            >
+          </div>
+        </figure>
+        <h2>Which dates and domains count?</h2>
+        <p>
+          Dividing an annual total by 12 gives a monthly average. To see what
+          happened in November, look for a report covering November 1–30.
+        </p>
+        <p>
+          The US Digital Analytics Program recorded
+          <a href="/api/v1/estimates?url=www.nasa.gov"
+            >223,443 pageviews for www.nasa.gov</a
+          >
+          from November 11 to December 10, 2026. That 30-day window includes 20
+          days in November and 10 in December. It covers just one NASA host.
+        </p>
+        <p>
+          The
+          <a href="/api/v1/estimates?url=pengs.top"
+            >public count for pengs.top</a
+          >
+          covers the full calendar month of November 2026. Its 2,301 pageviews
+          include both pengs.top and www.pengs.top. When checking your own
+          analytics, select the same dates and include both hosts.
+        </p>
+        <h2>Can a traffic rank tell me the pageviews?</h2>
+        <p>
+          A rank tells you how a site compares with others. A reader might open
+          five stories on a news site and use a calculator on a single page.
+          Even with the same number of visits, the two sites could have very
+          different pageview counts.
+        </p>
+        <h2>How much weight should I give an estimate?</h2>
+        <p>
+          For November 2026, the
+          <a href="/api/v1/estimates?url=blog.diqigan.cn"
+            >estimate for blog.diqigan.cn</a
+          >
+          was 3,269 pageviews, with a range of 524 to 11,862. A sitemap tells us
+          how many pages a blog lists. It cannot tell us how many people read
+          each post. A range that wide makes the point estimate a risky basis
+          for a budget.
+        </p>
+        <p>
+          If you see only a range, keep both bounds. The midpoint has no special
+          significance. A missing result means there is too little evidence to
+          report a number. Traffic could still be substantial.
+        </p>
+        <p>
+          Own the site? Compare the estimate with your analytics for the same
+          period and hosts. The online check sends the domain to Traffic Watch.
+          The pageview count you enter stays in your browser.
+        </p>
+        <div class="links">
+          <a class="cta" href="/en/challenge">Check my estimate</a>
+          <a href="/en">Look up a website</a>
+        </div>
+      </article>
+    </main>
+    <footer>
+      <a
+        href="https://github.com/MounasCat/traffic-watch/blob/main/docs/data-sources.md"
+        >Data sources and terms (Chinese)</a
+      >
+      <a href="/api/v1/openapi.json">OpenAPI 3.1</a>
+    </footer>
+  </body>
+</html>
