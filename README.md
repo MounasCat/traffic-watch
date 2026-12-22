@@ -11,7 +11,7 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[V25 annual audit](docs/v25.md#english-summary) · [Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
