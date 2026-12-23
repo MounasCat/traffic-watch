@@ -150,3 +150,22 @@ recorded separately from the original URL path.
 34 站预测中的自动流程只用存档首页能找到的公开统计。手工提供的面板另列，
 缺失仍为空。另测两项改动，一项比较稀疏日期下的结构与上月信号组合，
 一项仅识别报表链接的显示参数。未核实的月份不进入计算。
+
+## Additional language and discovery controls
+
+Keep [Batch 04](../data/studies/v36-check/batch-04.json) separate from the
+primary Chinese-language and visible-ICP comparisons. One candidate was
+already in the unlabelled snapshot, a researcher's personal homepage linked
+to a counter with a different installation ID, and a December integration
+did not produce a verified October route. Do not reach beyond those links.
+
+The remaining site, vitaceae.github.io, is a Traditional Chinese language
+control with no evidence of mainland registration. It is not an independent
+mainland test. A sparse page receives the unadjusted structural group center
+of **8,042**. Six reported October dates reconcile to **6**. The already
+specified sparse counter calculation gives **6** for November. Keep the
+complete and incomplete calendar tests separate, including failed checks.
+
+第 4 批仅作补充对照。繁体中文站的十月合计为 6 PV，有六个日值。
+旧模型在这一类首页只能返回组中心 8,042。按已固定的稀疏规则试算为 6。
+其他站点未能核对同一安装标识或没有合格的发现路径。
