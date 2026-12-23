@@ -110,3 +110,11 @@ Keep `www.imhaoliu.com` outside the primary test. The public dashboard is
 registered to the apex. The site publishes a Vercel rewrite to the official
 collector. Retain the route evidence for the independent installation check,
 but never rewrite URLs on behalf of the CLI or merge the two hostnames.
+
+[六月长河](https://hugo.111520.xyz/) links to a
+[Statcounter guest report](https://statcounter.com/p12800592/?guest=1)
+covering multiple publishing routes. Freeze the structural estimates on
+the homepage only. A public, whole-calendar-month pageview count for the
+combined property is eligible only for a separate scope check. Do not
+replace the single-host target, infer a monthly total from visits or prorate
+a rolling window. Retain the lock even if no compatible label is public.
