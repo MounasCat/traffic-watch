@@ -1,0 +1,33 @@
+# V36 · URL-only evaluation protocol
+
+## Freeze before looking at new counts
+
+Use [the V35 archive](v35.md) for development, including the first seven previously unseen sites. Keep the earlier baselines and every earlier observation as published. Enforce the same November 2026 eligibility criteria and strict integer 1.8× hit rule as [V34](v34.md). Exclude known counters and aliases. Related domains, other languages, ranked sites, other months and other scopes belong in separate reports. Missing estimates stay in the eligible denominator. A missing or invalid sitemap is no reason to drop a case. Publicly commit forecasts before inspecting a new batch of outcomes.
+
+Collect only the homepage, its optional same-host sitemap and provenance. A separate collector verifies monthly and daily completeness. Prefer explicit counter links published by a site owner. Never use PV, a ranking, a tracker ID, filing text or a host name as a regression feature. Score each point before rounding error factors, including any estimates displayed as ranges only.
+
+## Development choices
+
+- Two or more dated days or an archive link indicate a feed. An undated homepage with fewer than five internal paths uses the size-sensitive model. These thin homepages remain identifiable in the results. A single-page application with zero visible paths and just the root URL in its sitemap stays with undated tools, with a support warning. No training page had exactly this structure.
+- When the log directory count is at most log(2), use the square root of content count minus homepage links, floored at one inside the square root. Use the reciprocal-translation-adjusted size when available. Cap effective directories by visible internal paths. This is a proxy for content beyond the home feed. Keep actual counts intact.
+- Apply [the V34 robust fit and outer-fold intervals](v34.md) to 31 sites. Warn about absent maps or log features more than log(1.8) beyond their training range before imputation and clipping, for columns observed on at least three comparable sites. A warning changes neither the point nor the score.
+- Compare the old and revised features on identical folds. In a second analysis, replay the seven V35 sites after fitting on the older 24 only. All 31 sites influenced model selection. This includes several alternate transformations of flat directories, counts of other page elements and navigation splits. Thresholds from four to eight internal paths made the same split here.
+
+## Single-page tool check
+
+[Playlist Out](https://github.com/LengxiQwQ/playlistout/tree/29c3f75e20c16e25368a8a04448c267f543fcce7/web) has an independent public counter in its own repository. Use the [source template of a November 29 build](https://github.com/LengxiQwQ/playlistout/actions/runs/46309284052) and the matching one-URL sitemap. The homepage digest refers to the build input. This is a **separate site-level UTC check**, outside the primary exact-host Asia/Shanghai counter protocol. The [locked forecast](../data/studies/playlist-lock.json) is 8,113 pageviews with an empirical range of 1,450–34,787. V34 gives 8,100 and V33 abstains. SHA-256 of the lock is `b3499b5f469c0b2287a0ea9012276e69c9f3a0771ab3424039231b8ec3613071`.
+
+Subtract each public same-instant daily running count from the cumulative count to recover the count just before the UTC day began. Check repeated boundaries and difference consecutive boundaries. Require every daily increment to be positive and at least the reported intraday count. November is the primary month of this supplementary check. Report October separately if counter continuity can be verified. Any change in counter semantics must be disclosed. Do not infer that all included pageviews belong to one hostname.
+
+## Commands
+
+```sh
+python -m traffic_watch.small_v36 --check
+python -m traffic_watch.small_lock new-public-pages.json /path/to/sha256-files forecasts.json
+```
+
+The first command verifies the [development replay](../data/studies/small-v36.json). The second accepts the V34 public-page manifest plus optional `sourceKind=github-pages-source-template` and a pinned 40-character `commit` for this supplementary check. It refuses known counters, modified source bytes and an existing output file.
+
+## 中文说明
+
+先公开本轮完整预测，再揭示新样本实测。31 个开发站里包含上轮首次揭晓的 7 站。每次剔除整个目标站及其历史，评价新旧特征在同一批域名上的表现。未估算的站点保留在分母里。缺地图、特征超出训练范围只提示风险。单页工具站用 UTC 日界单列核对，源码模板与生产网页分开标注，不能并入北京时间精确主机检验。

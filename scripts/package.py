@@ -46,6 +46,8 @@ SOURCE_GLOBS = (
     "data/studies/small-home.json",
     "data/studies/small-replay.json",
     "data/studies/small-blind1.json",
+    "data/studies/small-v36.json",
+    "data/studies/playlist-lock.json",
     "data/studies/cn-verified.json",
     "data/studies/cn-verified-results.json",
     "data/studies/counter-signals.json",

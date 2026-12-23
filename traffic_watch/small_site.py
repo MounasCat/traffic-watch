@@ -119,7 +119,7 @@ class Peer:
     actual: int
 
 
-def training(homes: dict, sites: dict) -> dict[str, Peer]:
+def training(homes: dict, sites: dict, *, features=design) -> dict[str, Peer]:
     """Give each site one vote. Older months can temper an exceptional November."""
     rows = {}
     for host, home in homes.items():
@@ -132,7 +132,7 @@ def training(homes: dict, sites: dict) -> dict[str, Peer]:
         if not all(type(value) is int and value > 0 for value in values):
             raise ValueError("Expected positive whole-month PV")
         typical = exp(median(map(log, values)))
-        rows[host] = Peer(*design(home, site.get("map")), sqrt(pv * typical), pv)
+        rows[host] = Peer(*features(home, site.get("map")), sqrt(pv * typical), pv)
     if len({h.removeprefix("www.") for h in rows}) != len(rows):
         raise ValueError("Duplicate calibration domain")
     return rows
@@ -182,7 +182,9 @@ def fit(rows: list[Peer]) -> Fit:
 class Forecast:
     """Fit once per group or outer fold. The target never enters interval calibration."""
 
-    def __init__(self, pool: dict[str, Peer], landing: bool, exclude: str = ""):
+    def __init__(self, pool: dict[str, Peer], landing: bool, exclude: str = "", *, features=design):
+        # Keep the original feature rule as the default for frozen V34 replays.
+        self.features = features
         excluded = exclude.removeprefix("www.")
         self.hosts = {
             h.removeprefix("www.")
@@ -205,7 +207,7 @@ class Forecast:
     def predict(self, host: str, home: dict, sitemap: dict | None = None) -> dict:
         if host.removeprefix("www.") in self.hosts:
             raise ValueError("Prediction overlaps its calibration pool")
-        landing, x = design(home, sitemap)
+        landing, x = self.features(home, sitemap)
         if landing != self.landing:
             raise ValueError("Mismatched homepage group")
         point = self.model.predict(x)
@@ -231,7 +233,7 @@ class Forecast:
             high=ceil(max(upper)),
         )
         if sitemap and "topics" in sitemap:
-            _, raw = design(home, without_alternates(sitemap))
+            _, raw = self.features(home, without_alternates(sitemap))
             result.update(
                 topics=sitemap["topics"],
                 parents=sitemap["parents"],
