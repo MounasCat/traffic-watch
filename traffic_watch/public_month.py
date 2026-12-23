@@ -7,9 +7,9 @@ from urllib.parse import urlencode, urljoin, urlsplit
 
 from lxml import html
 
-from .cn_months import TZ, period, verify_raw
+from .cn_months import TZ, period, reported_days, verify_raw
 from .public_components import cloud_installation, next_scripts, widget_links
-from .public_information import mapped_links, permits_links
+from .public_information import dashboard_links, mapped_links, permits_links
 from .sitemap_month import homepage
 
 # Some Astro themes build their public statistics widget after hydration.
@@ -22,8 +22,13 @@ _PUBLIC_SHARE = re.compile(
 
 def public_links(tree, *, components=True):
     if components:
+        if not permits_links(tree):
+            return
         yield from widget_links(tree)
-    yield from tree.xpath("//a[not(ancestor::template)]/@href")
+        yield from dashboard_links(tree)
+    else:
+        # The original parser is replayed by historical evaluation locks.
+        yield from tree.xpath("//a[not(ancestor::template)]/@href")
     for script in tree.xpath("//script[not(@src) and not(ancestor::template)]"):
         if script.get("type", "").lower() not in (
             "",
@@ -45,19 +50,26 @@ def public_links(tree, *, components=True):
                 yield match[2]
 
 
-def linked_pages(raw, host):
+def linked_pages(raw, host, *, components=True):
     """Only accept literal same-origin information links present on the homepage."""
     root = "https://" + homepage(host) + "/"
     tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
     if not permits_links(tree):
         return []
     pages = []
-    for node in tree.xpath("//a[@href and not(ancestor::template)]"):
+    labels = r"about|stats|statistics|analytics"
+    if components:
+        labels = r"about|(?:site/)?(?:census|traffic|statistics|analytics|stats)"
+    for node in tree.xpath(
+        "//a[@href and not(ancestor::template) and not(ancestor-or-self::*[@hidden])]"
+    ):
         if set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}:
             continue
         href = node.get("href")
+        if components and href.startswith("./") and not href.startswith(".//"):
+            href = href.removeprefix("./")
         if re.fullmatch(
-            rf"(?:{re.escape(root)}|/)?(?:about|stats|statistics|analytics)(?:/|\.html|/index\.html)?",
+            rf"(?:{re.escape(root)}|/)?(?:{labels})(?:/|\.html|/index\.html)?",
             href,
         ):
             pages.append(urljoin(root, href))
@@ -156,16 +168,102 @@ def _prior(host, ref, url, headers, fetch):
     try:
         days = verify_raw(previous_month.BEFORE, stats, daily)["days"]
     except ValueError:
-        return partial_prior.forecast(host, stats, daily, ref)
+        try:
+            return partial_prior.forecast(host, stats, daily, ref)
+        except ValueError:
+            from .recorded_prior import scale
+
+            calendar = scale(stats, daily)
+            if calendar is None:
+                raise
+            # This is a different quantity. Do not label it as an estimate
+            # of full-site traffic or as an observation for the target month.
+            return dict(
+                model="recorded-only",
+                host=host,
+                source=ref,
+                month=previous_month.CURRENT,
+                priorMonth=previous_month.BEFORE,
+                caution="unknown-tracking-coverage",
+                **calendar,
+            )
     return previous_month.forecast(host, days, ref)
 
 
-def _panel_days(key, url, headers, host, fetch):
+def _panel_month(key, url, headers, host, ref, fetch):
+    """Distinguish an observed full calendar from a counter with unknown gaps."""
     stats, daily = _aggregates(key, url, headers, host, fetch)
     try:
-        return verify_raw(key, stats, daily)["days"]
+        bins = reported_days(key, stats, daily)
     except ValueError as err:
         raise _IncompleteMonth from err
+    record = dict(host=host, month=key, timezone=TZ.key, source=ref)
+    length = period(key)[1]
+    active = sum(value > 0 for value in bins.values())
+    if active == length:
+        return dict(**record, pageviews=sum(bins.values()))
+    return dict(
+        **record,
+        model="reported-only",
+        recordedPageviews=sum(bins.values()),
+        reportedDays=len(bins),
+        positiveDays=active,
+        missingDays=length - len(bins),
+        caution="unknown-tracking-coverage",
+    )
+
+
+def _with_prior(host, ref, url, headers, fetch, recorded):
+    """Keep the earlier-month forecast independent of available target counts."""
+    try:
+        prior = _prior(host, ref, url, headers, fetch)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        if recorded is None:
+            raise
+        return recorded
+    if recorded is not None:
+        prior["incompleteMonth"] = recorded
+    return prior
+
+
+def directory_dashboard(raw, scripts, host):
+    """A site statistics page can also contain cards for other properties.
+
+    Follow only a unique *page-level* public link repeated inside a matching
+    card. Never try the other cards. The verified installation must appear
+    on both pages. The descriptor and exact host are still checked by measure.
+    """
+    tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+    if not permits_links(tree) or installations(tree, host) != scripts:
+        return None
+    links = [node for node in tree.xpath("//a[@href]") if "/share/" in node.get("href")]
+    if not 2 <= len(links) <= 20:
+        return None
+    outer, cards = set(), set()
+    for node in links:
+        ref = node.get("href")
+        match = re.fullmatch(r"https://cloud[.]umami[.]is/share/([A-Za-z0-9_-]{8,64})", ref)
+        if (
+            not match
+            or node.xpath("ancestor::template|ancestor-or-self::*[@hidden]")
+            or set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}
+        ):
+            return None
+        parents = node.xpath("ancestor::*[@data-umami-site]")
+        if not parents:
+            outer.add(ref)
+        elif len(parents) == 1 and parents[0].get("data-umami-site") == match[1]:
+            cards.add(ref)
+        else:
+            return None
+    if (
+        len(outer) != 1
+        or not outer <= cards
+        or len(cards) < 2
+        or any("/share/" in ref and ref not in cards for ref in public_links(tree))
+    ):
+        return None
+    return match_dashboard(scripts, outer)
 
 
 def _widget_links(code):
@@ -188,9 +286,19 @@ def discover(host, raw, fetch, *, source_links=True, components=True, sitemap_li
         # and no existing share. Never follow a chain or synthesize a URL.
         tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
         scripts = installations(tree, host, components=components)
-        if len({tracker for _, tracker in scripts}) != 1 or any(
-            "/share/" in ref for ref in public_links(tree, components=components)
-        ):
+        disclosed = {ref for ref in public_links(tree, components=components) if "/share/" in ref}
+        if not scripts and components and source_links:
+            from .public_firefly import deferred_dashboard, linked_dashboard
+
+            if disclosed:
+                found = deferred_dashboard(tree)
+                return found if found and disclosed == {found[3]} else None
+            if any("/share/" in href for href in tree.xpath("//a[@href]/@href")):
+                return None
+            return linked_dashboard(tree, host, fetch)
+        if disclosed or any("/share/" in href for href in tree.xpath("//a[@href]/@href")):
+            return None
+        if len({tracker for _, tracker in scripts}) != 1:
             return None
         if source_links:
             from .public_widget import linked_widget
@@ -198,9 +306,13 @@ def discover(host, raw, fetch, *, source_links=True, components=True, sitemap_li
             widget = linked_widget(host, raw, fetch)
             if widget is not None:
                 return match_dashboard(scripts, _widget_links(widget))
-        pages = linked_pages(raw, host)
+        pages = linked_pages(raw, host, components=components)
         if pages:
-            return dashboard(raw, host, linked=fetch(pages[0]), components=components)
+            linked = fetch(pages[0])
+            result = dashboard(raw, host, linked=linked, components=components)
+            if result or not components or "/about" in urlsplit(pages[0]).path:
+                return result
+            return directory_dashboard(linked, scripts, host)
         if sitemap_links and permits_links(tree):
             # No second page after following a homepage link. A sitemap is
             # only a list of possible public information pages, never a PV.
@@ -285,13 +397,20 @@ def measure(
         try:
             if prior_only:
                 return _prior(host, ref, url, headers, fetch)
+            recorded = None
             try:
-                days = _panel_days(month, url, headers, host, fetch)
+                result = _panel_month(month, url, headers, host, ref, fetch)
+                if "pageviews" in result:
+                    return result
+                recorded = result
+                allow_empty_retry = False
             except _IncompleteMonth as err:
                 allow_empty_retry &= isinstance(err, _EmptyPeriod)
                 if not allow_previous or month != "2026-11":
                     raise
-                return _prior(host, ref, url, headers, fetch)
+            if not allow_previous or month != "2026-11":
+                raise _IncompleteMonth("Public report lacks a positive count on every date")
+            return _with_prior(host, ref, url, headers, fetch, recorded)
         except _EmptyPeriod:
             # A generic Cloud link can resolve in both regions. An empty US
             # series is not a valid estimate. Try EU only for that exact case,
@@ -299,5 +418,4 @@ def measure(
             if allow_empty_retry:
                 continue
             raise
-        return dict(host=host, month=month, timezone=TZ.key, source=ref, pageviews=sum(days))
     return None

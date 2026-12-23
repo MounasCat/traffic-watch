@@ -33,24 +33,47 @@ def period(month):
     return start, count
 
 
+def reported_days(month, stats, daily):
+    """Reconcile a positive public PV total with its explicitly dated observations.
+
+    Umami sends a date label or a midnight label in the requested time zone.
+    Do not truncate arbitrary timestamps, coerce counts or fill absent dates.
+    """
+    _, length = period(month)
+    total = stats.get("pageviews")
+    if isinstance(total, dict):
+        total = total.get("value")
+    rows = daily.get("pageviews")
+    if type(total) is not int or total <= 0 or not isinstance(rows, list):
+        raise ValueError("Expected a positive counter and daily bins")
+    label = re.compile(re.escape(month) + r"-([0-9]{2})(?:[ T]00:00:00(?:[.]0{1,6})?Z?)?")
+    days = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("x"), str):
+            raise ValueError("Missing date")
+        stamp = label.fullmatch(row["x"])
+        if not stamp:
+            raise ValueError("Outside the requested month or unexpected time")
+        day = int(stamp[1])
+        value = row.get("y")
+        if not 1 <= day <= length or day in days or type(value) is not int or value < 0:
+            raise ValueError("Duplicate date or invalid daily value")
+        days[day] = value
+    if sum(days.values()) != total:
+        raise ValueError("Daily sum differs from monthly PV")
+    return days
+
+
 def verify_raw(month, stats, daily):
     def metric(k):
         value = stats.get(k)
         return value["value"] if isinstance(value, dict) else value
 
-    start, n = period(month)
-    bins = sorted(daily["pageviews"], key=lambda r: r["x"])
-    dates = [(start + timedelta(days=i)).date().isoformat() for i in range(n)]
-    if [r["x"][:10] for r in bins] != dates:
-        raise ValueError("Missing or duplicate days")
-    values = [r["y"] for r in bins]
-    if (
-        type(metric("pageviews")) is not int
-        or any(type(v) is not int or v <= 0 for v in values)
-        or sum(values) != metric("pageviews")
-    ):
-        raise ValueError("Incomplete dates or monthly PV mismatch")
-    return dict(days=values, visits=metric("visits"), seconds=metric("totaltime"))
+    days = reported_days(month, stats, daily)
+    if len(days) != period(month)[1] or min(days.values()) <= 0:
+        raise ValueError("Incomplete dates or nonpositive day")
+    ordered = [days[day] for day in sorted(days)]
+    return dict(days=ordered, visits=metric("visits"), seconds=metric("totaltime"))
 
 
 def read_aggregates(site, h, m, part, cache=None):

@@ -1,0 +1,317 @@
+{
+  "timezone": "Asia/Shanghai",
+  "month": "2026-11",
+  "sites": {
+    "giwifi.iluoli.ren": {
+      "origin": "https://github.com/gaoajia/GiWiFi-Wiki/blob/14122b3cc635c18fae2c70fd5f9ca5bcb960fce8/docs/07.关于/01.关于.md",
+      "report": "https://simpleanalytics.com/giwifi.iluoli.ren",
+      "started": "2026-12-23T21:20:04+00:00",
+      "status": "home-unavailable",
+      "automatic": null,
+      "requests": [
+        "home-dns-failure",
+        "robots-proxy-failure"
+      ]
+    },
+    "habitkids.online": {
+      "origin": "https://github.com/nialen/habbit-vercel/blob/7ad971c1164bb6f8e655a9a8c09e412dfa3d321a/README.md",
+      "report": "https://plausible.io/habitkids.online",
+      "status": "robots-redirect-and-insufficient-structure",
+      "automatic": {
+        "host": "habitkids.online",
+        "started": "2026-12-23T21:20:36+00:00",
+        "status": "no-forecast",
+        "queries": [
+          {
+            "host": "habitkids.online",
+            "kind": "home",
+            "code": "ValueError"
+          }
+        ],
+        "reason": "ValueError",
+        "ended": "2026-12-23T21:20:42+00:00"
+      },
+      "alternate": [
+        {
+          "host": "www.habitkids.online",
+          "started": "2026-12-23T21:20:52+00:00",
+          "status": "no-forecast",
+          "queries": [
+            {
+              "host": "www.habitkids.online",
+              "kind": "home",
+              "code": 200,
+              "sha256": "e64c149363928a3a875eb6e6f38ef4dcf6d090cb0a993ddc6c1717381f0c83fe"
+            },
+            {
+              "host": "www.habitkids.online",
+              "kind": "map",
+              "code": 404
+            },
+            {
+              "host": "www.habitkids.online",
+              "kind": "map",
+              "code": 404
+            }
+          ],
+          "reason": "ValueError",
+          "ended": "2026-12-23T21:21:06+00:00",
+          "structure": {
+            "home": {
+              "links": 1,
+              "homeSha256": "e64c149363928a3a875eb6e6f38ef4dcf6d090cb0a993ddc6c1717381f0c83fe",
+              "datedDays": 0,
+              "daysSince": null,
+              "archive": false,
+              "external": 0
+            },
+            "ranked": false,
+            "v33": null,
+            "v34": null,
+            "v36": null,
+            "capacity": null,
+            "mix": {
+              "creditOnly": 0,
+              "chatOrigins": 0
+            },
+            "links": null,
+            "map": null
+          }
+        }
+      ]
+    },
+    "265832.xyz": {
+      "origin": "https://github.com/chfychin/chfychin.github.io/blob/786f6a9fa990b1990984fbd33b970da93bfd4988/site/census/index.html",
+      "report": "https://265832.xyz/site/census/",
+      "status": "canonical-structure-only",
+      "automatic": {
+        "host": "265832.xyz",
+        "started": "2026-12-23T21:32:00+00:00",
+        "status": "forecast",
+        "queries": [
+          {
+            "host": "265832.xyz",
+            "kind": "home",
+            "code": 200,
+            "sha256": "04d64cd086b3f445ab9a22c60d58c0394b91519d7108429cd75d3d65e3d24daa"
+          },
+          {
+            "host": "265832.xyz",
+            "kind": "map",
+            "code": 200,
+            "sha256": "8c9932a8f0ea5f570e51b94a626c88b9083c3a53ce0f60a4b25aa79ca09e9372"
+          }
+        ],
+        "method": "home-structure",
+        "estimate": 1744,
+        "ended": "2026-12-23T21:32:10+00:00",
+        "structure": {
+          "home": {
+            "links": 53,
+            "homeSha256": "04d64cd086b3f445ab9a22c60d58c0394b91519d7108429cd75d3d65e3d24daa",
+            "datedDays": 21,
+            "daysSince": 24,
+            "archive": true,
+            "external": 12
+          },
+          "ranked": false,
+          "v33": null,
+          "v34": {
+            "month": "2026-11",
+            "sites": 19,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1461,
+            "low": 209,
+            "high": 8821
+          },
+          "v36": {
+            "month": "2026-11",
+            "sites": 25,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1629,
+            "low": 325,
+            "high": 7326,
+            "caution": "no-map"
+          },
+          "capacity": {
+            "month": "2026-11",
+            "sites": 32,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1744,
+            "low": 166,
+            "high": 18393,
+            "caution": "no-map"
+          },
+          "mix": {
+            "creditOnly": 8,
+            "chatOrigins": 0
+          },
+          "links": {
+            "month": "2026-11",
+            "sites": 32,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1412,
+            "low": 143,
+            "high": 13810,
+            "caution": "no-map"
+          },
+          "map": null
+        }
+      },
+      "alternate": [
+        {
+          "host": "www.265832.xyz",
+          "started": "2026-12-23T21:31:59+00:00",
+          "status": "no-forecast",
+          "queries": [
+            {
+              "host": "www.265832.xyz",
+              "kind": "home",
+              "code": "ValueError"
+            }
+          ],
+          "reason": "ValueError",
+          "ended": "2026-12-23T21:32:00+00:00"
+        }
+      ]
+    },
+    "jekit.cn": {
+      "origin": "https://github.com/heyManNice/jekit-sdk/blob/c8882f574b6d835a64606ace4e8ee0577b8767ce/apps/docs/src/pages/blogs/content/tech/20260919-1406.md",
+      "report": "https://jekit.cn/stats/",
+      "status": "dns-failure-static-retry",
+      "automatic": {
+        "host": "jekit.cn",
+        "started": "2026-12-23T21:35:46+00:00",
+        "status": "no-forecast",
+        "queries": [
+          {
+            "host": "jekit.cn",
+            "kind": "home",
+            "code": "gaierror"
+          }
+        ],
+        "reason": "gaierror",
+        "ended": "2026-12-23T21:35:52+00:00",
+        "structure": {
+          "home": {
+            "links": 8,
+            "homeSha256": "977149b2168875cca1dba1b743693fad56a28f22cd7ae8ce5e5b5b5b7be4b7a5",
+            "datedDays": 1,
+            "daysSince": 104,
+            "archive": false,
+            "external": 3
+          },
+          "ranked": false,
+          "v33": {
+            "pages": 18,
+            "sites": 10,
+            "estimate": 680,
+            "low": 137,
+            "high": 3099
+          },
+          "v34": {
+            "month": "2026-11",
+            "sites": 5,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8100,
+            "low": 1321,
+            "high": 34787
+          },
+          "v36": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8113,
+            "low": 1450,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "capacity": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8042,
+            "low": 1469,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "mix": {
+            "creditOnly": 2,
+            "chatOrigins": 0
+          },
+          "links": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8042,
+            "low": 1469,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "map": {
+            "pages": 18,
+            "content": 18,
+            "directories": 6,
+            "documents": [
+              {
+                "url": "https://jekit.cn/sitemap.xml",
+                "sha256": "8fa75c95ecfb50820e70cad49ae84956bfe719abdf5241115526620291f19f2c"
+              }
+            ],
+            "links": 8,
+            "homeSha256": "977149b2168875cca1dba1b743693fad56a28f22cd7ae8ce5e5b5b5b7be4b7a5"
+          }
+        }
+      },
+      "alternate": []
+    }
+  }
+}

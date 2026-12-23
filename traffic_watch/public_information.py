@@ -99,28 +99,70 @@ def allowed(host, address, fetch):
     return True
 
 
+def dashboard_links(tree):
+    """Allow display settings only. A filter must never become an unfiltered total."""
+    if not permits_links(tree):
+        return
+    for node in tree.xpath(
+        "//a[@href and not(ancestor::template) and not(ancestor-or-self::*[@hidden])]"
+    ):
+        if set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}:
+            continue
+        path, mark, query = node.get("href").partition("?")
+        if mark:
+            parts = query.split("&")
+            names = {part.partition("=")[0] for part in parts}
+            if len(parts) != len(names) or not set(parts) <= {
+                "theme=light",
+                "theme=dark",
+                "page=1",
+                "date=30day",
+                "date=12month",
+            }:
+                continue
+        # Only a rendered anchor can identify a share. Fetch monthly results
+        # with our own verified host and date window, never the display settings.
+        yield path
+
+
 def mapped_links(host, locations, fetch):
     """Read one public HTML page. Only follow ordinary anchors with no filters."""
     address = candidate(host, locations)
     if not address or not allowed(host, address, fetch):
         return
     tree = html.fromstring(fetch(address), parser=html.HTMLParser(no_network=True))
-    if not permits_links(tree):
-        return
-    for node in tree.xpath("//a[@href and not(ancestor::template)]"):
-        if set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}:
-            continue
-        path, mark, query = node.get("href").partition("?")
-        if mark:
-            parts = query.split("&")
-            fields = {part.partition("=")[0] for part in parts}
-            if len(parts) != len(fields) or not set(parts) <= {
-                "theme=light",
-                "theme=dark",
-                "page=1",
-                "date=30day",
-            }:
-                continue
-        # The dashboard request is rebuilt using the requested hostname and
-        # calendar boundaries, never display settings from the public link.
-        yield path
+    yield from dashboard_links(tree)
+
+
+def counter_reader(fetch):
+    """Apply provider rules to public dashboard requests in one live lookup.
+
+    Cache only robots.txt, never headers, tokens or counter responses. Test
+    and archive transports remain injectable without external HTTP calls.
+    """
+    rules = {}
+
+    def robots(url):
+        if url not in rules:
+            try:
+                rules[url] = fetch(url)
+            except HTTPError as exc:
+                if exc.code != 404:
+                    raise
+                rules[url] = b""
+        return rules[url]
+
+    def read(url, headers=None):
+        parsed = urlsplit(url)
+        if re.match(
+            r"^/(?:analytics/(?:us|eu)/)?api/(?:share|websites)/", parsed.path
+        ) or re.fullmatch(
+            r"/(?:site/)?(?:about|traffic|census|stats|statistics|analytics)(?:/|[.]html|/index[.]html)?",
+            parsed.path,
+        ):
+            host = homepage(parsed.netloc)
+            if not allowed(host, url, robots):
+                raise ValueError("Provider excludes public counter collection")
+        return fetch(url, headers) if headers else fetch(url)
+
+    return read
