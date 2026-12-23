@@ -140,3 +140,12 @@ Use the incomplete-month weekday rule for an auxiliary check only. Both the
 missing day and 265 reported pageviews remain outside the complete-month
 series. The projection is 187 PV for November. This is an analyst-identified
 publisher archive, not a claim of automatic discovery.
+
+The Docsify homepage has no static navigation. The publisher enables a
+[public Markdown sidebar](https://devexp.cn/_sidebar.md). Before reading
+Statcounter values, freeze a separate pilot using only the number of
+distinct article paths and parent directories. Fit the log-scale regression
+to the mapped content sites from the same 38-host calibration panel.
+The sidebar lists 67 paths in 16 sections. Do not infer actual publication
+dates or call this a sitemap. Do not upgrade the original abstention or
+use the pilot for other sites without a new independent evaluation.
