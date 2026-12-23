@@ -1,5 +1,7 @@
 # Which site had more pageviews? · 猜猜哪一站浏览量更高
 
+[Play the quiz](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) · [在线答题](https://traffic-watch.verdantelm2048.chatgpt.site/quiz?via=github) · [Check 16 estimates](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) · [对照 16 站的实际月报](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github)
+
 Pick A or B in each round, then open the answer. The visible numbers count **URLs in a sitemap**. The hidden numbers count **pageviews in November 2026**. Click a site name to inspect the monthly record.
 
 每题先选 A 或 B，再展开答案。题目给出站点地图里的网址数，答案是 2026 年 11 月全站浏览量。点击域名可核对逐月数据。

@@ -11,17 +11,19 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) · [See the backtest](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
 Enter a domain to see how many pages people viewed, which hosts the count includes and who published it. When public counts are missing, Traffic Watch shows an estimated range or explains why the evidence is too limited. You can check your own site without uploading private analytics.
 
-[**A tool with 10 URLs or a blog with 334?**](docs/quiz.md) Try three matchups and check the real monthly counts. No sign-up required.
+[**Can a URL tell you how many pageviews a site gets?**](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) Compare five methods, change the error limit and open the source for each count. You can also [guess which site gets more traffic](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) in three quick rounds.
 
-[![Take the Traffic Watch pageview quiz](live/src/quiz-en.jpg)](docs/quiz.md)
+[![Compare URL-only estimates with real November counts for 16 small Chinese-language sites](docs/images/benchmark-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github)
 
-[Small-site URL estimates](docs/v34.md) use page structure and update dates. Estimates beat 1.8× error on 15 of 24 development sites and [3 of 7 unseen sites](docs/v35.md). On 5 new sites with a complete prior month, a separate weekday forecast met the threshold 4 times. The [dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) keeps direct measurements separate.
+**V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
+
+[Offline MCP tools](docs/mcp.md) let a desktop assistant compare up to 20 domains and trace a monthly count back to its source. The [download](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb) requires Node.js 24 or later and works without a network connection.
 
 ## How to read a report
 
@@ -37,7 +39,7 @@ A visitor can make several visits and load many pages. Compare pageviews for the
 
 The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) and [Chinese dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) share the same charts, examples and controls. Explore [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org), [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/en#annual), [watchlists](https://traffic-watch.verdantelm2048.chatgpt.site/en#watch) and [model tests](https://traffic-watch.verdantelm2048.chatgpt.site/en#models). Switch languages in the header to keep the current public report or shared comparison.
 
-**Explore monthly pageviews.** Open [35 months of Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org) or [a counter with gaps](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/www.moecard.app). Select a bar to compare with the preceding month and the same month a year earlier. Download the full series and source links as CSV. The [V35 archive](docs/v35.md) and [history API](docs/v31.md) cover 28,064 complete monthly observations across 1,058 reporting entities. A missing month stays unknown.
+**Explore monthly pageviews.** Open [35 months of Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org) or [a counter with gaps](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/www.moecard.app). Select a bar to compare with the preceding month and the same month a year earlier. Download the full series and source links as CSV. The [V36 archive](docs/v36.md#what-entered-the-monthly-archive) and [history API](docs/api.md) cover 28,630 monthly observations across 1,107 reporting units. A missing month stays unknown.
 
 **Check a list or forecast next month.** Use [owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) to check up to 20 sites against your analytics and export CSV. Only the hostnames go to the snapshot service. For a [monthly forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast), enter a completed month of daily pageviews. The forecast and optional historical backtest run locally. [Try a real month](docs/v30.md#try-a-real-historical-forecast)
 
@@ -100,10 +102,12 @@ For each held-out website, we divide the larger of its estimated and measured PV
 | [French publishers, five folds by domain](docs/v32.md) | 171 | 161 under the dashboard's display rules | 142 |
 | [Small Chinese-language sites, one site held out at a time](docs/monthly.md) | 12 | 8 with usable sitemap evidence | 8 |
 | [New Chinese-language sites, all held out](docs/v26.md#english-summary) | 12 | 9 with usable sitemap evidence | 2 |
+| [16 new Chinese-language sites, first structural rule](docs/v36.md) | 16 | 16 | 5 |
+| [URL and any discoverable prior, overlapping subset](docs/v36.md#november-2026-results) | 4 | 4 | 3 |
 
 The [V32 market model](docs/v32.md) reduced median error from 1.280× to 1.254× and P90 from 1.918× to 1.861× on the same 161 publishers. When applied to a different population of US federal sites, the count below 1.8× dropped from 92 to 90 out of 181. The US scenario keeps its separate calibration.
 
-On the original small-site sample, counting missing estimates as misses gives **8 out of 12**. On the new sites it gives **2 out of 12**. We kept the original model because the candidate increased median error from 2.31× to 2.45×. Some features were collected after the target month. The original samples informed model selection.
+In the two early sitemap studies, counting missing estimates as misses on the original sample gives **8 out of 12**. On the new sites it gives **2 out of 12**. We kept the original model because the candidate increased median error from 2.31× to 2.45×. Some features were collected after the target month. The original samples informed model selection.
 
 The [V26 source audit](docs/v26.md#english-summary) covers 43 complete site-months across 15 new hosts. With [five campus and product observations](docs/v30-evidence.md#english-summary) and [45 earlier months](docs/v33.md), the public counter library covers **172 complete site-months across 30 sites**. Replaying frozen forecasts for six external sites gave 8 of 18 earlier months below 1.8×. These months repeat domains. The campus guide and robotics team subsite each have their own scope. University-wide traffic remains unknown. When an exact public measurement is available, it takes priority and is excluded from model scores. The [annual government audit](docs/v25.md#english-summary) covers a different period and population. [More studies and limitations](docs/studies.md)
 

@@ -6,9 +6,11 @@
 
 [中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)和[英文看板](https://traffic-watch.verdantelm2048.chatgpt.site/en)共用概览、年报、网站对比、关注列表、模型评测、来源目录和指标说明，均可生成带来源和日期的 PNG。`/en/dashboard` 兼容原来的看板链接。固定快照查询位于 `/en/check`，原有的[多站对比和已保存搜索](../docs/v28.md)位于 `/en/compare`。`/challenge` 提供站长实测，`/guide` 提供指标指南，[站长工具](../docs/v30.md)位于 `/lab`。这些工具的英文版使用 `/en` 前缀。私有实测与预测输入仅在本机处理。另有[离线双语查询包](../docs/v24.md)。
 
-没有参数或锚点的首页按本机保存的选择和浏览器语言显示。页首切换语言只保存语言代码。分享报告使用 `/lookup/<host>` 或 `/en/lookup/<host>`，文章和对比条件保存在链接片段中。站点地图只列出固定页面，查询结果不参与索引。
+首页无参数、无锚点时按本机保存的选择和浏览器语言显示。只带目录标签 `?via=directory` 或 `?ref=realrank.lol` 的根链接沿用这条规则。页首切换语言只保存语言代码。分享报告使用 `/lookup/<host>` 或 `/en/lookup/<host>`，文章和对比条件保存在链接片段中。站点地图只列出固定页面，查询结果不参与索引。
 
 维护看板时只编辑 `src/traffic.html` 和 `src/showcase/` 里的共享组件。`scripts/dashboard-pages.mjs` 在构建时翻译文字和无障碍标签，缺少静态译文会使构建失败。译文位于 `src/locales/`。动态文案使用 `ui()` 或 `ui` 模板字符串，参数依次写作 `{0}`、`{1}`。仅在显示时翻译数据源名称，保留 API 返回值、原始引文、选项值和筛选键。运行 `npm test` 会检查两种语言的控件、图形、交互与回测数字。
+
+[中英文小站回测](../docs/v36.md#中文说明)分别位于 `/benchmark` 与 `/en/benchmark`，共享同一组公开计数。`?method=latest&limit=15&scope=icp&paired=1` 只看五种方法都有记录、首页带备案号的站点，阈值为 1.5 倍。`limit` 可选 15、18、20、30、50。`method` 可选 `structure`、`revised`、`automatic`、`latest`、`replay`。仅最后一项包含揭晓以后的修复。
 
 ### 发布前验收
 
@@ -223,3 +225,5 @@ TRAFFIC_WATCH_URL=https://your-site.example node scripts/refresh-traffic.mjs
 `/quiz` 和 `/en/quiz` 共用三组历史公开计数，交互和评分在浏览器内完成。新部署需同时应用 `drizzle/0010_quiz_daily.sql`。`POST /events/quiz` 只接受同源请求和固定的语言、渠道、动作枚举，独立额度为每客户端每分钟 20 次、全站每分钟 300 次。浏览器发送 GPC 或 DNT 时跳过计数。`quiz_daily` 只保存 UTC 日期和分组计数，不存网址、原始来源页、分数、答题选项或用户标识。该表仅供部署方查看。短期限流表沿用其他接口的处理方式。详见[统计口径](../docs/v34.md)。
 
 带固定 `via` 渠道的中英文看板与小测入口另计 `arrival` 和 `lookup`。前者要求跨站文档导航且浏览器标记用户主动操作，排除预取、同站、未知来源和重复标签。后者仅在看板接受当前页第一次由用户提交的查询时发送。两项都尊重 GPC 和 DNT。只有服务器能记 `arrival`，事件接口不接受客户端上报访问。缺少导航头、网络拦截和隐私设置会漏计，请求头也可能被伪造。各项按 UTC 日期、固定渠道和语言相加，不能用作独立人数或精确转化率。请勿通过自点、脚本或重放增加展示数字。公开接口说明可从 `/llms.txt` 找到。
+
+带已知推广标签的跨站导航可写入 `arrival`。需浏览器报告用户主动打开文档，预加载、接口调用和同站跳转均跳过。看板主动查询记为 `lookup`，回测页切换条件和查看记录分别记为 `compare`、`evidence`。三类交互每页各计一次，无渠道不发送。仅保留固定渠道分类，白名单之外的值不会作为标识保存。遵守 GPC 和 DNT。这里统计的是动作次数，不能据此推断独立用户、真实身份或投放收益。

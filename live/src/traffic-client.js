@@ -672,7 +672,14 @@ async function lookup(direct = false) {
 // links, refreshes, automatic lookups and untagged visits never send one.
 const countEntry = actionCounter(window, english);
 const notice = byId("campaign-note");
-if (notice && channel(window.location.search) !== "other") {
+const via = channel(window.location.search);
+if (notice && via !== "other") {
+  // Preserve just the closed channel on a voluntary benchmark visit, even
+  // when a directory strips the original path. Never forward query data.
+  for (const link of document.querySelectorAll(
+    'a[href="/benchmark"],a[href="/en/benchmark"]',
+  ))
+    link.href = link.getAttribute("href") + "?via=" + via;
   notice.textContent = ui(
     "推广链接按日期、来源类别和语言汇总主动打开与首次查询次数，不记录查询内容。",
   );

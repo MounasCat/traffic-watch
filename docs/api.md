@@ -2,7 +2,7 @@
 
 从公网网址查询可追溯的指标。查询均为只读。单站接受 GET 查询参数或 POST JSON，批量查询只接受 POST JSON，不需要在客户端保存上游凭据。
 
-[OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [模型验证](v32.md#中文说明)
+[OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [中文小站回测](v36.md#中文说明) · [出版站模型](v32.md#中文说明)
 
 | 方法与路径 | 适用场景 | 数据来源 |
 | --- | --- | --- |
@@ -12,7 +12,18 @@
 | `GET` 或 `POST /api/v1/history` | [完整自然月 PV](v31.md#中文说明)，传入 `url` 和可选 `month`，例如 `2026-11` | 固定公开档案，不补齐缺月，每次一个额度 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
 
-[V35 月度看板](v35.md#中文说明)与 `/api/v1/history` 使用同一份档案。查询完整网址时只统计首页所属的已核对范围。两家政府门户使用 `scope=government-portal`，保留 `attribution` 和 `termsUrl`。未知时区返回 `null`。仅门户历史的 CSV 追加署名和条款列。
+[V36 月度看板](v36.md#中文说明)与 `/api/v1/history` 使用同一份档案。查询完整网址时只统计首页所属的已核对范围。两家政府门户使用 `scope=government-portal`，保留 `attribution` 和 `termsUrl`。未知时区返回 `null`。CSV 对有署名要求的记录追加 `attribution` 和 `terms_url`。V36 中 PGSTY 的 GA4 数据也保留署名与许可。
+
+| `scope` | 示例 | 怎样解释月份 |
+| --- | --- | --- |
+| `host` 或 `host-set` | [macin.org](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=macin.org&month=2026-11) | 对照 `hosts`。主机组合只能引用整体月份。 |
+| `publisher-host` | [PGSTY](pgsty-months.md) | 站主按主机汇总 GA4 浏览量，时区未知。 |
+| `publisher-property` | [方拓](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=fangtuo.top&month=2026-11) | 百度统计、Plausible 或站主计数器的统计范围，不保证按主机筛选。 |
+| `counter-project` | [devexp.cn](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=devexp.cn&month=2026-11) | Statcounter 项目，可能跨域。`months[].positiveDays` 为有正数的日期数，CSV 列名 `positive_days`。全零月不发布。 |
+| `web-application` 或 `publisher-site` | [Playlist Out](playlist.md)、[张洪Heo](owner-charts.md) | 站主定义的应用或站点。 |
+| `edge-zone` | [Nextfield](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=nextfield.top) | Cloudflare 区域按 UTC 月份统计，可能包括其他主机和自动化访问。 |
+
+历史表收录的项目级数据不能直接当作单域名估算的真值。`/api/v1/history` 能返回项目实测时，`/api/v1/estimates` 仍可能缺少合格的同范围记录。
 
 `/api/v1/estimates` 在目标月缺测且有完整同主机上月计数时，可返回 `basis=prior-month`、`model=prior-weekday` 及来源链接。例子见 [blog.fqzlr.top](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/estimates?url=blog.fqzlr.top)。历史查询对该站的 11 月仍返回 `month-missing`。`fr-publishers` 中的 `compact` 使用 [V32 市场分布模型](v32.md#中文说明)。比较历史版本时请同时记录代码版本、统计周期和场景。相同域名在不同版本下可能得到不同估值。
 
@@ -88,6 +99,8 @@ curl -fsS "$BASE/api/v1/estimates/batch" \
 日期范围含首尾两日。`calendar-month` 为自然月，`rolling-30d` 为连续 30 天。当前法国出版站和小型内容站使用 2026 年 11 月，美国联邦参考组使用 11 月 11 日至 12 月 10 日。DAP 实测仅覆盖参与统计的页面。中文计数器按北京时间统计。跨国家或行业使用时，模型误差可能明显增大。
 
 `interval-only` 或 `wide-interval` 表示只发布参考上下界，`value` 为 null。不要自行取中点。`atypical` 表示输入特征组合少见，`includes-subdomains` 特别提醒高校域名包含子域信号。一般域名的估算也可能包含子域。`peers` 仅用于追溯相近样本。
+
+小型网站快照可返回 `basis=small-sites`、`model=home-structure`。`no-sitemap` 表示未取得合格的同主机地图。显示 `stress` 时，`stress.low` 与 `stress.high` 另列包含极端留出误差的范围。若 `high > 100 × low`，网页与接口仅返回区间。示例见 [102no.com](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/estimates?url=102no.com)。对快照外的站点，可用[本地 Python 命令](v36.md#中文说明)读取公开首页与合格的历史计数。
 
 下例只读取自然月。浏览器调用时可使用相同的 fetch 逻辑，将地址替换为部署域名。
 

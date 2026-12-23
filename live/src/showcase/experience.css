@@ -432,7 +432,7 @@ footer a,
 .hero-links {
   position: relative;
   flex-wrap: wrap;
-  gap: 32px;
+  gap: 4px 32px;
   margin: 8px auto 0;
 }
 .hero-links button,
@@ -1160,7 +1160,7 @@ button:active:not(:disabled),
   }
   .hero-links {
     margin-top: 4px;
-    gap: 20px;
+    gap: 0 20px;
   }
   .hero-links .text-link,
   .hero-links button {
