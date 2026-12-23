@@ -1,0 +1,39 @@
+{
+  "source": "https://thiscute.world/statistics/",
+  "repository": "https://github.com/ryan4yin/thiscute.world",
+  "metric": "total.screenPageViews",
+  "filteredSince": "2026-09-20",
+  "target": "2026-11",
+  "timezoneAssumption": "UTC+08 clocks of the static publisher only. Unknown GA4 property timezone.",
+  "referenceScope": "Combined blog domains under the owner's GA4 hostname allowlist. Do not assume exact host.",
+  "eligibility": "auxiliary only, pending same-scope, sample and reset checks",
+  "rule": "Take the last available publisher snapshot strictly before November 1 (UTC+08), plus the prior snapshot whose timestamp is nearest to 30 days earlier under unchanged collection code. Reject a gap outside 14-60 days. Forecast (latest - older) * 30 days / elapsed time, rounded half up. Never use snapshots within November or later in the forecast.",
+  "test": "Under conditional monotone corrected totals and accurate capture times, use nearest available readings before and after each boundary, cross-subtracting for a lower and upper bound. Reject observed resets, invalid source clocks, changed metric or scope. The interval is not a point label.",
+  "schedule": [
+    {
+      "commit": "17034cd5c07276347a2c036ee2a4a11eb2f5c886",
+      "committedUTC": "2026-09-20T02:12:08Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/17034cd5c07276347a2c036ee2a4a11eb2f5c886/data/website_statistics.json"
+    },
+    {
+      "commit": "d5c16440e62d3159a4e219b0a61543e6218cc6df",
+      "committedUTC": "2026-10-30T08:42:21Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/d5c16440e62d3159a4e219b0a61543e6218cc6df/data/website_statistics.json"
+    },
+    {
+      "commit": "8773666b88c17b5c5edd6e3468ece07d735c9ffc",
+      "committedUTC": "2026-11-04T14:18:05Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/8773666b88c17b5c5edd6e3468ece07d735c9ffc/data/website_statistics.json"
+    },
+    {
+      "commit": "2cbfd84df610bccc0f1a7d55700ec1d8e71ccbc0",
+      "committedUTC": "2026-11-23T04:20:11Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/2cbfd84df610bccc0f1a7d55700ec1d8e71ccbc0/data/website_statistics.json"
+    },
+    {
+      "commit": "d2cd5320b24f129f904559b939b1a30f17152f7f",
+      "committedUTC": "2026-12-03T07:53:31Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/d2cd5320b24f129f904559b939b1a30f17152f7f/data/website_statistics.json"
+    }
+  ]
+}
