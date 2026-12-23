@@ -16,7 +16,15 @@ export const actions = [
   "dashboard",
   "copy",
   "lookup",
+  "compare",
+  "evidence",
 ];
+
+// The dashboard and benchmark collect no interaction counts for untagged visits.
+export function needsChannel(action) {
+  return ["lookup", "compare", "evidence"].includes(action);
+}
+
 export function channel(search) {
   const tags = new URLSearchParams(search).getAll("via");
   return tags.length === 1 && channels.includes(tags[0]) ? tags[0] : "other";
@@ -31,7 +39,7 @@ export function actionCounter(win, en) {
     if (
       !event?.isTrusted ||
       !actions.includes(action) ||
-      (action === "lookup" && via === "other") ||
+      (needsChannel(action) && via === "other") ||
       sent.has(action) ||
       win.navigator?.globalPrivacyControl ||
       win.navigator?.doNotTrack === "1" ||

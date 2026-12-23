@@ -1,4 +1,4 @@
-import { actions, channel, channels } from "../quiz/metrics.js";
+import { actions, channel, channels, needsChannel } from "../quiz/metrics.js";
 import { Problem } from "../public-url.js";
 import { takeBudget } from "./budget.js";
 import { body, response } from "./http.js";
@@ -59,7 +59,7 @@ export async function recordQuiz(request, db) {
     Object.keys(data).length !== 3 ||
     !channels.includes(data.via) ||
     !actions.includes(data.action) ||
-    (data.action === "lookup" && data.via === "other") ||
+    (needsChannel(data.action) && data.via === "other") ||
     !["zh", "en"].includes(data.lang)
   )
     throw new Problem("无效的计数类别。");

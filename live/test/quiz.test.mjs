@@ -126,6 +126,8 @@ test("the Worker only increments day, language, fixed channel and action counter
     { ...start, lang: "FR" },
     { ...start, action: "answer" },
     { ...start, action: "lookup", via: "other" },
+    { ...start, action: "compare", via: "other" },
+    { ...start, action: "evidence", via: "other" },
     null,
     [],
   ])
@@ -135,6 +137,10 @@ test("the Worker only increments day, language, fixed channel and action counter
   const [{ day, ...rest }] = results;
   assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual(rest, { ...start, count: 2 });
+  for (const action of ["compare", "evidence"]) {
+    assert.equal(await send({ ...start, action }), 204);
+    assert.equal(await send({ ...start, action, host: "example.org" }), 400);
+  }
   assert.equal(
     (await worker.fetch(new Request(origin + "/events/quiz"), { DB }, {}))
       .status,
@@ -173,12 +179,22 @@ test("a tagged link counts one real lookup with no query, path, cookie or referr
     lang: "en",
     action: "lookup",
   });
+  for (const action of ["compare", "evidence"]) {
+    count({ isTrusted: false }, action);
+    count({ isTrusted: true }, action);
+    count({ isTrusted: true }, action);
+  }
+  assert.deepEqual(
+    hits.map((h) => JSON.parse(h.options.body).action),
+    ["lookup", "compare", "evidence"],
+  );
   assert.doesNotMatch(JSON.stringify(hits), /private|sensitive/);
   for (const query of ["", "?via=unknown", "?via=github&via=release"]) {
     win.location.search = query;
-    actionCounter(win, false)({ isTrusted: true }, "lookup");
+    for (const action of ["lookup", "compare", "evidence"])
+      actionCounter(win, false)({ isTrusted: true }, action);
   }
-  assert.equal(hits.length, 1);
+  assert.equal(hits.length, 3);
 });
 
 test("entry counts require a tagged, user-activated cross-site navigation", async () => {

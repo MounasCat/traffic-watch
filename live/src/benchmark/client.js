@@ -1,9 +1,20 @@
+import { actionCounter } from "../quiz/metrics.js";
 import { results } from "./page.js";
 import { csv, options, query } from "./score.js";
 
 export function setup(doc, win) {
   const get = (id) => doc.getElementById(id);
   const en = doc.documentElement.lang === "en";
+  const count = actionCounter(win, en);
+  // Only the fixed action name is sent. Neither the selected filters nor
+  // the clicked website is included. The results table is re-rendered.
+  get("methods").addEventListener("click", (event) => {
+    if (event.target.closest("button[data-method]")) count(event, "compare");
+  });
+  get("choices").addEventListener("change", (event) => count(event, "compare"));
+  get("scores").addEventListener("click", (event) => {
+    if (event.target.closest("a.host")) count(event, "evidence");
+  });
   let selection = options(win.location.search);
   const buttons = [...get("methods").querySelectorAll("button")];
   const other = en ? "/benchmark" : "/en/benchmark";
