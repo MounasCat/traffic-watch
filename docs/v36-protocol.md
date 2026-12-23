@@ -192,3 +192,9 @@ This is an English-language personal site of a faculty member at Shanghai
 Jiao Tong University. It measures neither a university portal nor the
 institution. Record the structural abstention separately. Apply both
 calendar rules without modification and keep any unavailable months.
+
+Retain [mldi.group](https://mldi.group/) as a separate English-language
+research group's website. [The university](https://sist.shanghaitech.edu.cn/rk/main.htm)
+identifies a faculty member. The group's [published homepage](https://github.com/foundation-model-research/foundation-model-research.github.io/blob/e3642f5a75e350f9093165b76ad2c37f3dbcb79e/index.html)
+identifies the counter. The same project comparison applies, including
+any structural abstention. Do not treat it as campus-wide data.
