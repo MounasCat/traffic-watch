@@ -17,7 +17,11 @@
 
 Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统计、公开计数、官方披露和域名信号整理为独立报告，标注统计范围、日期和出处。缺少实测浏览量时，可查看模型参考区间或数据不足的原因。
 
-[![流量观察的查询入口与两种统计周期的示例](docs/images/overview.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)
+[**10 个网址的工具站和 334 个网址的博客，哪站月浏览量更高？**](docs/quiz.md) 三道题，答完就能看真实月报。无需注册。
+
+[![猜网站月浏览量，点击参与](live/src/quiz.jpg)](docs/quiz.md)
+
+[V34 小站估算](docs/v34.md#中文说明)利用首页结构和更新日期。24 个开发样本中，15 站的估算误差低于 1.8 倍。首页信息稀少的 5 站中只有 2 站达标。[打开查询看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)。
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |

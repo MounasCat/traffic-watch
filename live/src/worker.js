@@ -1,4 +1,5 @@
 import { BudgetExceeded, takeBudget } from "./server/budget.js";
+import { recordQuiz } from "./server/quiz.js";
 import { scheduled } from "./scheduler.js";
 import { servePage, serveAsset } from "./server/assets.js";
 import { body, json, readText } from "./server/http.js";
@@ -24,6 +25,7 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+  if (path === "/events/quiz") return recordQuiz(request, env.DB);
   if (path === "/api/v1" || path.startsWith("/api/v1/"))
     return publicApi(request, env, url);
   if (method === "GET" || method === "HEAD") {

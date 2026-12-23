@@ -217,3 +217,7 @@ TRAFFIC_WATCH_URL=https://your-site.example node scripts/refresh-traffic.mjs
 ## 国内网站公开披露
 
 `/lookup/zsb.jmu.edu.cn` 展示招生分站的日均和单日记录。`/lookup/www.chinanews.com.cn` 并列显示两份未标注统计期的材料。国内年报页提供新的披露目录，模型评测页可核对两站五组日均 UV 与日均 PV 的换算。数据为人工核对的历史快照，不参与当前流量告警和排行训练。完整清单为 `src/data/disclosures.json`，逐期结果由主项目中的 `python -m traffic_watch.disclosures` 生成。
+
+### 互动页与隐私
+
+`/quiz` 和 `/en/quiz` 共用三组历史公开计数，交互和评分在浏览器内完成。新部署需同时应用 `drizzle/0010_quiz_daily.sql`。`POST /events/quiz` 只接受同源请求和固定的语言、渠道、动作枚举，独立额度为每客户端每分钟 20 次、全站每分钟 300 次。浏览器发送 GPC 或 DNT 时跳过计数。`quiz_daily` 只保存 UTC 日期和分组计数，不存网址、原始来源页、分数、答题选项或用户标识。该表仅供部署方查看。短期限流表沿用其他接口的处理方式。详见[统计口径](../docs/v34.md)。

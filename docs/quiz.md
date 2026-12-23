@@ -1,0 +1,56 @@
+# Which site had more pageviews? · 猜猜哪一站浏览量更高
+
+Pick A or B in each round, then open the answer. The visible numbers count **URLs in a sitemap**. The hidden numbers count **pageviews in November 2026**. Click a site name to inspect the monthly record.
+
+每题先选 A 或 B，再展开答案。题目给出站点地图里的网址数，答案是 2026 年 11 月全站浏览量。点击域名可核对逐月数据。
+
+## 1 · A tiny tool or a blog?　工具站还是博客？
+
+| A · Game stats tool · 游戏成绩查询 | B · Tech blog · 技术博客 |
+| --- | --- |
+| 10 URLs | 334 URLs |
+
+<details>
+<summary>See the counts · 揭晓答案</summary>
+
+**A**　[lilith.xtower.site](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/lilith.xtower.site?via=github) **34,787 PV**　·　[geekswg.js.cool](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/geekswg.js.cool?via=github) 6,535 PV
+
+The game tool had 5.3 times the pageviews. Repeated lookups can keep a small tool busy. 同一个查询页可以被反复使用。工具站的网址少得多，月浏览量却是博客的 5.3 倍。
+
+</details>
+
+## 2 · Two personal blogs　两个个人博客
+
+| A · blog.storia.ren | B · leehenry.top |
+| --- | --- |
+| 103 URLs | 92 URLs |
+
+<details>
+<summary>See the counts · 揭晓答案</summary>
+
+**B**　[blog.storia.ren](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/blog.storia.ren?via=github) 389 PV　·　[leehenry.top](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/leehenry.top?via=github) **1,908 PV**
+
+Similar archive sizes concealed a 4.9-fold difference in monthly readership by pageviews. 两个博客的内容规模接近，实际浏览量却相差 4.9 倍。
+
+</details>
+
+## 3 · Exactly the same size　网址数完全一样
+
+| A · Cloud computing guides · 云原生技术指南 | B · Student handbook · 校园生活指南 |
+| --- | --- |
+| 143 URLs | 143 URLs |
+
+<details>
+<summary>See the counts · 揭晓答案</summary>
+
+**B**　[kubeinfo.cn](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/kubeinfo.cn?via=github) 505 PV　·　[survive-hfut.cc](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/survive-hfut.cc?via=github) **3,293 PV**
+
+A tie by size hides a 6.5-fold difference in pageviews. 站点地图中都是 143 个网址，校园生活指南的月浏览量是技术指南的 6.5 倍。
+
+</details>
+
+[**Check your own site**](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge?via=github)　·　[**用自己的站核对一次**](https://traffic-watch.verdantelm2048.chatgpt.site/challenge?via=github)
+
+Each public counter covers one hostname across all paths. Daily totals match the full calendar month in Asia/Shanghai. The examples were chosen for this quiz. [See the full model study](v34.md).
+
+每个公开计数器都按单一主机、所有路径计算，核对北京时间整月总数与逐日之和。三道题经过挑选，模型精度请看[完整评测](v34.md#中文说明)。

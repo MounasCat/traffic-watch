@@ -2,6 +2,9 @@ import { crawlerAsset, metadata } from "./discovery.js";
 import { trafficResponse } from "./reports.js";
 import { wikiMonth } from "../wiki-month.js";
 import panel from "../data/wiki-month.json" with { type: "json" };
+import { quizPage } from "../quiz/page.js";
+import quizCss from "../quiz.css";
+import quizJs from "../../dist/web/quiz.bundle.txt";
 import { labPage } from "../lab/page.js";
 import labCss from "../lab.css";
 import labJs from "../../dist/web/lab.bundle.txt";
@@ -21,6 +24,8 @@ import guide from "../guide.html";
 import learn from "../learn.css";
 import logo from "../brand.svg";
 import englishCover from "../social-en.jpg";
+import quizCover from "../quiz.jpg";
+import englishQuizCover from "../quiz-en.jpg";
 import cover from "../social.jpg";
 import { response } from "./http.js";
 import { isEnglishPath, lookupHost } from "../dashboard-path.js";
@@ -74,6 +79,8 @@ const dashboardPage = dashboard.replace("{{DashboardExample}}", () =>
 );
 const documents = new Map([
   ["/", html],
+  ["/quiz", quizPage(false)],
+  ["/en/quiz", quizPage(true)],
   ["/lab", labPage("zh-CN")],
   ["/en/lab", labPage("en")],
   ["/en", englishDashboard],
@@ -86,6 +93,8 @@ const documents = new Map([
   ["/guide", guide],
 ]);
 const assets = new Map([
+  ["/quiz.js", [quizJs, "text/javascript"]],
+  ["/quiz.css", [quizCss, "text/css"]],
   ["/lab.js", [labJs, "text/javascript"]],
   ["/lab.css", [labCss, "text/css"]],
   ["/challenge.js", [challengeJs, "text/javascript"]],
@@ -126,11 +135,18 @@ export function servePage(url, method) {
   return reply;
 }
 
+const covers = new Map([
+  ["/social.jpg", cover],
+  ["/social-en.jpg", englishCover],
+  ["/quiz.jpg", quizCover],
+  ["/quiz-en.jpg", englishQuizCover],
+]);
+
 export function serveAsset(url, method) {
   const path = url.pathname;
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
-  if (path === "/social.jpg" || path === "/social-en.jpg") {
-    const card = path === "/social-en.jpg" ? englishCover : cover;
+  const card = covers.get(path);
+  if (card) {
     const res = response(method === "HEAD" ? null : card, "image/jpeg");
     res.headers.set("Cache-Control", "public, max-age=86400");
     return res;

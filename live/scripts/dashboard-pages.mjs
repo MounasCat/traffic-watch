@@ -46,7 +46,7 @@ export function englishDashboard(source) {
     if (
       path.startsWith("/lookup/") ||
       path.startsWith("/#") ||
-      ["/lab", "/challenge", "/guide"].includes(path)
+      ["/lab", "/challenge", "/guide", "/quiz"].includes(path)
     )
       a.setAttribute("href", dashboardPath(path, true));
   }
