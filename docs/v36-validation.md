@@ -1,0 +1,48 @@
+# V36 · Additional checks on Chinese-language sites
+
+[Published results](v36.md) · [Eligibility and scoring](v36-protocol.md)
+
+## Registration before opening November data
+
+These are **additional** cases collected after the V36 release. Keep the original
+16 sites, their scores and the four pre-registered discovery comparisons unchanged.
+A website publishing its own analytics makes verification easier. The resulting
+sample cannot be generalized to arbitrary websites. Visible ICP text is only a
+homepage label.
+
+[Batch 01](../data/studies/v36-check/batch-01.json) includes eight leads. Six
+homepages linked to an analytics page, two project repositories advertised a
+public dashboard that could not be bound automatically to the current deployment.
+One of those, blog.amamo.top, was already a rejected candidate. Count no site
+twice. www.jiahim.com is a failed alternate entry for jiahim.com. Do not score
+it as a second site.
+
+- The first live result used the released forecast-only function and public
+  requests subject to the site's robots rules. DNS failures stay missing in
+  the live test. For the separate static replay, retain the exact homepage
+  hash and a valid same-host sitemap when available. Retry public documents
+  over plain HTTPS through the normal environment proxy. No substitute host
+  or analytics totals are used as features.
+- The detector under test accepts only a reviewed static Firefly / Aemeath
+  loader, an explicit same-host analytics anchor and an outbound share in the
+  ready dashboard. Require the same installation on both pages, an identical
+  tracker and an exact registered hostname from the public counter. Do not
+  execute scripts, derive a share link from an ID or request restricted data.
+- Keep the existing October weekday rule and partial-calendar requirements.
+  Without a valid prior, fall back to the locked capacity prediction. An
+  empty calendar is missing evidence, never a zero label. Three counters
+  have matching metadata and empty October calendars. One provider excludes
+  automated reading. Four leads have no eligible automatic path.
+- Only an independently reconciled November 2026 report for one exact host in
+  Asia/Shanghai qualifies. Match all 30 strictly positive daily PV bins to the
+  monthly total. Retain missing results and disclose how many attempts yielded
+  labels. Include every eligible host in the hit denominator, including sites
+  where a method abstains. Report the live and replay paths separately. Apply
+  the strict comparison `10 × larger < 18 × smaller` before rounding.
+
+## 中文说明
+
+这是 V36 发布后新增的核验。首批八条线索中，三站的公开报表与安装标识、主机相符，
+但均无合格的十月数据。先锁定结构预测，再查询十一月。首轮联网失败和后续成功取得
+公开网页的结果分开保留。只有逐日正值与整月汇总完全一致的精确主机才能计分。
+候选、未核实月份和已核实站点分别计数。原版 16 站和其中 4 站的自动流程盲测结果不变。
