@@ -105,3 +105,8 @@ registered to a parent domain. If a step fails, keep the original structural
 forecast. Report each discovery revision separately.
 
 第 15 批另存托管脚本的识别结果。只有首页公开链接、安装的脚本、统计面板的站点标识和主机全部吻合，才允许采用上月计数。保留旧版识别失败时的估算。
+
+Keep `www.imhaoliu.com` outside the primary test. The public dashboard is
+registered to the apex. The site publishes a Vercel rewrite to the official
+collector. Retain the route evidence for the independent installation check,
+but never rewrite URLs on behalf of the CLI or merge the two hostnames.
