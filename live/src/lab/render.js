@@ -78,6 +78,7 @@ export function renderAudit(root, { counts, records, comparisons, groups }) {
   const basis = (key) =>
     ({
       "small-sites": t("Small sites", "小型网站"),
+      "prior-month": t("Previous daily counts", "上月逐日计数"),
       "us-federal": t("US federal sites", "美国联邦网站"),
       "fr-publishers": t("French publishers", "法国出版网站"),
       "Umami 公开统计": t("Umami", "Umami 公开统计"),
@@ -85,6 +86,7 @@ export function renderAudit(root, { counts, records, comparisons, groups }) {
   const model = (key) =>
     ({
       sitemap: t("Sitemap", "站点地图"),
+      "prior-weekday": t("Weighted weekdays", "星期加权"),
       "regional-only": t("Regional range", "区域区间"),
       regional: t("Regional", "区域"),
       global: t("Global", "全球"),

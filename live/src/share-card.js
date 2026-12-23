@@ -47,6 +47,20 @@ function estimate(host, source, period, scope, value, low, high) {
 function reachCards(reach) {
   if (!reach) return [];
   const host = hostname(reach.domain);
+  if (reach.prior) {
+    const { estimate: point, low, high } = reach.prior;
+    return [
+      estimate(
+        host,
+        ui("上月逐日计数"),
+        "2026-11",
+        ui("根据 10 月最后四周估算，11 月无完整实测"),
+        point,
+        low,
+        high,
+      ),
+    ];
+  }
   const r = reach.sitemap;
   if (r)
     return [

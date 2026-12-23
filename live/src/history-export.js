@@ -14,6 +14,7 @@ export function historyRows(data) {
       "source",
       "source_url",
       "reason",
+      ...(data.attribution ? ["attribution", "terms_url"] : []),
     ],
     ...(data.months.length ? data.months : [null]).map((row) => [
       new URL(data.url).hostname,
@@ -27,6 +28,7 @@ export function historyRows(data) {
       data.source,
       row?.sourceUrl,
       data.reason,
+      ...(data.attribution ? [data.attribution, data.termsUrl] : []),
     ]),
   ];
 }

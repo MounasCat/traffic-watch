@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Traffic Watch API",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 units per client, 600 per deployment. A batch uses one unit per distinct hostname). The MIT software license does not cover third-party data."
   },
   "servers": [
@@ -588,17 +588,18 @@
         "properties": {
           "basis": {
             "type": "string",
-            "enum": ["fr-publishers", "us-federal", "small-sites"]
+            "enum": ["fr-publishers", "us-federal", "small-sites", "prior-month"]
           },
           "model": {
             "type": "string",
-            "description": "The compact publisher model uses the V32 market calibration. The federal and sitemap models retain their previous coefficients.",
+            "description": "The compact publisher model uses the V32 market calibration. The prior-weekday model uses an exact host’s complete previous month of public daily counts. Its source URL points to that previous counter.",
             "enum": [
               "compact",
               "regional",
               "global",
               "regional-only",
-              "sitemap"
+              "sitemap",
+              "prior-weekday"
             ]
           },
           "period": {
@@ -1356,7 +1357,7 @@
             "enum": ["month-missing", "outside-coverage", "group-only", null]
           },
           "source": {
-            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", null]
+            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", null]
           },
           "scope": {
             "enum": [
@@ -1365,6 +1366,7 @@
               "host-set",
               "historical-domain",
               "publisher-domain",
+              "government-portal",
               null
             ]
           },
@@ -1374,7 +1376,15 @@
               "type": "string"
             },
             "uniqueItems": true,
-            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods."
+            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods. For a government portal the name is its public address, with reporting scope defined by the publisher."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Retain the publisher’s data credit in redistributions."
+          },
+          "termsUrl": {
+            "type": "string",
+            "description": "The publisher’s original terms, when supplied with a data credit."
           },
           "timeZone": {
             "enum": ["UTC", "Asia/Shanghai", null],

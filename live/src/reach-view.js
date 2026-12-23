@@ -150,6 +150,19 @@ export function showReach(doc, item, measured) {
   panel.hidden = !item;
   if (!item) return;
   add(panel, "h3", item.domain + ui(" · 公开信号"));
+  if (item.prior) {
+    const r = item.prior;
+    const box = add(panel, "div", null, "reach-case");
+    add(box, "span", ui("2026 年 11 月 · 依据上月计数估算"));
+    add(box, "strong", number(r.estimate) + " PV");
+    add(
+      box,
+      "p",
+      ui`10 月公开计数为 ${number(r.priorPv)} PV。用最后四周的星期分布估算，参考范围为 ${number(r.low)} 至 ${number(r.high)} PV。11 月没有完整实测。`,
+    );
+    link(panel, ui("核对上月计数"), r.source);
+    return;
+  }
   if (item.sitemap) {
     const r = item.sitemap;
     add(

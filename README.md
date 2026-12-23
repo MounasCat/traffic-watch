@@ -21,7 +21,7 @@ Enter a domain to see how many pages people viewed, which hosts the count includ
 
 [![Take the Traffic Watch pageview quiz](live/src/quiz-en.jpg)](docs/quiz.md)
 
-[Small-site URL estimates](docs/v34.md) use page structure and update dates. On 24 development sites, 15 estimates fell below 1.8× error. On the five sparse pages, only two did. The [dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) keeps direct measurements separate.
+[Small-site URL estimates](docs/v34.md) use page structure and update dates. Estimates beat 1.8× error on 15 of 24 development sites and [3 of 7 unseen sites](docs/v35.md). On 5 new sites with a complete prior month, a separate weekday forecast met the threshold 4 times. The [dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) keeps direct measurements separate.
 
 ## How to read a report
 
@@ -37,7 +37,7 @@ A visitor can make several visits and load many pages. Compare pageviews for the
 
 The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) and [Chinese dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) share the same charts, examples and controls. Explore [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org), [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/en#annual), [watchlists](https://traffic-watch.verdantelm2048.chatgpt.site/en#watch) and [model tests](https://traffic-watch.verdantelm2048.chatgpt.site/en#models). Switch languages in the header to keep the current public report or shared comparison.
 
-**Explore monthly pageviews.** Open [35 months of Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org) or [a counter with gaps](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/www.moecard.app). Select a bar to compare with the preceding month and the same month a year earlier. Download the full series and source links as CSV. The [V33 dashboard](docs/v33.md) and [history API](docs/v31.md) cover 27,886 complete monthly observations across 1,044 reporting entities. A missing month stays unknown.
+**Explore monthly pageviews.** Open [35 months of Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org) or [a counter with gaps](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/www.moecard.app). Select a bar to compare with the preceding month and the same month a year earlier. Download the full series and source links as CSV. The [V35 archive](docs/v35.md) and [history API](docs/v31.md) cover 28,064 complete monthly observations across 1,058 reporting entities. A missing month stays unknown.
 
 **Check a list or forecast next month.** Use [owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) to check up to 20 sites against your analytics and export CSV. Only the hostnames go to the snapshot service. For a [monthly forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast), enter a completed month of daily pageviews. The forecast and optional historical backtest run locally. [Try a real month](docs/v30.md#try-a-real-historical-forecast)
 

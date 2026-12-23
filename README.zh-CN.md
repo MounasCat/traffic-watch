@@ -21,14 +21,14 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 
 [![猜网站月浏览量，点击参与](live/src/quiz.jpg)](docs/quiz.md)
 
-[V34 小站估算](docs/v34.md#中文说明)利用首页结构和更新日期。24 个开发样本中，15 站的估算误差低于 1.8 倍。首页信息稀少的 5 站中只有 2 站达标。[打开查询看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)。
+[V34 小站估算](docs/v34.md#中文说明)利用首页结构和更新日期。24 个开发样本中，15 站的估算误差低于 1.8 倍。[第一次新站盲测](docs/v35.md#中文说明)仅 3/7 达标。另有 5 站可用上月实测预测，其中 4 站达标。[打开查询看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)。
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
 | 对比网站趋势或检查异常 | [多站对比](https://traffic-watch.verdantelm2048.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) |
 | 核对一批网站的估算误差，或用历史 PV 预测下月 | [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [月度预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab#forecast) · [回测示例](docs/v30.md#中文使用说明) |
-| 查看月度浏览量、环比、同比和 CSV | [中文维基百科 35 个月](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) · [MoE Card 缺月示例](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.moecard.app) · [V33 看板](docs/v33.md#中文说明) · [历史接口](docs/v31.md#中文说明) |
+| 查看月度浏览量、环比、同比和 CSV | [中文维基百科 35 个月](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) · [MoE Card 缺月示例](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.moecard.app) · [V35 档案](docs/v35.md#中文说明) · [历史接口](docs/v31.md#中文说明) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
 | 验证估算误差与数据成本 | [月度 PV 回测](docs/v32.md#中文说明) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |

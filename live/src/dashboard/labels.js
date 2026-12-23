@@ -130,6 +130,7 @@ const labels = new Map(
     "日均 PV": "Average daily pageviews",
     "日均 UV": "Average daily visitors",
     "月度 PV": "Monthly pageviews",
+    "门户月度 PV": "Monthly portal PV",
     "月度 UV": "Monthly visitors",
   }),
 );
@@ -230,6 +231,8 @@ const scopeNames = new Map(
     高校学生社区独立站: "Independent student site",
     "中文个人站 · 境内归属未核实":
       "Chinese-language personal site · location unverified",
+    "英文个人站 · 境内归属未核实":
+      "English-language personal site · location unverified",
     "中文个人站 · 首页展示备案号":
       "Chinese-language personal site · registration number on homepage",
     "中文内容站 · 境内归属未核实":
@@ -420,6 +423,7 @@ export function explanation(report) {
   if (report.metric === "forum-counts")
     return "Cumulative views cover the sampled public topics only. Active accounts cover a different period.";
   if (report.metric === "disclosure") {
+    if (["GovHK", "MOI"].includes(report.source)) return report.note;
     if (report.source.endsWith(" · Umami 公开统计"))
       return (
         "Public counter in Beijing time. Tracking coverage, blockers and bots can affect the count." +

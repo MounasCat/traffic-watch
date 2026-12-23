@@ -1130,5 +1130,16 @@
   "维基项目 · {0} · 仅用户浏览量": "Wikimedia project · {0} · User pageviews only",
   "学生运营的独立网站，不能代表学校官网。": "This student-run site is independent of the university website.",
   "导出 CSV": "Export CSV",
-  "下载全部月份 CSV": "Download all months (CSV)"
+  "下载全部月份 CSV": "Download all months (CSV)",
+  "2026 年 11 月 · 依据上月计数估算": "November 2026 · Estimate from October counts",
+  "10 月公开计数为 {0} PV。用最后四周的星期分布估算，参考范围为 {1} 至 {2} PV。11 月没有完整实测。": "The public counter recorded {0} pageviews in October. Weekday patterns in its last four weeks suggest a range of {1} to {2} PV. November has no verified full-month count.",
+  "核对上月计数": "Check the previous month",
+  "上月逐日计数": "Previous daily counts",
+  "根据 10 月最后四周估算，11 月无完整实测": "Estimated from October’s last four weeks. No complete November count.",
+  "发布方界定的门户 · {0}。原始资料未注明时区。": "Portal as defined by its publisher · {0}. Reporting time zone unspecified.",
+  "原始数据条款": "Data terms",
+  "香港政府一站通": "GovHK",
+  "数字政策办公室公布的门户逐月浏览量。保留原始数据归属与条款。": "Monthly portal pageviews from the Digital Policy Office. Retain the original credit and terms.",
+  "台湾内政部全球资讯网": "Taiwan Ministry of the Interior",
+  "信息服务部门公布的 2025 年门户逐月浏览量。": "Monthly portal pageviews in 2025, published by the Department of Information Services."
 }

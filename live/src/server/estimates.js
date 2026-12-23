@@ -56,6 +56,22 @@ function modelName(row) {
 }
 
 function scenarios(reach) {
+  if (reach?.prior) {
+    const { source, estimate, low, high } = reach.prior;
+    return [
+      {
+        basis: "prior-month",
+        model: "prior-weekday",
+        period: calendar,
+        value: estimate,
+        low,
+        high,
+        flags: [],
+        sourceUrl: source,
+        peers: [],
+      },
+    ];
+  }
   if (reach?.sitemap) {
     const { url, estimate, low, high } = reach.sitemap;
     return [

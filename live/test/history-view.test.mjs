@@ -236,3 +236,42 @@ test("a public zero is a valid bar, but not a denominator", async () => {
   assert.equal(get("history-value").textContent, "0");
   assert.equal(get("history-mom").textContent, "-100%");
 });
+
+test("portal history retains credit, sources and exact addresses in both languages", async () => {
+  for (const en of [false, true]) {
+    const app = await dashboard(
+      (en ? "/en" : "") + "/lookup/www.gov.hk",
+      fixture,
+      en,
+    );
+    for (const host of ["www.gov.hk", "www.moi.gov.tw"]) {
+      await lookup(app, host);
+      const series = monthlyHistory(new URL("https://" + host));
+      const { get } = app;
+      assert.equal(get("month-history").hidden, false);
+      assert.equal(series.scope, "government-portal");
+      assert.equal(series.timeZone, null);
+      assert.ok(get("history-scope").textContent.includes(series.attribution));
+      assert.equal(
+        get("history-scope").querySelector("a").href,
+        series.termsUrl,
+      );
+      assert.equal(get("history-source").href, series.months.at(-1).sourceUrl);
+      assert.equal(
+        get("history-value").textContent,
+        series.months.at(-1).value.toLocaleString("en-US"),
+      );
+      assert.deepEqual(historyRows(series).at(-1).slice(-2), [
+        series.attribution,
+        series.termsUrl,
+      ]);
+      assert.equal(
+        disclosureReport(new URL("https://" + host)).note,
+        series.attribution,
+      );
+      await lookup(app, host.slice(4));
+      assert.equal(get("month-history").hidden, true);
+      assert.equal(get("history-scope").textContent, "");
+    }
+  }
+});

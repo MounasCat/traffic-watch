@@ -55,6 +55,8 @@ function scopeLabel(data) {
         return scope + " · " + ui("学生运营的独立网站，不能代表学校官网。");
       return scope;
     }
+    case "government-portal":
+      return ui`发布方界定的门户 · ${hosts}。原始资料未注明时区。`;
     case "project":
       return ui`维基项目 · ${hosts} · 仅用户浏览量`;
     case "historical-domain":
@@ -200,7 +202,16 @@ export function setupHistory(doc, save = download) {
     ]
       .filter(Boolean)
       .join(" · ");
-    get("history-scope").textContent = scopeLabel(series);
+    const detail = get("history-scope");
+    detail.textContent = scopeLabel(series);
+    if (series.attribution) {
+      const terms = doc.createElement("a");
+      terms.href = series.termsUrl;
+      terms.target = "_blank";
+      terms.rel = "noopener noreferrer";
+      terms.textContent = ui("原始数据条款");
+      detail.append(" " + series.attribution + " ", terms);
+    }
     panel.dataset.single = String(single);
     for (const control of [
       picker,

@@ -76,6 +76,8 @@ wrangler.toml
 !/data/studies/small-home.json
 !/data/studies/small-replay.json
 !/data/studies/small-blind1.json
+!/data/studies/cn-verified.json
+!/data/studies/cn-verified-results.json
 !/data/studies/counter-signals.json
 !/data/studies/campus-scopes.json
 !/data/studies/cn-communities.json
