@@ -45,3 +45,9 @@ These choices followed explorations of grouping, alternative directory transform
 Use the [existing promotion check](../traffic_watch/cn_external.py) on the combined eligible new sites from 06 onward. Require at least five disjoint domains, predictions from both rules on every eligible site, no fewer strict hits and no increase in either median or P90 absolute log error, plus an improvement in at least one of those three metrics. Do not exclude misses, widen the definition of a hit or substitute a known counter in that comparison. Count repeated months only in separate evaluations. Publicly linked same-host information pages can bind the public share if their links and bytes are verifiable and the tracker is installed on the homepage. Report any ambiguous registrations separately.
 
 第一批 7 个新站已用于修正目录和训练权重，之后不能再当成独立验证。第二次锁定同时提交初版、修订版的预测，先提交，再核对。只有新站至少 5 个、全部有双模型结果，且严格命中数、中位误差与 P90 均不退步并至少有一项改进，才用修订版替换初版。
+
+## Additional link experiment
+
+Starting with the next previously unseen collection after lock 08, also store a forecast with `--revised --links`. We halve the weight of an external domain linked only from the footer or credit markup. Each distinct supported chat service linked over HTTPS adds one. The per-site records contain only two aggregate counts. No account, handle or destination path is saved. Both adjustments precede log(1 + count). No external link is followed.
+
+This third estimate is exploratory. The comparison in [small-links-results.json](../data/studies/small-links-results.json) used the 38-site development set, after trying many homepage indicators. The three sites in locks 06 and 08 had already been disclosed to the project team. Do not count them as fresh tests of the link change. Publish alongside both main models and keep the earlier promotion criterion unchanged.

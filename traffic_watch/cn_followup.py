@@ -32,9 +32,9 @@ LOCKS = {
 AUXILIARY = {"www.imrising.cn": "apex-registration"}
 
 
-def forecasts():
+def forecasts(locks=LOCKS):
     records = {}
-    for batch, digest in LOCKS.items():
+    for batch, digest in locks.items():
         path = STUDIES / f"small-lock-{batch}.json"
         if sha256(path.read_bytes()).hexdigest() != digest:
             raise ValueError("Changed forecast lock")
@@ -45,8 +45,17 @@ def forecasts():
     return records
 
 
-def verify(data, locked, cache=None):
+def verify(data, locked, cache=None, *, revised=False):
     prior = cn_history.registry() | load(PRIOR)["sites"]
+    if revised:
+        from . import small_capacity
+
+        prior.update(load(INPUT)["sites"])
+        _, _, candidate = small_capacity.panel()
+    if any("links" in item for item in locked.values()):
+        from . import small_links, small_v36
+
+        _, _, link_pool = small_links.panel()
     sites = validate(data, prior, cache)
     if sites.keys() != locked.keys():
         raise ValueError("Must report every locked prediction")
@@ -63,16 +72,43 @@ def verify(data, locked, cache=None):
             raise ValueError("Unmatched map")
         if record["v36"] and record["v36"] != predict(host, home, snapshot, pool):
             raise ValueError("The training data changed after forecasting")
+        if revised:
+            expected = (
+                small_capacity.predict(host, home, snapshot, candidate)
+                if record["v34"] is not None
+                else None
+            )
+            if record["capacity"] != expected:
+                raise ValueError("Revised model differs from the published lock")
+        if "links" in record:
+            predicted = (
+                small_v36.predict(
+                    host,
+                    dict(home, mix=record["mix"]),
+                    snapshot,
+                    link_pool,
+                    rule=small_links.features,
+                )
+                if record["v34"] is not None
+                else None
+            )
+            if predicted != record["links"]:
+                raise ValueError("Homepage link model differs from the published lock")
         if cache is not None:
             verify_script(host, site, cache)
     if cache is not None:
         pages = {h: {k: v for k, v in s.items() if k != "months"} for h, s in sites.items()}
-        if freeze({"sites": pages}, cache)["sites"] != locked:
-            raise ValueError("Locked inputs and public documents disagree")
+        for links in (False, True):
+            subset = {h: s for h, s in pages.items() if ("links" in locked[h]) == links}
+            if not subset:
+                continue
+            rebuilt = freeze({"sites": subset}, cache, revised=revised, links=links)
+            if rebuilt["sites"] != {h: locked[h] for h in subset}:
+                raise ValueError("Locked inputs and public documents disagree")
     return sites
 
 
-def score(sites, locked):
+def score(sites, locked, *, locks=LOCKS):
     rows = []
     for host, site in sorted(sites.items()):
         fixed = locked[host]
@@ -112,7 +148,7 @@ def score(sites, locked):
     checks["v36"]["inInterval"] = sum(
         r["low"] <= r["actual"] <= r["high"] for r in eligible if r["v36"]
     )
-    return dict(lockSha256=LOCKS, checks=checks, rows=rows)
+    return dict(lockSha256=locks, checks=checks, rows=rows)
 
 
 def build(cache=None):

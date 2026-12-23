@@ -12,12 +12,18 @@ from .small_blind import freeze as freeze_v34
 from .small_v36 import panel, predict
 
 
-def freeze(inputs, cache, *, revised=False):
+def freeze(inputs, cache, *, revised=False, links=False):
     """Run every requested URL model on the same captured public inputs."""
     sites = inputs["sites"]
     if not sites or set(inputs) - {"sites", "asOf", "timezone", "collected"}:
         raise ValueError("Expected a nonempty label-free collection")
     previous = registry() | load(INPUT)["sites"]
+    if links:
+        from . import small_links
+
+        if not revised:
+            raise ValueError("The link experiment must include both prior V36 models")
+        _, _, link_pool = small_links.panel()
     if revised:
         from . import small_capacity
         from .cn_followup import INPUT as SEEN
@@ -62,6 +68,15 @@ def freeze(inputs, cache, *, revised=False):
                 if result["v34"] is not None
                 else None
             )
+        if links:
+            home = result["home"]
+            raw = (cache / home["homeSha256"]).read_bytes()
+            result["mix"] = small_links.link_mix(raw, host)
+            result["links"] = (
+                small_links.predict(host, home, snapshot, raw, link_pool)
+                if result["v34"] is not None
+                else None
+            )
         # Preserve public map aggregates and digests for subsequent offline scoring.
         result["map"] = snapshot
     return locked
@@ -73,7 +88,8 @@ if __name__ == "__main__":
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--revised", action="store_true", help="Include the revised 38-site model")
+    parser.add_argument("--links", action="store_true", help="Include experimental link weights")
     args = parser.parse_args()
-    predictions = freeze(load(args.manifest), args.cache, revised=args.revised)
+    predictions = freeze(load(args.manifest), args.cache, revised=args.revised, links=args.links)
     with args.output.open("xb") as output:
         output.write(json_bytes(predictions))
