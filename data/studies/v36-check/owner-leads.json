@@ -79,6 +79,125 @@
           }
         }
       ]
+    },
+    "265832.xyz": {
+      "origin": "https://github.com/chfychin/chfychin.github.io/blob/786f6a9fa990b1990984fbd33b970da93bfd4988/site/census/index.html",
+      "report": "https://265832.xyz/site/census/",
+      "status": "canonical-structure-only",
+      "automatic": {
+        "host": "265832.xyz",
+        "started": "2026-12-23T21:32:00+00:00",
+        "status": "forecast",
+        "queries": [
+          {
+            "host": "265832.xyz",
+            "kind": "home",
+            "code": 200,
+            "sha256": "04d64cd086b3f445ab9a22c60d58c0394b91519d7108429cd75d3d65e3d24daa"
+          },
+          {
+            "host": "265832.xyz",
+            "kind": "map",
+            "code": 200,
+            "sha256": "8c9932a8f0ea5f570e51b94a626c88b9083c3a53ce0f60a4b25aa79ca09e9372"
+          }
+        ],
+        "method": "home-structure",
+        "estimate": 1744,
+        "ended": "2026-12-23T21:32:10+00:00",
+        "structure": {
+          "home": {
+            "links": 53,
+            "homeSha256": "04d64cd086b3f445ab9a22c60d58c0394b91519d7108429cd75d3d65e3d24daa",
+            "datedDays": 21,
+            "daysSince": 24,
+            "archive": true,
+            "external": 12
+          },
+          "ranked": false,
+          "v33": null,
+          "v34": {
+            "month": "2026-11",
+            "sites": 19,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1461,
+            "low": 209,
+            "high": 8821
+          },
+          "v36": {
+            "month": "2026-11",
+            "sites": 25,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1629,
+            "low": 325,
+            "high": 7326,
+            "caution": "no-map"
+          },
+          "capacity": {
+            "month": "2026-11",
+            "sites": 32,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1744,
+            "low": 166,
+            "high": 18393,
+            "caution": "no-map"
+          },
+          "mix": {
+            "creditOnly": 8,
+            "chatOrigins": 0
+          },
+          "links": {
+            "month": "2026-11",
+            "sites": 32,
+            "pages": null,
+            "links": 53,
+            "datedDays": 21,
+            "daysSince": 24,
+            "external": 12,
+            "archive": true,
+            "group": "feed",
+            "estimate": 1412,
+            "low": 143,
+            "high": 13810,
+            "caution": "no-map"
+          },
+          "map": null
+        }
+      },
+      "alternate": [
+        {
+          "host": "www.265832.xyz",
+          "started": "2026-12-23T21:31:59+00:00",
+          "status": "no-forecast",
+          "queries": [
+            {
+              "host": "www.265832.xyz",
+              "kind": "home",
+              "code": "ValueError"
+            }
+          ],
+          "reason": "ValueError",
+          "ended": "2026-12-23T21:32:00+00:00"
+        }
+      ]
     }
   }
 }
