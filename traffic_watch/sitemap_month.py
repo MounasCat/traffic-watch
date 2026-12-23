@@ -444,8 +444,8 @@ def estimate_unknown(name, fetch, *, forecast_only):
     snapshot = read_structure()
     if snapshot is None and not (home["links"] and (home["datedDays"] or home["archive"])):
         raise ValueError("首页可核对的内容太少，无法估算")
-    _, _, pool = panel()
-    result = display(name, home, snapshot, pool)
+    reference = panel()
+    result = display(name, home, snapshot, reference[2])
     caution = {
         "sparse": "首页缺少时间线，中心值仅反映同类站的量级。",
         "thin": "首页可见路径很少，同类站样本有限。",
@@ -455,6 +455,15 @@ def estimate_unknown(name, fetch, *, forecast_only):
         caution += "未取得可用的站点地图。"
     elif result["caution"] == "extrapolation":
         caution += "部分信号超出参考站范围，误差可能较大。"
+    if result["group"] == "sparse":
+        from .small_undated import compare_navigation
+
+        result.update(compare_navigation(name, home, snapshot, reference, result))
+        if "sensitivity" in result:
+            caution += (
+                "另列导航结构实验值，尚未在新站上独立验证。"
+                "压力范围包含两类参考站的极值，不能当作置信区间。"
+            )
     result["model"] = "home-structure"
     return (
         "小型独立站月 PV 试算，参考 2026 年 11 月。" + caution,
