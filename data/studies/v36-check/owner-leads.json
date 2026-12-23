@@ -198,6 +198,120 @@
           "ended": "2026-12-23T21:32:00+00:00"
         }
       ]
+    },
+    "jekit.cn": {
+      "origin": "https://github.com/heyManNice/jekit-sdk/blob/c8882f574b6d835a64606ace4e8ee0577b8767ce/apps/docs/src/pages/blogs/content/tech/20260919-1406.md",
+      "report": "https://jekit.cn/stats/",
+      "status": "dns-failure-static-retry",
+      "automatic": {
+        "host": "jekit.cn",
+        "started": "2026-12-23T21:35:46+00:00",
+        "status": "no-forecast",
+        "queries": [
+          {
+            "host": "jekit.cn",
+            "kind": "home",
+            "code": "gaierror"
+          }
+        ],
+        "reason": "gaierror",
+        "ended": "2026-12-23T21:35:52+00:00",
+        "structure": {
+          "home": {
+            "links": 8,
+            "homeSha256": "977149b2168875cca1dba1b743693fad56a28f22cd7ae8ce5e5b5b5b7be4b7a5",
+            "datedDays": 1,
+            "daysSince": 104,
+            "archive": false,
+            "external": 3
+          },
+          "ranked": false,
+          "v33": {
+            "pages": 18,
+            "sites": 10,
+            "estimate": 680,
+            "low": 137,
+            "high": 3099
+          },
+          "v34": {
+            "month": "2026-11",
+            "sites": 5,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8100,
+            "low": 1321,
+            "high": 34787
+          },
+          "v36": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8113,
+            "low": 1450,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "capacity": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8042,
+            "low": 1469,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "mix": {
+            "creditOnly": 2,
+            "chatOrigins": 0
+          },
+          "links": {
+            "month": "2026-11",
+            "sites": 6,
+            "pages": 18,
+            "links": 8,
+            "datedDays": 1,
+            "daysSince": 104,
+            "external": 3,
+            "archive": false,
+            "group": "sparse",
+            "estimate": 8042,
+            "low": 1469,
+            "high": 34787,
+            "caution": "extrapolation"
+          },
+          "map": {
+            "pages": 18,
+            "content": 18,
+            "directories": 6,
+            "documents": [
+              {
+                "url": "https://jekit.cn/sitemap.xml",
+                "sha256": "8fa75c95ecfb50820e70cad49ae84956bfe719abdf5241115526620291f19f2c"
+              }
+            ],
+            "links": 8,
+            "homeSha256": "977149b2168875cca1dba1b743693fad56a28f22cd7ae8ce5e5b5b5b7be4b7a5"
+          }
+        }
+      },
+      "alternate": []
     }
   }
 }
