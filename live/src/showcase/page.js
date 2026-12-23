@@ -211,6 +211,7 @@ function footer() {
      "示例与评测",
      ["苏州大学", "/lookup/www.suda.edu.cn"],
      ["中文维基百科", "/lookup/zh.wikipedia.org"],
+     ["小站估算误差", "/benchmark"],
      ["猜网站月浏览量", "/quiz"],
      ["模型评测", "#models"],
      ["GitHub 开源仓库", "https://github.com/MounasCat/traffic-watch"],
@@ -221,7 +222,7 @@ function footer() {
        `<details open><summary>${name}${icon("plus")}</summary>${links.map(([v, url]) => `<a href="${url}"${url.startsWith("/en") ? ' lang="en" data-language="en"' : ""}>${v}</a>`).join("")}</details>`,
    )
    .join("")}
- </div><p>流量观察 <span>免费使用，无需注册。统计时间以各来源为准。</span></p></div></footer>`;
+ </div><p>流量观察 <span>免费使用，无需注册。统计时间以各来源为准。</span><span id="campaign-note" hidden></span></p></div></footer>`;
 }
 export function showcase(template) {
   return template

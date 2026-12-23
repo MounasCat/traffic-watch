@@ -1,3 +1,7 @@
+import publisherSeries from "../src/data/publisher-series.json" with { type: "json" };
+import { disclosureReport } from "../src/disclosures.js";
+import transfer from "../src/data/cn-transfer.json" with { type: "json" };
+import followup from "../src/data/cn-followup.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -39,6 +43,9 @@ test("every archived series has valid source links, ordered months and an explic
     ...Object.keys(history.projects),
     "www.gov.hk",
     "www.moi.gov.tw",
+    "playlistout.lengxiqwq.com",
+    "blog.zhheo.com",
+    ...Object.keys(publisherSeries),
     ...publishers.published
       .filter((r) => r.domains.length === 1)
       .map((r) => r.domains[0]),
@@ -81,10 +88,55 @@ test("every archived series has valid source links, ordered months and an explic
     Wikimedia: 27351,
     ACPM: 352,
     SEC: 11,
-    Umami: 209,
+    Umami: 209 + followup.rows.length + transfer.rows.length,
     GovHK: 129,
     MOI: 12,
+    "Playlist Out": 2,
+    Heo: 11,
+    "PGSTY · GA4": 177,
+    "CUGER · Baidu Tongji": 7,
+    Plausible: 12,
+    "Nextfield · Cloudflare": 2,
   });
+});
+
+test("keep publisher GA4 and edge scopes separate from exact-host counters", () => {
+  const pigsty = lookup("pigsty.cc", "2026-09");
+  assert.equal(pigsty.scope, "publisher-host");
+  assert.equal(pigsty.timeZone, null);
+  assert.equal(pigsty.months[0].value, 24185);
+  assert.match(pigsty.attribution, /PGSTY.*CC BY 4\.0/);
+  assert.equal(pigsty.termsUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(lookup("pigsty.cc", "2026-11").reason, "month-missing");
+  assert.equal(lookup("www.pigsty.cc").status, "unavailable");
+  const baidu = lookup("blog.cuger.cn");
+  assert.equal(baidu.scope, "publisher-property");
+  assert.equal(baidu.timeZone, null);
+  assert.equal(baidu.months.at(-1).month, "2023-11");
+  assert.equal(baidu.months.at(-1).value, 1833);
+  assert.equal(lookup("cuger.cn").status, "unavailable");
+  const plausible = lookup("xuanwo.io");
+  assert.equal(plausible.scope, "publisher-property");
+  assert.equal(plausible.timeZone, "UTC+08:00");
+  assert.equal(plausible.months.at(-1).value, 2227);
+  assert.equal(lookup("www.xuanwo.io").status, "unavailable");
+  const edge = lookup("nextfield.top");
+  assert.equal(edge.scope, "edge-zone");
+  assert.equal(edge.timeZone, "UTC");
+  assert.deepEqual(
+    edge.months.map((row) => row.value),
+    [5513, 5358],
+  );
+  assert.equal(lookup("www.nextfield.top").status, "unavailable");
+  for (const host of Object.keys(publisherSeries)) {
+    const result = disclosureReport(new URL("https://" + host));
+    assert.equal(result.source, lookup(host).source);
+    assert.equal(result.measuredHost, host);
+    assert.equal(result.sourceKind, "public-analytics");
+    assert.ok(result.facts[0].label);
+    assert.ok(result.note);
+    assert.equal(disclosureReport(new URL("https://" + host + "/post")), null);
+  }
 });
 
 test("history does not fill missing months, split groups, or extrapolate to a parent site", () => {

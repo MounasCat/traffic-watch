@@ -61,6 +61,24 @@ function reachCards(reach) {
       ),
     ];
   }
+  if (reach.smallSite) {
+    const { estimate: point, low, high, caution } = reach.smallSite;
+    return [
+      estimate(
+        host,
+        ui("小型内容站 · 首页结构"),
+        "2026-11",
+        caution === "no-map"
+          ? ui("未取得可用的站点地图，仅参考首页信号。")
+          : caution === "extrapolation"
+            ? ui("部分特征明显超出参考站范围，估算误差可能较大。")
+            : ui("按 12 月公开快照回看 11 月，仅含该主机"),
+        point,
+        low,
+        high,
+      ),
+    ];
+  }
   const r = reach.sitemap;
   if (r)
     return [

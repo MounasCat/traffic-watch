@@ -55,6 +55,18 @@ function scopeLabel(data) {
         return scope + " · " + ui("学生运营的独立网站，不能代表学校官网。");
       return scope;
     }
+    case "web-application":
+      return ui`网页应用 · ${hosts}。UTC 自然月，未按主机筛选。`;
+    case "publisher-property":
+      if (data.source === "Plausible")
+        return ui`Plausible 站点 · ${hosts}。UTC+8，未导入其他来源，未按主机筛选。`;
+      return ui`百度统计网站 · ${hosts}。2023 年月表与逐日合计一致，时区和主机筛选条件未公布。`;
+    case "publisher-host":
+      return ui`按主机统计的 GA4 浏览量 · ${hosts}。发布方未公布统计时区或逐日明细。`;
+    case "edge-zone":
+      return ui`Cloudflare 区域 · ${hosts}。UTC 自然月，可能包括其他主机和机器人。`;
+    case "publisher-site":
+      return ui`站主披露 · ${hosts}。统计时区、每日覆盖和主机范围未核实。`;
     case "government-portal":
       return ui`发布方界定的门户 · ${hosts}。原始资料未注明时区。`;
     case "project":

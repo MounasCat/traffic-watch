@@ -1,14 +1,20 @@
 // Evidence belongs to a specific homepage and period. Never promote subsite counts.
 import portals from "./data/portal-months.json" with { type: "json" };
+import publisherSeries from "./data/publisher-series.json" with { type: "json" };
+import ownerMonths from "./data/publisher-months.json" with { type: "json" };
+import playlist from "./data/playlist-utc.json" with { type: "json" };
 import records from "./data/disclosures.json" with { type: "json" };
 import external from "./data/cn-external.json" with { type: "json" };
 import extra from "./data/cn-extra-months.json" with { type: "json" };
 import history from "./data/cn-history.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
-
+import transfer from "./data/cn-transfer.json" with { type: "json" };
+import followup from "./data/cn-followup.json" with { type: "json" };
 import verified from "./data/cn-verified.json" with { type: "json" };
 
 const counters = [
+  ...followup.rows,
+  ...transfer.rows,
   ...verified.rows,
   ...months.rows,
   ...external.rows,
@@ -87,7 +93,27 @@ export const caution = (rows) => {
     return "仅覆盖所列主页或栏目。人次、累计值和页面浏览量分开记录，单日样本不另加到当月。";
   return "历史披露，UV 表示独立访客，PV 表示页面浏览量。不可用作当前流量。";
 };
+// A canonical address locates a publisher's statistics. It cannot turn a
+// portal or an application-wide count into an exact-host observation.
+export function publicSeries(host) {
+  if (Object.hasOwn(publisherSeries, host)) return publisherSeries[host];
+  if (host === playlist.canonicalHost)
+    return {
+      provider: playlist.name,
+      scope: "web-application",
+      catalog: playlist.source,
+      timeZone: playlist.timezone,
+      months: playlist.monthlyPageviews,
+    };
+  if (Object.hasOwn(ownerMonths, host))
+    return { ...ownerMonths[host], scope: "publisher-site" };
+  if (Object.hasOwn(portals, host))
+    return { ...portals[host], scope: "government-portal" };
+  return null;
+}
+
 export function disclosureReport(url) {
+  const series = publicSeries(url.hostname);
   if (
     url.pathname === "/" &&
     !url.username &&
@@ -95,9 +121,10 @@ export function disclosureReport(url) {
     !url.port &&
     !url.search &&
     ["http:", "https:"].includes(url.protocol) &&
-    Object.hasOwn(portals, url.hostname)
+    series
   ) {
-    const entry = portals[url.hostname];
+    const entry = series;
+    const plausible = entry.provider === "Plausible";
     const [month, pv] = Object.entries(entry.months)
       .sort(([a], [b]) => a.localeCompare(b))
       .at(-1);
@@ -111,12 +138,35 @@ export function disclosureReport(url) {
       sourceUrl: entry.catalog,
       facts: [
         {
-          label: "门户月度 PV",
+          label: {
+            "web-application": "网页应用月度 PV",
+            "publisher-site": "站主披露月度 PV",
+            "publisher-host": "按主机统计的 GA4 浏览量",
+            "publisher-property": plausible
+              ? "Plausible 月度 PV"
+              : "百度统计月度 PV",
+            "edge-zone": "Cloudflare 区域月度 PV",
+            "government-portal": "门户月度 PV",
+          }[entry.scope],
           value: pv.toLocaleString("en-US"),
           unit: month,
         },
       ],
-      note: entry.attribution,
+      note: {
+        "publisher-property": plausible
+          ? "Plausible 原生站点计数，UTC+8，未导入其他来源，未按主机筛选。"
+          : "2023 年百度统计月表与逐日计数之和一致。站长未公布时区和主机筛选条件。",
+        "publisher-host":
+          "发布方按主机汇总 GA4 screenPageViews，未公布统计时区或逐日明细。" +
+          (entry.attribution ?? ""),
+        "edge-zone":
+          "UTC 自然月内整个 Cloudflare 区域的浏览量，可能包括其他主机和机器人。",
+        "publisher-site":
+          "站主公布的整站月度统计。未注明统计时区，无法逐日核对或确认只覆盖此主机。",
+        "web-application":
+          "站方按 UTC 记录整个网页应用的载入次数，未按主机筛选。",
+        "government-portal": entry.attribution,
+      }[entry.scope],
       points: [],
     };
   }

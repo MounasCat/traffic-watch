@@ -163,6 +163,51 @@ export function showReach(doc, item, measured) {
     link(panel, ui("核对上月计数"), r.source);
     return;
   }
+  if (item.smallSite) {
+    const r = item.smallSite;
+    if (!measured) {
+      const box = add(panel, "div", null, "reach-case");
+      add(box, "span", ui("2026 年 11 月 · 首页结构估算"));
+      const bounds = number(r.low) + " – " + number(r.high) + " PV";
+      add(
+        box,
+        "strong",
+        r.estimate == null ? bounds : number(r.estimate) + " PV",
+      );
+      if (r.estimate != null)
+        add(box, "p", ui`参考范围为 ${bounds}。实际浏览量可能超出范围。`);
+      add(
+        box,
+        "p",
+        ui`用 ${number(r.sites)} 个同类站的月度数据拟合。快照采于统计月之后，无法还原当时的全部页面。`,
+      );
+      if (r.stress)
+        add(
+          box,
+          "p",
+          ui`计入同类站中最极端的误差，范围可扩大到 ${number(r.stress.low)} – ${number(r.stress.high)} PV。`,
+        );
+      if (r.caution === "extrapolation")
+        add(box, "p", ui("部分特征明显超出参考站范围，估算误差可能较大。"));
+    }
+    add(
+      panel,
+      "p",
+      ui`${r.capturedAt.slice(0, 10)} 的首页有 ${number(r.links)} 条不同的站内路径，找到 ${number(r.datedDays)} 个截至 11 月末的日期。`,
+    );
+    if (r.sitemapUrl) {
+      add(
+        panel,
+        "p",
+        ui`同一主机的站点地图列出 ${number(r.pages)} 个不同网址。`,
+      );
+      link(panel, ui("核对站点地图"), r.sitemapUrl);
+    } else {
+      add(panel, "p", ui("未取得可用的站点地图，仅参考首页信号。"));
+    }
+    link(panel, ui("查看当前首页"), r.url);
+    return;
+  }
   if (item.sitemap) {
     const r = item.sitemap;
     add(

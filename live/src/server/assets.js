@@ -2,6 +2,9 @@ import { crawlerAsset, metadata } from "./discovery.js";
 import { trafficResponse } from "./reports.js";
 import { wikiMonth } from "../wiki-month.js";
 import panel from "../data/wiki-month.json" with { type: "json" };
+import { benchmarkPage } from "../benchmark/page.js";
+import benchmarkCss from "../benchmark.css";
+import benchmarkJs from "../../dist/web/benchmark.bundle.txt";
 import { quizPage } from "../quiz/page.js";
 import quizCss from "../quiz.css";
 import quizJs from "../../dist/web/quiz.bundle.txt";
@@ -79,6 +82,8 @@ const dashboardPage = dashboard.replace("{{DashboardExample}}", () =>
 );
 const documents = new Map([
   ["/", html],
+  ["/benchmark", benchmarkPage(false)],
+  ["/en/benchmark", benchmarkPage(true)],
   ["/quiz", quizPage(false)],
   ["/en/quiz", quizPage(true)],
   ["/lab", labPage("zh-CN")],
@@ -93,6 +98,8 @@ const documents = new Map([
   ["/guide", guide],
 ]);
 const assets = new Map([
+  ["/benchmark.js", [benchmarkJs, "text/javascript"]],
+  ["/benchmark.css", [benchmarkCss, "text/css"]],
   ["/quiz.js", [quizJs, "text/javascript"]],
   ["/quiz.css", [quizCss, "text/css"]],
   ["/lab.js", [labJs, "text/javascript"]],

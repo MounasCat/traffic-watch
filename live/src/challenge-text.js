@@ -10,6 +10,7 @@ const zh = {
   },
   models: {
     sitemap: "站点地图",
+    "home-structure": "首页结构",
     "prior-weekday": "星期加权",
     global: "全球排名",
     regional: "地区排名",
@@ -73,6 +74,7 @@ const en = {
   },
   models: {
     sitemap: "Sitemap",
+    "home-structure": "Homepage structure",
     "prior-weekday": "Weighted weekdays",
     global: "Global rank",
     regional: "Regional rank",
@@ -154,7 +156,7 @@ export function challengeText(language) {
       domain +
       " · " +
       join([
-        ["sitemap", "prior-weekday"].includes(row.model)
+        ["sitemap", "prior-weekday", "home-structure"].includes(row.model)
           ? copy.hostScope
           : copy.domainScope,
         row.period.kind === "rolling-30d" ? copy.rolling : copy.monthly,
@@ -169,11 +171,19 @@ export function challengeText(language) {
         ? english
           ? "Uses the previous month’s public daily counts."
           : "用上月公开逐日计数预测。"
-        : row.model === "sitemap"
-          ? copy.delayed
-          : copy.caution,
+        : row.model === "home-structure"
+          ? english
+            ? "Estimated from a December homepage snapshot."
+            : "按 12 月首页快照回看 11 月。"
+          : row.model === "sitemap"
+            ? copy.delayed
+            : copy.caution,
     ];
     if (row.flags.includes("atypical")) notes.push(copy.atypical);
+    if (row.flags.includes("no-sitemap"))
+      notes.push(
+        english ? "No usable sitemap was available." : "未取得可用的站点地图。",
+      );
     if (row.value === null) {
       if (row.flags.includes("wide-interval")) notes.push(copy.wide);
       notes.push(copy.onlyRange);

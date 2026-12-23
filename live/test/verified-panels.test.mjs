@@ -34,7 +34,7 @@ test("verified counters displace older sitemap illustrations on the exact hostna
 });
 
 test("an October forecast never becomes a new archive observation or an alias estimate", () => {
-  assert.equal(Object.keys(prior).length, 5);
+  assert.equal(Object.keys(prior).length, 6);
   for (const [h, expected] of Object.entries(prior)) {
     const data = pageviewSnapshot(site(h));
     assert.equal(data.status, "estimated");

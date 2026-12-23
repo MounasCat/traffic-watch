@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
-import external from "../src/data/cn-external.json" with { type: "json" };
-import verified from "../src/data/cn-verified.json" with { type: "json" };
-import extra from "../src/data/cn-extra-months.json" with { type: "json" };
 import {
   disclosureReport,
+  disclosures,
   evidenceFor,
   branchesFor,
 } from "../src/disclosures.js";
@@ -93,11 +91,6 @@ test("switching sites clears old quotes and the case study uses historical sourc
   assert.equal(document.querySelectorAll("#depth-study a").length, 2);
   assert.equal(
     document.querySelectorAll("#evidence-library option").length,
-    36 +
-      new Set(
-        [...external.rows, ...extra.rows, ...verified.rows].map(
-          (row) => row.host,
-        ),
-      ).size,
+    new Set(disclosures.map((row) => row.host)).size,
   );
 });

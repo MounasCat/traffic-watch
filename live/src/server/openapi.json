@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Traffic Watch API",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 units per client, 600 per deployment. A batch uses one unit per distinct hostname). The MIT software license does not cover third-party data."
   },
   "servers": [
@@ -592,13 +592,14 @@
           },
           "model": {
             "type": "string",
-            "description": "The compact publisher model uses the V32 market calibration. The prior-weekday model uses an exact host’s complete previous month of public daily counts. Its source URL points to that previous counter.",
+            "description": "The compact publisher model uses the V32 market calibration. The prior-weekday model uses an exact host’s complete previous month of public daily counts. Its source URL points to that previous counter. The home-structure model uses December snapshots of public homepage links, dates and optional same-host sitemaps for a retrospective November estimate. Its source URL is the homepage. A no-sitemap flag indicates missing map evidence. For in-range feeds with adequate peers, low and high are the lower and upper ordered fold endpoints at 10% and 90%. These empirical ranges have no guaranteed coverage.",
             "enum": [
               "compact",
               "regional",
               "global",
               "regional-only",
               "sitemap",
+              "home-structure",
               "prior-weekday"
             ]
           },
@@ -625,6 +626,16 @@
             "type": "integer",
             "minimum": 0
           },
+          "stress": {
+            "type": "object",
+            "description": "Full envelope across leave-one-domain-out fits. Present when reporting a ranked reference range for a home-structure estimate. This interval can be very wide.",
+            "additionalProperties": false,
+            "required": ["low", "high"],
+            "properties": {
+              "low": { "type": "integer", "minimum": 1 },
+              "high": { "type": "integer", "minimum": 1 }
+            }
+          },
           "flags": {
             "type": "array",
             "items": {
@@ -632,6 +643,7 @@
               "enum": [
                 "wide-interval",
                 "interval-only",
+                "no-sitemap",
                 "atypical",
                 "includes-subdomains"
               ]
@@ -1357,7 +1369,7 @@
             "enum": ["month-missing", "outside-coverage", "group-only", null]
           },
           "source": {
-            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", null]
+            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", "Playlist Out", "Heo", "PGSTY · GA4", "Nextfield · Cloudflare", "CUGER · Baidu Tongji", "Plausible", null]
           },
           "scope": {
             "enum": [
@@ -1367,6 +1379,11 @@
               "historical-domain",
               "publisher-domain",
               "government-portal",
+              "web-application",
+              "publisher-site",
+              "publisher-property",
+              "publisher-host",
+              "edge-zone",
               null
             ]
           },
@@ -1376,7 +1393,7 @@
               "type": "string"
             },
             "uniqueItems": true,
-            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods. For a government portal the name is its public address, with reporting scope defined by the publisher."
+            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods. For a government portal or a web application the name is its public address, with reporting scope defined by the publisher. Web application PV do not use a hostname filter. For publisher-site, the monthly series is defined by the owner and daily coverage and host isolation are unverified. For publisher-property, daily views match the monthly totals. Baidu Tongji host filters and reporting time zone are undisclosed. Plausible excludes imported counts and has no hostname filter. For publisher-host, the publisher grouped GA4 screenPageViews by exact hostname in an unspecified reporting time zone. For edge-zone, the address identifies a Cloudflare zone, which can include more than one host and bot traffic."
           },
           "attribution": {
             "type": "string",
@@ -1387,7 +1404,7 @@
             "description": "The publisher’s original terms, when supplied with a data credit."
           },
           "timeZone": {
-            "enum": ["UTC", "Asia/Shanghai", null],
+            "enum": ["UTC", "Asia/Shanghai", "UTC+08:00", null],
             "description": "Null if the source does not specify its reporting time zone."
           },
           "months": {

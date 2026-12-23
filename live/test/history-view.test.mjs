@@ -163,9 +163,9 @@ for (const language of ["en", "zh-CN"]) {
         /(\bCombined hosts|合计范围)/,
       );
       await lookup(app, "gorpeln.top");
-      assert.equal(get("history-month").childElementCount, 11);
+      assert.equal(get("history-month").childElementCount, 13);
       get("history-bars").firstElementChild.click();
-      assert.equal(get("history-value").textContent, "1,591");
+      assert.equal(get("history-value").textContent, "558");
       await lookup(app, "vinci.sdut.edu.cn");
       assert.equal(get("history-value").textContent, "5,831");
       assert.equal(get("history-only").textContent, "2026-11");

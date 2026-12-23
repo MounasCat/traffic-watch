@@ -86,6 +86,7 @@ export function renderAudit(root, { counts, records, comparisons, groups }) {
   const model = (key) =>
     ({
       sitemap: t("Sitemap", "站点地图"),
+      "home-structure": t("Homepage structure", "首页结构"),
       "prior-weekday": t("Weighted weekdays", "星期加权"),
       "regional-only": t("Regional range", "区域区间"),
       regional: t("Regional", "区域"),
@@ -104,6 +105,7 @@ export function renderAudit(root, { counts, records, comparisons, groups }) {
     "wide-interval": t("Very wide range", "区间过宽"),
     "interval-only": t("Range only", "只有区间"),
     "includes-subdomains": t("Includes subdomains", "含子域名"),
+    "no-sitemap": t("No usable sitemap", "未取得可用地图"),
     atypical: t("Atypical signals", "信号异常"),
   };
   const reasons = {

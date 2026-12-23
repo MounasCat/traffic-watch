@@ -39,12 +39,14 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       "/challenge",
       "/guide",
       "/lab",
+      "/benchmark",
       "/quiz",
       "/en",
       "/en/check",
       "/en/compare",
       "/en/challenge",
       "/en/lab",
+      "/en/benchmark",
       "/en/quiz",
       "/en/guide",
     ].map((path) => origin + path),
@@ -123,7 +125,7 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 12);
+  assert.equal(titles.size, urls.length);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {

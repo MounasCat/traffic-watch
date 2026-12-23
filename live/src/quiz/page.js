@@ -135,7 +135,7 @@ export function quizPage(en) {
  <footer>
  <p>${t("Each answer uses one site's public Umami counter, summed over all recorded paths in Shanghai time. PV counts repeat views. Blocking and incomplete tracking can affect totals.", "答案来自各站公开的 Umami 计数器，按北京时间汇总该主机所有已记录页面。PV 包括重复浏览，拦截和漏埋点会影响计数。")}</p>
  <p>${t("Your choices and score stay in this tab. We count arrivals and actions by day, language and link category without a visitor ID.", "选项和分数留在当前标签页。本站仅按日期、语言和链接类别汇总主动打开和互动次数，不为访客分配标识。")}
- <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v34.md">${t("Method and sources", "方法与来源")}</a></p>
+ <a href="${en ? "/en" : ""}/benchmark">${t("How accurate are estimates?", "估算能有多准？")}</a> ·\n <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v34.md">${t("Method and sources", "方法与来源")}</a></p>
  </footer>
  </main></body></html>`;
 }

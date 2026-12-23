@@ -72,6 +72,27 @@ function scenarios(reach) {
       },
     ];
   }
+  if (reach?.smallSite) {
+    const { estimate, low, high, caution, url } = reach.smallSite;
+    const flags = [];
+    if (estimate === null) flags.push("wide-interval");
+    if (caution === "extrapolation") flags.push("atypical");
+    if (caution === "no-map") flags.push("no-sitemap");
+    return [
+      {
+        basis: "small-sites",
+        model: "home-structure",
+        ...(reach.smallSite.stress ? { stress: reach.smallSite.stress } : {}),
+        period: calendar,
+        value: estimate,
+        low,
+        high,
+        flags,
+        sourceUrl: url,
+        peers: [],
+      },
+    ];
+  }
   if (reach?.sitemap) {
     const { url, estimate, low, high } = reach.sitemap;
     return [
