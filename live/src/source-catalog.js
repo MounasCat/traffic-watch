@@ -1,6 +1,13 @@
 import { ui } from "./locale.js";
 export const catalog = [
   [
+    "Cloudflare Web Analytics",
+    "fengyifan.site",
+    ui("站主公开的浏览器载入次数，按 UTC 统计，可能抽样，未按主机筛选。"),
+    ui("免费公开"),
+    "https://github.com/yifanfeng97/fengyifan-site/blob/07347a3af37cd374f48b46868926d5803bac40ea/site/src/data/visitors-daily.json",
+  ],
+  [
     "Statcounter",
     "hugo.111520.xyz",
     ui("站主公开的项目报表，逐日浏览量按月汇总，可能跨域，时区未注明。"),

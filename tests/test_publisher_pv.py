@@ -3,12 +3,45 @@
 import unittest
 from datetime import date
 
-from traffic_watch import fangtuo, sidebar_check
+from traffic_watch import fangtuo, sidebar_check, yifan
 from traffic_watch.rate_history import forecast
 from traffic_watch.signal_sources import load
 
 
 class PublisherTests(unittest.TestCase):
+    def test_utc_browser_counts_keep_the_metric_change_and_abstentions(self):
+        series, results = yifan.build()
+        self.assertEqual(series["months"], {"2026-09": 1373, "2026-10": 1035, "2026-11": 853})
+        self.assertEqual(series["scope"], "cloudflare-rum-site")
+        self.assertEqual(series["timeZone"], "UTC")
+        self.assertTrue(series["approximate"])
+        self.assertNotIn("2026-08", series["months"])
+        for key in ["structure", "revised", "links"]:
+            self.assertIsNone(results[key])
+        self.assertEqual(results["prior"], {"estimate": 932, "factor": 1.0926, "hit": True})
+        with self.assertRaisesRegex(ValueError, "Changed publisher file"):
+            yifan.build(lambda *_: b"{}")
+
+    def test_no_imputation_of_provisional_or_absent_days(self):
+        sample = {
+            f"2024-02-{day:02}": dict(counts={"one": 4, "two": 5}, final=True)
+            for day in range(1, 30)
+        }
+        self.assertEqual(yifan.daily(sample, "2024-02"), [9] * 29)
+        sample["2024-02-29"]["counts"] = {}
+        self.assertEqual(yifan.daily(sample, "2024-02")[-1], 0)
+        for changes in (
+            dict(final=False),
+            dict(final=1),
+            *(dict(counts={"a": v}) for v in (False, None, -1, 0, 3.2)),
+        ):
+            invalid = sample | {"2024-02-29": sample["2024-02-29"] | changes}
+            with self.assertRaises(ValueError):
+                yifan.daily(invalid, "2024-02")
+        del sample["2024-02-29"]
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            yifan.daily(sample, "2024-02")
+
     def test_precommitted_inputs_and_untouched_abstention(self):
         series, methods = fangtuo.build()
         self.assertEqual(series["months"], {"2026-11": 227})

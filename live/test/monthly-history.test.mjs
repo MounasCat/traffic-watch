@@ -51,6 +51,7 @@ test("every archived series has valid source links, ordered months and an explic
       .map((r) => r.domains[0]),
     ...disclosures.filter((r) => r.monthlyPv !== undefined).map((r) => r.host),
   ]);
+  assert.equal(hosts.size, 1108);
   const counts = {};
   for (const host of hosts) {
     const data = lookup(host);
@@ -95,6 +96,10 @@ test("every archived series has valid source links, ordered months and an explic
       } else assert.equal(url.search, "");
     }
   }
+  assert.equal(
+    Object.values(counts).reduce((sum, value) => sum + value, 0),
+    28633,
+  );
   assert.deepEqual(counts, {
     Wikimedia: 27351,
     ACPM: 352,
@@ -109,6 +114,7 @@ test("every archived series has valid source links, ordered months and an explic
     Plausible: 12,
     Fangtuo: 1,
     Statcounter: 225,
+    "Cloudflare Web Analytics": 3,
     "Nextfield · Cloudflare": 2,
   });
 });
@@ -124,6 +130,16 @@ test("keep publisher GA4 and edge scopes separate from exact-host counters", () 
   const [names, values] = historyRows(project);
   assert.equal(values[names.indexOf("positive_days")], 6);
   assert.equal(lookup("yaomarkmu.github.io", "2026-11").months[0].value, 821);
+  const rum = lookup("fengyifan.site");
+  assert.equal(rum.scope, "cloudflare-rum-site");
+  assert.equal(rum.timeZone, "UTC");
+  assert.deepEqual(
+    rum.months.map((m) => m.value),
+    [1373, 1035, 853],
+  );
+  assert.ok(rum.months.every((m) => m.approximate));
+  assert.equal(lookup("fengyifan.site", "2026-08").reason, "month-missing");
+  assert.equal(lookup("www.fengyifan.site").status, "unavailable");
   const school = lookup("fangtuo.top", "2026-11");
   assert.equal(school.scope, "publisher-property");
   assert.equal(school.timeZone, "Asia/Shanghai");

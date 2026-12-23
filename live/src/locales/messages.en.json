@@ -1171,5 +1171,7 @@
   "Statcounter 项目 · {0}。可能跨域，时区未注明。月值取自逐日合计，零值日无法排除统计中断。": "Statcounter project · {0}. Daily pageview sums can span multiple hosts. The time zone is unknown and zeros may reflect tracking outages.",
   "当月 {0} 天中，{1} 天有正值。": "Of {0} calendar days, {1} had recorded pageviews.",
   "站主公开的项目报表，逐日浏览量按月汇总，可能跨域，时区未注明。": "Publisher-linked project reports. Daily counts may span multiple hosts. The reporting time zone is unknown.",
-  "{0} 个月有记录": "{0} months with records"
+  "{0} 个月有记录": "{0} months with records",
+  "浏览器计数 · {0}。按 UTC 汇总，可能抽样或跨主机。不含地区未知的记录，仅覆盖安装脚本的页面。": "Browser counter · {0}. UTC totals may be sampled or span hosts. Only instrumented pages with a reported country are included.",
+  "站主公开的浏览器载入次数，按 UTC 统计，可能抽样，未按主机筛选。": "Publisher-reported browser page loads in UTC, potentially sampled, with no hostname filter."
 }

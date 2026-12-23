@@ -133,6 +133,7 @@ const labels = new Map(
     "网页应用月度 PV": "Monthly web app PV",
     "按主机统计的 GA4 浏览量": "GA4 views by hostname",
     "Statcounter 项目月度 PV": "Statcounter project monthly PV",
+    "Cloudflare 浏览器月度 PV（约）": "Approximate monthly browser pageviews",
     "方拓工作室月度 PV": "Fangtuo monthly PV",
     "Plausible 月度 PV": "Plausible monthly PV",
     "百度统计月度 PV": "Baidu Tongji monthly PV",
@@ -437,6 +438,8 @@ export function explanation(report) {
   if (report.metric === "disclosure") {
     if (report.source === "Statcounter")
       return "Sum of daily Statcounter pageviews. A project can cover multiple hosts. The time zone is unknown and zeros may reflect tracking outages.";
+    if (report.source === "Cloudflare Web Analytics")
+      return "UTC page loads on instrumented pages. Sampling and cross-host tracking are possible. The publisher excludes groups without a country name. This is a personal site, unrelated to institution-wide counts.";
     if (report.source === "Fangtuo")
       return "The daily total agrees with the change in the publisher’s cumulative count between month starts in UTC+8. Only instrumented pages are counted, without a hostname filter.";
     if (report.source === "Plausible")

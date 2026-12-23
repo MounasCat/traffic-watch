@@ -67,6 +67,8 @@ function scopeLabel(data) {
       return ui`百度统计网站 · ${hosts}。2023 年月表与逐日合计一致，时区和主机筛选条件未公布。`;
     case "publisher-host":
       return ui`按主机统计的 GA4 浏览量 · ${hosts}。发布方未公布统计时区或逐日明细。`;
+    case "cloudflare-rum-site":
+      return ui`浏览器计数 · ${hosts}。按 UTC 汇总，可能抽样或跨主机。不含地区未知的记录，仅覆盖安装脚本的页面。`;
     case "edge-zone":
       return ui`Cloudflare 区域 · ${hosts}。UTC 自然月，可能包括其他主机和机器人。`;
     case "publisher-site":

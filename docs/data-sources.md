@@ -19,6 +19,7 @@
 | [PGSTY · GA4 screenPageViews](https://github.com/pgsty/pgsty.com/blob/f7e98f7e6bed673bb876bee63dd6188a091cb4a7/docs/impact-evidence/ga_monthly.csv) | 筛选 177 个完整月，按精确主机与月份重排，采用[站主的迁移去重规则](pgsty-months.md) | PGSTY 与创始人网站，[上游声明](https://github.com/pgsty/pgsty.com/blob/f7e98f7e6bed673bb876bee63dd6188a091cb4a7/LICENSE)及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Statcounter 公开项目清单](../data/studies/statcounter-projects.json) | 5 个站主链接的项目，按图表日期求和每日浏览量。保留日期范围、项目链接与摘要。查表省略 6 个全零月 | [Statcounter 条款](https://statcounter.com/about/legal/)及各站原条款。无访客数据或会话明细 |
 | [方拓教育站](../data/studies/fangtuo-month.json)、[CUGER · 百度统计](cuger-months.md)、[Xuanwo · Plausible](plausible-months.md) | 分别对照累计差额、逐日图表和公开月报。计数覆盖由站主定义，域名过滤条件各异 | 只摘录必要的统计事实与校验资料，来源依各站条款 |
+| [fengyifan.site 个人站 · Cloudflare Web Analytics](https://github.com/yifanfeng97/fengyifan-site/blob/07347a3af37cd374f48b46868926d5803bac40ea/site/src/data/visitors-daily.json) | 仅汇总三个月的[最终 UTC 日计数](../data/studies/yifan-months.json)，排除更换统计口径之前的月份及未知地区记录 | 依站主原条款，不随包提供地区明细，统计可能抽样 |
 | [Playlist Out](playlist.md)、[张洪Heo](owner-charts.md)、[Nextfield](https://nextfield.top/analytics) | 分列 UTC 应用浏览量、站主图表和 Cloudflare 区域页面浏览量 | 各站原条款。应用或区域合计不赋给单一主机 |
 | [中文独立站特征](small-snapshot.md) | 470 份首页及可用地图的聚合结构特征。目录用于发现网址，单站网页不随包分发 | Tim Qian 目录及分支附 [MIT 声明](CHINESE-INDEPENDENT-BLOGS-LICENSE.txt)。各站内容归原权利人 |
 | [Common Crawl Host Graph](https://commoncrawl.org/web-graphs) | [2026 年 8 至 10 月图](../data/studies/small-graph.json)中的主机名次，仅用于对照实验 | [使用条款](https://commoncrawl.org/terms-of-use)，名次不代表 PV |

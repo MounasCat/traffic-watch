@@ -21,6 +21,7 @@
 | `publisher-property` | [方拓](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=fangtuo.top&month=2026-11) | 百度统计、Plausible 或站主计数器的统计范围，不保证按主机筛选。 |
 | `counter-project` | [devexp.cn](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=devexp.cn&month=2026-11) | Statcounter 项目，可能跨域。`months[].positiveDays` 为有正数的日期数，CSV 列名 `positive_days`。全零月不发布。 |
 | `web-application` 或 `publisher-site` | [Playlist Out](playlist.md)、[张洪Heo](owner-charts.md) | 站主定义的应用或站点。 |
+| `cloudflare-rum-site` | [研究人员个人站](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=fengyifan.site) | 受埋点覆盖、抽样和地区过滤影响的 UTC 浏览器载入数，`approximate=true`。 |
 | `edge-zone` | [Nextfield](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=nextfield.top) | Cloudflare 区域按 UTC 月份统计，可能包括其他主机和自动化访问。 |
 
 历史表收录的项目级数据不能直接当作单域名估算的真值。`/api/v1/history` 能返回项目实测时，`/api/v1/estimates` 仍可能缺少合格的同范围记录。

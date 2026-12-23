@@ -13,7 +13,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb",
-      "fileSha256": "2726570bab864e1bf47dee21d4eb9d6b5d4ff8bae2d792bf442fe1b278bddf78",
+      "fileSha256": "09a6b0d5ba5f80458e2b54258ab57f9e68c4a0d80240b5547f78c5e56bb73608",
       "transport": {
         "type": "stdio"
       }

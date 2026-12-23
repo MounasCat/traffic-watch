@@ -367,6 +367,7 @@ def lookup(name, fetch=fetch_public, *, forecast_only=False):
     series = load(PUBLIC / "publisher-series.json").get(name)
     if series:
         label = {
+            "cloudflare-rum-site": "站主公开的浏览器载入次数，UTC 项目口径，可能抽样，未按主机筛选，不含地区未知记录",
             "publisher-host": "按主机统计的 GA4 浏览量，统计时区、逐日明细未公布",
             "counter-project": "Statcounter 项目每日浏览量合计，可能跨域，时区未公布，不能确认零值日的统计覆盖",
             "publisher-property": "百度统计网站月度 PV，已核对逐日合计，统计时区与主机过滤条件未公布",

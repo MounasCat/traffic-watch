@@ -161,6 +161,7 @@ export function disclosureReport(url) {
             "publisher-host": "按主机统计的 GA4 浏览量",
             "publisher-property": property?.label,
             "counter-project": "Statcounter 项目月度 PV",
+            "cloudflare-rum-site": "Cloudflare 浏览器月度 PV（约）",
             "edge-zone": "Cloudflare 区域月度 PV",
             "government-portal": "门户月度 PV",
           }[entry.scope],
@@ -175,6 +176,8 @@ export function disclosureReport(url) {
         "publisher-host":
           "发布方按主机汇总 GA4 screenPageViews，未公布统计时区或逐日明细。" +
           (entry.attribution ?? ""),
+        "cloudflare-rum-site":
+          "站主按 UTC 自然日汇总页面载入，仅覆盖已安装脚本的页面，可能抽样。统计标识可跨主机，未计入地区未知的记录。个人网站不代表高校。",
         "edge-zone":
           "UTC 自然月内整个 Cloudflare 区域的浏览量，可能包括其他主机和机器人。",
         "publisher-site":
