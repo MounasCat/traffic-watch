@@ -1,6 +1,7 @@
 """Reconcile public counters and score the V34 forecasts committed before unblinding."""
 
 import argparse
+import json
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -60,6 +61,32 @@ def verify_script(host: str, site: dict, cache: Path) -> None:
             continue
         if script.get("data-auto-track") != "false":
             return
+    from .public_components import next_scripts
+
+    if (authority, site["tracker"]) in next_scripts(tree, host, official=True):
+        return
+    # In this pinned Butterfly build automatic collection is disabled.
+    # The loader sends the actual path once on load and after PJAX navigation.
+    # This exception validates installation only. Never execute the script,
+    # read a widget credential or use it as counter evidence.
+    if (
+        host == "www.oxue.de"
+        and ref["sha256"] == "8c19f32575e1ca6ae1eac247439dad0d5bdc6f1dff163a6638b57419a010c52e"
+        and authority == "anal.224322.xyz"
+    ):
+        expected = (
+            f"btf.getScript('https://{authority}/script.js'",
+            f"'data-website-id': '{site['tracker']}'",
+            "'data-auto-track': 'false'",
+            "}).then(() => {\n      runTrack()",
+            "umami.track(props => ({ ...props, url: window.location.pathname",
+            "btf.addGlobalFn('pjaxComplete', runTrack,",
+            "\n  loadUmamiJS()",
+        )
+        if any(
+            all(fragment in code for fragment in expected) for code in tree.xpath("//script/text()")
+        ):
+            return
     # One archived Next.js homepage serializes its Script component. Limit
     # this exception to its pinned homepage, script origin and tracker.
     if host == "2aran.com" and authority == "cloud.umami.is":
@@ -69,7 +96,49 @@ def verify_script(host: str, site: dict, cache: Path) -> None:
         for value in tree.xpath("//script/text()"):
             if "afterInteractive" in value and fragment in value.replace('\\"', '"'):
                 return
+    # An alias control uses the publisher's Vercel rewrite. This proof
+    # verifies a disclosed installation only and cannot enable CLI discovery.
+    if authority == "cloud.umami.is" and verify_rewrite(host, site, tree, cache):
+        return
     raise ValueError("No matching analytics installation")
+
+
+def verify_rewrite(host, site, tree, cache):
+    proof = STUDIES / "small-alias-route.json"
+    if sha256(proof.read_bytes()).hexdigest() != (
+        "9d176678bf14bd7291804ce2571b8d1b3419f9fea2ce984aca736e01cc83669e"
+    ):
+        raise ValueError("Changed publisher rewrite evidence")
+    route = load(proof)
+    if host != route["host"] or route["home"] != site["source"][host][0]:
+        return False
+    from .public_components import _components
+
+    mapping, component = [read_source(ref, cache) for ref in route["sources"]]
+    props = [p for p in _components(tree) if "data-website-id" in p]
+    return (
+        json.loads(mapping)
+        == {
+            "rewrites": [
+                {"source": "/stats/:match*", "destination": "https://analytics.umami.is/:match*"}
+            ]
+        }
+        and b"src = '/stats/script.js'" in component
+        and b"<Script async defer data-website-id={websiteId} src={src} />" in component
+        and bool(
+            tree.xpath('//head/link[@rel="preload" and @as="script" and @href="/stats/script.js"]')
+        )
+        and props
+        == [
+            {
+                "src": "/stats/script.js",
+                "async": True,
+                "defer": True,
+                "data-website-id": site["tracker"],
+            }
+        ]
+        and site["share"] in tree.xpath("//a/@href")
+    )
 
 
 def verified(data, lock, cache=None):

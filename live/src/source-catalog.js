@@ -1,6 +1,71 @@
 import { ui } from "./locale.js";
 export const catalog = [
   [
+    "Cloudflare Web Analytics",
+    "fengyifan.site",
+    ui("站主公开的浏览器载入次数，按 UTC 统计，可能抽样，未按主机筛选。"),
+    ui("免费公开"),
+    "https://github.com/yifanfeng97/fengyifan-site/blob/07347a3af37cd374f48b46868926d5803bac40ea/site/src/data/visitors-daily.json",
+  ],
+  [
+    "Statcounter",
+    "hugo.111520.xyz",
+    ui("站主公开的项目报表，逐日浏览量按月汇总，可能跨域，时区未注明。"),
+    ui("免费公开"),
+    "https://statcounter.com/p12800592/?guest=1",
+  ],
+  [
+    "Fangtuo",
+    "fangtuo.top",
+    ui("上海中考练习项目发布的计数，按 UTC+8 核对每日浏览量和月初累计值。"),
+    ui("免费公开"),
+    "https://github.com/letuluvme-hub/tonyfang/blob/f920c9afc9d7073437c36b3473d3c7a6ba620ae1/data/stats.json",
+  ],
+  [
+    "Plausible",
+    "xuanwo.io",
+    ui(
+      "站长开放的 Plausible 统计，按 UTC+8 核对每日与每月浏览量，不含导入数据。",
+    ),
+    ui("免费公开"),
+    "https://plausible.io/xuanwo.io",
+  ],
+  [
+    "CUGER · Baidu Tongji",
+    "blog.cuger.cn",
+    ui("站长公布的百度统计月表与逐日计数。统计时区和主机筛选条件未公布。"),
+    ui("免费公开"),
+    "https://blog.cuger.cn/statistics/",
+  ],
+  [
+    "PGSTY · GA4",
+    "pgsty.com",
+    ui("按主机整理 16 个关联站点的完整月份，统计时区未公布。"),
+    "CC BY 4.0",
+    "https://github.com/pgsty/pgsty.com/blob/f7e98f7e6bed673bb876bee63dd6188a091cb4a7/docs/impact-evidence/ga_monthly.csv",
+  ],
+  [
+    "Nextfield · Cloudflare",
+    "nextfield.top",
+    ui("按 UTC 统计整个 Cloudflare 区域，可能包括其他主机和机器人。"),
+    ui("免费公开"),
+    "https://nextfield.top/analytics",
+  ],
+  [
+    "Heo",
+    "blog.zhheo.com",
+    ui("站主公开的整站月度 PV，未核实每日覆盖和时区。"),
+    ui("免费公开"),
+    "https://blog.zhheo.com/stats/",
+  ],
+  [
+    "Playlist Out",
+    "playlistout.lengxiqwq.com",
+    ui("按 UTC 日界还原网页应用月度载入次数，未按主机筛选。"),
+    ui("免费公开"),
+    "https://github.com/LengxiQwQ/playlistout/blob/2ce17c30393aab6261ccc13fc38a61f9b4e040da/insights/traffic.json",
+  ],
+  [
     ui("香港政府一站通"),
     "www.gov.hk",
     ui("数字政策办公室公布的门户逐月浏览量。保留原始数据归属与条款。"),

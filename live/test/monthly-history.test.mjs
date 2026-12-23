@@ -1,3 +1,7 @@
+import publisherSeries from "../src/data/publisher-series.json" with { type: "json" };
+import { disclosureReport } from "../src/disclosures.js";
+import transfer from "../src/data/cn-transfer.json" with { type: "json" };
+import followup from "../src/data/cn-followup.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
@@ -39,11 +43,15 @@ test("every archived series has valid source links, ordered months and an explic
     ...Object.keys(history.projects),
     "www.gov.hk",
     "www.moi.gov.tw",
+    "playlistout.lengxiqwq.com",
+    "blog.zhheo.com",
+    ...Object.keys(publisherSeries),
     ...publishers.published
       .filter((r) => r.domains.length === 1)
       .map((r) => r.domains[0]),
     ...disclosures.filter((r) => r.monthlyPv !== undefined).map((r) => r.host),
   ]);
+  assert.equal(hosts.size, 1108);
   const counts = {};
   for (const host of hosts) {
     const data = lookup(host);
@@ -74,17 +82,105 @@ test("every archived series has valid source links, ordered months and an explic
       );
       const url = new URL(row.sourceUrl);
       assert.equal(url.protocol, "https:");
-      assert.equal(url.username + url.password + url.search, "");
+      assert.equal(url.username + url.password, "");
+      if (data.scope === "counter-project") {
+        assert.match(
+          url.href,
+          /^https:\/\/statcounter\.com\/p[0-9]+\/(?:summary\/)?\?guest=1$/,
+        );
+        assert.ok(
+          row.positiveDays >= 1 &&
+            row.positiveDays <= 31 &&
+            row.positiveDays <= row.value,
+        );
+      } else assert.equal(url.search, "");
     }
   }
+  assert.equal(
+    Object.values(counts).reduce((sum, value) => sum + value, 0),
+    28633,
+  );
   assert.deepEqual(counts, {
     Wikimedia: 27351,
     ACPM: 352,
     SEC: 11,
-    Umami: 209,
+    Umami: 209 + followup.rows.length + transfer.rows.length,
     GovHK: 129,
     MOI: 12,
+    "Playlist Out": 2,
+    Heo: 11,
+    "PGSTY · GA4": 177,
+    "CUGER · Baidu Tongji": 7,
+    Plausible: 12,
+    Fangtuo: 1,
+    Statcounter: 225,
+    "Cloudflare Web Analytics": 3,
+    "Nextfield · Cloudflare": 2,
   });
+});
+
+test("keep publisher GA4 and edge scopes separate from exact-host counters", () => {
+  const project = lookup("devexp.cn", "2026-11");
+  assert.equal(project.scope, "counter-project");
+  assert.equal(project.timeZone, null);
+  assert.deepEqual(
+    [project.months[0].positiveDays, project.months[0].value],
+    [6, 8],
+  );
+  const [names, values] = historyRows(project);
+  assert.equal(values[names.indexOf("positive_days")], 6);
+  assert.equal(lookup("yaomarkmu.github.io", "2026-11").months[0].value, 821);
+  const rum = lookup("fengyifan.site");
+  assert.equal(rum.scope, "cloudflare-rum-site");
+  assert.equal(rum.timeZone, "UTC");
+  assert.deepEqual(
+    rum.months.map((m) => m.value),
+    [1373, 1035, 853],
+  );
+  assert.ok(rum.months.every((m) => m.approximate));
+  assert.equal(lookup("fengyifan.site", "2026-08").reason, "month-missing");
+  assert.equal(lookup("www.fengyifan.site").status, "unavailable");
+  const school = lookup("fangtuo.top", "2026-11");
+  assert.equal(school.scope, "publisher-property");
+  assert.equal(school.timeZone, "Asia/Shanghai");
+  assert.equal(school.months[0].value, 227);
+  assert.equal(lookup("fangtuo.top", "2026-10").reason, "month-missing");
+  const pigsty = lookup("pigsty.cc", "2026-09");
+  assert.equal(pigsty.scope, "publisher-host");
+  assert.equal(pigsty.timeZone, null);
+  assert.equal(pigsty.months[0].value, 24185);
+  assert.match(pigsty.attribution, /PGSTY.*CC BY 4\.0/);
+  assert.equal(pigsty.termsUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.equal(lookup("pigsty.cc", "2026-11").reason, "month-missing");
+  assert.equal(lookup("www.pigsty.cc").status, "unavailable");
+  const baidu = lookup("blog.cuger.cn");
+  assert.equal(baidu.scope, "publisher-property");
+  assert.equal(baidu.timeZone, null);
+  assert.equal(baidu.months.at(-1).month, "2023-11");
+  assert.equal(baidu.months.at(-1).value, 1833);
+  assert.equal(lookup("cuger.cn").status, "unavailable");
+  const plausible = lookup("xuanwo.io");
+  assert.equal(plausible.scope, "publisher-property");
+  assert.equal(plausible.timeZone, "UTC+08:00");
+  assert.equal(plausible.months.at(-1).value, 2227);
+  assert.equal(lookup("www.xuanwo.io").status, "unavailable");
+  const edge = lookup("nextfield.top");
+  assert.equal(edge.scope, "edge-zone");
+  assert.equal(edge.timeZone, "UTC");
+  assert.deepEqual(
+    edge.months.map((row) => row.value),
+    [5513, 5358],
+  );
+  assert.equal(lookup("www.nextfield.top").status, "unavailable");
+  for (const host of Object.keys(publisherSeries)) {
+    const result = disclosureReport(new URL("https://" + host));
+    assert.equal(result.source, lookup(host).source);
+    assert.equal(result.measuredHost, host);
+    assert.equal(result.sourceKind, "public-analytics");
+    assert.ok(result.facts[0].label);
+    assert.ok(result.note);
+    assert.equal(disclosureReport(new URL("https://" + host + "/post")), null);
+  }
 });
 
 test("history does not fill missing months, split groups, or extrapolate to a parent site", () => {

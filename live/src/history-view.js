@@ -55,6 +55,24 @@ function scopeLabel(data) {
         return scope + " · " + ui("学生运营的独立网站，不能代表学校官网。");
       return scope;
     }
+    case "web-application":
+      return ui`网页应用 · ${hosts}。UTC 自然月，未按主机筛选。`;
+    case "counter-project":
+      return ui`Statcounter 项目 · ${hosts}。可能跨域，时区未注明。月值取自逐日合计，零值日无法排除统计中断。`;
+    case "publisher-property":
+      if (data.source === "Fangtuo")
+        return ui`方拓工作室 · ${hosts}。UTC+8，仅计已安装脚本的页面，未按主机筛选。`;
+      if (data.source === "Plausible")
+        return ui`Plausible 站点 · ${hosts}。UTC+8，未导入其他来源，未按主机筛选。`;
+      return ui`百度统计网站 · ${hosts}。2023 年月表与逐日合计一致，时区和主机筛选条件未公布。`;
+    case "publisher-host":
+      return ui`按主机统计的 GA4 浏览量 · ${hosts}。发布方未公布统计时区或逐日明细。`;
+    case "cloudflare-rum-site":
+      return ui`浏览器计数 · ${hosts}。按 UTC 汇总，可能抽样或跨主机。不含地区未知的记录，仅覆盖安装脚本的页面。`;
+    case "edge-zone":
+      return ui`Cloudflare 区域 · ${hosts}。UTC 自然月，可能包括其他主机和机器人。`;
+    case "publisher-site":
+      return ui`站主披露 · ${hosts}。统计时区、每日覆盖和主机范围未核实。`;
     case "government-portal":
       return ui`发布方界定的门户 · ${hosts}。原始资料未注明时区。`;
     case "project":
@@ -146,6 +164,14 @@ export function setupHistory(doc, save = download) {
     get("history-stamp").textContent = row.month;
     get("history-value").textContent = amount(row);
     source.href = row.sourceUrl;
+    if (data.scope === "counter-project") {
+      const [year, month] = row.month.split("-").map(Number);
+      const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      get("history-scope").textContent =
+        scopeLabel(data) +
+        " " +
+        ui`当月 ${days} 天中，${row.positiveDays} 天有正值。`;
+    }
 
     if (data.months.length === 1) return;
     const { slots, lastMonth, lastYear } = historyWindow(
@@ -197,7 +223,10 @@ export function setupHistory(doc, save = download) {
     get("history-period").textContent = [
       data.source,
       zone,
-      !single && ui`${months.length} 个完整月份`,
+      !single &&
+        (data.scope === "counter-project"
+          ? ui`${months.length} 个月有记录`
+          : ui`${months.length} 个完整月份`),
       !single && months[0].month + " – " + months.at(-1).month,
     ]
       .filter(Boolean)

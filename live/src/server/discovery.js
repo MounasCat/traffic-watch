@@ -18,6 +18,10 @@ const pages = {
     "批量核验与月度 PV 预测 · 流量观察",
     "批量核对最多 20 个网站的公开数据和估算误差，或根据一个完整月份的逐日浏览量预测下个月。真实 PV 在浏览器本地处理。",
   ],
+  "/benchmark": [
+    "只给网址，月浏览量能估多准？ · 流量观察",
+    "按网站核对真实月浏览量与预先保存的估值。比较结构模型、自动查找上月计数和修复后复测，查看备案样本与统计范围。",
+  ],
   "/quiz": [
     "10 个网址和 334 个网址，哪站月浏览量更高？ · 流量观察",
     "用三组真实网站考考你的判断。选择你认为月浏览量更高的站，揭晓 2026 年 11 月的公开计数，再核对每个站的来源。",
@@ -41,6 +45,10 @@ const pages = {
   "/en/lab": [
     "Batch traffic checks and monthly pageview forecasts · Traffic Watch",
     "Check traffic estimates for up to 20 sites or forecast next month from daily pageviews. Your analytics counts stay in your browser.",
+  ],
+  "/en/benchmark": [
+    "Website traffic estimation accuracy for small sites · Traffic Watch",
+    "Explore November 2026 pageview errors for Chinese-language sites. Compare estimates made before seeing the counts with a later replay and export the data.",
   ],
   "/en/quiz": [
     "10 URLs vs 334. Which site had more views? · Traffic Watch",
@@ -145,6 +153,32 @@ Disallow: /api/
 Disallow: /mcp
 Disallow: /site/
 Sitemap: ${url.origin}/sitemap.xml
+`,
+      "text/plain",
+    ];
+  if (url.pathname === "/llms.txt")
+    return [
+      `# Traffic Watch · 流量观察
+
+> Compare website pageviews from public reports and historical estimates. Input a public domain or homepage. Reports have dates, sources and coverage limits. The site works in English and Chinese.
+
+## Start here
+
+- [English dashboard](${url.origin}/en)
+- [中文看板](${url.origin}/)
+- [Check a website against your analytics](${url.origin}/en/challenge)
+- [Small-site traffic accuracy and blind tests](${url.origin}/en/benchmark)
+- [中文小站月浏览量估算误差](${url.origin}/benchmark)
+- [Guess the monthly pageviews](${url.origin}/en/quiz)
+- [用真实月度 PV 试试你的判断](${url.origin}/quiz)
+
+## Public interfaces
+
+- [OpenAPI 3.1](${url.origin}/api/v1/openapi.json)
+- [Request examples and limits](https://github.com/MounasCat/traffic-watch/blob/main/docs/api.md)
+- [Source and offline tools](https://github.com/MounasCat/traffic-watch)
+
+For calendar-month PV use /api/v1/history. For estimates use /api/v1/estimates. A month with no record is unknown. Check the host, reporting scope and time zone before comparing results. Never present a forecast, rank, visitor count or visit count as measured pageviews. Keep site-owner analytics private.
 `,
       "text/plain",
     ];

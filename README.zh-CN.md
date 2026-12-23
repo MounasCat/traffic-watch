@@ -11,24 +11,26 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [批量核验与预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github) · [核对估算误差](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [批量核验与预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
 Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统计、公开计数、官方披露和域名信号整理为独立报告，标注统计范围、日期和出处。缺少实测浏览量时，可查看模型参考区间或数据不足的原因。
 
-[**10 个网址的工具站和 334 个网址的博客，哪站月浏览量更高？**](docs/quiz.md) 三道题，答完就能看真实月报。无需注册。
+[**只给一个网址，能把月浏览量估得多准？**](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github) 切换五种方法、调整误差上限，点击域名查看站主公开的月报。也可以先试试[三道流量竞猜题](https://traffic-watch.verdantelm2048.chatgpt.site/quiz?via=github)。
 
-[![猜网站月浏览量，点击参与](live/src/quiz.jpg)](docs/quiz.md)
+[![逐站对照 16 个中文小站的估算与真实计数](docs/images/benchmark-zh.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github)
 
-[V34 小站估算](docs/v34.md#中文说明)利用首页结构和更新日期。24 个开发样本中，15 站的估算误差低于 1.8 倍。[第一次新站盲测](docs/v35.md#中文说明)仅 3/7 达标。另有 5 站可用上月实测预测，其中 4 站达标。[打开查询看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh)。
+**V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
+
+月度档案新增 569 条，共 28,633 条记录、1,108 个统计对象。[下载离线工具](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb)后，可以通过 [MCP](docs/mcp.md) 在本地查询月度记录和比较网站，需要 Node.js 24 或更高版本。
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
 | 对比网站趋势或检查异常 | [多站对比](https://traffic-watch.verdantelm2048.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) |
 | 核对一批网站的估算误差，或用历史 PV 预测下月 | [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [月度预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab#forecast) · [回测示例](docs/v30.md#中文使用说明) |
-| 查看月度浏览量、环比、同比和 CSV | [中文维基百科 35 个月](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) · [MoE Card 缺月示例](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.moecard.app) · [V35 档案](docs/v35.md#中文说明) · [历史接口](docs/v31.md#中文说明) |
+| 查看月度浏览量、环比、同比和 CSV | [中文维基百科 35 个月](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) · [MoE Card 缺月示例](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.moecard.app) · [V36 档案](docs/v36.md#中文说明) · [历史接口](docs/v31.md#中文说明) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
 | 验证估算误差与数据成本 | [月度 PV 回测](docs/v32.md#中文说明) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
@@ -98,6 +100,8 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 | 法国出版站，按域名五折回测 | 171 站中有 161 站符合网页展示条件 | 142 站 |
 | 中文小站，逐站留出 | 12 站中有 8 站可用站点地图试算 | 8 站 |
 | 新增中文站，整组留出 | 12 站中有 9 站可用站点地图试算 | 2 站 |
+| [V36 初版结构模型](docs/v36.md#中文说明) | 16 个新站全部有估算 | 5 站 |
+| [其中提前锁定完整网址流程的站点](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) | 4 站，含自动发现的上月数据 | 3 站 |
 
 [V32 出版站模型](docs/v32.md#中文说明)在同一组 161 站上的中位误差从 1.280 倍降到 1.254 倍，P90 从 1.918 倍降到 1.861 倍。把该模型直接用于美国联邦网站，达标数由 92 降为 90，说明行业差异仍会影响结果。美国情景继续使用单独校准的模型。
 

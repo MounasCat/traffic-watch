@@ -191,9 +191,13 @@ export async function checkDeployment(input, request = fetch) {
   ).json();
   assert.deepEqual(counter.data.hosts, ["gorpeln.top"]);
   assert.equal(counter.data.timeZone, "Asia/Shanghai");
-  assert.equal(counter.data.months.length, 11);
-  assert.equal(counter.data.months[0].month, "2026-01");
-  assert.equal(counter.data.months[0].value, 1591);
+  assert.equal(counter.data.months.length, 13);
+  assert.equal(counter.data.months[0].month, "2025-11");
+  assert.equal(counter.data.months[0].value, 793);
+  assert.equal(
+    counter.data.months.find((r) => r.month === "2026-01").value,
+    1591,
+  );
 
   // Compare two known, single-host measurements. Repeating a host must not
   // change either the quota cost or the positions in the comparison.

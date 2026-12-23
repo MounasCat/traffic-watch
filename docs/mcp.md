@@ -4,6 +4,33 @@
 
 [公开演示](https://traffic-watch.verdantelm2048.chatgpt.site/)的网页和 [HTTP API v1](api.md) 可匿名访问。Sites 托管的 MCP 入口 `https://traffic-watch.verdantelm2048.chatgpt.site/mcp` 需要授权，直接匿名请求会返回 HTTP 401。连接后可以用 `query_traffic` 查询 `www.suzhou.gov.cn`，对照 2025 年报的 19,519,093 PV。下方命令使用本地服务。
 
+## Offline desktop tools · 离线接入
+
+Download [traffic-watch-v36.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v36/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
+
+离线版包含两个只读工具。`monthly_pageviews` 输入 `{"url":"macin.org","month":"2026-11"}` 可核对 5,463 PV、日期和出处。省略 `month` 可查已收录的全部月份。`compare_pageviews` 接受 1 至 20 个公开首页，按输入顺序返回。只比较 `comparisons` 中可比的同组结果。在线的 `query_traffic` 依赖部署服务，未打包到离线版。
+
+可在仓库根目录用源码运行或自行生成文件。未安装依赖时，先运行 `npm --prefix live ci`。
+
+~~~sh
+node live/scripts/mcp-offline.mjs
+~~~
+
+也可解压发布包，将以下配置的绝对路径替换为解压后的入口。每行只传一条 JSON-RPC 消息，使用 UTF-8，单行上限 64 KiB。客户端先发送 `initialize` 和 `notifications/initialized`，再发送 `tools/list` 或 `tools/call`。
+
+~~~json
+{
+  "mcpServers": {
+    "traffic-watch": {
+      "command": "node",
+      "args": ["/absolute/path/to/traffic-watch/server/index.mjs"]
+    }
+  }
+}
+~~~
+
+重建发布包使用 `node live/scripts/build-mcpb.mjs`。固定文件顺序和时间戳，校验包内许可清单、源码工具与打包工具的返回值。详情见[测试](../live/test/mcp-offline.test.mjs)。
+
 ## 本地试用
 
 在仓库根目录用 Node.js 24 运行以下命令。开发服务会准备本地 D1 数据库。

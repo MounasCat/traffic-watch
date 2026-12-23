@@ -3,7 +3,7 @@ import test from "node:test";
 import { parseHTML } from "linkedom";
 import { landingPage, setupLanguage } from "../src/language.js";
 
-test("only the bare home follows saved choice, then browser language", () => {
+test("only the home with no explicit destination follows saved choice, then browser language", () => {
   const locate = (path) => new URL(path, "https://example.org");
   for (const locale of ["zh", "zh-CN", "zh-Hant", "zh-TW", "zh-HK", ""]) {
     assert.equal(landingPage(locate("/"), null, locale), null);
@@ -13,8 +13,16 @@ test("only the bare home follows saved choice, then browser language", () => {
     assert.equal(landingPage(locate("/"), "zh-CN", locale), null);
   }
   assert.equal(landingPage(locate("/"), "en", "zh"), "/en");
+  for (const tag of ["?ref=realrank.lol", "?via=directory"]) {
+    assert.equal(landingPage(locate("/" + tag), null, "en-US"), "/en" + tag);
+    assert.equal(landingPage(locate("/" + tag), "zh-CN", "en-US"), null);
+  }
   for (const path of [
     "/?lang=zh",
+    "/?ref=realrank.lol&lang=zh",
+    "/?via=directory&url=example.org",
+    "/?ref=realrank.lol#compare",
+    "/en?ref=realrank.lol",
     "/#compare",
     "/#site=example.org",
     "/?url=example.org",

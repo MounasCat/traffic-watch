@@ -1,0 +1,27 @@
+{
+  "name": "Playlist Out",
+  "canonicalHost": "playlistout.lengxiqwq.com",
+  "scope": "Project-level web application page_view counter, no hostname filter",
+  "timezone": "UTC",
+  "retrieved": "2026-12-23",
+  "publisher": "LengxiQwQ",
+  "source": "https://raw.githubusercontent.com/LengxiQwQ/playlistout/2ce17c30393aab6261ccc13fc38a61f9b4e040da/insights/traffic.json",
+  "license": "https://github.com/LengxiQwQ/playlistout/blob/2ce17c30393aab6261ccc13fc38a61f9b4e040da/LICENSE",
+  "sourceSha256": "3ae4fce0ca0453008bfeff0c9cfe0aebebf292624759d6e20204419992201fc6",
+  "websiteProjectionSha256": "2db12afd5b3c352d0c89d5814d24860bed2ed425fb696b668f5ea14ed946e8a8",
+  "rawProjectionSha256": "c270d681d898e280561eb8100135d370867d923004e74e311b95487a21ee688a",
+  "dailySha256": "e5cac2fa7ab56c97d986030f60d959607023954300be45d53f2fca3009a48d2a",
+  "monthlySha256": "f966dbcbe60e69725df5bffad6eeb4264880e6415079e063abf74d803beb61b9",
+  "observations": 63,
+  "distinctUtcMidnights": 62,
+  "days": 61,
+  "midnightTotals": {
+    "2026-10-01": 564,
+    "2026-11-01": 3583,
+    "2026-12-01": 8813
+  },
+  "monthlyPageviews": {
+    "2026-10": 3019,
+    "2026-11": 5230
+  }
+}

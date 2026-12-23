@@ -1,0 +1,115 @@
+{
+  "observations": [
+    {
+      "host": "blog.zhheo.com",
+      "month": "2026-11",
+      "pageviews": 53182,
+      "scope": "Owner-reported blog chart, pageviews by month",
+      "countingTimeZone": null,
+      "verifiedAllDays": false,
+      "verifiedSingleHostname": false,
+      "strictEligible": false,
+      "source": "https://blog.zhheo.com/api/umami/trend.php?period=month",
+      "retrievedUTC": "2026-12-23",
+      "frozenAt": "c1d1a36e75e97ea37f69872075d52b34bd3e5b84",
+      "rowSha256": "f31ee929ed9572e643a97731c110966cdf20f03dac920ab4705f64911bb487a4",
+      "page": "https://blog.zhheo.com/stats/",
+      "pageSha256": "16176c6aef1a554a03fdf3b8b3c68561eacf6e623ff55b8c6201df47db1925e5",
+      "chartScript": "https://blog.zhheo.com/stats/stats.js?v=8e58272f",
+      "chartScriptSha256": "dc77d6f566c40b90646ec0e7180c3b69b5c00d7d3b22fab1c608be7b03f498ca",
+      "sourceSha256": "6550af62f3bb512c2678ec0f4f0229720c694cfa9af51b5ade57d7bbfd66272e",
+      "generatedAt": "2026-12-24T01:01:46+08:00",
+      "monthKeys": [
+        "period",
+        "unit",
+        "items[].date",
+        "items[].pageviews"
+      ],
+      "icpOnHome": "京ICP备19051325号-2",
+      "dailySource": "https://blog.zhheo.com/api/umami/trend.php?period=day",
+      "dailySha256": "7b965876e05ff908f8bebfebe6d78e1be30850f003c456f5f408fa215f19ce48",
+      "dailyOverlap": [
+        "2026-11-25",
+        "2026-11-30"
+      ],
+      "status": "publisher-chart-only"
+    },
+    {
+      "host": "www.fomal.cc",
+      "month": "2026-11",
+      "pageviews": 26,
+      "scope": "Owner-reported Baidu Tongji property with unverified host coverage",
+      "countingTimeZone": null,
+      "verifiedAllDays": false,
+      "verifiedSingleHostname": false,
+      "strictEligible": false,
+      "source": "https://raw.githubusercontent.com/fomalhaut1998/fomalhaut1998.github.io/d3822a29c7c427a49d61a5d2e25cd828bd922073/census-data.json",
+      "retrievedUTC": "2026-12-23",
+      "frozenAt": "9e5e0b47c9b6dc57b45e5d508b0590d0597e18fc",
+      "rowSha256": "0334d23b81d42fad46dc0d652a677bb797211e65c54b23f5b35784025a6e7e00",
+      "page": "https://www.fomal.cc/site/census/",
+      "firstPartyFile": "https://www.fomal.cc/census-data.json",
+      "sourceSha256": "34b6bda5bed0acb877d8625d9d497c295f71f0f5a441693a3084ff7d4aa71378",
+      "generatedAt": "2026-12-21T06:55:46+08:00",
+      "monthKeys": [
+        "source",
+        "metrics",
+        "trends.months[]",
+        "trends.values[]"
+      ],
+      "linkedAlternates": [
+        "www.fomal.cn",
+        "github.fomal.cc",
+        "netlify.fomal.cc"
+      ],
+      "status": "unresolved-coverage",
+      "trendTotal": 383,
+      "sourceGroupTotal": 252194,
+      "regionGroupTotal": 236593,
+      "collectionReference": "https://github.com/fomalhaut1998/hexo-theme-fomalhaut/blob/76e8c656825ae5ab2d041dbd29ec7294991e95e9/tools/update-census.js",
+      "exampleExcluded": "https://github.com/fomalhaut1998/hexo-theme-fomalhaut/blob/76e8c656825ae5ab2d041dbd29ec7294991e95e9/source/census-data.json"
+    }
+  ],
+  "excluded": [
+    {
+      "host": "blog.goodboyboy.top",
+      "page": "https://blog.goodboyboy.top/reports/",
+      "pageSha256": "6c78073f5526bb874b8c9a53832ff629deeaa1bec92609fcdd89576bcf68c3f2",
+      "frozenAt": "c1d1a36e75e97ea37f69872075d52b34bd3e5b84",
+      "strictEligible": false,
+      "reason": "Rounded chart labels only. July tracking began mid-month.",
+      "charts": [
+        {
+          "month": "2023-08",
+          "displayedViews": "1.96k",
+          "url": "https://pic.goodboyboy.top/imgs/2023/09/02/64f344f321f5b.webp",
+          "sha256": "c7fe7378918c545b0bfbf7db979a748f2d467b6ea378622e6d9e6f033e747bbe"
+        },
+        {
+          "month": "2023-09",
+          "displayedViews": "1.23k",
+          "url": "https://pic.goodboyboy.top/imgs/2023/10/03/zogetp.webp",
+          "sha256": "3938fefc4d20decd1ff555c1a0ff8511208f3ae87501deb3404cf11bda801e4b"
+        },
+        {
+          "month": "2023-10",
+          "displayedViews": "1.31k",
+          "url": "https://pic.goodboyboy.top/imgs/2023/11/11/s630me.webp",
+          "sha256": "3196db75b90d8b42539bd0d1402bbad5208fd07c7dc81b6e439f6e54b39c0e58"
+        },
+        {
+          "month": "2023-11",
+          "displayedViews": "1.67k",
+          "url": "https://pic.goodboyboy.top/imgs/2023/12/31/pq1nhe.webp",
+          "sha256": "c76fb23b469c6ca49fb21df0007b30e971ea4cb2760fc0e3aff554e8e0105337"
+        },
+        {
+          "month": "2023-12",
+          "displayedViews": "1.51k",
+          "url": "https://pic.goodboyboy.top/imgs/2023/12/31/pr6jpx.webp",
+          "sha256": "4c5dfe348ccc2772e3eda9fa195a48c0283705f0b146c46a3563ed2e126153b1"
+        }
+      ]
+    }
+  ]
+}

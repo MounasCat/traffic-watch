@@ -1,0 +1,41 @@
+{
+  "referenceHost": "thiscute.world",
+  "strictEligible": false,
+  "scope": "Publisher GA4 history across three names and their www aliases, not an exact-host total.",
+  "hostnameRoots": [
+    "thiscute.world",
+    "writefor.fun",
+    "ryan4yin.space"
+  ],
+  "captureTimezone": "UTC+08:00",
+  "analyticsTimezone": null,
+  "target": "2026-11",
+  "scheduleSha256": "40b29d90ddb79b0e165a569c7c6cafee38602aef9855f42e8c6408549cfe1ba4",
+  "structureFrozenAt": "f7793cc69815857abb2c1294ab57744aa95b76bd",
+  "observations": [
+    {
+      "commit": "17034cd5c07276347a2c036ee2a4a11eb2f5c886",
+      "committedUTC": "2026-09-20T02:12:08Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/17034cd5c07276347a2c036ee2a4a11eb2f5c886/data/website_statistics.json",
+      "sourceBlob": "c999d615bcd7d1af05da94a8fe19272a92fdaac3",
+      "collectorBlob": "0901aec27f91e483157dbb12c69fef0215b7560d",
+      "sourceSha256": "27ec135ad901a818ba3ec36dc2178ae1f56f103c402efd40db44de9d5a80e305",
+      "capturedAt": "2026-09-20T10:12UTC+08:00",
+      "cumulativePV": 421894
+    },
+    {
+      "commit": "d5c16440e62d3159a4e219b0a61543e6218cc6df",
+      "committedUTC": "2026-10-30T08:42:21Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/d5c16440e62d3159a4e219b0a61543e6218cc6df/data/website_statistics.json",
+      "sourceBlob": "4320084211c5d285151d89fe92706fe14577b0d4",
+      "collectorBlob": "0901aec27f91e483157dbb12c69fef0215b7560d",
+      "sourceSha256": "f77660b4b08bbe643dd9f9bcca29b09b35a14d763227021371e87f2947390f79",
+      "capturedAt": "2026-10-30T16:42UTC+08:00",
+      "cumulativePV": 430155
+    }
+  ],
+  "elapsedMinutes": 57990,
+  "forecastMinutes": 43200,
+  "differencePV": 8261,
+  "normalizedForecastPV": 6154
+}

@@ -157,6 +157,7 @@ function checkItem(item, host) {
         [
           "wide-interval",
           "interval-only",
+          "no-sitemap",
           "atypical",
           "includes-subdomains",
         ].includes(flag),

@@ -1,0 +1,208 @@
+{
+  "provider": "51.LA",
+  "retrievedUTC": "2026-12-23",
+  "sites": {
+    "byr.wiki": {
+      "share": "https://v6.51.la/s/jad3qpc7hrRIDA4",
+      "name": "北邮人导航",
+      "publisherCitation": "https://github.com/byrwiki/byrwiki/blob/01215137a09854f0a1c3b51613512dc2a8bd5821/public/legacy/index.html",
+      "countingTimeZone": null,
+      "verifiedAllPages": false,
+      "strictEligible": false,
+      "projectMonths": {
+        "2025-01": 3727,
+        "2025-02": 3210,
+        "2025-03": 4002,
+        "2025-04": 4174,
+        "2025-05": 3852,
+        "2025-06": 3947,
+        "2025-07": 3674,
+        "2025-08": 3756,
+        "2025-09": 2978,
+        "2025-10": 3268,
+        "2025-11": 2874,
+        "2025-12": 2809,
+        "2026-01": 3190,
+        "2026-02": 2515,
+        "2026-03": 2965,
+        "2026-04": 3071,
+        "2026-05": 2727,
+        "2026-06": 3235,
+        "2026-07": 2980,
+        "2026-08": 2806,
+        "2026-09": 2696,
+        "2026-10": 2465,
+        "2026-11": 2351
+      },
+      "projectSha256": "6f4a20eb245c62e11637c6699f1d0289b3df9b0e89fadbb1cf333c74bbbf3ffe",
+      "auditedMonths": {
+        "2026-11": {
+          "month": "2026-11",
+          "hostPageviews": 2352,
+          "projectPageviews": 2351,
+          "allDomainsPageviews": 2352,
+          "domains": 1,
+          "days": 30,
+          "zeroDays": [],
+          "projectZeroDays": [],
+          "hostMinusProjectByDayWhenSingleDomain": {
+            "2026-11-15": 1
+          },
+          "dailyProjectionSha256": "7cd3850dfeaba8f4f7c971725f3768623c4e1f48b774c833e7797ae69e2f81ba"
+        }
+      }
+    },
+    "webgis.negiao.cn": {
+      "share": "https://v6.51.la/s/mgk5Bj40SftrO77",
+      "name": "WebGIS",
+      "publisherCitation": "https://github.com/NEGIAO/WebGIS-Dev/blob/ba2f0dc9d44c300f71b8c98b6af7ec19b43bfd8b/frontend/src/app/LandingView.ts",
+      "countingTimeZone": null,
+      "verifiedAllPages": false,
+      "strictEligible": false,
+      "projectMonths": {
+        "2026-01": 736,
+        "2026-02": 228,
+        "2026-03": 5542,
+        "2026-04": 19015,
+        "2026-05": 16228,
+        "2026-06": 10886,
+        "2026-07": 5768,
+        "2026-08": 8806,
+        "2026-09": 5034,
+        "2026-10": 10827,
+        "2026-11": 20059
+      },
+      "projectSha256": "beb923abf3bc7fd47f335fab8a45809f55ac0a7ca76b8c171d5e219d6291afb8",
+      "auditedMonths": {
+        "2026-11": {
+          "month": "2026-11",
+          "hostPageviews": 15623,
+          "projectPageviews": 20059,
+          "allDomainsPageviews": 20060,
+          "domains": 210,
+          "days": 30,
+          "zeroDays": [
+            "2026-11-15"
+          ],
+          "projectZeroDays": [],
+          "hostMinusProjectByDayWhenSingleDomain": null,
+          "dailyProjectionSha256": "6b55adb2f86edf57082d7aab29805e29ba1dfbcdcd2830420f86047bd0f63417"
+        }
+      }
+    }
+  },
+  "preRedesignArchive": {
+    "files": {
+      "CNAME": {
+        "url": "https://raw.githubusercontent.com/byrwiki/byrwiki/d1aabfbb4bbb1f8d5154fe9df22682f32635c877/CNAME",
+        "sha256": "982b19942a6dd0eb09176cca17ab44ced8379f52d6cd349f01d412ed98a7e958"
+      },
+      "index.html": {
+        "url": "https://raw.githubusercontent.com/byrwiki/byrwiki/d1aabfbb4bbb1f8d5154fe9df22682f32635c877/index.html",
+        "sha256": "cc948621925bc714a6d530ac4b13b8169ffa43a115dd19b410c0262f5808de50"
+      },
+      "sitemap.xml": {
+        "url": "https://raw.githubusercontent.com/byrwiki/byrwiki/d1aabfbb4bbb1f8d5154fe9df22682f32635c877/sitemap.xml",
+        "sha256": "b96a9ee18f3c6e71c57f0fba07ee7f4fcafb8328b8917765ef2d8c1f5c4f1010"
+      },
+      "LICENSE": {
+        "url": "https://raw.githubusercontent.com/byrwiki/byrwiki/d1aabfbb4bbb1f8d5154fe9df22682f32635c877/LICENSE",
+        "sha256": "4365f9aea6ebb19296921f2ba33d91b22db110fdb1966a4a7ff98c111e0bff95"
+      }
+    },
+    "commit": "d1aabfbb4bbb1f8d5154fe9df22682f32635c877",
+    "siteCode": [
+      {
+        "path": "assets/js/background.js",
+        "gitBlob": "692005206b48ec5032698866e539dd70bd58dbcd",
+        "bytes": 9178,
+        "match51": false
+      },
+      {
+        "path": "assets/js/background.min.js",
+        "gitBlob": "1b185dccd99a523ed89de4b5544e209a2ffb3bc8",
+        "bytes": 4670,
+        "match51": false
+      },
+      {
+        "path": "assets/js/baidu.js",
+        "gitBlob": "1714e53e684838c35fdfe1041e815e51ea28ad71",
+        "bytes": 27762,
+        "match51": false
+      },
+      {
+        "path": "assets/js/jquery-3.1.0.min.js",
+        "gitBlob": "f6a6a99e60ee9a5ce4d0922a3a82c6d81c1db7f2",
+        "bytes": 86351,
+        "match51": false
+      },
+      {
+        "path": "assets/js/jquery-migrate-3.0.0.min.js",
+        "gitBlob": "a2813c5d2d8df22c0cf912abffb1a8cf3acb23a6",
+        "bytes": 7083,
+        "match51": false
+      },
+      {
+        "path": "assets/js/new_file.js",
+        "gitBlob": "6dcc4e21d2727c4138f54618f153debbd146019a",
+        "bytes": 2131,
+        "match51": false
+      },
+      {
+        "path": "assets/js/tctip.js",
+        "gitBlob": "65e12d463cb2877f1931040f8a2852912f8b317c",
+        "bytes": 13321,
+        "match51": false
+      },
+      {
+        "path": "assets/js/tctip.min.js",
+        "gitBlob": "b64b4918eb54e163321f6b1d52fc691dbb0d1a58",
+        "bytes": 7996,
+        "match51": false
+      },
+      {
+        "path": "blog/index.html",
+        "gitBlob": "8e3bcc196bd815ee496142841af0a3567306d0ff",
+        "bytes": 554,
+        "match51": false
+      },
+      {
+        "path": "index.html",
+        "gitBlob": "25b55e1e697a61afd3dcf57675130ac87424bc9d",
+        "bytes": 18726,
+        "match51": true
+      },
+      {
+        "path": "index2.html",
+        "gitBlob": "e480521928c8cb191dbd35e18b830870dcacda0d",
+        "bytes": 19315,
+        "match51": false
+      },
+      {
+        "path": "liuyan-old.html",
+        "gitBlob": "2c9cc47be2abac1ed6169f028d71ed1a43f7129e",
+        "bytes": 8327,
+        "match51": false
+      },
+      {
+        "path": "liuyan.html",
+        "gitBlob": "c1a0001a7f3e257b18f3d5a606df5a2b637ee24f",
+        "bytes": 3359,
+        "match51": false
+      },
+      {
+        "path": "mail/index.html",
+        "gitBlob": "87f7f1178239c0a7d93a18daf31ef3c51d503530",
+        "bytes": 359,
+        "match51": false
+      },
+      {
+        "path": "new/index.html",
+        "gitBlob": "2046b53abe96c2da8823ffe48bc35122765de894",
+        "bytes": 10274,
+        "match51": false
+      }
+    ],
+    "nextCommit": "https://github.com/byrwiki/byrwiki/commit/f7ed6f237900c56b6b959bfe7d7577d45d6b69b3"
+  }
+}

@@ -118,5 +118,7 @@
   "分类适用于网站。单页浏览量需页面级统计。": "The category applies to the website. Individual pages need page-level analytics.",
   "暂无匹配的分类记录": "No matching category",
   "缺少同口径的年度样本，暂不估算全年 PV。": "Annual PV is unavailable because there are too few comparable reports.",
-  "门户月度 PV": "Monthly portal PV"
+  "门户月度 PV": "Monthly portal PV",
+  "面板登记裸域名。仅列出按 www 主机筛选的记录。": "The dashboard is registered to the apex. This count is filtered to the www host.",
+  "面板登记的是根域。此处只计所示主机，未合并其他域名。": "The dashboard is registered to the apex. Only the named host is included."
 }

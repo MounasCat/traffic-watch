@@ -6,6 +6,8 @@ import { analyze, parseAudit } from "../src/lab/analysis.js";
 import { evidenceHosts, disclosures } from "../src/disclosures.js";
 import { pageviewSnapshot } from "../src/server/estimates.js";
 import spec from "../src/server/openapi.json" with { type: "json" };
+import publisherSeries from "../src/data/publisher-series.json" with { type: "json" };
+import homeSites from "../src/data/small-sites.json" with { type: "json" };
 import examples from "../src/data/sitemap-examples.json" with { type: "json" };
 import reach from "../src/data/reach-index.json" with { type: "json" };
 import sparse from "../src/data/sparse-month.json" with { type: "json" };
@@ -27,6 +29,8 @@ const names = [
     ...sectors.published.flatMap((r) => r.domains),
     ...evidenceHosts,
     ...Object.keys(examples),
+    ...Object.keys(homeSites),
+    ...Object.keys(publisherSeries),
     ...disclosures.flatMap((r) => r.hosts ?? []),
   ]),
 ].sort();

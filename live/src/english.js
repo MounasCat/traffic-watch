@@ -65,13 +65,22 @@ function section(doc, row) {
         "p",
         "Based on the last four weeks of daily counts in October. No complete November measurement.",
       );
+    else if (row.model === "home-structure")
+      append(
+        "p",
+        row.flags.includes("no-sitemap")
+          ? "Estimated from a December homepage snapshot. No usable sitemap was available."
+          : "Estimated from a December snapshot of this homepage and its sitemap.",
+      );
     else if (row.model !== "sitemap")
       append("p", "Domain signals may include subdomains.");
   }
   if (row.sourceUrl && /^https?:\/\//i.test(row.sourceUrl)) {
     append(
       "a",
-      measured || row.model === "prior-weekday"
+      measured ||
+        row.model === "prior-weekday" ||
+        row.model === "home-structure"
         ? "View public source"
         : "View sitemap",
     ).href = row.sourceUrl;

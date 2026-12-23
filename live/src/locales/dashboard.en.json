@@ -382,5 +382,7 @@
   "较去年同月": "Year over year",
   "缺少记录": "Missing",
   "月度浏览量柱状图": "Monthly pageviews chart",
-  "查看当月来源": "View source for this month"
+  "查看当月来源": "View source for this month",
+  "小站估算误差": "Small-site accuracy",
+  "估算有多准？": "How accurate is it?"
 }

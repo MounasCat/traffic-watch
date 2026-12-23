@@ -1,3 +1,5 @@
+import transfer from "../src/data/cn-transfer.json" with { type: "json" };
+import followup from "../src/data/cn-followup.json" with { type: "json" };
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -19,11 +21,24 @@ const series = (host) =>
 test("the three extra scopes contribute five distinct records and two new hosts", () => {
   assert.equal(extra.rows.length, 5);
   assert.equal(external.rows.length, 43);
-  assert.equal(disclosures.length, 299);
-  assert.equal(evidenceHosts.length, 65);
+  const additions = new Set([...followup.rows, ...transfer.rows]);
+  const previous = new Set(
+    disclosures.filter((r) => !additions.has(r)).map((r) => r.host),
+  );
+  const added = new Set(
+    [...additions].map((r) => r.host).filter((h) => !previous.has(h)),
+  ).size;
+  assert.equal(
+    disclosures.length,
+    299 + followup.rows.length + transfer.rows.length,
+  );
+  assert.equal(evidenceHosts.length, 65 + added);
   const measured = disclosures.filter((row) => row.hosts);
-  assert.equal(measured.length, 209);
-  assert.equal(new Set(measured.map((row) => row.host)).size, 42);
+  assert.equal(
+    measured.length,
+    209 + followup.rows.length + transfer.rows.length,
+  );
+  assert.equal(new Set(measured.map((row) => row.host)).size, 42 + added);
   assert.equal(
     new Set(measured.map((row) => row.host + "/" + row.period)).size,
     measured.length,

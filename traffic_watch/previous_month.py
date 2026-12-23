@@ -67,6 +67,7 @@ def forecast(host, days, source, *, errors=None):
 def build():
     sites = cn_history.registry()
     sites.update(load(STUDIES / "cn-verified.json")["sites"])
+    sites.update(load(STUDIES / "cn-transfer.json")["sites"])
     errors = residuals()
     reports = {}
     for h, s in sorted(sites.items()):

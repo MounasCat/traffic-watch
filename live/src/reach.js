@@ -3,7 +3,10 @@ import { foldInterval } from "./fold-interval.js";
 import snapshot from "./data/reach-index.json" with { type: "json" };
 import history from "./data/reach-history.json" with { type: "json" };
 import prior from "./data/prior-month.json" with { type: "json" };
+import transfer from "./data/cn-transfer.json" with { type: "json" };
+import followup from "./data/cn-followup.json" with { type: "json" };
 import verified from "./data/cn-verified.json" with { type: "json" };
+import homeSites from "./data/small-sites.json" with { type: "json" };
 import small from "./data/sitemap-examples.json" with { type: "json" };
 import sparse from "./data/sparse-month.json" with { type: "json" };
 import monthly from "./data/market-model.json" with { type: "json" };
@@ -16,9 +19,14 @@ import legacy from "./data/reach-model.json" with { type: "json" };
 
 const { rows } = snapshot;
 const measured = new Set(
-  verified.rows.filter((r) => r.period === "2026-11").map((r) => r.host),
+  [...verified.rows, ...followup.rows, ...transfer.rows]
+    .filter((r) => r.period === "2026-11")
+    .map((r) => r.host),
 );
-export const sparseHosts = Object.keys(sparse.hosts).concat(Object.keys(small));
+export const sparseHosts = Object.keys(sparse.hosts).concat(
+  Object.keys(small).filter((h) => !measured.has(h)),
+  Object.keys(homeSites),
+);
 const schools = Object.keys(rows)
   .filter((name) => name.endsWith(".edu.cn"))
   .sort((a, b) => rows[a][1] - rows[b][1]);
@@ -257,6 +265,19 @@ export function domainReach(url) {
     ? url.hostname
     : url.hostname.replace(/^www\./, "");
   if (!Object.hasOwn(rows, domain)) {
+    if (!measured.has(url.hostname) && Object.hasOwn(homeSites, url.hostname)) {
+      const { estimate, ...row } = homeSites[url.hostname];
+      // A broad reference interval should not disclose a hidden point through
+      // the general traffic response, shared cards or MCP transcripts.
+      return {
+        domain: url.hostname,
+        smallSite: {
+          ...row,
+          estimate: row.high > 100 * row.low ? null : estimate,
+          url: "https://" + url.hostname + "/",
+        },
+      };
+    }
     if (!measured.has(url.hostname) && Object.hasOwn(small, url.hostname))
       return { domain: url.hostname, sitemap: small[url.hostname] };
     if (!Object.hasOwn(sparse.hosts, url.hostname)) return null;

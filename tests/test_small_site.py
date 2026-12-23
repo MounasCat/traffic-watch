@@ -110,7 +110,9 @@ class SmallSiteTest(unittest.TestCase):
         self.assertIsNone(result["pages"])
         self.assertEqual(result["group"], "feed")
         self.assertEqual(result["daysSince"], 0)
-        self.assertEqual(result["sites"], 19)
+        self.assertEqual(result["sites"], 32)
+        self.assertEqual(result["model"], "home-structure")
+        self.assertEqual(result["caution"], "no-map")
         raw = b"<html><body>Please enable Javascript</body></html>"
         with self.assertRaisesRegex(ValueError, "内容太少"):
             lookup("small.example", fetch)

@@ -1,0 +1,12 @@
+{
+  "blog.0y.hk": [
+    {
+      "url": "https://api.github.com/repos/onlyfork-qwq/fuwari-rtxvdz",
+      "sha256": "b17e159ca364e74ddf8b463d2cf23cfd03e3c9ede93249f36245349c1881d1e2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/onlyfork-qwq/fuwari-rtxvdz/main/src/components/widget/UmamiStats.svelte",
+      "sha256": "879350bc338be6dd02de93d189c7509975da29d094185eb63364e416105349a7"
+    }
+  ]
+}

@@ -341,8 +341,8 @@ test("the bundled Worker serves measured PV, safe estimates and scoped live repo
     return response.json();
   };
   const history = await dashboardReport({ includeHistory: true });
-  assert.equal(history.monthlyHistory.months.length, 11);
-  assert.equal(history.monthlyHistory.months[0].value, 1591);
+  assert.equal(history.monthlyHistory.months.length, 13);
+  assert.equal(history.monthlyHistory.months[0].value, 793);
   for (const options of [
     {},
     { includeHistory: "true" },

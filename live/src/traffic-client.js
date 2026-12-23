@@ -1,4 +1,5 @@
 import { displayFact, reportNote, sourceLabel } from "./report-copy.js";
+import { actionCounter, channel } from "./quiz/metrics.js";
 import { english, errorMessage, ui, locale } from "./locale.js";
 import { setupShareCard } from "./share-card.js";
 import { showSiteCheck } from "./cn-sites-view.js";
@@ -667,7 +668,25 @@ async function lookup(direct = false) {
   }
 }
 
-function querySite(value) {
+// Only an explicitly tagged entry may contribute a lookup event. Saved
+// links, refreshes, automatic lookups and untagged visits never send one.
+const countEntry = actionCounter(window, english);
+const notice = byId("campaign-note");
+const via = channel(window.location.search);
+if (notice && via !== "other") {
+  // Preserve just the closed channel on a voluntary benchmark visit, even
+  // when a directory strips the original path. Never forward query data.
+  for (const link of document.querySelectorAll(
+    'a[href="/benchmark"],a[href="/en/benchmark"]',
+  ))
+    link.href = link.getAttribute("href") + "?via=" + via;
+  notice.textContent = ui(
+    "推广链接按日期、来源类别和语言汇总主动打开与首次查询次数，不记录查询内容。",
+  );
+  notice.hidden = false;
+}
+
+function querySite(value, event) {
   let path;
   try {
     path = sharePath(value);
@@ -677,20 +696,22 @@ function querySite(value) {
     lookup();
     return;
   }
+  countEntry(event, "lookup");
   router.go(path, { inline: !byId("overview").hidden, force: true });
 }
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  querySite(input.value);
+  querySite(input.value, event);
 });
 document
   .querySelectorAll("[data-source]")
   .forEach((button) =>
-    button.addEventListener("click", () =>
+    button.addEventListener("click", (event) =>
       querySite(
         button.dataset.source === "local"
           ? location.origin
           : button.dataset.source,
+        event,
       ),
     ),
   );

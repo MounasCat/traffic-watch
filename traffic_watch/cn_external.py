@@ -49,9 +49,19 @@ def validate_source(host, site, cache):
         or not site["title"].strip()
     ):
         raise ValueError("Invalid observation")
-    if len(refs) == 2 and not re.fullmatch(
-        r"https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[a-f0-9]{40}/[^?#]+",
-        refs[1]["url"],
+    linked = len(refs) == 2 and bool(
+        re.fullmatch(
+            rf"https://{re.escape(host)}/(?:about|stats|statistics|analytics)(?:/|\.html|/index\.html)?",
+            refs[1]["url"],
+        )
+    )
+    if (
+        len(refs) == 2
+        and not linked
+        and not re.fullmatch(
+            r"https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[a-f0-9]{40}/[^?#]+",
+            refs[1]["url"],
+        )
     ):
         raise ValueError("Expected a pinned source")
     # The shared dashboard and all daily and monthly calls must use one region.
@@ -68,6 +78,16 @@ def validate_source(host, site, cache):
         raise ValueError("Unmatched counter region")
     sources = [read_source(ref, cache) for ref in refs]
     if cache is not None:
+        if linked:
+            from .public_month import dashboard, linked_pages
+
+            report = dashboard(sources[0], host, linked=sources[1])
+            if (
+                refs[1]["url"] not in linked_pages(sources[0], host)
+                or not report
+                or report[2:] != (site["tracker"], site["share"])
+            ):
+                raise ValueError("No explicit same-host link to the installed counter")
         # The owner can link a panel from another page or its public source.
         # A share link by itself is insufficient to identify the tracked host.
         if (

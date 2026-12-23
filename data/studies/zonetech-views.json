@@ -1,0 +1,41 @@
+{
+  "host": "zonetech.tw",
+  "metric": "screenPageViews",
+  "scope": "Unfiltered GA4 property. Individual hostname and property timezone unconfirmed.",
+  "eligibility": "Auxiliary only. Two revisions of the same source agree for all 153 days.",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/gaskhuang/zonetech-tracker/24e7a3fa9da39cd4ffda2485b5e21e72e9d176c7/docs/data/2026-12-15.json",
+      "gitBlob": "809354905901e2603fce2265f85c87de7544fbc2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/gaskhuang/zonetech-tracker/24e7a3fa9da39cd4ffda2485b5e21e72e9d176c7/docs/data/2026-12-23.json",
+      "gitBlob": "b8de574d2aa91289ccdf29f8c5152c68fc3b7a83"
+    }
+  ],
+  "publisher": "https://github.com/gaskhuang/zonetech-tracker/blob/24e7a3fa9da39cd4ffda2485b5e21e72e9d176c7/README.md#L3",
+  "collection": "https://github.com/gaskhuang/zonetech-tracker/blob/24e7a3fa9da39cd4ffda2485b5e21e72e9d176c7/scripts/fetch_ga4.py#L46-L61",
+  "dailySha256": "aa2ca1534d63681bc8eb6d5008b0d1651d8eb68e0fdf4f203ed2181f6744aab9",
+  "months": {
+    "2026-07": {
+      "days": 31,
+      "screenPageViews": 10261
+    },
+    "2026-08": {
+      "days": 31,
+      "screenPageViews": 15001
+    },
+    "2026-09": {
+      "days": 30,
+      "screenPageViews": 20130
+    },
+    "2026-10": {
+      "days": 31,
+      "screenPageViews": 22203
+    },
+    "2026-11": {
+      "days": 30,
+      "screenPageViews": 25049
+    }
+  }
+}

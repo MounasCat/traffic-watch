@@ -8,7 +8,7 @@ import worker from "../dist/server/index.js";
 import { monthlyHistory } from "../src/monthly-history.js";
 import { quizPage, rounds, winner } from "../src/quiz/page.js";
 import { setupQuiz } from "../src/quiz/client.js";
-import { channel } from "../src/quiz/metrics.js";
+import { actionCounter, channel } from "../src/quiz/metrics.js";
 
 const origin = "https://quiz.example.org";
 
@@ -70,10 +70,15 @@ test("either language lets readers finish, check the answer against the source a
 
 test("only named channels are accepted, without arbitrary identifiers", () => {
   assert.equal(channel("?via=github"), "github");
+  assert.equal(channel("?ref=realrank.lol"), "directory");
+  assert.equal(channel("?ref=realrank.lol&via=github"), "github");
   for (const s of [
     "",
     "?via=github&via=directory",
     "?via=user123",
+    "?ref=https://realrank.lol/path",
+    "?ref=realrank.lol&ref=example.org",
+    "?via=bad&ref=realrank.lol",
     "?via=constructor",
     "?via=__proto__",
   ])
@@ -125,6 +130,9 @@ test("the Worker only increments day, language, fixed channel and action counter
     { ...start, via: "https://example.org" },
     { ...start, lang: "FR" },
     { ...start, action: "answer" },
+    { ...start, action: "lookup", via: "other" },
+    { ...start, action: "compare", via: "other" },
+    { ...start, action: "evidence", via: "other" },
     null,
     [],
   ])
@@ -134,9 +142,122 @@ test("the Worker only increments day, language, fixed channel and action counter
   const [{ day, ...rest }] = results;
   assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual(rest, { ...start, count: 2 });
+  for (const action of ["compare", "evidence"]) {
+    assert.equal(await send({ ...start, action }), 204);
+    assert.equal(await send({ ...start, action, host: "example.org" }), 400);
+  }
   assert.equal(
     (await worker.fetch(new Request(origin + "/events/quiz"), { DB }, {}))
       .status,
     405,
+  );
+});
+
+test("a tagged link counts one real lookup with no query, path, cookie or referrer URL", () => {
+  const hits = [];
+  const win = {
+    location: new URL(
+      "/en?via=directory&url=private.example#sensitive",
+      origin,
+    ),
+    navigator: {},
+    fetch: async (path, options) => hits.push({ path, options }),
+  };
+  const count = actionCounter(win, true);
+  count({ isTrusted: false }, "lookup");
+  count({ isTrusted: true }, "unrecognized");
+  win.navigator.doNotTrack = "1";
+  count({ isTrusted: true }, "lookup");
+  win.navigator.doNotTrack = "0";
+  win.navigator.globalPrivacyControl = true;
+  count({ isTrusted: true }, "lookup");
+  assert.equal(hits.length, 0);
+  win.navigator.globalPrivacyControl = false;
+  for (let i = 0; i < 3; i++) count({ isTrusted: true }, "lookup");
+  assert.equal(hits.length, 1);
+  const { path, options } = hits[0];
+  assert.equal(path, "/events/quiz");
+  assert.equal(options.referrerPolicy, "origin");
+  assert.equal(options.credentials, "omit");
+  assert.deepEqual(JSON.parse(options.body), {
+    via: "directory",
+    lang: "en",
+    action: "lookup",
+  });
+  for (const action of ["compare", "evidence"]) {
+    count({ isTrusted: false }, action);
+    count({ isTrusted: true }, action);
+    count({ isTrusted: true }, action);
+  }
+  assert.deepEqual(
+    hits.map((h) => JSON.parse(h.options.body).action),
+    ["lookup", "compare", "evidence"],
+  );
+  assert.doesNotMatch(JSON.stringify(hits), /private|sensitive/);
+  for (const query of ["", "?via=unknown", "?via=github&via=release"]) {
+    win.location.search = query;
+    for (const action of ["lookup", "compare", "evidence"])
+      actionCounter(win, false)({ isTrusted: true }, action);
+  }
+  assert.equal(hits.length, 3);
+});
+
+test("entry counts require a tagged, user-activated cross-site navigation", async () => {
+  const writes = [];
+  const DB = {
+    prepare: (sql) => ({
+      bind: (...args) => ({
+        run: async () => {
+          if (sql.includes("quiz_daily")) writes.push(args);
+        },
+      }),
+    }),
+  };
+  const via = "/en?via=directory";
+  async function view(path, patch = {}, method = "GET") {
+    const jobs = [];
+    await worker.fetch(
+      new Request(origin + path, {
+        method,
+        headers: {
+          "Sec-Fetch-Mode": "navigate",
+          "Sec-Fetch-Dest": "document",
+          "Sec-Fetch-User": "?1",
+          "Sec-Fetch-Site": "cross-site",
+          ...patch,
+        },
+      }),
+      { DB },
+      { waitUntil: (p) => jobs.push(p) },
+    );
+    await Promise.all(jobs);
+  }
+  await view(via);
+  await view("/quiz?via=github");
+  for (const patch of [
+    { "Sec-Fetch-Mode": "cors" },
+    { "Sec-Fetch-Dest": "iframe" },
+    { "Sec-Fetch-User": "?0" },
+    { "Sec-Fetch-Site": "same-origin" },
+    { "Sec-Purpose": "prefetch" },
+    { Purpose: "preview" },
+    { DNT: "1" },
+    { "Sec-GPC": "1" },
+  ])
+    await view(via, patch);
+  for (const path of [
+    "/en",
+    "/en?via=unknown",
+    "/en?via=community&via=friend",
+    "/en/lookup/site.example?via=github",
+  ])
+    await view(path);
+  await view(via, {}, "HEAD");
+  assert.deepEqual(
+    writes.map((r) => r.slice(1)),
+    [
+      ["directory", "en", "arrival"],
+      ["github", "zh", "arrival"],
+    ],
   );
 });

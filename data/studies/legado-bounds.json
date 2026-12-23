@@ -1,0 +1,186 @@
+{
+  "referenceHost": "legado.erchuang.online",
+  "strictEligible": false,
+  "metric": "Conditional increments in the owner's EdgeOne site counter",
+  "timezone": "Asia/Shanghai",
+  "formula": "edgeone.pv - runs",
+  "edgeColumns": [
+    "time",
+    "runs",
+    "edgeone.pv"
+  ],
+  "source": "https://raw.githubusercontent.com/CCSSNE/legado-wiki/3a398202b545edf2d6c3b4cee2845466f1f05484/data/stats.json",
+  "sourceRepository": "https://github.com/CCSSNE/legado-wiki",
+  "scopeNotes": [
+    "The collector sends the EdgeOne URL as Referer, but the counter's grouping key is unaudited.",
+    "The two mirrors are separate publisher series. No combined counts or per-page counts are used.",
+    "The index includes a tracker. The backup status page in October and November does not.",
+    "Bounds assume a nondecreasing corrected series, no hidden resets, and one recorded hit per check.",
+    "Unrecorded retries or partially failed runs could inflate the corrected series.",
+    "The recorded minute is after collection and does not timestamp individual views.",
+    "The gaps in observation are left open. Missing dates are not zero and no interpolation is used."
+  ],
+  "pins": {
+    "aug": {
+      "sha": "e6f3c15bf003f207ee3722cb9bf73647a6ecf263",
+      "sourceDate": "2026-08-31T13:57:53Z",
+      "meta": {
+        "runs": 176
+      },
+      "files": {
+        "README.md": "2313863d47aa4766b84c59b931e1d315cc7cd898",
+        "data/stats.json": "3a91357b59639d333f37a6b3b855461eb0c397a8",
+        "index.html": "afd0e2d011a5d024925910b867ecea55474e9f48",
+        "scripts/update-stats.mjs": "6d23b6eda15768b2840b77b226493dc5bc237e70"
+      },
+      "sourceSha256": "d97ce2f95f2f66da6cdf39f7ff1ff314a365f37bd8ba71b05ce2cdcdc2f1f6f6"
+    },
+    "sep": {
+      "sha": "4f58a3b941fd84d04991b6d395613cb16828b23d",
+      "sourceDate": "2026-09-30T13:49:49Z",
+      "meta": {
+        "runs": 339
+      },
+      "files": {
+        "README.md": "db5f20dd834fe8e8a52b625ff65a5c549b15f26e",
+        "data/stats.json": "a6f2ad64de4020a1f71a9506a5b1a9fc2a10b34f",
+        "index.html": "ebd49c34125b31c8c3ddea4a5dbd4baf7b2d6cab",
+        "scripts/update-stats.mjs": "6d23b6eda15768b2840b77b226493dc5bc237e70"
+      },
+      "sourceSha256": "0f87eef5993ba86151001898c487e8b01d2c863d2d306a3834a1a818061caaa1"
+    },
+    "oct": {
+      "sha": "bdbc778b50db9fa8998ffd18130673c157bdcd58",
+      "sourceDate": "2026-10-31T13:59:38Z",
+      "meta": {
+        "runs": 427
+      },
+      "files": {
+        "README.md": "f4587370bd36dae6d9d983eb1015b616a149dfbf",
+        "backup-status.html": "675d5c7bf9eb5a65ee7b922010f5b5fe2fcc5897",
+        "data/stats.json": "6e714847b726cc9d0c91afdf0c9ed31e69f291ba",
+        "index.html": "5ec8d251b17027be7ef390830f3665b760c3b92b",
+        "scripts/update-stats.mjs": "6d23b6eda15768b2840b77b226493dc5bc237e70"
+      },
+      "sourceSha256": "7bb4429f7efc3d14bd6659f9824c1981114de81c03f87fadc451f5a7c8834671"
+    },
+    "nov": {
+      "sha": "89423a1d58bded7d0bafba54e88dc3c35402ca44",
+      "sourceDate": "2026-11-30T14:21:22Z",
+      "meta": {
+        "runs": 503
+      },
+      "files": {
+        "README.md": "f4587370bd36dae6d9d983eb1015b616a149dfbf",
+        "backup-status.html": "675d5c7bf9eb5a65ee7b922010f5b5fe2fcc5897",
+        "data/stats.json": "824e24de5e436fa5eb593b4197c24bbe21e48322",
+        "index.html": "5ec8d251b17027be7ef390830f3665b760c3b92b",
+        "scripts/update-stats.mjs": "6d23b6eda15768b2840b77b226493dc5bc237e70"
+      },
+      "sourceSha256": "7b93f339116d1e8a34ca383e7dd09e0ed75b03739fb490f4e23dee2d1f272c69"
+    },
+    "dec": {
+      "sha": "3a398202b545edf2d6c3b4cee2845466f1f05484",
+      "sourceDate": "2026-12-02T11:30:37Z",
+      "meta": {
+        "runs": 504
+      },
+      "files": {
+        "README.md": "f4587370bd36dae6d9d983eb1015b616a149dfbf",
+        "backup-status.html": "675d5c7bf9eb5a65ee7b922010f5b5fe2fcc5897",
+        "data/stats.json": "217d94ab2b51fc7102d69fe6e194a49f5bd44826",
+        "index.html": "5ec8d251b17027be7ef390830f3665b760c3b92b",
+        "scripts/update-stats.mjs": "6d23b6eda15768b2840b77b226493dc5bc237e70"
+      },
+      "sourceSha256": "85cc8d0f5f6ad7c405a7ac390747254f661ae99215faeeb4e9175cbd590b83cc"
+    }
+  },
+  "audit": {
+    "sourceRows": 503,
+    "projectionSha256": "ab3679168d7c49f98796a8af2be5357e0bc2070cb0765cc82acd47fa63df5dda",
+    "calendarCoverage": {
+      "2026-09": {
+        "records": 163,
+        "missingDates": []
+      },
+      "2026-10": {
+        "records": 88,
+        "missingDates": [
+          "2026-10-03",
+          "2026-10-04",
+          "2026-10-05",
+          "2026-10-06",
+          "2026-10-26",
+          "2026-10-27",
+          "2026-10-28",
+          "2026-10-29",
+          "2026-10-30",
+          "2026-10-31"
+        ]
+      },
+      "2026-11": {
+        "records": 76,
+        "missingDates": [
+          "2026-11-01",
+          "2026-11-18"
+        ]
+      }
+    },
+    "edgeReadings": [
+      [
+        "2026-08-31 21:57",
+        176,
+        11322
+      ],
+      [
+        "2026-09-01 04:08",
+        177,
+        11528
+      ],
+      [
+        "2026-09-30 21:49",
+        339,
+        39312
+      ],
+      [
+        "2026-10-01 03:25",
+        340,
+        39507
+      ],
+      [
+        "2026-10-25 07:19",
+        427,
+        59384
+      ],
+      [
+        "2026-11-02 14:16",
+        428,
+        59675
+      ],
+      [
+        "2026-11-30 19:44",
+        503,
+        84899
+      ],
+      [
+        "2026-12-02 05:16",
+        504,
+        86086
+      ]
+    ],
+    "conditionalBounds": {
+      "2026-09": {
+        "lower": 27622,
+        "upper": 28021
+      },
+      "2026-10": {
+        "lower": 19790,
+        "upper": 20274
+      },
+      "2026-11": {
+        "lower": 25149,
+        "upper": 26625
+      }
+    }
+  }
+}

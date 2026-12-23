@@ -130,6 +130,15 @@ const labels = new Map(
     "日均 PV": "Average daily pageviews",
     "日均 UV": "Average daily visitors",
     "月度 PV": "Monthly pageviews",
+    "网页应用月度 PV": "Monthly web app PV",
+    "按主机统计的 GA4 浏览量": "GA4 views by hostname",
+    "Statcounter 项目月度 PV": "Statcounter project monthly PV",
+    "Cloudflare 浏览器月度 PV（约）": "Approximate monthly browser pageviews",
+    "方拓工作室月度 PV": "Fangtuo monthly PV",
+    "Plausible 月度 PV": "Plausible monthly PV",
+    "百度统计月度 PV": "Baidu Tongji monthly PV",
+    "Cloudflare 区域月度 PV": "Cloudflare zone monthly PV",
+    "站主披露月度 PV": "Monthly PV reported by the site owner",
     "门户月度 PV": "Monthly portal PV",
     "月度 UV": "Monthly visitors",
   }),
@@ -409,6 +418,10 @@ const descriptions = new Map(
 function counterScope(note = "") {
   if (note?.includes("学生运营"))
     return " An independent student community runs this site.";
+  if (note?.includes("面板登记的是根域"))
+    return " The dashboard is registered to the apex. Only the named host is included.";
+  if (note?.includes("登记裸域名"))
+    return " The dashboard is registered to the apex. This count is filtered to the www host.";
   if (note?.includes("未能访问首页"))
     return " The homepage was unreachable. A published configuration and dashboard link identify this independent campus guide. It cannot represent university-wide traffic.";
   if (note?.includes("机器人队分站"))
@@ -423,6 +436,24 @@ export function explanation(report) {
   if (report.metric === "forum-counts")
     return "Cumulative views cover the sampled public topics only. Active accounts cover a different period.";
   if (report.metric === "disclosure") {
+    if (report.source === "Statcounter")
+      return "Sum of daily Statcounter pageviews. A project can cover multiple hosts. The time zone is unknown and zeros may reflect tracking outages.";
+    if (report.source === "Cloudflare Web Analytics")
+      return "UTC page loads on instrumented pages. Sampling and cross-host tracking are possible. The publisher excludes groups without a country name. This is a personal site, unrelated to institution-wide counts.";
+    if (report.source === "Fangtuo")
+      return "The daily total agrees with the change in the publisher’s cumulative count between month starts in UTC+8. Only instrumented pages are counted, without a hostname filter.";
+    if (report.source === "Plausible")
+      return "Native Plausible pageviews in UTC+8, with no imported data or hostname filter.";
+    if (report.source === "CUGER · Baidu Tongji")
+      return "Daily counts agree with the 2023 monthly Baidu Tongji totals. The publisher did not specify the time zone or host filters.";
+    if (report.source === "PGSTY · GA4")
+      return "GA4 screenPageViews by hostname. The reporting time zone and daily figures are unavailable. PGSTY · CC BY 4.0. Selected complete months and regrouped by hostname.";
+    if (report.source === "Nextfield · Cloudflare")
+      return "UTC pageviews across the entire Cloudflare zone. Other hosts and bots may be included.";
+    if (report.source === "Heo")
+      return "The site owner publishes monthly totals. The time zone, daily coverage and exact host scope could not be verified.";
+    if (report.source === "Playlist Out")
+      return "UTC loads of the entire web application, without a hostname filter.";
     if (["GovHK", "MOI"].includes(report.source)) return report.note;
     if (report.source.endsWith(" · Umami 公开统计"))
       return (
