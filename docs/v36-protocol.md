@@ -133,3 +133,10 @@ Include [devexp.cn](https://devexp.cn/) as an independent test of coverage
 on a client-rendered documentation site with a visible filing number.
 Keep the precommitted abstention even if a complete target later appears.
 Require a public guest report for a Statcounter comparison.
+
+The school site's October archive has 30 reported dates, missing October 21.
+Two separately dated publisher snapshots agree on the 30 reported PV fields.
+Use the incomplete-month weekday rule for an auxiliary check only. Both the
+missing day and 265 reported pageviews remain outside the complete-month
+series. The projection is 187 PV for November. This is an analyst-identified
+publisher archive, not a claim of automatic discovery.
