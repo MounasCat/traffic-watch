@@ -8,6 +8,8 @@ Explore public pageviews, trends, [annual reports](https://traffic-watch.verdant
 
 [Test the estimates on 16 small sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) or [try the three-question quiz](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github). Review the [V36 measurements and limitations](docs/v36.md) and [offline MCP tools](docs/mcp.md).
 
+[Check the follow-up on low-traffic sites and incomplete reports](docs/v36-validation.md).
+
 ## Run locally
 
 See [installation and offline use](README.md#run-locally).

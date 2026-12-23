@@ -86,3 +86,14 @@ class TimingTests(unittest.TestCase):
             model.typical_week({1: False}, 31, 30)
         with self.assertRaises(ValueError):
             model.typical_week({30: 3}, 29, 31)
+
+    def test_locked_july_decisions_and_outcomes(self):
+        result = model.study()
+        self.assertEqual(len(result["rows"]), 29)
+        self.assertEqual(result["all"]["complete"]["recorded"], 1)
+        self.assertEqual(result["all"]["gapped"]["recorded"], 16)
+        self.assertEqual(result["all"]["empty"]["hosts"], 12)
+        self.assertEqual(result["automatic"]["complete"]["recorded"], 0)
+        self.assertEqual(model.load(model.SUMMARY), result)
+        self.assertEqual(model.weekday({d: 3 for d in range(1, 32)}, 30), 90)
+        self.assertEqual(model.predict(self.sample({1: 10, 11: 11, 30: 10}), 30)["carry"], 30)

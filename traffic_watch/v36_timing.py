@@ -1,8 +1,8 @@
-"""A fixed July to August transfer check on already identified counter properties.
+"""A fixed summer transfer check on already identified counter properties.
 
 The websites were screened in later months. This experiment only tests the
-time rule. Its forecasts use July bins, never target values, homepage features
-or eligibility in any particular August subgroup.
+time rule. Its forecasts use preceding-month bins and calendar lengths only,
+never target values or features extracted from later web pages.
 """
 
 import argparse
@@ -49,8 +49,8 @@ def sources():
     return dict(sorted(result.items()))
 
 
-def weekday(days):
-    """July 4 and August 1 are exactly four weeks apart."""
+def weekday(days, length=31):
+    """The 4th of a 31-day month is four weeks before the next 1st."""
     if sum(v > 0 for d, v in days.items() if d >= 4) < 7:
         return None
     if not any(v > 0 and d >= 25 for d, v in days.items()):
@@ -66,22 +66,24 @@ def weekday(days):
             return None
         numerator = sum(value * w for value, w in entries)
         averages.append(Fraction(numerator, sum(w for _, w in entries)))
-    return round(sum(averages[i % 7] for i in range(31))) or None
+    return round(sum(averages[i % 7] for i in range(length))) or None
 
 
-def predict(record):
-    """Both months have 31 dates. Retain an abstention as an explicit null."""
+def predict(record, length=31):
+    """Scale the 31-day prior by the target length. Preserve abstentions."""
+    if length not in (30, 31):
+        raise ValueError("Unexpected period for the summer check")
     if "actual" not in observation(record, length=31):
         return dict.fromkeys(FIELDS)
     days = calendar(record["total"], record["reported"], 31)
-    carry = sum(days.values())
+    carry = max(1, round(Fraction(sum(days.values()) * length, 31)))
     active = sorted(day for day, value in days.items() if value)
-    point = weekday(days)
+    point = weekday(days, length)
     fallback = (
         len(active) >= 3 and active[0] <= 7 and active[-1] >= 25 and active[-1] - active[0] >= 21
     )
     extended = point if point is not None else (carry if fallback else None)
-    weekly = typical_week(days, 31, 31) if extended is not None else None
+    weekly = typical_week(days, 31, length) if extended is not None else None
     return {
         "carry": carry,
         "weekday": point,
@@ -96,7 +98,7 @@ def validate(data, month, hosts):
     if set(hosts) != set(data["sites"]):
         raise ValueError("Missing or additional host")
     for h, row in data["sites"].items():
-        observation(row, length=31)
+        observation(row, length=30 if month == "2026-09" else 31)
         if "reason" not in row and any(row[k] != hosts[h][k] for k in ("source", "region")):
             raise ValueError("Counter or region changed")
 
@@ -121,6 +123,16 @@ def summarize(rows):
 
 
 def study():
+    if (
+        sha256(JULY.read_bytes()).hexdigest()
+        != "21011c5e256344f1b29c1ff0911009f2ae3329316d139b06cbd46072128f60f0"
+    ):
+        raise ValueError("Changed July lock")
+    if (
+        sha256(AUGUST.read_bytes()).hexdigest()
+        != "c62bddd4d67ed1a37d62daa693e7e2d268ff43203ffd6984fdba5f90e0f55957"
+    ):
+        raise ValueError("Changed August receipts")
     july = load(JULY)
     forecasts = lock(july)
     if forecasts != july["forecasts"]:

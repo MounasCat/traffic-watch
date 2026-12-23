@@ -2,6 +2,97 @@
 
 [Published results](v36.md) · [Eligibility and scoring](v36-protocol.md)
 
+[中文补测结果](#中文补测结果) · [November rows](../data/studies/v36-check/summary.json) · [Time check](#separate-check-on-earlier-months) · [Commands](#reproduce-the-follow-up)
+
+**The local client now finds more public counters, but it still misses badly
+on low-activity sites.** The November supplement yielded no complete positive
+calendars. The four original end-to-end tests remain at 3/4 below 1.8×. These
+additions to the source tree follow V36. Release assets and the live snapshot
+are unchanged.
+
+## November findings
+
+Of 34 previously screened hosts, three had earlier archived months and three
+were language controls. Among the other 28, only 19 had a positive total
+that agreed with the days reported. All 19 had missing dates. Only five of
+the 28 displayed an ICP number and only two of those five had usable reports.
+An ICP label does not verify the location of a site's audience.
+
+| Method on the same 19 reports | Returned | Below 1.8× | Median | P90 |
+| --- | ---: | ---: | ---: | ---: |
+| Structure alone | 16 | 2/19 | 9.608× | 60.293× |
+| Released URL discovery | 16 | 1/19 | 5.872× | 60.293× |
+| Sparse recorded-count extension | 17 | 2/19 | 5.776× | 56.474× |
+| Geometric blend | 17 | 2/19 | 5.970× | 56.474× |
+| Accept display preferences | 17 | 3/19 | 5.776× | 56.474× |
+| Repaired discovery, site estimate only | 16 | 4/19 | 4.026× | 60.293× |
+| Repaired discovery, use a recorded-count scenario when available | 17 | 5/19 | 2.638× | 56.474× |
+| Experimental four-week median on the preceding row | 17 | 8/19 | 1.988× | 56.474× |
+
+The comparison target is **recorded PV**. Actual whole-site volume is
+unknown. Abstentions remain in the hit denominator. Quantiles use returned
+points with interpolation in log space. The worst case in every row was a
+prediction of 350 against one view on one reported day. Requiring activity in
+both boundary weeks leaves 15 reports. Even then the repaired recorded-count
+comparison hits only 5/15 with a median of 2.074× on 13 returned points.
+
+The repairs were developed after seeing these outcomes. On blog.qwqsky.top
+the original estimate was 2,704. A linked page showed two dashboards. We
+now check for a unique page-level link, a card repeating that exact link,
+the same tracker on both pages and the correct registered hostname. This
+recovered an October-based estimate of 123 against 151 recorded across 27
+November dates. A reviewed deferred loader recovered blog.wanshushan.top,
+giving 215 against 143 across 20 dates. The client never executes these
+scripts or searches for dashboard IDs. Historical data from a retired share
+on cloaks.cn remain separate from the [replacement link](https://github.com/yiiewang/yiiewang.github.io/commit/560b465cffdabd172c26a8bf0c8020ba3bfc545f).
+
+Only two of 24 additional leads reconciled to positive November totals.
+On blog.wei.qzz.io the structural estimate was 305, the counter projection
+was 34 and the report showed 13 across five dates. On blog.furry.ist the
+prior-based estimate of 147 missed 372 on 28 dates. The simpler structural
+estimate was 455. Both remain outside the 19-site comparison.
+
+## What the local client returns
+
+- Regular mode requires a reconciled positive count every day to return
+  `pageviews` from a newly discovered counter. It can also disclose an
+  incomplete report as `incompleteMonth` or a standalone `reported-only`
+  record with `recordedPageviews`, `reportedDays`, `positiveDays` and
+  `missingDays`. An empty response supplies no observation.
+- `--forecast-only` skips target lookups and target network requests. If
+  sparse prior dates span the month but cannot support weekday estimates,
+  `recordedCounter` may show a separate `recordedProjection`. When structure
+  also fails this scenario may appear alone as `recorded-only`. It has no
+  site estimate, measured PV or confidence limits.
+- The geometric blend and weekly alternative are diagnostics only. The
+  weekly alternative increased median error from 1.225× to 1.313× on the
+  original 16 complete outcomes.
+
+## 中文补测结果
+
+本次补充只改动 V36 发布后的源码和研究材料。原有四站网址流程盲测仍是三站达标。
+新增核查的 34 个历史候选和 24 条补充线索，都没有符合逐日正值标准的 11 月月报。
+
+34 个候选中排除 3 个已有历史记录的站和 3 个语言对照，剩下 28 个候选，
+其中 19 个站的日值能与公开月总数对上，但全部缺日。首页展示 ICP 号的 5 站里只有
+2 站有这样的月报。下表比较的是**工具已记录的总量**，无法确认真实全站流量。
+
+| 19 个缺日站的对照 | 返回点数 | 严格小于 1.8 倍 | 中位误差 | P90 |
+| --- | ---: | ---: | ---: | ---: |
+| 只看网页结构 | 16 | 2/19 | 9.608 倍 | 60.293 倍 |
+| 原版自动识别 | 16 | 1/19 | 5.872 倍 | 60.293 倍 |
+| 修复后只看全站估计字段 | 16 | 4/19 | 4.026 倍 | 60.293 倍 |
+| 修复后有稀疏记录时改比计数器推算 | 17 | 5/19 | 2.638 倍 | 56.474 倍 |
+| 再用四周中位数作开发实验 | 17 | 8/19 | 1.988 倍 | 56.474 倍 |
+
+分母包括拒答，中位数和 P90 只用实际返回的数值。看过结果后修正的统计页识别，
+使 blog.qwqsky.top 的预测由 2,704 变成 123，月报为 27 个日期合计 151。
+最极端的是仅一天记录到 1 PV 的站，网页结构给出 350。无法据此断言全月只有一次浏览。
+
+普通查询会把缺日或含零日报表放在 `incompleteMonth`，或单列为 `reported-only`。
+`recordedPageviews` 只表示已记录的总数。预测模式跳过当月数据，前月过于稀疏时可另列
+`recordedProjection`，不会覆盖全站中心估计 `estimate`。结构推算会提示低活跃站容易被高估。
+
 ## Registration before opening November data
 
 These are **additional** cases collected after the V36 release. Keep the original
@@ -231,3 +322,140 @@ the newly decoded links only in the separate November replay.
 另在查询 8 月前增加一项对照。前期记录不全、已有可用推算且最后四周每周都有正数时，
 取四个周合计的中位数乘以下月天数再除以七。该方法源自已看过的 11 月记录，
 11 月结果只用于开发。自动发现子组固定为原版能识别的 18 站。
+
+### July-only results and a restricted September check
+
+The [July predictions](https://github.com/MounasCat/traffic-watch/commit/7cb5beab6bb072ccef1a032d65d178a35db365b7)
+were committed before querying August. All 29 counters were checked.
+[Seventeen August reports](../data/studies/v36-check/reported-august.json)
+contained PV. Twelve were empty. Of the 17, only [blog.qwqsky.top](https://blog.qwqsky.top/site/census/)
+reported positive values on all 31 days. These summed to **162 PV**.
+The July-only weekday prediction was 120, an error of 1.35×. The publishing
+link required the later discovery repair. It is outside the original automatic
+subgroup. No claim about arbitrary new URLs follows from this one complete
+historical month.
+
+| [August check](../data/studies/v36-check/timing.json) | Returned | Below 1.8× | Median | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Repeat any positive July total | 12 | 7/17 | 1.783× | 4.037× |
+| Weekday | 6 | 3/17 | 2.300× | 4.800× |
+| Weekday with sparse option | 10 | 5/17 | 1.996× | 4.800× |
+| Weekly median option | 10 | 5/17 | 1.775× | 3.739× |
+
+These rows mix 16 gapped reports and one complete outcome. For the 16
+gapped ones alone, the weekly option hit 4/16, median 1.983× across nine
+returns. In the original automatic subgroup there were 13 positive reports,
+all gapped. Both the extension and weekly option returned eight predictions
+and hit 3/13. Their medians were 2.619× and 2.295×. A median under 1.8×
+across selected returns does not establish a 1.8× guarantee.
+
+As a final historical check, exclude **all 12** hosts with any September
+availability label in the earlier screens. Use all other 17 already bound
+Cloud hosts. Freeze the [August-only projections](../data/studies/v36-check/august-lock.json)
+before requesting September counts. Apply the same four methods with 30
+target dates and a 30/31 length adjustment on volume projections. Keep
+every empty report and abstention. No December structure or later PV is
+an input. This subset still depends on non-random selection of the sites.
+
+7 月推算 8 月时，29 站中有 12 站在 8 月没有记录，16 站缺日。唯一全月每天都有
+正数的 blog.qwqsky.top 共 162 PV，已锁定的预测是 120，误差 1.35 倍。
+原版网址流程无法发现该站的多面板统计页。有 17 站能核对正数月总数，
+四周中位数法只返回 10 站，5 站达标。虽然返回值的中位误差为 1.775 倍，
+原版可发现子组只有 3/13 达标，中位误差 2.295 倍，不能把整体宣传为达标。
+再用 8 月推 9 月时，事先排除已有 9 月筛查记录的全部 12 站，剩余 17 站先锁预测再查月报。
+
+## Other publishers and historical counters
+
+[GiWiFi Wiki](https://github.com/gaoajia/GiWiFi-Wiki/commit/5c3dc71e01fc3b30278691e5f1f1b80199b463ce)
+added the site-wide VuePress plugin and a link to its [Simple Analytics
+dashboard](https://simpleanalytics.com/giwifi.iluoli.ren) on October 5, 2021.
+The [published property](../data/studies/v36-check/giwifi.json) reports
+**10,246 pageviews across 42 positive calendar months**. Its homepage did
+not resolve in the new [URL test](https://github.com/MounasCat/traffic-watch/commit/44bfb98373436eae15fc46eea4136347e02c2978).
+There is no November 2026 point or positive observation. The property could
+have included aliases. Ad blocking, outages and deployment changes affect
+coverage. It is a Chinese-language campus network guide, not an official
+measure of the university's traffic.
+
+Using the [public chart API](https://docs.simpleanalytics.com/api/stats),
+we compared a monthly table with three consecutive daily tables from October
+1, 2021 through November 30, 2026 in Asia/Shanghai. Both aggregations and
+the independent re-read agree on dates, scope and PV. The date parameter
+`end` is exclusive. We checked the actual response timestamps and discarded
+only an extra **zero** bucket exactly on that exclusive boundary. The
+provider includes request timings, so another response can have a different
+byte digest. We retain the first response digests along with the dated
+aggregates. Twenty all-zero months after March 2025 remain unscored.
+
+| GiWiFi calendar group | Method | Returned | Below 1.8× | Median | Worst |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Positive recording every day | Prior rate | 9 | 5/9 | 1.369× | 7.000× |
+| Positive recording every day | Weekday | 9 | 6/9 | 1.277× | 4.948× |
+| Any positive month | Prior rate | 41 | 11/42 | 2.667× | 10.273× |
+| Any positive month | Weekday | 33 | 14/42 | 2.004× | 12.447× |
+| Any positive month | Weekday plus sparse option | 36 | 14/42 | 2.136× | 12.447× |
+| Any positive month | Weekly median option | 36 | 11/42 | 2.934× | 24.000× |
+
+The [rolling results](../data/studies/v36-check/giwifi-results.json) use only
+the immediately preceding month's observed dates and the next month's length.
+This is one published chart, inspected before replay. The nine months are
+part of the 42. The absence of a previous month counts against coverage.
+The last 28 days supply the same 1, 1, 2, 4 weights. Chart zeroes enter the
+weekday mean explicitly. Their presence cannot establish continuous tracking.
+
+The Plausible link in the [HabitKids project](../data/studies/v36-check/owner-leads.json)
+returned 404. The alternate WWW homepage had insufficient structure.
+For 265832.xyz the canonical replay gave 1,744 after the earlier estimate
+of 1,629. The [publisher's chart code](https://github.com/chfychin/chfychin.github.io/blob/786f6a9fa990b1990984fbd33b970da93bfd4988/js/census.js)
+uses Baidu PV, but November had no numeric value in the earlier inspection.
+A missing field rendered as a zero supplies no evidence. The October-only
+total of 126 had no daily reconciliation. Neither domain enters the scores.
+
+中文校园网络指南 GiWiFi Wiki 曾在全站启用 Simple Analytics。
+核对北京时间 62 个月的日图和月图，42 个月有正数，合计 10,246 PV；
+另外 20 个月全零，无法证明持续采集。首次联网时域名无法解析，保留拒答。
+这份历史属性报表不代表学校官网流量。用紧邻上月预测下月，每天均为正的 9 个目标月
+中有 6 个低于 1.8 倍，中位误差 1.277 倍。放宽到所有正数月后，
+星期模型只返回 33 次，14/42 达标。所有月份来自同一站，不能按 42 个新站计算。
+HabitKids 的统计链接返回 404。265832.xyz 的 11 月原始数据无有效数字，
+不把图表显示的零当成真值。
+
+Jekit also provides a public [statistics page](https://jekit.cn/stats/).
+The [first attempt](https://github.com/MounasCat/traffic-watch/commit/05cb216fbea2d1cb98f34e75a035b3a951b5736f)
+failed to resolve its homepage. A later static retry found one dated day and
+18 pages. Its sparse-group fallback was 8,042, flagged for extrapolation.
+The official SDK's historical report returned HTTP 403, so there is no
+verified PV or error. An advertised dashboard is not sufficient evidence.
+
+## Reproduce the follow-up
+
+From the repository root with the Python dependencies installed, run
+
+~~~sh
+python -m traffic_watch.v36_validation --check
+python -m traffic_watch.v36_timing --check
+python -m traffic_watch.simple_history --check
+python -m traffic_watch.small_current --check
+python -m unittest discover -s tests -p 'test_v36*.py'
+python -m unittest discover -s tests -p 'test_simple_history.py'
+~~~
+
+These offline commands verify the pinned forecasts, reconcile the preserved
+calendar series and regenerate the scores. They can detect a change to an
+input. They do not prove that a remote owner publishes the same numbers today.
+The chart check optionally accepts `--cache PATH` for a directory of original
+responses named by SHA-256. The repository excludes dashboard contexts,
+raw third-party HTML and visitor-level data. Webpage discovery in the
+supplement is documented by a dated [replay](../data/studies/v36-check/replay.json),
+which can be checked against the [frozen prior choices](../data/studies/v36-check/gapped-priors.json).
+Re-running the same live request can fail or reach a changed page.
+
+To inspect a current public URL with the CLI, compare these two calls
+
+~~~sh
+python -m traffic_watch.sitemap_month blog.qwqsky.top --forecast-only
+python -m traffic_watch.sitemap_month blog.qwqsky.top
+~~~
+
+离线命令复算的是已存档的月总数、日序列和评分。重新联网时，站主可更换链接、关闭公开访问或
+修正数据。Jekit 公开历史接口返回 403，保留首页重试得到的 8,042，缺少答案，不计分。
