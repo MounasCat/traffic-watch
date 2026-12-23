@@ -86,8 +86,8 @@ def panel():
     return homes, sites, pool
 
 
-def estimator(pool, landing):
-    return initial.estimator(pool, landing, rule=features)
+def estimator(pool, landing, *, exclude=""):
+    return initial.estimator(pool, landing, exclude=exclude, rule=features)
 
 
 def predict(host, home, snapshot, pool, *, models=None):

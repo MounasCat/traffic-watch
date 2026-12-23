@@ -1,0 +1,23 @@
+{
+  "guangzhengli.com": {
+    "robots": {
+      "url": "https://guangzhengli.com/robots.txt",
+      "status": 200,
+      "sha256": "fffb4fc828fa1697ca326d2dd95e0012b60090bc164435fbb81de276bee61d44"
+    },
+    "page": {
+      "url": "https://guangzhengli.com/blog/zh/read-write-tools",
+      "sha256": "1d4e05c103166b610ad349b4e49fa901580ebc8e8cb7b7ad322f23e81d90370c"
+    }
+  },
+  "reme.agentscope.io": {
+    "robots": {
+      "url": "https://reme.agentscope.io/robots.txt",
+      "status": 404
+    },
+    "page": {
+      "url": "https://reme.agentscope.io/zh/traffic",
+      "sha256": "b99fd5b16aadd75987431d2aae4ef60598c10fe018160f3f04527ff3f2d062db"
+    }
+  }
+}

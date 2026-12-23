@@ -24,33 +24,45 @@ LOCKS = {
     "11": "a80ab7d86a821657de925855f15276d17fb7d88e2d9793585734b457e22f6d7d",
     "12": "e55e7ba1ddeaf5897e9bf3ad635c2f6796ff7d79910611ee373b6958e9b942c4",
     "13": "298cf35e1fb6327709a1353e1f8f48a4e1e49b9161c6516e92a1df40284c4f92",
+    "15": "e13a0beb71a6c4950f21c52e5188096d99fe1c2a1b014c2245b1eeec9688f0d9",
     "alias-02": "21999b748847463aed07156ea444a93b855c4062260a36194f1d3b72ced5ddb7",
     "alias-03": "8dff2787e340f8a45bd38387e0a794d71dacb2c7b7e102b4a5edeed087fd135b",
+    "alias-04": "ff768bd37cc72ce87401b66245e9242827bc9ac82ac672a0e6f26be23e28cd72",
     "earlier-01": "6e334c018fbd9ea5e49c5f591fecf31528194f6d09da9708b776a7957f116943",
 }
 PIPELINES = {
     "11": "5eb69824bc56074383c0b0d8f0f9f18f38e290a8d6530bc7db9088d37366c5ed",
     "12": "10e3bd437709b63b5bbf299ba35b7d8046ffb63d4204e5199dd902d3156124db",
     "13": "2353e8625d9c96923d92842702173b7a30d23f0c4d42ef107150ada078ff7ab8",
+    "15": "071c0ce0091d6ff9bc2c00af0c4080bf4a12c2419000b4f46ed963e0e9961f79",
 }
 COMPONENTS = {
     "12": "9d3443597d19246f7a69fe6dc13c5a23cb562e0f964984f66d4b624e33b3c9b8",
     "13": "82ca9125ac8f22bb8a6cc32831ec2ca10374320d20df580a70e95e40011cc940",
+    "15": "de4527a43c6eb8feb3e91c6f2b009e658b6be5cf17a4a7859acaeedaeb76564a",
+}
+HOSTED = {
+    "15": "4225930475b04ff7e9a9aa632595d86b24fc04d2f6eb06a372419330d3c6ec46",
 }
 AUXILIARY = {
     "zhutmost.com": "mixed-language",
     "azuma.mstzuomu.space": "apex-registration",
     "www.alanwang.site": "apex-registration",
+    "www.imhaoliu.com": "apex-registration",
     "weaxsey.org": "other-month",
 }
 
 
-def locked_automatic(sites, locked, cache, *, components=False):
+def locked_automatic(sites, locked, cache, *, components=False, hosted=False):
     """Only batches locked before opening the November labels belong here."""
     result = {}
-    pipeline = COMPONENTS if components else PIPELINES
-    prefix = "components" if components else "automatic"
-    first = 12 if components else 11
+    if hosted:
+        pipeline, prefix, first = HOSTED, "hosted", 15
+        components = True
+    elif components:
+        pipeline, prefix, first = COMPONENTS, "components", 12
+    else:
+        pipeline, prefix, first = PIPELINES, "automatic", 11
     if {k for k in LOCKS if k.isdecimal() and int(k) >= first} != pipeline.keys():
         raise ValueError("Incomplete automatic holdout")
     for batch, digest in pipeline.items():
@@ -65,6 +77,8 @@ def locked_automatic(sites, locked, cache, *, components=False):
         ) or frozen["sites"].keys() != cn_followup.forecasts({batch: LOCKS[batch]}).keys():
             raise ValueError("Different months or domain set")
         for host, row in frozen["sites"].items():
+            if row.get("hosted", False) is not hosted:
+                raise ValueError("Unexpected hosted discovery setting")
             if row.get("components", False) is not components:
                 raise ValueError("Unexpected component discovery setting")
             small_automatic.verify(host, sites[host], locked[host], row, cache)
@@ -117,6 +131,8 @@ def build(cache=None):
     report["automaticSha256"] = PIPELINES
     expanded = locked_automatic(sites, locked, cache, components=True)
     report["componentsSha256"] = COMPONENTS
+    hosted = locked_automatic(sites, locked, cache, hosted=True)
+    report["hostedSha256"] = HOSTED
     for row in report["rows"]:
         fixed = locked[row["host"]]
         revised = fixed["capacity"] or {}
@@ -160,11 +176,32 @@ def build(cache=None):
                 component=widget["forecasts"]["v36"],
                 componentCapacity=widget["forecasts"]["capacity"],
             )
+        if row["host"] in hosted:
+            cloud = hosted[row["host"]]
+            row.update(
+                hostedRoute=cloud["route"],
+                hostedMethod=cloud["method"],
+                hosted=cloud["forecasts"]["v36"],
+                hostedCapacity=cloud["forecasts"]["capacity"],
+            )
+        # Always use the newest method registered for the batch, even
+        # when an older method was closer to the eventual target.
+        last = hosted.get(row["host"], expanded.get(row["host"], entry))
+        row.update(
+            latestLocked=last["forecasts"]["capacity"],
+            latestMethod=last["method"],
+            latestRoute=last["route"],
+        )
     fresh = [r for r in complete if r["cohort"] == "primary"]
     fields = ("v36", "capacity", "automatic", "automaticCapacity", "component", "componentCapacity")
     for label, cohort in (("components", fresh), ("componentsWithMixed", complete)):
         subset = [r for r in cohort if r["host"] in expanded]
         checks[label] = {f: point_metrics(subset, f) for f in fields}
+    checks["hosted"] = {
+        key: point_metrics([r for r in fresh if r["host"] in hosted], key)
+        for key in (*fields, "hosted", "hostedCapacity")
+    }
+    checks["latestLocked"] = point_metrics(fresh, "latestLocked")
     checks["automaticWithMixed"] = point_metrics(complete, "automatic")
     checks["automatic"] = {
         field: point_metrics(fresh, field)

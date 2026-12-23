@@ -2,7 +2,7 @@
 
 import argparse
 
-from . import cuger_months, nextfield, pgsty_months
+from . import cuger_months, nextfield, pgsty_months, plausible_months
 from .io import write_json
 from .signal_sources import PUBLIC, load
 
@@ -51,6 +51,16 @@ def build():
         "timeZone": None,
         "months": {k: r["actual"] for k, r in baidu["months"].items()},
     }
+    for host, property_ in plausible_months.build()["sites"].items():
+        if host in series or property_["imports"]:
+            raise ValueError("Expected a new native reporting property")
+        series[host] = {
+            "provider": "Plausible",
+            "scope": "publisher-property",
+            "catalog": property_["source"],
+            "timeZone": property_["timezone"],
+            "months": {k: r["pageviews"] for k, r in property_["months"].items()},
+        }
     return series
 
 

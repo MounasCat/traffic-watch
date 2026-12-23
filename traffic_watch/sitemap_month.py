@@ -78,7 +78,7 @@ def topic_pages(pages, alternates):
     return result
 
 
-def read_maps(host, entry, fetch, *, initial=None):
+def read_maps(host, entry, fetch, *, initial=None, locations=None):
     docs = []
     alternates = {}
 
@@ -106,6 +106,8 @@ def read_maps(host, entry, fetch, *, initial=None):
             topics, parents = content_counts(distinct)
             if 0 < topics < content:
                 counts.update(topics=topics, parents=parents)
+    if locations is not None:
+        locations.update(pages)
     return counts
 
 
@@ -179,7 +181,7 @@ def fetch_public(url, headers=None):
         return raw
 
 
-def probe(host, raw=None, fetch=fetch_public):
+def probe(host, raw=None, fetch=fetch_public, *, locations=None):
     for name in ("sitemap.xml", "sitemap-index.xml"):
         try:
             entry = f"https://{host}/{name}"
@@ -194,7 +196,7 @@ def probe(host, raw=None, fetch=fetch_public):
                 raise
         else:
             return {
-                **read_maps(host, entry, fetch, initial=raw_map),
+                **read_maps(host, entry, fetch, initial=raw_map, locations=locations),
                 **home_links(raw if raw is not None else fetch(f"https://{host}/"), host),
             }
     raise ValueError("没有匹配的公开站点地图")
@@ -297,19 +299,22 @@ def forecast(pool, host, target):
     return result
 
 
-def lookup(name, fetch=fetch_public):
-    from .public_month import measure
-
+def lookup(name, fetch=fetch_public, *, forecast_only=False):
     name = homepage(name)
+    # A cold replay must not consult the archive of observed target values.
+    if forecast_only:
+        return estimate_unknown(name, fetch, forecast_only=True)
 
     sites = load(STUDIES / "cn-months.json")["sites"]
     # Keep the new measurements out of the frozen training pool.
     external = load(STUDIES / "cn-external.json")["sites"]
     extra = load(STUDIES / "cn-extra-months.json")["sites"]
     verified = load(STUDIES / "cn-verified.json")["sites"]
+    followup = load(STUDIES / "cn-followup.json")["sites"]
+    transfer = load(STUDIES / "cn-transfer.json")["sites"]
     known = [
         site
-        for cohort in (sites, external, extra, verified)
+        for cohort in (sites, external, extra, verified, followup, transfer)
         for site in cohort.values()
         if name in site["source"]
     ]
@@ -326,7 +331,12 @@ def lookup(name, fetch=fetch_public):
             ):
                 raise ValueError("同一主机的计数器范围不一致或月份重复")
             result.update({m: r["pageviews"] for m, r in site["months"].items()})
-        for row in load(PUBLIC / "cn-history.json")["rows"]:
+        history = load(PUBLIC / "cn-history.json")["rows"]
+        if name not in transfer:
+            # A second publication contains both new domains and earlier
+            # evidence for the original trackers. New domains are loaded above.
+            history += load(PUBLIC / "cn-transfer.json")["rows"]
+        for row in history:
             if row["host"] != name:
                 continue
             if (
@@ -354,38 +364,95 @@ def lookup(name, fetch=fetch_public):
             record["projection"] = prior
             label += "。另列 11 月估算，仅依据 10 月逐日 PV"
         return label, record
+    series = load(PUBLIC / "publisher-series.json").get(name)
+    if series:
+        label = {
+            "publisher-host": "按主机统计的 GA4 浏览量，统计时区、逐日明细未公布",
+            "publisher-property": "百度统计网站月度 PV，已核对逐日合计，统计时区与主机过滤条件未公布",
+            "edge-zone": "Cloudflare 区域月度 PV，UTC 自然月，可能包括其他主机及机器人",
+        }[series["scope"]]
+        if series["provider"] == "Plausible":
+            label = "Plausible 站点月度 PV，UTC+8，未导入其他来源，未按主机筛选"
+        return label, series
+    owner = load(PUBLIC / "publisher-months.json").get(name)
+    if owner:
+        return "站主披露的整站月度 PV，时区、日覆盖和主机边界未核实", owner
+    application = load(PUBLIC / "playlist-utc.json")
+    if name == application["canonicalHost"]:
+        return "网页应用月度 PV，UTC 自然月，未按主机筛选", dict(
+            source=application["source"],
+            months=application["monthlyPageviews"],
+        )
+    return estimate_unknown(name, fetch, forecast_only=False)
+
+
+def estimate_unknown(name, fetch, *, forecast_only):
+    """Inspect a public homepage with the same evidence budget as a new domain."""
+    from functools import cache
+
+    from .public_month import measure
+
     raw = fetch(f"https://{name}/")
+    locations = set()
+
+    @cache
+    def read_structure():
+        # Share the same validated map with the dashboard and the structural
+        # fallback. Cache failures too, so neither path can trigger a retry.
+        try:
+            snapshot = probe(name, raw, fetch, locations=locations)
+            structure(snapshot)
+        except (OSError, ValueError, etree.LxmlError):
+            locations.clear()
+            return None
+        return snapshot
+
+    def sitemap_links():
+        read_structure()
+        return locations
+
     try:
-        report = measure(name, raw, fetch, allow_previous=True)
+        report = measure(
+            name,
+            raw,
+            fetch,
+            prior_only=forecast_only,
+            allow_previous=not forecast_only,
+            sitemap_links=sitemap_links,
+        )
     except (OSError, ValueError, TypeError, KeyError, AttributeError, etree.LxmlError):
         report = None
     if report:
-        if report.get("model") == "prior-weekday":
-            return "11 月 PV 估算，依据该主机公开的 10 月逐日计数。11 月没有合格实测。", report
+        if report.get("model") in ("prior-weekday", "partial-weekday"):
+            basis = "部分日期" if report["model"] == "partial-weekday" else "完整自然月"
+            status = "未查询 11 月实测。" if forecast_only else "未取得合格的 11 月实测。"
+            return f"11 月 PV 估算，依据该主机公开的 10 月计数（{basis}）。{status}", report
         return "公开计数器月 PV（仅此主机，已核对每日合计）", report
     sparse = load(PUBLIC / "sparse-month.json")["hosts"]
     if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:
         raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
-    # V34 can still read a dated homepage if a map is absent, malformed or
+    # V36 can still read a dated homepage if a map is absent, malformed or
     # blocked. No additional origin or map path is tried after a validation error.
-    from .small_replay import calibration, predict
+    from .small_capacity import panel
+    from .small_public import display
     from .small_site import home_signals
 
     home = home_signals(raw, name)
-    try:
-        snapshot = probe(name, raw, fetch)
-        structure(snapshot)
-    except (OSError, ValueError, etree.LxmlError):
-        snapshot = None
+    snapshot = read_structure()
     if snapshot is None and not (home["links"] and (home["datedDays"] or home["archive"])):
         raise ValueError("首页可核对的内容太少，无法估算")
-    _, _, pool = calibration()
-    result = predict(name, home, snapshot, pool)
-    caution = (
-        "首页缺少时间线，仅有同类站点的粗略范围，中心值不能用于判断具体流量。"
-        if result["group"] == "sparse"
-        else "旧站按域名留出回测，19 个同类站中 13 个误差低于 1.8 倍，陌生站可能偏差更大。"
-    )
+    _, _, pool = panel()
+    result = display(name, home, snapshot, pool)
+    caution = {
+        "sparse": "首页缺少时间线，中心值仅反映同类站的量级。",
+        "thin": "首页可见路径很少，同类站样本有限。",
+        "feed": "按首页与可用地图估算，实测可能超出参考范围。",
+    }[result["group"]]
+    if result["caution"] == "no-map":
+        caution += "未取得可用的站点地图。"
+    elif result["caution"] == "extrapolation":
+        caution += "部分信号超出参考站范围，误差可能较大。"
+    result["model"] = "home-structure"
     return (
         "小型独立站月 PV 试算，参考 2026 年 11 月。" + caution,
         result,
@@ -395,14 +462,21 @@ def lookup(name, fetch=fetch_public):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
+    parser.add_argument(
+        "--forecast-only",
+        action="store_true",
+        help="只用上月公开计数或网站结构估算 11 月，跳过目标月查表和请求",
+    )
     parser.add_argument("--visits", type=int, help="可选，额外提供 2026 年 11 月访问次数")
     parser.add_argument("--seconds", type=int, help="可选，同月访问总时长（秒）")
     args = parser.parse_args()
     try:
         name = homepage(args.url)
         if args.visits is None and args.seconds is None:
-            label, result = lookup(name)
+            label, result = lookup(name, forecast_only=args.forecast_only)
         else:
+            if args.forecast_only:
+                parser.error("预测模式不能传入访问次数或时长")
             from .cn_months import INPUT, dwell_estimate, dwell_training
 
             train = dwell_training(load(INPUT)["sites"], name, "2026-11")

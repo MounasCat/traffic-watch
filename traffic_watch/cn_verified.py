@@ -1,6 +1,7 @@
 """Reconcile public counters and score the V34 forecasts committed before unblinding."""
 
 import argparse
+import json
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -95,7 +96,49 @@ def verify_script(host: str, site: dict, cache: Path) -> None:
         for value in tree.xpath("//script/text()"):
             if "afterInteractive" in value and fragment in value.replace('\\"', '"'):
                 return
+    # An alias control uses the publisher's Vercel rewrite. This proof
+    # verifies a disclosed installation only and cannot enable CLI discovery.
+    if authority == "cloud.umami.is" and verify_rewrite(host, site, tree, cache):
+        return
     raise ValueError("No matching analytics installation")
+
+
+def verify_rewrite(host, site, tree, cache):
+    proof = STUDIES / "small-alias-route.json"
+    if sha256(proof.read_bytes()).hexdigest() != (
+        "9d176678bf14bd7291804ce2571b8d1b3419f9fea2ce984aca736e01cc83669e"
+    ):
+        raise ValueError("Changed publisher rewrite evidence")
+    route = load(proof)
+    if host != route["host"] or route["home"] != site["source"][host][0]:
+        return False
+    from .public_components import _components
+
+    mapping, component = [read_source(ref, cache) for ref in route["sources"]]
+    props = [p for p in _components(tree) if "data-website-id" in p]
+    return (
+        json.loads(mapping)
+        == {
+            "rewrites": [
+                {"source": "/stats/:match*", "destination": "https://analytics.umami.is/:match*"}
+            ]
+        }
+        and b"src = '/stats/script.js'" in component
+        and b"<Script async defer data-website-id={websiteId} src={src} />" in component
+        and bool(
+            tree.xpath('//head/link[@rel="preload" and @as="script" and @href="/stats/script.js"]')
+        )
+        and props
+        == [
+            {
+                "src": "/stats/script.js",
+                "async": True,
+                "defer": True,
+                "data-website-id": site["tracker"],
+            }
+        ]
+        and site["share"] in tree.xpath("//a/@href")
+    )
 
 
 def verified(data, lock, cache=None):
