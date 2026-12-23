@@ -193,7 +193,7 @@ def compare_depth(seed=SEED):
     sites = cohorts(index)["fr"]
     ledger = independent(load(STUDIES / "sectors.json")["fr"]["rows"])
     n = {r["domains"][0]: r["visits"] for r in ledger if len(r["domains"]) == 1}
-    x = np.stack([features(index[s.domain], regions.get(s.domain, [0] * 11)) for s in sites])
+    x = np.stack([features(index[s.domain], regions.get(s.domain, [0] * 12)) for s in sites])
     y = np.array([s.pv for s in sites])
     v = np.array([n[s.domain] for s in sites])
     direct, visits, depth = [compare(x, np.log(t), seed) for t in (y, v, y / v)]

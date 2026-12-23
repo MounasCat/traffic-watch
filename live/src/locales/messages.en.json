@@ -993,7 +993,7 @@
   "美国 DAP 只统计参与主机。强制评分时，{0}/{1} 站的误差低于 1.8 倍。对未通过原匹配条件的域名，另测 {2} 站中仅 {3} 站达标。": "US DAP covers participating hosts only. Scoring all sites, {0}/{1} had errors below 1.8×. Only {3} of {2} additional sites outside the original match criteria met that target.",
   "参考组回测中 {0}/{1} 站的误差低于 1.8 倍。目标站可能超出这个范围。": "In the reference backtest, {0}/{1} sites had errors below 1.8×. This site may fall outside that range.",
   "仅在中国区上榜，近六个月主站匹配 {0} 次。法国单地区样本只有 15 站，国内误差未知。": "Listed only in China, with {0} main-site matches over six months. The French single-region sample has only 15 sites. Error in China is unknown.",
-  "结合 24 个地区的热度分布，区分主站与子域贡献。国内尚未校准。": "Popularity across 24 regions separates main-site and subdomain signals. This approach has yet to be calibrated in China.",
+  "模型区分主站和子域，并比较主站在最热门地区与其余地区的热度。共使用 24 个地区的排名，尚未在国内完成校准。": "The model separates the main site from its subdomains and compares its strongest market with the rest. It uses rankings from 24 markets. Calibration for Chinese sites remains unverified.",
   "该站的信号组合在参考组中较少见。即使有相近网站，误差仍可能很大。": "This mix of signals is rare among peers. Even with similar sites, error may be large.",
   "地区特征与这组样本差异过大，沿用全球榜模型。": "Regional signals differ greatly from the sample. The global model is retained.",
   "查看最相近的 3 个实测样本": "Inspect the three closest measured sites",

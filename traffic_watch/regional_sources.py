@@ -112,7 +112,7 @@ def china_tiers(folder, regions, names):
         for h, values in schools.items():
             values.append(hits[h][4] or None)
     for h, values in schools.items():
-        values.append(regions.get(h, [0] * 11)[10] or None)
+        values.append(regions.get(h, [0] * 12)[10] or None)
     return {h: v for h, v in schools.items() if any(v)}
 
 
@@ -143,7 +143,7 @@ def collect(folder):
     index = load(INDEX)["rows"]
     counters = {r["host"] for r in load(STUDIES / "counter-days.json")["rows"]}
     names = index.keys() | counters
-    country = {h: [0] * 11 for h in index}
+    country = {h: [0] * 12 for h in index}
     counter = {h: [] for h in sorted(counters)}
     for key in ["world", *DIGEST]:
         world = key == "world"
@@ -170,6 +170,9 @@ def collect(folder):
             row[3] += int(n > 0)
             row[4] += int(w >= 10)
             row[5] = max(w, row[5])
+            # Same market, different scope. The largest domain weight may
+            # include login or service subdomains that never serve a homepage.
+            row[11] = max(row[11], main)
             if key == "cn":
                 row[9:11] = n, tier
     with ZipFile(verified(folder / "cisco.zip", DNS, DNS_SHA)) as z, z.open("top-1m.csv") as lines:
@@ -191,6 +194,7 @@ def collect(folder):
             "dnsHomeRank",
             "cnOrigins",
             "cnHomeTier",
+            "homePeak",
         ],
         rows={h: v for h, v in country.items() if any(v)},
     ), counter

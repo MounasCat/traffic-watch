@@ -72,15 +72,15 @@ def cohorts(index):
     return {"fr": publishers, "us": us}
 
 
-def regression(z, y, *, ridge=3):
-    # Iteratively reweighted ridge, bounded influence beyond half a log unit.
+def regression(z, y, *, ridge=3, delta=0.5):
+    # Iteratively reweighted ridge, bounded influence beyond delta log units.
     x = np.column_stack([np.ones(len(z)), z])
     penalty = np.diag([0] + [ridge] * z.shape[1])
     weights = np.ones(len(x))
     for _ in range(30):
         a = x.T * weights
         coef = np.linalg.solve(a @ x + penalty, a @ y)
-        weights = 0.5 / np.maximum(0.5, np.abs(x @ coef - y))
+        weights = delta / np.maximum(delta, np.abs(x @ coef - y))
     return coef
 
 

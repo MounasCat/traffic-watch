@@ -93,9 +93,11 @@ For each held-out website, we divide the larger of its estimated and measured PV
 
 | Study | Total sites | Eligible for an estimate | Below 1.8× |
 | --- | ---: | ---: | ---: |
-| [French publishers, five folds by domain](docs/lean.md) | 171 | 161 under the dashboard's display rules | 138 |
+| [French publishers, five folds by domain](docs/v32.md) | 171 | 161 under the dashboard's display rules | 142 |
 | [Small Chinese-language sites, one site held out at a time](docs/monthly.md) | 12 | 8 with usable sitemap evidence | 8 |
 | [New Chinese-language sites, all held out](docs/v26.md#english-summary) | 12 | 9 with usable sitemap evidence | 2 |
+
+The [V32 market model](docs/v32.md) reduced median error from 1.280× to 1.254× and P90 from 1.918× to 1.861× on the same 161 publishers. When applied to a different population of US federal sites, the count below 1.8× dropped from 92 to 90 out of 181. The US scenario keeps its separate calibration.
 
 On the original small-site sample, counting missing estimates as misses gives **8 out of 12**. On the new sites it gives **2 out of 12**. We kept the original model because the candidate increased median error from 2.31× to 2.45×. Some features were collected after the target month. The original samples informed model selection.
 

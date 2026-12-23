@@ -27,7 +27,7 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 | 查看完整自然月的公开浏览量 | [中文维基百科](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=zh.wikipedia.org) · [MoE Card](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=www.moecard.app) · [历史数据和导出](docs/v31.md#中文说明) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
-| 验证估算误差与数据成本 | [月度 PV 回测](docs/lean.md) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
+| 验证估算误差与数据成本 | [月度 PV 回测](docs/v32.md#中文说明) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
 
 ### 中英文入口
 
@@ -91,9 +91,11 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 | 样本 | 能提供估值的站点 | 达标站点 |
 | --- | --- | --- |
-| 法国出版站，按域名五折回测 | 171 站中有 161 站符合网页展示条件 | 138 站 |
+| 法国出版站，按域名五折回测 | 171 站中有 161 站符合网页展示条件 | 142 站 |
 | 中文小站，逐站留出 | 12 站中有 8 站可用站点地图试算 | 8 站 |
 | 新增中文站，整组留出 | 12 站中有 9 站可用站点地图试算 | 2 站 |
+
+[V32 出版站模型](docs/v32.md#中文说明)在同一组 161 站上的中位误差从 1.280 倍降到 1.254 倍，P90 从 1.918 倍降到 1.861 倍。把该模型直接用于美国联邦网站，达标数由 92 降为 90，说明行业差异仍会影响结果。美国情景继续使用单独校准的模型。
 
 原有中文小站按全部样本计算为 **8/12**，独立新站只有 **2/12**。候选公式在新站上的中位误差从 2.31 倍增至 2.45 倍，因此保留原模型。部分特征采集晚于目标月，原样本也参与了方案选择。不能据此保证新网站、国内商业网站或高校官网的精度。
 
@@ -101,7 +103,7 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 [V27 美国联邦网站回测](docs/v27.md)采用滚动 30 天窗口。对全部 181 个域名强制评分，低于 1.8 倍的从 99 站增至 106 站，区间覆盖 164 站。按网页展示规则，返回的区间都太宽，只显示上下界。另 18 个匹配信号较弱的站点仅有 1 站达标。
 
-[逐站误差与反例](docs/lean.md) · [中文小站的适用条件](docs/monthly.md) · [全部评测](docs/studies.md)
+[逐站误差与反例](docs/v32.md#中文说明) · [中文小站的适用条件](docs/monthly.md) · [全部评测](docs/studies.md)
 
 <details>
 <summary>复现实验与离线回放</summary>

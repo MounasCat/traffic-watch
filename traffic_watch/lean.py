@@ -105,12 +105,14 @@ def design(x):
     return np.column_stack((x[:, CORE], gaps.clip(-3, 3)))
 
 
-def coefficients(a, y):
+def coefficients(a, y, *, ridge=3, delta=0.5):
     """Standardize only the main effects. Fold the transform into the exported slopes."""
     n = len(CORE)
     center = a[:, :n].mean(axis=0)
     scale = a[:, :n].std(axis=0).clip(0.25)
-    b = regression(np.column_stack(((a[:, :n] - center) / scale, a[:, n:])), y)
+    b = regression(
+        np.column_stack(((a[:, :n] - center) / scale, a[:, n:])), y, ridge=ridge, delta=delta
+    )
     b[1 : 1 + n] /= scale
     b[0] -= b[1 : 1 + n] @ center
     return b
@@ -119,18 +121,22 @@ def coefficients(a, y):
 class Compact:
     """One point prediction. Five paired residual sets for CV+ limits only."""
 
+    # Keep the same CV+ pairing when a study changes the features or loss.
+    design = staticmethod(design)
+    coefficients = staticmethod(coefficients)
+
     def __init__(self, x, y, seed):
-        a = design(x)
-        self.coef = coefficients(a, y)
+        a = self.design(x)
+        self.coef = self.coefficients(a, y)
         self.folds = []
         for train, test in KFold(5, shuffle=True, random_state=seed).split(a):
-            b = coefficients(a[train], y[train])
+            b = self.coefficients(a[train], y[train])
             residuals = abs(linear(a[test], b) - y[test])
             self.folds.append((b, residuals))
 
     def predict(self, x):
         """Return (estimate, lower, upper) in log PV for each input domain."""
-        a = design(x)
+        a = self.design(x)
         p = linear(a, self.coef)
         low, high = [], []
         # Pair each fold's prediction only with its own held-out residuals.
