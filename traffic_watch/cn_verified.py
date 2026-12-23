@@ -62,7 +62,7 @@ def verify_script(host: str, site: dict, cache: Path) -> None:
             return
     from .public_components import next_scripts
 
-    if (authority, site["tracker"]) in next_scripts(tree, host):
+    if (authority, site["tracker"]) in next_scripts(tree, host, official=True):
         return
     # In this pinned Butterfly build automatic collection is disabled.
     # The loader sends the actual path once on load and after PJAX navigation.

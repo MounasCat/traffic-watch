@@ -92,7 +92,21 @@ def _components(tree):
                     pending.extend(current)
 
 
-def next_scripts(tree, host):
+def cloud_installation(tree, host):
+    """Reject conflicting installations, including disabled or unrecognized ones."""
+    tracked = [props for props in _components(tree) if "data-website-id" in props]
+    if not tracked or any(props != tracked[0] for props in tracked):
+        return None
+    props = tracked[0]
+    if set(props) != {"src", "data-website-id", "async", "defer"}:
+        return None
+    scripts = set(next_scripts(tree, host, official=True))
+    if len(scripts) == 1 and next(iter(scripts))[0] == "cloud.umami.is":
+        return scripts
+    return None
+
+
+def next_scripts(tree, host, *, official=False):
     """Require preload plus corresponding Next.js props and an exact domain binding."""
     if not host:
         return
@@ -121,7 +135,14 @@ def next_scripts(tree, host):
         if props.get("strategy") == "afterInteractive" and explicit == host:
             yield to.netloc, tracker
         elif (
-            to.netloc.endswith("." + host)
+            (
+                to.netloc.endswith("." + host)
+                or (
+                    official
+                    and src == "https://cloud.umami.is/script.js"
+                    and set(props) == {"src", "data-website-id", "async", "defer"}
+                )
+            )
             and props.get("async") is True
             and props.get("defer") is True
         ):

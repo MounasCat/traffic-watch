@@ -41,11 +41,15 @@ def options(structural, value):
     }
 
 
-def collect(host, site, fixed, documents, prior, evidence, *, components=False):
-    route = cn_discovery.route(host, site, documents, components=components)
+def collect(host, site, fixed, documents, prior, evidence, *, components=False, hosted=False):
+    if hosted and not components:
+        raise ValueError("Hosted discovery requires component parsing")
+    route = cn_discovery.route(host, site, documents, components=components, hosted=hosted)
     row = dict(route=route, method="home-structure", responses=None, point=None)
     if components:
         row["components"] = True
+    if hosted:
+        row["hosted"] = True
     if route in ROUTES and prior:
         if set(prior) != {"stats", "daily"} or any(
             set(ref) != {"url", "sha256"} for ref in prior.values()
@@ -64,7 +68,7 @@ def collect(host, site, fixed, documents, prior, evidence, *, components=False):
     return row
 
 
-def lock(inputs, documents, priors, evidence, *, components=False):
+def lock(inputs, documents, priors, evidence, *, components=False, hosted=False):
     if (
         set(priors) != {"month", "timezone", "sites"}
         or priors["month"] != BEFORE
@@ -82,6 +86,7 @@ def lock(inputs, documents, priors, evidence, *, components=False):
             priors["sites"][h],
             evidence,
             components=components,
+            hosted=hosted,
         )
         for h, row in fixed["sites"].items()
     }
@@ -103,6 +108,7 @@ def verify(host, site, fixed, row, cache=None):
             row["responses"],
             cache,
             components=row.get("components", False),
+            hosted=row.get("hosted", False),
         )
         != row
     ):
@@ -139,6 +145,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--components", action="store_true", help="Read explicit static component metadata"
     )
+    parser.add_argument(
+        "--hosted", action="store_true", help="Also test official Next.js Cloud installations"
+    )
     args = parser.parse_args()
     if args.structural == args.automatic or args.structural.exists() or args.automatic.exists():
         parser.error("Select two different new paths")
@@ -147,7 +156,8 @@ if __name__ == "__main__":
         args.documents,
         load(args.prior),
         args.evidence,
-        components=args.components,
+        components=args.components or args.hosted,
+        hosted=args.hosted,
     )
     for path, report in zip((args.structural, args.automatic), data, strict=True):
         with path.open("xb") as stream:

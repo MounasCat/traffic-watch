@@ -8,7 +8,8 @@ from urllib.parse import urlencode, urljoin, urlsplit
 from lxml import html
 
 from .cn_months import TZ, period, verify_raw
-from .public_components import next_scripts, widget_links
+from .public_components import cloud_installation, next_scripts, widget_links
+from .public_information import mapped_links, permits_links
 from .sitemap_month import homepage
 
 # Some Astro themes build their public statistics widget after hydration.
@@ -48,11 +49,7 @@ def linked_pages(raw, host):
     """Only accept literal same-origin information links present on the homepage."""
     root = "https://" + homepage(host) + "/"
     tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
-    if tree.xpath("//base[@href]") or any(
-        re.search(r"\b(?:nofollow|none)\b", tag.get("content", ""), re.I)
-        for tag in tree.xpath("//meta[@name]")
-        if tag.get("name", "").lower() == "robots"
-    ):
+    if not permits_links(tree):
         return []
     pages = []
     for node in tree.xpath("//a[@href and not(ancestor::template)]"):
@@ -182,7 +179,7 @@ def _widget_links(code):
         yield match[2]
 
 
-def discover(host, raw, fetch, *, source_links=True, components=True):
+def discover(host, raw, fetch, *, source_links=True, components=True, sitemap_links=None):
     """Discover a dashboard without searching a directory of share identifiers."""
     found = dashboard(raw, host, components=components)
     if not found:
@@ -202,18 +199,57 @@ def discover(host, raw, fetch, *, source_links=True, components=True):
             if widget is not None:
                 return match_dashboard(scripts, _widget_links(widget))
         pages = linked_pages(raw, host)
-        if not pages:
-            return None
-        found = dashboard(raw, host, linked=fetch(pages[0]), components=components)
+        if pages:
+            return dashboard(raw, host, linked=fetch(pages[0]), components=components)
+        if sitemap_links and permits_links(tree):
+            # No second page after following a homepage link. A sitemap is
+            # only a list of possible public information pages, never a PV.
+            return match_dashboard(scripts, mapped_links(host, sitemap_links(), fetch))
     return found
 
 
-def measure(host, raw, fetch, month="2026-11", *, allow_previous=False, prior_only=False):
+def hosted_dashboard(host, raw):
+    """Recognize one directly linked Cloud share on a Next.js homepage.
+
+    An official tracker may omit data-domains. Bind it to a host later using
+    dashboard metadata. Never treat a preload alone as an installation.
+    """
+    tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+    if not permits_links(tree) or tree.xpath("//script[@data-website-id]"):
+        return None
+    scripts = cloud_installation(tree, host)
+    if not scripts:
+        return None
+    refs = set()
+    for node in tree.xpath("//a[@href and not(ancestor::template)]"):
+        href = node.get("href")
+        if "/share/" not in href:
+            continue
+        if set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}:
+            return None
+        if not href.startswith("https://cloud.umami.is/"):
+            return None
+        refs.add(href)
+    if len(refs) != 1 or any("/share/" in ref and ref not in refs for ref in public_links(tree)):
+        return None
+    return match_dashboard(scripts, refs)
+
+
+def measure(
+    host,
+    raw,
+    fetch,
+    month="2026-11",
+    *,
+    allow_previous=False,
+    prior_only=False,
+    sitemap_links=None,
+):
     """Read only one hostname. In prior-only mode never query the target period."""
     period(month)
     if prior_only and (month != "2026-11" or allow_previous):
         raise ValueError("Use exactly one forecast mode for the supported month")
-    found = discover(host, raw, fetch)
+    found = discover(host, raw, fetch, sitemap_links=sitemap_links) or hosted_dashboard(host, raw)
     if not found:
         return None
     server, share, tracker, ref = found

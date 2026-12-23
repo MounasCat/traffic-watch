@@ -21,7 +21,7 @@ WIDGETS = STUDIES / "small-widget.json"
 GROUPS = ("cn-verified", "cn-followup", "cn-transfer")
 
 
-def route(host, site, cache, *, components=False):
+def route(host, site, cache, *, components=False, hosted=False):
     """Replay the CLI against archived responses, selected by requested URL."""
     refs = site["source"][host]
     home = read_source(refs[0], cache)
@@ -42,6 +42,10 @@ def route(host, site, cache, *, components=False):
         found = discover(host, home, linked, components=components)
     except FileNotFoundError:
         return "unarchived"
+    if not found and hosted:
+        from .public_month import hosted_dashboard
+
+        found = hosted_dashboard(host, home)
     if not found:
         return "absent"
     origin, key, tracker, ref = found

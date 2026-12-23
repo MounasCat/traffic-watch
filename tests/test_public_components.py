@@ -4,7 +4,7 @@ import html
 import json
 import unittest
 
-from traffic_watch.public_month import dashboard, discover
+from traffic_watch.public_month import dashboard, discover, hosted_dashboard, measure
 
 
 class ComponentTests(unittest.TestCase):
@@ -76,3 +76,42 @@ class ComponentTests(unittest.TestCase):
         async_script = raw({"strategy": None, "async": True, "defer": True, "data-domains": None})
         self.assertEqual(discover(self.host, async_script, self.fail), match)
         self.assertIsNone(discover("another.example", async_script, self.fail))
+
+    def test_next_official_hosted_share(self):
+        origin = "https://cloud.umami.is"
+        src = origin + "/script.js"
+        ref = f"{origin}/share/public/{self.host}"
+
+        def raw(**overrides):
+            props = {"src": src, "async": True, "defer": True, "data-website-id": self.tracker}
+            record = "10:" + json.dumps(["$", "$L1a", None, props | overrides]) + "\n"
+            return (
+                f'<head><link href="{src}" rel="preload" as="script"></head>'
+                f'<body><a href="{ref}">Analytics</a>'
+                f"<script>self.__next_f.push({json.dumps([1, record])})</script></body>"
+            ).encode()
+
+        self.assertIsNone(discover(self.host, raw(), self.fail))
+        self.assertEqual(
+            hosted_dashboard(self.host, raw()), ("cloud.umami.is", "public", self.tracker, ref)
+        )
+        for bad in (
+            raw(defer=1),
+            raw(**{"data-auto-track": False}),
+            raw(**{"data-host-url": origin}),
+            raw().replace(b"preload", b"prefetch"),
+            raw().replace(b"script.js", b"client.js"),
+            raw().replace(b"<a ", b'<a rel="ugc" '),
+            raw().replace(b"<a ", b"<template><a ").replace(b"</a>", b"</a></template>"),
+            raw().replace(b"<head>", b'<head><meta name="robots" content="nofollow">'),
+            raw() + raw(**{"data-website-id": "another"}),
+            raw() + raw().replace(b"/share/public", b"/share/second"),
+            raw() + b'<script data-website-id="other"></script>',
+        ):
+            self.assertIsNone(hosted_dashboard(self.host, bad))
+
+        def wrong_host(url):
+            self.assertTrue(url.endswith("/api/share/public"))
+            return json.dumps(dict(websiteId=self.tracker, domain="other.example"))
+
+        self.assertIsNone(measure(self.host, raw(), wrong_host, prior_only=True))

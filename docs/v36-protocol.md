@@ -92,3 +92,16 @@ Keep the original discovery rule in the first locks for batches 12 and 13. A sec
 Check [Xuanwo's public Plausible dashboard](https://plausible.io/xuanwo.io) in a separate bilingual group. The [publisher](https://github.com/Xuanwo/blog/blob/0cacf9ae1c01fa1ae6eae2ee43894bc278332732/content/2020/17-privacy.md) links the report. The homepage is in English and includes Chinese posts. No ICP filing is evident. An unfiltered property is a different observation from a hostname-filtered Umami series.
 
 Lock structural forecasts before requesting PV. In a second step, if available, freeze the earlier October daily series and the same November weekday projection used elsewhere. No November request is allowed in either step. For each month require a public summary of pageviews and a complete matching calendar of daily totals in the property's reporting time zone. Keep visitors, visits and external imports out. Retain failures and a missing-forecast indicator. Count each hostname once for the November test, however many older months can be verified.
+
+## Hosted Next.js installations
+
+For batch 15, retain the two original parser outputs. The Chinese-language
+homepage has Chinese posts and English navigation, with no visible ICP number.
+Before requesting November counts, also lock a forecast with `--hosted`. This
+allows an official Cloud preload with literal async and defer Script props,
+a single installed tracker and a direct public share anchor. Require the
+dashboard to confirm the host and tracker. Do not substitute a dashboard
+registered to a parent domain. If a step fails, keep the original structural
+forecast. Report each discovery revision separately.
+
+第 15 批另存托管脚本的识别结果。只有首页公开链接、安装的脚本、统计面板的站点标识和主机全部吻合，才允许采用上月计数。保留旧版识别失败时的估算。
