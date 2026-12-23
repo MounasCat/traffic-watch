@@ -211,3 +211,23 @@ selected based on availability in *later* months. No model is fit here.
 29 个候选，先锁定 7 月数据生成的预测，再查 8 月。不用 12 月的首页结构补值。
 这些站点由较晚月份的可核查性筛出，不能称为陌生站独立盲测。
 将整月每天均有正数的报告与缺日或含零日的记录分开评分。
+
+### One additional comparison before opening August
+
+During July collection, a diagnostic using the already opened October and
+November records suggested a possible improvement for partial priors. Keep
+every method above, and additionally evaluate `typicalWeek`. Require a usable
+weekday or sparse estimate, an incomplete prior and a positive recorded total
+in each of the final four non-overlapping seven-day blocks. Multiply the
+median of those four sums by the number of days in the next month divided
+by seven. Round ties to even. Keep the extension unchanged otherwise. Fix
+this comparison in the same July-only file. Do not use it to choose which
+sites or months to score. It cannot recover counts for missing dates.
+
+The automatic subgroup includes the 15 eligible released paths from the
+screened group and the three released paths from Batches 02–04. Preserve
+the newly decoded links only in the separate November replay.
+
+另在查询 8 月前增加一项对照。前期记录不全、已有可用推算且最后四周每周都有正数时，
+取四个周合计的中位数乘以下月天数再除以七。该方法源自已看过的 11 月记录，
+11 月结果只用于开发。自动发现子组固定为原版能识别的 18 站。
