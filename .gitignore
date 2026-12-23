@@ -73,6 +73,8 @@ wrangler.toml
 !/data/studies/cn-extra-months.json
 !/data/studies/cn-history.json
 !/data/studies/cn-history-results.json
+!/data/studies/small-home.json
+!/data/studies/small-replay.json
 !/data/studies/counter-signals.json
 !/data/studies/campus-scopes.json
 !/data/studies/cn-communities.json

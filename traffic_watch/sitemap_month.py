@@ -300,6 +300,8 @@ def forecast(pool, host, target):
 def lookup(name, fetch=fetch_public):
     from .public_month import measure
 
+    name = homepage(name)
+
     sites = load(STUDIES / "cn-months.json")["sites"]
     # Keep the new measurements out of the frozen training pool.
     external = load(STUDIES / "cn-external.json")["sites"]
@@ -353,13 +355,29 @@ def lookup(name, fetch=fetch_public):
     sparse = load(PUBLIC / "sparse-month.json")["hosts"]
     if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:
         raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
-    snapshot = probe(name, raw, fetch)
-    study = load(PUBLIC / "cn-external.json")["checks"]["external"]
-    hits = study["target"]["baseline"]["hits"]
+    # V34 can still read a dated homepage if a map is absent, malformed or
+    # blocked. No additional origin or map path is tried after a validation error.
+    from .small_replay import calibration, predict
+    from .small_site import home_signals
+
+    home = home_signals(raw, name)
+    try:
+        snapshot = probe(name, raw, fetch)
+        structure(snapshot)
+    except (OSError, ValueError, etree.LxmlError):
+        snapshot = None
+    if snapshot is None and not (home["links"] and (home["datedDays"] or home["archive"])):
+        raise ValueError("首页可核对的内容太少，无法估算")
+    _, _, pool = calibration()
+    result = predict(name, home, snapshot, pool)
+    caution = (
+        "首页缺少时间线，仅有同类站点的粗略范围，中心值不能用于判断具体流量。"
+        if result["group"] == "sparse"
+        else "旧站按域名留出回测，19 个同类站中 13 个误差低于 1.8 倍，陌生站可能偏差更大。"
+    )
     return (
-        f"小型独立内容站试算，参考 2026 年 11 月。另测 {study['sites']} 个可试算的新站，"
-        f"只有 {hits} 站误差低于 1.8 倍。工具站和高频访问站点可能严重低估。",
-        forecast(training(sites, sparse, structured=True), name, snapshot),
+        "小型独立站月 PV 试算，参考 2026 年 11 月。" + caution,
+        result,
     )
 
 
