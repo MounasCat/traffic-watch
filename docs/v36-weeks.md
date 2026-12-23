@@ -18,8 +18,11 @@ structural input enters either forecast. This rule was explored on
 already published Umami observations. Keep every original score.
 
 Before scoring a separate group, fix these controls to the three other
-publisher series with daily numbers already present in the repository
-in Shanghai time. Use all adjacent months with positive counts on every
+publisher series listed below with daily numbers in the repository.
+Use the publishers’ calendars. Plausible and Simple Analytics use UTC+8.
+The original protocol incorrectly said that all three shared that zone.
+Baidu's reporting zone was never disclosed. Keep the three named
+properties and rule unchanged. Use all adjacent months with positive counts on every
 date in both calendars. Xuanwo uses Plausible, CUGER uses Baidu Tongji
 and GiWiFi uses Simple Analytics. Check monthly totals and calendar
 lengths. Never bridge a gap. Report counts below the threshold, median,
