@@ -310,7 +310,11 @@ function showDataset(data, animate = false) {
     ) ||
     !!data.profile?.forecast;
   showReach(document, data.reach, measured);
-  updateShareCard(data, current, measured ? null : data.reach);
+  updateShareCard(
+    data,
+    current,
+    measured && !data.reach?.prior ? null : data.reach,
+  );
   renderReportCards(reports, current.source);
   workspace.updateStar(target);
   syncOverviewLink();

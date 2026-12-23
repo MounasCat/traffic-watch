@@ -1,0 +1,193 @@
+"""Reconcile public counters and score the V34 forecasts committed before unblinding."""
+
+import argparse
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+import numpy as np
+from lxml import html
+
+from . import cn_history
+from .cn_external import observations, read_source, validate
+from .cn_months import previous_case
+from .io import write_json
+from .signal_sources import PUBLIC, STUDIES, load
+from .small_blind import freeze, prior_signals
+from .small_replay import calibration, predict
+from .small_site import MONTH, validate_home
+
+INPUT = STUDIES / "cn-verified.json"
+LOCK = STUDIES / "small-blind1.json"
+RESULTS = STUDIES / "cn-verified-results.json"
+OUTPUT = PUBLIC / "cn-verified.json"
+LOCK_SHA = "dc0fa9bcae22e8ffae1d7fd5cdc55923a0a407d70d6c1d00a5daf92aef59fb25"
+
+# These evaluation-only exclusions were fixed before reading any totals.
+# The independent trackers still qualify as sources for exact-host lookups.
+SUPPLEMENT = {
+    "lruihao.cn": "ranked",
+    "seasir.top": "shared-parent",
+    "zhoukanglei.github.io": "english",
+    "blog.fqzlr.top": "other-month",
+    "blog.z2m.store": "other-month",
+}
+
+
+def verify_script(host: str, site: dict, cache: Path) -> None:
+    """Match the installation, not just an owner's link to someone else's statistics."""
+    ref = site["source"][host][0]
+    tree = html.document_fromstring(
+        read_source(ref, cache), parser=html.HTMLParser(no_network=True)
+    )
+    root = ref["url"]
+    authority = urlsplit(site["share"]).netloc
+    for canonical in tree.xpath('//link[@rel="canonical"]/@href'):
+        domain = urlsplit(urljoin(root, canonical)).netloc
+        if domain.removeprefix("www.") != host.removeprefix("www."):
+            raise ValueError("Unmatched canonical homepage")
+    for script in tree.xpath("//script[@data-website-id=$id][@src]", id=site["tracker"]):
+        src = urlsplit(urljoin(root, script.get("src")))
+        if src.scheme != "https" or src.path.endswith("/recorder.js"):
+            continue
+        legacy = (
+            authority == "cloud.umami.is" and src.geturl() == "https://analytics.umami.is/script.js"
+        )
+        if src.netloc != authority and not legacy:
+            continue
+        domains = script.get("data-domains")
+        if domains and host not in [s.strip() for s in domains.split(",")]:
+            continue
+        if script.get("data-auto-track") != "false":
+            return
+    # One archived Next.js homepage serializes its Script component. Limit
+    # this exception to its pinned homepage, script origin and tracker.
+    if host == "2aran.com" and authority == "cloud.umami.is":
+        fragment = (
+            '"src":"https://cloud.umami.is/script.js","data-website-id":"' + site["tracker"] + '"'
+        )
+        for value in tree.xpath("//script/text()"):
+            if "afterInteractive" in value and fragment in value.replace('\\"', '"'):
+                return
+    raise ValueError("No matching analytics installation")
+
+
+def verified(data, lock, cache=None):
+    if data["collected"] != "2026-12-23" or lock["asOf"] != "2026-11-30":
+        raise ValueError("Unexpected collection or reference date")
+    _, old, pool = calibration()
+    sites = validate(data, old, cache)
+    if lock["sites"].keys() != sites.keys():
+        raise ValueError("Lost or added a prediction")
+    ranked = prior_signals()
+    for host, site in sites.items():
+        fixed = lock["sites"][host]
+        ref = site["source"][host][0]
+        snapshot = site.get("map")
+        home = fixed["home"]
+        validate_home(home, ref["sha256"], snapshot)
+        if (host.removeprefix("www.") in ranked) != fixed["ranked"]:
+            raise ValueError("Rank membership changed")
+        if (MONTH in site["months"]) == (SUPPLEMENT.get(host) == "other-month"):
+            raise ValueError("Missing or unexpected November label")
+        if fixed["v34"] is not None and predict(host, home, snapshot, pool) != fixed["v34"]:
+            raise ValueError("New counters changed a frozen forecast")
+        if cache is not None:
+            verify_script(host, site, cache)
+    if cache is not None:
+        public = {h: {k: v for k, v in s.items() if k != "months"} for h, s in sites.items()}
+        if freeze({"sites": public}, cache) != lock:
+            raise ValueError("Source replay differs from locked predictions")
+    return sites
+
+
+def point_metrics(rows, field):
+    supported = [r for r in rows if r[field] is not None]
+    if not supported:
+        return dict(eligible=len(rows), count=0, hits=0, sites=0)
+    errors = np.abs(np.log([r[field] / r["actual"] for r in supported]))
+    return dict(
+        eligible=len(rows),
+        count=len(supported),
+        sites=len({r["host"] for r in supported}),
+        hits=sum(
+            5 * max(r[field], r["actual"]) < 9 * min(r[field], r["actual"]) for r in supported
+        ),
+        worst=round(float(np.exp(errors.max())), 4),
+        **cn_history.score(errors),
+    )
+
+
+def replay(sites, lock):
+    rows = []
+    for h, s in sites.items():
+        frozen = lock["sites"][h]
+        for m, record in sorted(s["months"].items()):
+            v34 = frozen["v34"]
+            actual = record["pageviews"]
+            previous = previous_case(h, s, m)
+            # Only a complete immediately preceding same-host month can be
+            # used in this separate information regime. Never bridge a gap.
+            lag = previous["estimate"] if previous else None
+            cold = v34["estimate"] if v34 else None
+            rows.append(
+                dict(
+                    host=h,
+                    month=m,
+                    actual=actual,
+                    cohort=SUPPLEMENT.get(h, "primary") if m == MONTH else "earlier",
+                    filing=s["filing"],
+                    v33=(frozen["v33"] or {}).get("estimate"),
+                    v34=cold,
+                    low=v34["low"] if v34 else None,
+                    high=v34["high"] if v34 else None,
+                    prior=lag,
+                    withPrior=lag if lag is not None else cold,
+                )
+            )
+    primary = [r for r in rows if r["cohort"] == "primary"]
+    matched = [r for r in primary if r["v33"] and r["v34"]]
+    checks = {
+        "v33": point_metrics(primary, "v33"),
+        "v34": point_metrics(primary, "v34"),
+        "paired": point_metrics(matched, "v34"),
+        "filing": point_metrics([r for r in primary if r["filing"]], "v34"),
+        "supplement": point_metrics(
+            [r for r in rows if r["month"] == MONTH and r["cohort"] != "primary"], "v34"
+        ),
+        "earlier": point_metrics([r for r in rows if r["month"] < MONTH], "v34"),
+        "priorOnly": point_metrics(primary, "prior"),
+        "withPrior": point_metrics(primary, "withPrior"),
+        "rolling": point_metrics([r for r in rows if r["prior"]], "prior"),
+    }
+    checks["v34"]["inInterval"] = sum(
+        r["low"] <= r["actual"] <= r["high"] for r in primary if r["v34"]
+    )
+    return dict(lockSha256=LOCK_SHA, checks=checks, rows=rows)
+
+
+def build(cache=None):
+    if sha256(LOCK.read_bytes()).hexdigest() != LOCK_SHA:
+        raise ValueError("Forecast lock changed")
+    lock = load(LOCK)
+    sites = verified(load(INPUT), lock, cache)
+    rows = observations(sites)
+    for r in rows:
+        if SUPPLEMENT.get(r["host"]) == "english":
+            r["scope"] = "英文个人站 · 境内归属未核实"
+    return dict(rows=rows), replay(sites, lock)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", type=Path, help="Optional SHA-256 evidence directory")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    public, report = build(args.cache)
+    for name, data in [(OUTPUT, public), (RESULTS, report)]:
+        if args.check:
+            if load(name) != data:
+                parser.error("Outdated " + name.name)
+        else:
+            write_json(name, data)
+    print(report["checks"])

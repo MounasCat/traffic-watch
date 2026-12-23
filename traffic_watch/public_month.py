@@ -11,11 +11,16 @@ from .cn_months import TZ, period, verify_raw
 from .sitemap_month import homepage
 
 
-def dashboard(raw):
+def dashboard(raw, host=None):
     # Require a unique pairing of a public link with a script served by the same host.
     tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
     scripts = set()
     for script in tree.xpath("//script[@data-website-id][@src]"):
+        if script.get("data-auto-track") == "false":
+            continue
+        domains = script.get("data-domains")
+        if host and domains and host not in [s.strip() for s in domains.split(",")]:
+            continue
         loc = urlsplit(script.get("src"))
         tracker = script.get("data-website-id")
         if loc.scheme == "https" and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", tracker):
@@ -43,10 +48,34 @@ def dashboard(raw):
     return next(iter(hits)) if len(hits) == 1 else None
 
 
-def measure(host, raw, fetch, month="2026-11"):
+class _IncompleteMonth(ValueError):
+    """A verified public counter returned incomplete days or a conflicting sum."""
+
+
+def _panel_days(key, url, headers, host, fetch):
+    start, n = period(key)
+    params = dict(
+        hostname=host,
+        startAt=int(start.timestamp() * 1000),
+        endAt=int((start + timedelta(days=n)).timestamp() * 1000) - 1,
+    )
+    stats = json.loads(fetch(url + "stats?" + urlencode(params), headers))
+    daily = json.loads(
+        fetch(
+            url + "pageviews?" + urlencode(dict(params, unit="day", timezone=TZ.key)),
+            headers,
+        )
+    )
+    try:
+        return verify_raw(key, stats, daily)["days"]
+    except ValueError as err:
+        raise _IncompleteMonth from err
+
+
+def measure(host, raw, fetch, month="2026-11", *, allow_previous=False):
     """Read only one hostname. Never combine aliases on a newly encountered site."""
-    start, n = period(month)
-    found = dashboard(raw)
+    period(month)
+    found = dashboard(raw, host)
     if not found:
         return None
     server, share, tracker, ref = found
@@ -70,11 +99,6 @@ def measure(host, raw, fetch, month="2026-11"):
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9._~-]{1,8192}", token):
             return None
         headers = {"x-umami-share-context": "1", "x-umami-share-token": token}
-        params = dict(
-            hostname=host,
-            startAt=int(start.timestamp() * 1000),
-            endAt=int((start + timedelta(days=n)).timestamp() * 1000) - 1,
-        )
         url = api + "websites/" + tracker + "/"
         if not domain:
             # Some public panels omit the domain from the share descriptor.
@@ -82,14 +106,16 @@ def measure(host, raw, fetch, month="2026-11"):
             website = json.loads(fetch(url.rstrip("/"), headers))
             if not isinstance(website, dict) or website.get("domain") != host:
                 return None
-        stats = json.loads(fetch(url + "stats?" + urlencode(params), headers))
-        daily = json.loads(
-            fetch(
-                url + "pageviews?" + urlencode(dict(params, unit="day", timezone=TZ.key)), headers
-            )
-        )
-        record = verify_raw(month, stats, daily)
-        return dict(
-            host=host, month=month, timezone=TZ.key, source=ref, pageviews=sum(record["days"])
-        )
+
+        try:
+            days = _panel_days(month, url, headers, host, fetch)
+        except _IncompleteMonth:
+            # One extra pair of requests is allowed only on the already verified
+            # public panel. Never fall back on permission or transport errors.
+            if not allow_previous or month != "2026-11":
+                raise
+            from .previous_month import forecast
+
+            return forecast(host, _panel_days("2026-10", url, headers, host, fetch), ref)
+        return dict(host=host, month=month, timezone=TZ.key, source=ref, pageviews=sum(days))
     return None

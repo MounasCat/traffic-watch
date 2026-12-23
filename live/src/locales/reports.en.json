@@ -117,5 +117,6 @@
   "次": "visits",
   "分类适用于网站。单页浏览量需页面级统计。": "The category applies to the website. Individual pages need page-level analytics.",
   "暂无匹配的分类记录": "No matching category",
-  "缺少同口径的年度样本，暂不估算全年 PV。": "Annual PV is unavailable because there are too few comparable reports."
+  "缺少同口径的年度样本，暂不估算全年 PV。": "Annual PV is unavailable because there are too few comparable reports.",
+  "门户月度 PV": "Monthly portal PV"
 }

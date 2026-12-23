@@ -2,6 +2,8 @@
 import { foldInterval } from "./fold-interval.js";
 import snapshot from "./data/reach-index.json" with { type: "json" };
 import history from "./data/reach-history.json" with { type: "json" };
+import prior from "./data/prior-month.json" with { type: "json" };
+import verified from "./data/cn-verified.json" with { type: "json" };
 import small from "./data/sitemap-examples.json" with { type: "json" };
 import sparse from "./data/sparse-month.json" with { type: "json" };
 import monthly from "./data/market-model.json" with { type: "json" };
@@ -13,6 +15,9 @@ import campus from "./data/campus-tiers.json" with { type: "json" };
 import legacy from "./data/reach-model.json" with { type: "json" };
 
 const { rows } = snapshot;
+const measured = new Set(
+  verified.rows.filter((r) => r.period === "2026-11").map((r) => r.host),
+);
 export const sparseHosts = Object.keys(sparse.hosts).concat(Object.keys(small));
 const schools = Object.keys(rows)
   .filter((name) => name.endsWith(".edu.cn"))
@@ -246,11 +251,13 @@ export function domainReach(url) {
     url.password
   )
     return null;
+  if (Object.hasOwn(prior, url.hostname))
+    return { domain: url.hostname, prior: prior[url.hostname] };
   const domain = Object.hasOwn(rows, url.hostname)
     ? url.hostname
     : url.hostname.replace(/^www\./, "");
   if (!Object.hasOwn(rows, domain)) {
-    if (Object.hasOwn(small, url.hostname))
+    if (!measured.has(url.hostname) && Object.hasOwn(small, url.hostname))
       return { domain: url.hostname, sitemap: small[url.hostname] };
     if (!Object.hasOwn(sparse.hosts, url.hostname)) return null;
     const bucket = sparse.hosts[url.hostname];

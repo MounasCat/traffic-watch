@@ -1,5 +1,6 @@
 // A month is returned only when the source covers that entire calendar month.
 // Rolling DAP windows, model estimates and annual PV have no place in this list.
+import portals from "./data/portal-months.json" with { type: "json" };
 import history from "./data/monthly-history.json" with { type: "json" };
 import publishers from "./data/sectors.json" with { type: "json" };
 import { evidenceFor, sourceUrl } from "./disclosures.js";
@@ -47,6 +48,25 @@ function wikiSource(host, month) {
 
 function evidence(url) {
   const host = url.hostname;
+  // The publisher defines the portal. Its public address identifies the
+  // record but cannot turn it into a measurement of a related hostname.
+  if (Object.hasOwn(portals, host)) {
+    const row = portals[host];
+    return {
+      source: row.provider,
+      scope: "government-portal",
+      hosts: [host],
+      timeZone: null,
+      attribution: row.attribution,
+      termsUrl: row.terms,
+      months: Object.entries(row.months).map(([month, value]) => ({
+        month,
+        value,
+        sourceUrl: row.catalog,
+        approximate: false,
+      })),
+    };
+  }
   if (Object.hasOwn(history.projects, host)) {
     const values = history.projects[host];
     return {
@@ -152,6 +172,9 @@ export function monthlyHistory(url, month = null) {
     scope: result?.scope ?? null,
     hosts: result?.hosts ?? [],
     timeZone: result?.timeZone ?? null,
+    ...(result?.attribution
+      ? { attribution: result.attribution, termsUrl: result.termsUrl }
+      : {}),
     months,
   };
 }

@@ -306,9 +306,10 @@ def lookup(name, fetch=fetch_public):
     # Keep the new measurements out of the frozen training pool.
     external = load(STUDIES / "cn-external.json")["sites"]
     extra = load(STUDIES / "cn-extra-months.json")["sites"]
+    verified = load(STUDIES / "cn-verified.json")["sites"]
     known = [
         site
-        for cohort in (sites, external, extra)
+        for cohort in (sites, external, extra, verified)
         for site in cohort.values()
         if name in site["source"]
     ]
@@ -342,15 +343,25 @@ def lookup(name, fetch=fetch_public):
 
             _, _, scope, note = PROFILES[name]
             label += f" · {scope}。{note}"
-        return label, dict(
+        record = dict(
             hosts=list(first["source"]), source=first["share"], months=dict(sorted(result.items()))
         )
+        prior = load(PUBLIC / "prior-month.json").get(name)
+        if prior:
+            if "2026-11" in result or prior["priorPv"] != result.get("2026-10"):
+                raise ValueError("上月来源或月份冲突")
+            # Never insert the projection in the observed month series.
+            record["projection"] = prior
+            label += "。另列 11 月估算，仅依据 10 月逐日 PV"
+        return label, record
     raw = fetch(f"https://{name}/")
     try:
-        report = measure(name, raw, fetch)
+        report = measure(name, raw, fetch, allow_previous=True)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, etree.LxmlError):
         report = None
     if report:
+        if report.get("model") == "prior-weekday":
+            return "11 月 PV 估算，依据该主机公开的 10 月逐日计数。11 月没有合格实测。", report
         return "公开计数器月 PV（仅此主机，已核对每日合计）", report
     sparse = load(PUBLIC / "sparse-month.json")["hosts"]
     if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:

@@ -1,6 +1,20 @@
 import { ui } from "./locale.js";
 export const catalog = [
   [
+    ui("香港政府一站通"),
+    "www.gov.hk",
+    ui("数字政策办公室公布的门户逐月浏览量。保留原始数据归属与条款。"),
+    ui("免费公开"),
+    "https://data.gov.hk/en-data/dataset/hk-dpo-govhkstats-govhk-utilisation",
+  ],
+  [
+    ui("台湾内政部全球资讯网"),
+    "www.moi.gov.tw",
+    ui("信息服务部门公布的 2025 年门户逐月浏览量。"),
+    ui("免费公开"),
+    "https://data.gov.tw/dataset/178165",
+  ],
+  [
     ui("ACPM · 月度认证"),
     ui("法国大众及专业网站"),
     ui("2026 年 11 月认证浏览量与访问次数。多域名品牌只显示合计范围。"),

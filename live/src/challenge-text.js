@@ -4,11 +4,13 @@ const zh = {
   periods: { "calendar-month": "自然月", "rolling-30d": "滚动 30 天" },
   groups: {
     "small-sites": "小型内容站",
+    "prior-month": "上月逐日计数",
     "fr-publishers": "法国出版站",
     "us-federal": "美国联邦网站",
   },
   models: {
     sitemap: "站点地图",
+    "prior-weekday": "星期加权",
     global: "全球排名",
     regional: "地区排名",
     compact: "精简回归",
@@ -65,11 +67,13 @@ const en = {
   },
   groups: {
     "small-sites": "Small content sites",
+    "prior-month": "Previous daily counts",
     "fr-publishers": "French publishers",
     "us-federal": "US federal sites",
   },
   models: {
     sitemap: "Sitemap",
+    "prior-weekday": "Weighted weekdays",
     global: "Global rank",
     regional: "Regional rank",
     compact: "Compact regression",
@@ -150,7 +154,9 @@ export function challengeText(language) {
       domain +
       " · " +
       join([
-        row.model === "sitemap" ? copy.hostScope : copy.domainScope,
+        ["sitemap", "prior-weekday"].includes(row.model)
+          ? copy.hostScope
+          : copy.domainScope,
         row.period.kind === "rolling-30d" ? copy.rolling : copy.monthly,
       ])
     );
@@ -159,7 +165,13 @@ export function challengeText(language) {
   function estimateNote(row) {
     const notes = [
       modelLabel(row) + (english ? " model." : "模型。"),
-      row.model === "sitemap" ? copy.delayed : copy.caution,
+      row.model === "prior-weekday"
+        ? english
+          ? "Uses the previous month’s public daily counts."
+          : "用上月公开逐日计数预测。"
+        : row.model === "sitemap"
+          ? copy.delayed
+          : copy.caution,
     ];
     if (row.flags.includes("atypical")) notes.push(copy.atypical);
     if (row.value === null) {

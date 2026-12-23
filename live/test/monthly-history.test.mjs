@@ -37,6 +37,8 @@ const dispatch = (path, data, env) =>
 test("every archived series has valid source links, ordered months and an explicit scope", () => {
   const hosts = new Set([
     ...Object.keys(history.projects),
+    "www.gov.hk",
+    "www.moi.gov.tw",
     ...publishers.published
       .filter((r) => r.domains.length === 1)
       .map((r) => r.domains[0]),
@@ -79,7 +81,9 @@ test("every archived series has valid source links, ordered months and an explic
     Wikimedia: 27351,
     ACPM: 352,
     SEC: 11,
-    Umami: 172,
+    Umami: 209,
+    GovHK: 129,
+    MOI: 12,
   });
 });
 

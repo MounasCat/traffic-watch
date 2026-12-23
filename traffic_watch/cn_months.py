@@ -72,6 +72,12 @@ def verify_part(site, h, m, part, cache=None):
                 + route,
                 u.path,
             )
+            or (
+                "/analytics/" in urlsplit(site["share"]).path
+                and not u.path.startswith(
+                    urlsplit(site["share"]).path.split("/share/")[0] + "/api/"
+                )
+            )
             or u.fragment
             or parse_qs(u.query, keep_blank_values=True, strict_parsing=True) != params
             or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])
@@ -109,7 +115,8 @@ def validate_sites(data, cache=None, *, groups=("student", "blog")):
             or not s["months"]
             or s["group"] not in groups
             or not re.fullmatch(
-                r"https://[a-z0-9.-]+/share/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9._-]+)?", s["share"]
+                r"https://(?:[a-z0-9.-]+|cloud\.umami\.is/analytics/(?:us|eu))/share/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9._-]+)?",
+                s["share"],
             )
         ):
             raise ValueError("Invalid site or public dashboard")

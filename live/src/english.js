@@ -10,6 +10,7 @@ const sources = {
   "fr-publishers": "French publishers",
   "us-federal": "US federal sites",
   "small-sites": "Small content sites",
+  "prior-month": "Previous daily counts",
 };
 const reasons = {
   "outside-coverage": "This domain is outside the historical snapshot.",
@@ -59,12 +60,21 @@ function section(doc, row) {
     );
     if (row.flags.includes("atypical"))
       append("p", "The signals are unusual for this group. Use caution.");
-    if (row.model !== "sitemap")
+    if (row.model === "prior-weekday")
+      append(
+        "p",
+        "Based on the last four weeks of daily counts in October. No complete November measurement.",
+      );
+    else if (row.model !== "sitemap")
       append("p", "Domain signals may include subdomains.");
   }
   if (row.sourceUrl && /^https?:\/\//i.test(row.sourceUrl)) {
-    append("a", measured ? "View public source" : "View sitemap").href =
-      row.sourceUrl;
+    append(
+      "a",
+      measured || row.model === "prior-weekday"
+        ? "View public source"
+        : "View sitemap",
+    ).href = row.sourceUrl;
   }
   return el;
 }

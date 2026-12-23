@@ -12,7 +12,9 @@
 | `GET` 或 `POST /api/v1/history` | [完整自然月 PV](v31.md#中文说明)，传入 `url` 和可选 `month`，例如 `2026-11` | 固定公开档案，不补齐缺月，每次一个额度 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
 
-[V33 月度看板](v33.md#中文说明)与 `/api/v1/history` 使用同一份档案。查询完整网址时只统计首页所属的已核对范围。补录 45 条记录后，响应结构和模型标识保持不变。`fr-publishers` 中的 `compact` 使用 [V32 市场分布模型](v32.md#中文说明)。比较历史版本时请同时记录代码版本、统计周期和场景。相同域名在不同版本下可能得到不同估值。
+[V35 月度看板](v35.md#中文说明)与 `/api/v1/history` 使用同一份档案。查询完整网址时只统计首页所属的已核对范围。两家政府门户使用 `scope=government-portal`，保留 `attribution` 和 `termsUrl`。未知时区返回 `null`。仅门户历史的 CSV 追加署名和条款列。
+
+`/api/v1/estimates` 在目标月缺测且有完整同主机上月计数时，可返回 `basis=prior-month`、`model=prior-weekday` 及来源链接。例子见 [blog.fqzlr.top](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/estimates?url=blog.fqzlr.top)。历史查询对该站的 11 月仍返回 `month-missing`。`fr-publishers` 中的 `compact` 使用 [V32 市场分布模型](v32.md#中文说明)。比较历史版本时请同时记录代码版本、统计周期和场景。相同域名在不同版本下可能得到不同估值。
 
 ## 在线试用
 

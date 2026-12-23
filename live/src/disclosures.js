@@ -1,11 +1,15 @@
 // Evidence belongs to a specific homepage and period. Never promote subsite counts.
+import portals from "./data/portal-months.json" with { type: "json" };
 import records from "./data/disclosures.json" with { type: "json" };
 import external from "./data/cn-external.json" with { type: "json" };
 import extra from "./data/cn-extra-months.json" with { type: "json" };
 import history from "./data/cn-history.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
 
+import verified from "./data/cn-verified.json" with { type: "json" };
+
 const counters = [
+  ...verified.rows,
   ...months.rows,
   ...external.rows,
   ...extra.rows,
@@ -84,6 +88,38 @@ export const caution = (rows) => {
   return "历史披露，UV 表示独立访客，PV 表示页面浏览量。不可用作当前流量。";
 };
 export function disclosureReport(url) {
+  if (
+    url.pathname === "/" &&
+    !url.username &&
+    !url.password &&
+    !url.port &&
+    !url.search &&
+    ["http:", "https:"].includes(url.protocol) &&
+    Object.hasOwn(portals, url.hostname)
+  ) {
+    const entry = portals[url.hostname];
+    const [month, pv] = Object.entries(entry.months)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .at(-1);
+    return {
+      status: "ready",
+      metric: "disclosure",
+      source: entry.provider,
+      sourceKind: "public-analytics",
+      measuredHost: url.hostname,
+      url: url.origin + "/",
+      sourceUrl: entry.catalog,
+      facts: [
+        {
+          label: "门户月度 PV",
+          value: pv.toLocaleString("en-US"),
+          unit: month,
+        },
+      ],
+      note: entry.attribution,
+      points: [],
+    };
+  }
   const rows = evidenceFor(url);
   if (!rows.length) return null;
   const first = rows[0];
