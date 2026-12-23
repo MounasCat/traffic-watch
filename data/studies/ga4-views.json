@@ -1,0 +1,52 @@
+{
+  "host": "taiwan.md",
+  "scope": "Publisher GA4 property, no hostname filter or documented property timezone",
+  "metric": "screenPageViews",
+  "eligibility": "Auxiliary only. No independently reported calendar-month total.",
+  "publishedAt": "2026-12-22T22:03:03Z",
+  "source": "https://raw.githubusercontent.com/frank890417/taiwan-md/382d7859652357137e00539c0e2ee6387aedf78f/public/api/dashboard-analytics-history.json",
+  "sha256": "682d3f3c6538c82ae0df08a931e331c1cb7d4cdaa1d7a921142b0f29728fa9f9",
+  "gitBlob": "5700d9c688912aa78399561e3e7ce4051eab7ae0",
+  "collection": "https://github.com/frank890417/taiwan-md/blob/382d7859652357137e00539c0e2ee6387aedf78f/scripts/tools/fetch-analytics-history.py#L94-L114",
+  "description": "https://github.com/frank890417/taiwan-md/blob/382d7859652357137e00539c0e2ee6387aedf78f/docs/pipelines/DATA-REFRESH-PIPELINE.md#L238",
+  "fullPeriod": {
+    "start": "2025-12-23",
+    "end": "2026-12-22",
+    "publishedDailyRows": 281,
+    "matchesPublishedTotal": true
+  },
+  "months": {
+    "2026-04": {
+      "days": 30,
+      "screenPageViews": 50356
+    },
+    "2026-05": {
+      "days": 31,
+      "screenPageViews": 50760
+    },
+    "2026-06": {
+      "days": 30,
+      "screenPageViews": 64272
+    },
+    "2026-07": {
+      "days": 31,
+      "screenPageViews": 74748
+    },
+    "2026-08": {
+      "days": 31,
+      "screenPageViews": 108441
+    },
+    "2026-09": {
+      "days": 30,
+      "screenPageViews": 121037
+    },
+    "2026-10": {
+      "days": 31,
+      "screenPageViews": 205447
+    },
+    "2026-11": {
+      "days": 30,
+      "screenPageViews": 226928
+    }
+  }
+}

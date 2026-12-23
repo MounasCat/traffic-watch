@@ -1,0 +1,212 @@
+{
+  "referenceHost": "thiscute.world",
+  "target": "2026-11",
+  "strictEligible": false,
+  "metric": "GA4 total.screenPageViews",
+  "scope": "Three publisher domains with www aliases, including historical hostnames.",
+  "captureTimezone": "UTC+08:00",
+  "analyticsTimezone": null,
+  "publisher": "Ryan4Yin / This Cute World",
+  "source": "https://thiscute.world/statistics/",
+  "repository": "https://github.com/ryan4yin/thiscute.world",
+  "license": "CC BY-NC 4.0",
+  "licenseNotice": "https://github.com/ryan4yin/thiscute.world/blob/d2cd5320b24f129f904559b939b1a30f17152f7f/README.md#L78",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "usage": "Selected factual readings and derived ranges for independent research. No original rankings, scripts or per-page data are redistributed.",
+  "structureCommit": "f7793cc69815857abb2c1294ab57744aa95b76bd",
+  "priorCommit": "a5f370e62aaa91d684c789ce8844262618fae3c6",
+  "collector": {
+    "commit": "17034cd5c07276347a2c036ee2a4a11eb2f5c886",
+    "sha256": "5ef030394bba1a8b412b0a984091e5dd3c3bf511e0b3727b0f70618dd65d2ba2",
+    "blob": "0901aec27f91e483157dbb12c69fef0215b7560d"
+  },
+  "afterLock": [
+    {
+      "commit": "8773666b88c17b5c5edd6e3468ece07d735c9ffc",
+      "committedUTC": "2026-11-04T14:18:05Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/8773666b88c17b5c5edd6e3468ece07d735c9ffc/data/website_statistics.json",
+      "sourceBlob": "ddc279eb0711a9bbe5fadb41e57ba6ec7771b0f8",
+      "collectorBlob": "0901aec27f91e483157dbb12c69fef0215b7560d",
+      "sourceSha256": "a063acaff1ea080c107a51f7113852ccbac3d1f937eb9577f0e9325ef2cf762a",
+      "capturedAt": "2026-11-04T22:18UTC+08:00",
+      "cumulativePV": 431047
+    },
+    {
+      "commit": "2cbfd84df610bccc0f1a7d55700ec1d8e71ccbc0",
+      "committedUTC": "2026-11-23T04:20:11Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/2cbfd84df610bccc0f1a7d55700ec1d8e71ccbc0/data/website_statistics.json",
+      "sourceBlob": "2fe1ab3b71d06523344a003bc90d560ea1957e97",
+      "collectorBlob": "0901aec27f91e483157dbb12c69fef0215b7560d",
+      "sourceSha256": "d3686568ab497338c2c26af806e892e69f3bc16ee8c95a40d46125d4a616f826",
+      "capturedAt": "2026-11-23T12:20UTC+08:00",
+      "cumulativePV": 434796
+    },
+    {
+      "commit": "d2cd5320b24f129f904559b939b1a30f17152f7f",
+      "committedUTC": "2026-12-03T07:53:31Z",
+      "url": "https://raw.githubusercontent.com/ryan4yin/thiscute.world/d2cd5320b24f129f904559b939b1a30f17152f7f/data/website_statistics.json",
+      "sourceBlob": "9aeef005b478e6f9544ce7c1a9286a4f823d67a3",
+      "collectorBlob": "0901aec27f91e483157dbb12c69fef0215b7560d",
+      "sourceSha256": "b59165ac84e3664fbed31118d2bad1aa62d0a5b5f1f4d8ae62b96bfeb830e8f0",
+      "capturedAt": "2026-12-03T15:53UTC+08:00",
+      "cumulativePV": 436817
+    }
+  ],
+  "conditions": [
+    "The reported cumulative history uses the same host filter and has no resets or retroactive corrections.",
+    "Each capture reflects complete data through its update time, including near the boundaries."
+  ],
+  "derived": {
+    "conditionalNovemberPV": {
+      "lower": 3749,
+      "upper": 6662
+    },
+    "structure": {
+      "estimate": 2538,
+      "bestFactor": 1.477147,
+      "worstFactor": 2.624901
+    },
+    "prior": {
+      "estimate": 6154,
+      "bestFactor": 1.0,
+      "worstFactor": 1.641504
+    }
+  },
+  "archiveSummary": {
+    "count": 26,
+    "unchanged": 8,
+    "decreases": 0
+  },
+  "auditArchive": [
+    {
+      "commit": "17034cd5c07276347a2c036ee2a4a11eb2f5c886",
+      "committedUTC": "2026-09-20T02:12:08Z",
+      "sha256": "27ec135ad901a818ba3ec36dc2178ae1f56f103c402efd40db44de9d5a80e305"
+    },
+    {
+      "commit": "5bca5af030298bbfd8615eb1fac68ff11542b2e7",
+      "committedUTC": "2026-10-14T15:11:09Z",
+      "sha256": "4f63c2a62d55835e00ac33b926eada22f7e8bc12b3e6037550a61ebeb7d4fa32"
+    },
+    {
+      "commit": "f9da936558259d4c7a31554faae73e5d18c69887",
+      "committedUTC": "2026-10-14T15:31:11Z",
+      "sha256": "20ec9453b2237e8be24f3110c46856b0591475f05eecbf6a51f40061fe0bff26"
+    },
+    {
+      "commit": "e279de118a1e964bcbe2c2b1a75e3b38d30bd87d",
+      "committedUTC": "2026-10-17T11:22:31Z",
+      "sha256": "6bf0d19184bd50ea9514af1eb3350da7d64d09548d14f1077635850c9915bc74"
+    },
+    {
+      "commit": "1f5d864beeb0eba4404041a7c644a00121fe94cf",
+      "committedUTC": "2026-10-17T12:09:23Z",
+      "sha256": "19afdec7dc764015f6240d29b5d1012976ef56d58cc94315857750de6dbdc85f"
+    },
+    {
+      "commit": "7905ca92b08b39264bffbc8085dda026821e1b4b",
+      "committedUTC": "2026-10-17T12:15:22Z",
+      "sha256": "d23a44ac87f412be7be24f710463f861aee39a736e5383aa2d88ef29d6c84d70"
+    },
+    {
+      "commit": "c6c64b902674f8637fd2b0981604784c564697fa",
+      "committedUTC": "2026-10-17T12:19:09Z",
+      "sha256": "4efd6dc7ba15fb87e38e106ef33a862a6c56b91f96c5786b25f2aa31dfd609fe"
+    },
+    {
+      "commit": "e70407b41ebb90f8d7fe93e10afd84674921c4a8",
+      "committedUTC": "2026-10-17T12:31:33Z",
+      "sha256": "0e98ba36b4081ce5a8a5f8aafc894eb5ec067ed11856d9efe0b9852c62c5c2e0"
+    },
+    {
+      "commit": "21a12f9877e22fec6348edacee34244d966634aa",
+      "committedUTC": "2026-10-17T12:55:17Z",
+      "sha256": "380f7324865c810c7e8b19f399ca7ccc05c32da539bdeca0d304d2f0cc198a76"
+    },
+    {
+      "commit": "4ba9a635c9a2faf2739dc23178861fc060719e7e",
+      "committedUTC": "2026-10-17T13:23:03Z",
+      "sha256": "eee1a1bd98277d621010c17c24f348bf940f4a74b598955139ae6ee76619b17e"
+    },
+    {
+      "commit": "cc198bd1bf974344ba0e25f5cfff4d5cb010b2d1",
+      "committedUTC": "2026-10-17T13:24:36Z",
+      "sha256": "63d206bd72a1692af304cfc383c96ef856d7bebbc26080acbc06ef84cac0c868"
+    },
+    {
+      "commit": "1356153083777b81fe558f3177d021202ef5177a",
+      "committedUTC": "2026-10-25T13:57:20Z",
+      "sha256": "4617a2274e79ec3229bb5987d8a819be8c3be2aa53787b2600a46851a80110db"
+    },
+    {
+      "commit": "4630511ff3863d08730adb06d515b09405295962",
+      "committedUTC": "2026-10-25T14:07:12Z",
+      "sha256": "12668457b44b05d887d7016de762cb55ec996f8ddb1be70a8defc862864b6d38"
+    },
+    {
+      "commit": "d5c16440e62d3159a4e219b0a61543e6218cc6df",
+      "committedUTC": "2026-10-30T08:42:21Z",
+      "sha256": "f77660b4b08bbe643dd9f9bcca29b09b35a14d763227021371e87f2947390f79"
+    },
+    {
+      "commit": "8773666b88c17b5c5edd6e3468ece07d735c9ffc",
+      "committedUTC": "2026-11-04T14:18:05Z",
+      "sha256": "a063acaff1ea080c107a51f7113852ccbac3d1f937eb9577f0e9325ef2cf762a"
+    },
+    {
+      "commit": "30b13ce992d2934085046a9249b87a823f056aa6",
+      "committedUTC": "2026-11-04T14:21:28Z",
+      "sha256": "bdb63ba7ededdde62296e0b55b3dd75ad663515671efa08f27bd93e110d688e2"
+    },
+    {
+      "commit": "92ce55edf219135dc5864a86c7bcec9c16a901c5",
+      "committedUTC": "2026-11-04T15:15:46Z",
+      "sha256": "1249a009b735a5a4f90b74b5a71c459eb59147974c9ff7a48af25f5e4bd87735"
+    },
+    {
+      "commit": "8407eecc267f330d4383a12190011f8704fb5c02",
+      "committedUTC": "2026-11-09T02:42:01Z",
+      "sha256": "6f568e7c55602ad0dbfe62029ddad4dfcaa60b128fe203694f471efeb695d104"
+    },
+    {
+      "commit": "73fefe5f8a1af0b1ef27709941fd0bc927d7b1f8",
+      "committedUTC": "2026-11-09T10:55:44Z",
+      "sha256": "6c022a0b1c45b3cc95dc84af9ac510762bd7294e9f2ef5bbd267893c1a148b0f"
+    },
+    {
+      "commit": "05420373174433baa2478e0feeeaeb278f245dc5",
+      "committedUTC": "2026-11-12T13:58:52Z",
+      "sha256": "1966a41f15437777beb20f173fd2fa32a2631231d6efd39ae7a6e8b789b13f5f"
+    },
+    {
+      "commit": "27206bb7850c31828147399c9fa9a0cb938d55b7",
+      "committedUTC": "2026-11-12T14:04:26Z",
+      "sha256": "90813545fc2dd1f2746b095c6b95eb777620010a4a01cbe1c6eb5a90e02fde0e"
+    },
+    {
+      "commit": "0503513d9171d07eebbc854f259af2759eff878a",
+      "committedUTC": "2026-11-12T14:26:17Z",
+      "sha256": "bf6975ecdd52d6b1269599c893a2899e7fbcd9afa66a980c85eeece4b3a8dd5f"
+    },
+    {
+      "commit": "9c69b9667bff3db5b8f285428d5309d94c0a32c4",
+      "committedUTC": "2026-11-23T04:12:19Z",
+      "sha256": "306bbc8739e1ebe708e349faa20787108eecc17d11295a88be08c25636c9e375"
+    },
+    {
+      "commit": "4a62b69947f9f9a4c9508fcc055fcad4b65d17ba",
+      "committedUTC": "2026-11-23T04:18:43Z",
+      "sha256": "e1eda97da769c92079ff2b5125f183e46f9ef522cae0bb13438d836cdc69bb42"
+    },
+    {
+      "commit": "2cbfd84df610bccc0f1a7d55700ec1d8e71ccbc0",
+      "committedUTC": "2026-11-23T04:20:11Z",
+      "sha256": "d3686568ab497338c2c26af806e892e69f3bc16ee8c95a40d46125d4a616f826"
+    },
+    {
+      "commit": "d2cd5320b24f129f904559b939b1a30f17152f7f",
+      "committedUTC": "2026-12-03T07:53:31Z",
+      "sha256": "b59165ac84e3664fbed31118d2bad1aa62d0a5b5f1f4d8ae62b96bfeb830e8f0"
+    }
+  ]
+}

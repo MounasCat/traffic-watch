@@ -1,0 +1,143 @@
+{
+  "name": "AwakeFantasy",
+  "host": "www.awakefantasy.top",
+  "publicChart": "https://www.awakefantasy.top/traffic/",
+  "forecastCommit": "d36a57da32559dcb7c4f18fdd819e791cd831e32",
+  "source": "https://raw.githubusercontent.com/AwakeFantasy/My_Blog/b611527688b6023f58f7ab74d733dc1e22687570/data/site-traffic.json",
+  "sourceSha256": "0dcbb0f0c1a024cf42abbc17a0a756f5760b0debf1b0dac34013ddce79665f70",
+  "sourceBlob": "36872cf8f6cb86095a9dfb42e446c39833ad6db5",
+  "reportedTimezone": "Asia/Shanghai",
+  "status": "conditional-bounds",
+  "strictEligible": false,
+  "exclusiveHostnameVerified": false,
+  "audit": {
+    "snapshotCount": 195,
+    "calendarDays": 197,
+    "firstDate": "2026-06-10",
+    "lastDate": "2026-12-23",
+    "missingDays": [
+      "2026-08-07",
+      "2026-12-03"
+    ],
+    "projectedSha256": "2663f1343dcf32af66ee7cb1019eb30c02810fea80ef7d70ed70264ca381e883",
+    "boundaryReadings": [
+      {
+        "capturedAt": "2026-06-29T18:21:23.614Z",
+        "date": "2026-06-30",
+        "pv": 1239
+      },
+      {
+        "capturedAt": "2026-06-30T18:12:33.542Z",
+        "date": "2026-07-01",
+        "pv": 1240
+      },
+      {
+        "capturedAt": "2026-07-30T17:46:06.395Z",
+        "date": "2026-07-31",
+        "pv": 1302
+      },
+      {
+        "capturedAt": "2026-07-31T17:50:42.871Z",
+        "date": "2026-08-01",
+        "pv": 1305
+      },
+      {
+        "capturedAt": "2026-08-30T19:18:08.972Z",
+        "date": "2026-08-31",
+        "pv": 1354
+      },
+      {
+        "capturedAt": "2026-08-31T21:27:41.339Z",
+        "date": "2026-09-01",
+        "pv": 1356
+      },
+      {
+        "capturedAt": "2026-09-29T20:44:25.493Z",
+        "date": "2026-09-30",
+        "pv": 1521
+      },
+      {
+        "capturedAt": "2026-09-30T20:47:47.768Z",
+        "date": "2026-10-01",
+        "pv": 1523
+      },
+      {
+        "capturedAt": "2026-10-30T20:44:36.023Z",
+        "date": "2026-10-31",
+        "pv": 1619
+      },
+      {
+        "capturedAt": "2026-10-31T19:56:58.728Z",
+        "date": "2026-11-01",
+        "pv": 1624
+      },
+      {
+        "capturedAt": "2026-11-29T22:39:17.243Z",
+        "date": "2026-11-30",
+        "pv": 1671
+      },
+      {
+        "capturedAt": "2026-12-01T06:47:15.543Z",
+        "date": "2026-12-01",
+        "pv": 1676
+      }
+    ],
+    "bounds": {
+      "2026-07": {
+        "lower": 62,
+        "upper": 66
+      },
+      "2026-08": {
+        "lower": 49,
+        "upper": 54
+      },
+      "2026-09": {
+        "lower": 165,
+        "upper": 169
+      },
+      "2026-10": {
+        "lower": 96,
+        "upper": 103
+      },
+      "2026-11": {
+        "lower": 47,
+        "upper": 57
+      }
+    }
+  },
+  "htmlPagesWithTracker": 45,
+  "htmlInventorySha256": "1fd27e122d61c75190d316ed14cedcf7d9cb8a3d09fdfa3e35f771f216e19f31",
+  "references": {
+    "novemberBefore": {
+      "sha": "c468af5a3c3943fcc90b7f89ac1f3a53b22e9a5f",
+      "created": "2026-10-30T20:44:36Z",
+      "identicalHTML": 45,
+      "pages": 45
+    },
+    "novemberLast": {
+      "sha": "7928d6de0d053716d870af223e9a16f562bdd539",
+      "created": "2026-11-29T22:39:17Z"
+    },
+    "sourceCommit": "b611527688b6023f58f7ab74d733dc1e22687570",
+    "scripts": [
+      [
+        "js/site-traffic-chart.js",
+        "982cc86f2f5ef5033ae1abedb5c6425221a22c72"
+      ],
+      [
+        "js/waline-esm.js",
+        "69676d628c4edb7ee1c2d97a158ada5026cfbc37"
+      ],
+      [
+        "js/waline-metrics.js",
+        "2c1b7b55b10e02a1bf5a5260a5f9afc1cf7399dd"
+      ],
+      [
+        "tools/snapshot-waline-traffic.js",
+        "91bf74e94188e7da43ca83613458262f50fa29a2"
+      ]
+    ],
+    "clientVersion": "2.15.8",
+    "clientCommit": "1738654d7fc9edfbf214307e8adabb0af059000c"
+  }
+}
