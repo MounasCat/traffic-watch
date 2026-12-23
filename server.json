@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.verdantelm2048.traffic-watch/traffic-watch",
+  "title": "Traffic Watch",
+  "description": "Check historical website pageviews, compare estimates and trace sources offline.",
+  "repository": {
+    "url": "https://github.com/MounasCat/traffic-watch",
+    "source": "github"
+  },
+  "websiteUrl": "https://traffic-watch.verdantelm2048.chatgpt.site/en?via=registry",
+  "version": "36.0.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb",
+      "fileSha256": "2726570bab864e1bf47dee21d4eb9d6b5d4ff8bae2d792bf442fe1b278bddf78",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
