@@ -70,10 +70,15 @@ test("either language lets readers finish, check the answer against the source a
 
 test("only named channels are accepted, without arbitrary identifiers", () => {
   assert.equal(channel("?via=github"), "github");
+  assert.equal(channel("?ref=realrank.lol"), "directory");
+  assert.equal(channel("?ref=realrank.lol&via=github"), "github");
   for (const s of [
     "",
     "?via=github&via=directory",
     "?via=user123",
+    "?ref=https://realrank.lol/path",
+    "?ref=realrank.lol&ref=example.org",
+    "?via=bad&ref=realrank.lol",
     "?via=constructor",
     "?via=__proto__",
   ])

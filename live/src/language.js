@@ -1,13 +1,16 @@
-// Only the bare homepage adapts to the browser. A shared report, tab, guide
-// or self-check is an explicit destination, even on a first visit.
+// The homepage can carry a directory tag in place of an explicit locale.
+// Shared reports, language choices, tabs and self-checks are never redirected.
 const key = "traffic-watch-language";
 
 export function landingPage(location, saved, browserLanguage) {
-  if (location.pathname !== "/" || location.hash || location.search)
+  if (location.pathname !== "/" || location.hash) return null;
+  const search = location.search || "";
+  if (search && !["?ref=realrank.lol", "?via=directory"].includes(search))
     return null;
   if (saved === "zh-CN") return null;
-  if (saved === "en") return "/en";
-  return browserLanguage && !/^zh(?:-|$)/i.test(browserLanguage) ? "/en" : null;
+  const english =
+    saved === "en" || (browserLanguage && !/^zh(?:-|$)/i.test(browserLanguage));
+  return english ? "/en" + search : null;
 }
 
 export function setupLanguage(doc, win) {

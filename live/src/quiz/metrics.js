@@ -26,7 +26,13 @@ export function needsChannel(action) {
 }
 
 export function channel(search) {
-  const tags = new URLSearchParams(search).getAll("via");
+  const params = new URLSearchParams(search);
+  const tags = params.getAll("via");
+  // Some public directories strip the landing path and set their own tag.
+  // Only an exact known label can supply a category. Never parse referrer URLs.
+  const refs = params.getAll("ref");
+  if (tags.length === 0 && refs.length === 1 && refs[0] === "realrank.lol")
+    return "directory";
   return tags.length === 1 && channels.includes(tags[0]) ? tags[0] : "other";
 }
 

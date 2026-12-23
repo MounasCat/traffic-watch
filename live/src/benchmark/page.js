@@ -148,6 +148,7 @@ export function benchmarkPage(en) {
   <p>${t("Only hosts with an eligible outcome and a recorded prediction for that method appear. Later methods have fewer sites. Public Umami totals must match all daily counts for the same host in Shanghai time. A missing day is never counted as zero.", "每种方法只列有对应预测和合格实测的站点。后加入的方法样本更少。公开 Umami 计数按北京时间覆盖同一主机，月合计必须与每天的计数相符。缺日不补零。")}</p>
   <p>${t("For a direct comparison, select “Same sites for all methods”. The URL test keeps the original discovery rule. The next tab uses the newest rule saved before each batch. The final tab includes fixes made after checking results.", "要在同一组网站上比较，请勾选“仅看五种方法共有的站点”。网址盲测保留最初的识别规则，各批新版使用对应批次揭晓前保存的最后一版，修复后复测包含看过答案后的改动。")}</p>
   <p>${t("Sites with public counters are easier to verify than other small websites. Blocking and missing tracking code can affect the totals. An ICP number is a label on the homepage, not a verified location.", "愿意公开计数的网站更容易进入样本。脚本拦截和漏埋点会影响计数。备案号是首页展示的信息，不能单独证明运营地。")}</p>
+  <p>${t("On tagged links we count the first comparison and the first click through to a record, grouped by day, language and channel. We do not send your filters or the selected domain with those counts. GPC and Do Not Track disable these events.", "从推广链接进入时，首次比较和首次打开记录按日期、语言和渠道汇总。计数不附带筛选项或所选域名。开启 GPC 或“请勿跟踪”后跳过这些事件。")}</p>
   <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v36.md">${t("Methods, excluded cases and source data ↗", "查看方法、排除记录和原始数据 ↗")}</a>
  </section>
  <footer><a href="${base}/challenge">${t("Check your own estimate →", "核对自己网站的误差 →")}</a>
