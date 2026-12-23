@@ -4,34 +4,16 @@ Use only a verified public counter and the same hostname, path coverage and
 Shanghai time window as the strict report. Never use its target-month count.
 """
 
-import re
 from datetime import date
 from math import ceil
 
+from .cn_months import reported_days
 from .previous_month import BEFORE, CURRENT, residuals
-
-_LABEL = re.compile(r"2026-10-(\d{2})(?:[ T]00:00:00(?:\.0{1,6})?Z?)?")
 
 
 def parse(stats, daily):
     """Return reported bins, preserving explicit zeroes and absent dates separately."""
-    total = stats.get("pageviews")
-    if isinstance(total, dict):
-        total = total.get("value")
-    if type(total) is not int or total <= 0:
-        raise ValueError("Expected a positive counter total")
-    days = {}
-    for row in daily["pageviews"]:
-        stamp = _LABEL.fullmatch(row["x"])
-        if not stamp:
-            raise ValueError("Outside the October date range")
-        day = int(stamp[1])
-        value = row["y"]
-        if not 1 <= day <= 31 or day in days or type(value) is not int or value < 0:
-            raise ValueError("Duplicate date or invalid daily value")
-        days[day] = value
-    if sum(days.values()) != total:
-        raise ValueError("Prior aggregate differs from the available day sum")
+    days = reported_days(BEFORE, stats, daily)
     if len(days) == 31 and min(days.values()) > 0:
         raise ValueError("Use the complete month rule")
     return days

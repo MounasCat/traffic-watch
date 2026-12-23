@@ -299,8 +299,12 @@ def forecast(pool, host, target):
     return result
 
 
-def lookup(name, fetch=fetch_public, *, forecast_only=False):
+def lookup(name, fetch=None, *, forecast_only=False):
     name = homepage(name)
+    if fetch is None:
+        from .public_information import counter_reader
+
+        fetch = counter_reader(fetch_public)
     # A cold replay must not consult the archive of observed target values.
     if forecast_only:
         return estimate_unknown(name, fetch, forecast_only=True)
@@ -426,14 +430,24 @@ def estimate_unknown(name, fetch, *, forecast_only):
         )
     except (OSError, ValueError, TypeError, KeyError, AttributeError, etree.LxmlError):
         report = None
+    recorded = None
+    note = ""
+    if report and ("incompleteMonth" in report or report.get("model") == "reported-only"):
+        note = "另列本月计数器已记录的 PV，部分日期缺失或为零，无法确认整月采集情况。"
+    if report and report.get("model") in ("recorded-only", "reported-only"):
+        recorded, report = report, None
     if report:
         if report.get("model") in ("prior-weekday", "partial-weekday"):
             basis = "部分日期" if report["model"] == "partial-weekday" else "完整自然月"
             status = "未查询 11 月实测。" if forecast_only else "未取得合格的 11 月实测。"
-            return f"11 月 PV 估算，依据该主机公开的 10 月计数（{basis}）。{status}", report
+            return f"11 月 PV 估算，依据该主机公开的 10 月计数（{basis}）。{status}{note}", report
         return "公开计数器月 PV（仅此主机，已核对每日合计）", report
+    if recorded and recorded["model"] == "recorded-only":
+        note += "另列按上月记录折算的 recordedProjection，缺失日期的采集情况未知。"
     sparse = load(PUBLIC / "sparse-month.json")["hosts"]
     if name in sparse or name.removeprefix("www.") in load(PUBLIC / "reach-index.json")["rows"]:
+        if recorded:
+            return "此处没有可靠的全站估值。" + note, recorded
         raise ValueError("域名已有排名或链接图记录，请使用网页的域名估算")
     # V36 can still read a dated homepage if a map is absent, malformed or
     # blocked. No additional origin or map path is tried after a validation error.
@@ -444,6 +458,8 @@ def estimate_unknown(name, fetch, *, forecast_only):
     home = home_signals(raw, name)
     snapshot = read_structure()
     if snapshot is None and not (home["links"] and (home["datedDays"] or home["archive"])):
+        if recorded:
+            return "没有可靠的全站估值。" + note, recorded
         raise ValueError("首页可核对的内容太少，无法估算")
     reference = panel()
     result = display(name, home, snapshot, reference[2])
@@ -465,9 +481,16 @@ def estimate_unknown(name, fetch, *, forecast_only):
                 "另列导航结构实验值，尚未在新站上独立验证。"
                 "压力范围包含两类参考站的极值，不能当作置信区间。"
             )
+    if recorded:
+        if recorded["model"] == "reported-only":
+            result["incompleteMonth"] = recorded
+        else:
+            result["recordedCounter"] = recorded
+        caution += note
     result["model"] = "home-structure"
     return (
-        "小型独立站月 PV 试算，参考 2026 年 11 月。" + caution,
+        "小型独立站月 PV 试算，参考 2026 年 11 月。"
+        "仅依据页面结构，低活跃站的流量可能被严重高估，参考范围不保证覆盖实测。" + caution,
         result,
     )
 
