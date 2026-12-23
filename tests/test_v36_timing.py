@@ -97,3 +97,35 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(model.load(model.SUMMARY), result)
         self.assertEqual(model.weekday({d: 3 for d in range(1, 32)}, 30), 90)
         self.assertEqual(model.predict(self.sample({1: 10, 11: 11, 30: 10}), 30)["carry"], 30)
+
+    def test_september_scope_excludes_every_pre_screened_month(self):
+        eligible, forecasts = model.september_lock()
+        blocked = model.load(model.AUGUST_LOCK)["alreadyScreened"]
+        self.assertFalse(eligible.keys() & blocked.keys())
+        self.assertEqual(eligible.keys() | blocked.keys(), self.sources.keys())
+        self.assertEqual(len(eligible), 17)
+        self.assertEqual(sum(f["automatic"] for f in forecasts.values()), 11)
+        self.assertEqual(sum(f["extended"] is not None for f in forecasts.values()), 5)
+        self.assertEqual(forecasts["blog.furry.ist"]["carry"], 168)
+        self.assertEqual(forecasts["blog.furry.ist"]["weekday"], 238)
+        self.assertEqual(forecasts["blog.furry.ist"]["typicalWeek"], 137)
+        self.assertEqual(forecasts["yujingblog.top"]["weekday"], 2538)
+        self.assertEqual(forecasts["yujingblog.top"]["typicalWeek"], 2295)
+        self.assertIsNone(forecasts["www.owlth.ink"]["extended"])
+        self.assertEqual(model.september(), model.load(model.FOLLOW_UP))
+
+    def test_two_distinct_additional_positive_calendars(self):
+        sites = model.verified_months()
+        self.assertEqual(set(sites), {"blog.qwqsky.top", "yujingblog.top"})
+        cases = [
+            (host, m, total["pageviews"])
+            for host, site in sites.items()
+            for m, total in site["months"].items()
+        ]
+        self.assertCountEqual(
+            cases, [("blog.qwqsky.top", "2026-08", 162), ("yujingblog.top", "2026-10", 3889)]
+        )
+        results = model.september()
+        self.assertEqual(results["all"]["combined"]["recorded"], 11)
+        self.assertEqual(results["all"]["complete"]["recorded"], 0)
+        self.assertEqual(results["all"]["empty"]["hosts"], 6)

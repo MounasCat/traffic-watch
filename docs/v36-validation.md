@@ -93,6 +93,8 @@ estimate was 455. Both remain outside the 19-site comparison.
 `recordedPageviews` 只表示已记录的总数。预测模式跳过当月数据，前月过于稀疏时可另列
 `recordedProjection`，不会覆盖全站中心估计 `estimate`。结构推算会提示低活跃站容易被高估。
 
+[查看 8 月与 9 月的跨月核验](#july-only-results-and-a-restricted-september-check) · [查看中文校园 Wiki 的历史月报](#other-publishers-and-historical-counters)
+
 ## Registration before opening November data
 
 These are **additional** cases collected after the V36 release. Keep the original
@@ -364,6 +366,35 @@ an input. This subset still depends on non-random selection of the sites.
 原版可发现子组只有 3/13 达标，中位误差 2.295 倍，不能把整体宣传为达标。
 再用 8 月推 9 月时，事先排除已有 9 月筛查记录的全部 12 站，剩余 17 站先锁预测再查月报。
 
+### September results
+
+[Seventeen August decisions](https://github.com/MounasCat/traffic-watch/commit/d876cc18cd272e7a06ed5e014492e76688c67583)
+preceded the first September read for this check. Six responses were empty.
+The other 11 had gaps. No August-to-September outcome reached the
+complete-calendar standard. The original automatic subset had nine positive
+reports. It produced the same five eligible forecasts as the full sample.
+
+| [September check](../data/studies/v36-check/september.json) | Returned | Below 1.8× | Median | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| Scale any positive August total by 30/31 | 9 | 2/11 | 3.250× | 13.000× |
+| Weekday | 2 | 1/11 | 2.195× | 3.091× |
+| Weekday with sparse option | 5 | 1/11 | 3.476× | 6.625× |
+| Weekly median option | 5 | 2/11 | 2.714× | 6.625× |
+
+There are [two newly verified positive daily calendars](../data/studies/v36-check/complete-counters.json)
+across these follow-up files. In addition to the August outcome for
+blog.qwqsky.top, yujingblog.top recorded **3,889 PV across all 31 days of
+October**. The latter was already known as a prior when the time check
+started. It supplies no new blind outcome. Both reports match exact
+registered hosts, installed trackers and one calendar month in Asia/Shanghai.
+A complete counter calendar still cannot rule out missing page tags or blockers.
+
+9 月核验保留了提前锁定的全部 17 个候选。6 站空报，11 站缺日，星期模型加稀疏扩展
+只命中 1/11，周中位数实验命中 2/11，均只返回五个点估计。
+补测另核实了两个逐日为正的完整站月，分别为 blog.qwqsky.top 在 8 月的 162 PV
+和 yujingblog.top 在 10 月的 3,889 PV。后者是 11 月预测已用过的前月数据，
+不当成新的独立验证结果。记录完整也无法排除漏埋点或访问者拦截脚本。
+
 ## Other publishers and historical counters
 
 [GiWiFi Wiki](https://github.com/gaoajia/GiWiFi-Wiki/commit/5c3dc71e01fc3b30278691e5f1f1b80199b463ce)
@@ -443,8 +474,9 @@ python -m unittest discover -s tests -p 'test_simple_history.py'
 These offline commands verify the pinned forecasts, reconcile the preserved
 calendar series and regenerate the scores. They can detect a change to an
 input. They do not prove that a remote owner publishes the same numbers today.
-The chart check optionally accepts `--cache PATH` for a directory of original
-responses named by SHA-256. The repository excludes dashboard contexts,
+The chart and time checks optionally accept `--cache PATH` for
+original documents named by SHA-256. For the two fully reconciled months,
+the latter also replays link discovery and checks the raw aggregate queries. The repository excludes dashboard contexts,
 raw third-party HTML and visitor-level data. Webpage discovery in the
 supplement is documented by a dated [replay](../data/studies/v36-check/replay.json),
 which can be checked against the [frozen prior choices](../data/studies/v36-check/gapped-priors.json).
