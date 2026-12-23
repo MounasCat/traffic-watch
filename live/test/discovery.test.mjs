@@ -39,11 +39,13 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       "/challenge",
       "/guide",
       "/lab",
+      "/quiz",
       "/en",
       "/en/check",
       "/en/compare",
       "/en/challenge",
       "/en/lab",
+      "/en/quiz",
       "/en/guide",
     ].map((path) => origin + path),
   );
@@ -65,7 +67,9 @@ test("all and only the public documents appear in an origin-relative sitemap", a
     assert.equal(one('link[rel="canonical"]').href, url);
     assert.equal(
       one('meta[property="og:image"]').content,
-      origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg"),
+      origin +
+        (path.endsWith("/quiz") ? "/quiz" : "/social") +
+        (path.startsWith("/en") ? "-en.jpg" : ".jpg"),
     );
     const supplemental = path === "/en/check" || path === "/en/compare";
     const zh = supplemental ? "/" : path.replace(/^\/en/, "") || "/";
@@ -119,7 +123,7 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 10);
+  assert.equal(titles.size, 12);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {

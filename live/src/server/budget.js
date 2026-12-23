@@ -5,6 +5,7 @@ const minute = 60_000;
 // Fixed UTC minutes. The UI needs two requests per lookup, and the HTTP
 // scheduler may run 20 ranking batches and 40 data batches in one pass.
 const limits = {
+  quiz: { client: 20, total: 300 },
   query: { client: 60, total: 600 },
   manage: { client: 20, total: 120 },
   refresh: { client: 65, total: 120 },

@@ -17,7 +17,11 @@ English · [简体中文](README.zh-CN.md)
 
 Enter a domain to see how many pages people viewed, which hosts the count includes and who published it. When public counts are missing, Traffic Watch shows an estimated range or explains why the evidence is too limited. You can check your own site without uploading private analytics.
 
-[![November 2026 example for blog.diqigan.cn with an estimate of 3,269 pageviews and a reference range of 524 to 11,862](live/src/social-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en)
+[**A tool with 10 URLs or a blog with 334?**](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) Try three matchups and check the real monthly counts. No sign-up required.
+
+[![Take the Traffic Watch pageview quiz](live/src/quiz-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github)
+
+[Small-site URL estimates](docs/v34.md) use page structure and update dates. On 24 development sites, 15 estimates fell below 1.8× error. On the five sparse pages, only two did. The [dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) keeps direct measurements separate.
 
 ## How to read a report
 

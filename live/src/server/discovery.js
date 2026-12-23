@@ -18,6 +18,10 @@ const pages = {
     "批量核验与月度 PV 预测 · 流量观察",
     "批量核对最多 20 个网站的公开数据和估算误差，或根据一个完整月份的逐日浏览量预测下个月。真实 PV 在浏览器本地处理。",
   ],
+  "/quiz": [
+    "10 个网址和 334 个网址，哪站月浏览量更高？ · 流量观察",
+    "用三组真实网站考考你的判断。选择你认为月浏览量更高的站，揭晓 2026 年 11 月的公开计数，再核对每个站的来源。",
+  ],
   "/en": [
     "Website traffic analysis and pageview trends · Traffic Watch",
     "Explore traffic, pageviews, rankings and public sources. Compare sites, follow changes, read annual reports and check the accuracy of traffic estimates.",
@@ -37,6 +41,10 @@ const pages = {
   "/en/lab": [
     "Batch traffic checks and monthly pageview forecasts · Traffic Watch",
     "Check traffic estimates for up to 20 sites or forecast next month from daily pageviews. Your analytics counts stay in your browser.",
+  ],
+  "/en/quiz": [
+    "10 URLs vs 334. Which site had more views? · Traffic Watch",
+    "Guess the busier site in three matchups. Reveal real November 2026 pageviews and check each public counter. No sign-up required.",
   ],
   "/en/guide": [
     "Pageviews, visits and unique visitors explained · Traffic Watch",
@@ -71,16 +79,22 @@ export function metadata(url) {
   // Never reflect user input, search strings, or proxy headers in a card.
   const canonical = escape(url.origin + path);
   const indexable = known && !url.searchParams.has("url");
-  const image = url.origin + (en ? "/social-en.jpg" : "/social.jpg");
+  const quiz = path.endsWith("/quiz");
+  const image =
+    url.origin + (quiz ? "/quiz" : "/social") + (en ? "-en" : "") + ".jpg";
   const locales = Object.entries(alternates(path))
     .map(
       ([lang, route]) =>
         `<link rel="alternate" hreflang="${lang}" href="${escape(url.origin + route)}" />`,
     )
     .join("\n  ");
-  const alt = en
-    ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
-    : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
+  const alt = quiz
+    ? en
+      ? "Guess which site got more views, a tool with 10 URLs or a blog with 334."
+      : "猜猜哪个网站浏览量更高，10 个网址的工具站，还是 334 个网址的博客？"
+    : en
+      ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
+      : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
   const schema = {
     "@context": "https://schema.org",
     "@type": guide ? "Article" : "WebApplication",

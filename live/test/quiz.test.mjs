@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { setImmediate } from "node:timers/promises";
+import { parseHTML } from "linkedom";
+import { runtime } from "../scripts/runtime.mjs";
+import worker from "../dist/server/index.js";
+import { monthlyHistory } from "../src/monthly-history.js";
+import { quizPage, rounds, winner } from "../src/quiz/page.js";
+import { setupQuiz } from "../src/quiz/client.js";
+import { channel } from "../src/quiz/metrics.js";
+
+const origin = "https://quiz.example.org";
+
+test("all six answers match full-month, exact-host records", async () => {
+  const hosts = new Set();
+  for (const { sites } of rounds)
+    for (const [host, pages, pv] of sites) {
+      assert.ok(!hosts.has(host));
+      hosts.add(host);
+      const data = monthlyHistory(new URL("https://" + host), "2026-11");
+      assert.equal(data.source, "Umami");
+      assert.deepEqual(data.hosts, [host]);
+      assert.equal(data.months[0].value, pv);
+      assert.ok(pages > 0);
+    }
+  assert.equal(hosts.size, 6);
+});
+
+test("either language lets readers finish, check the answer against the source and start over without sending choices", async () => {
+  for (const en of [true, false]) {
+    const { document } = parseHTML(quizPage(en));
+    const copied = [];
+    const win = {
+      location: new URL(
+        (en ? "/en/quiz" : "/quiz") + "?via=github&url=secret#private",
+        origin,
+      ),
+      navigator: { clipboard: { writeText: async (s) => copied.push(s) } },
+      fetch: assert.fail,
+    };
+    const el = (s) => document.querySelector(s);
+    setupQuiz(document, win);
+    assert.equal(el("#next"), null);
+    for (const [i, { sites }] of rounds.entries()) {
+      const correct = winner(i);
+      el(`[data-choice="${i === 0 ? 1 - correct : correct}"] .art`).click();
+      const best = el("button.best");
+      assert.ok(best.disabled);
+      assert.ok(
+        best.textContent.includes(sites[correct][2].toLocaleString("en-US")),
+      );
+      assert.equal(
+        el('a[data-action="record"]').href,
+        (en ? "/en" : "") + "/lookup/" + sites[0][0],
+      );
+      if (en) assert.doesNotMatch(el("main").textContent, /[\u4e00-\u9fff]/);
+      if (i === 2) assert.match(el("#stage strong").textContent, /2 \/ 3/);
+      el("#next").click();
+    }
+    assert.ok(el("#stage").textContent.includes(rounds[0].sites[0][0]));
+    assert.equal(el("#next"), null);
+    el("#invite").click();
+    await setImmediate();
+    assert.deepEqual(copied, [
+      origin + (en ? "/en/quiz" : "/quiz") + "?via=friend",
+    ]);
+  }
+});
+
+test("only named channels are accepted, without arbitrary identifiers", () => {
+  assert.equal(channel("?via=github"), "github");
+  for (const s of [
+    "",
+    "?via=github&via=directory",
+    "?via=user123",
+    "?via=constructor",
+    "?via=__proto__",
+  ])
+    assert.equal(channel(s), "other");
+});
+
+test("the Worker only increments day, language, fixed channel and action counters", async (t) => {
+  const mf = runtime("quiz", { databaseOnly: true });
+  t.after(() => mf.dispose());
+  const DB = await mf.getD1Database("DB");
+  for (const file of [
+    "0000_monitors.sql",
+    "0009_budget_expiry.sql",
+    "0010_quiz_daily.sql",
+  ]) {
+    const migration = await readFile(
+      new URL("../drizzle/" + file, import.meta.url),
+      "utf8",
+    );
+    for (const sql of migration.split("--> statement-breakpoint"))
+      await DB.prepare(sql).run();
+  }
+  const send = async (input, headers = {}, extra = "") =>
+    (
+      await worker.fetch(
+        new Request(origin + "/events/quiz" + extra, {
+          method: "POST",
+          headers: {
+            Origin: origin,
+            "content-type": "application/json",
+            ...headers,
+          },
+          body: JSON.stringify(input),
+        }),
+        { DB },
+        {},
+      )
+    ).status;
+  const start = { via: "github", lang: "en", action: "start" };
+  assert.equal(await send(start), 204);
+  assert.equal(await send(start), 204);
+  assert.equal(await send(start, { Origin: "https://other.invalid" }), 403);
+  assert.equal(await send(start, { "Content-Type": "text/plain" }), 415);
+  assert.equal(await send(start, {}, "?name=example"), 400);
+  assert.equal(await send(start, { DNT: "1" }), 204);
+  assert.equal(await send(start, { "Sec-GPC": "1" }), 204);
+  for (const bad of [
+    { ...start, score: 2 },
+    { ...start, via: "https://example.org" },
+    { ...start, lang: "FR" },
+    { ...start, action: "answer" },
+    null,
+    [],
+  ])
+    assert.equal(await send(bad), 400);
+  const { results } = await DB.prepare("SELECT * FROM quiz_daily").all();
+  assert.equal(results.length, 1);
+  const [{ day, ...rest }] = results;
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(rest, { ...start, count: 2 });
+  assert.equal(
+    (await worker.fetch(new Request(origin + "/events/quiz"), { DB }, {}))
+      .status,
+    405,
+  );
+});

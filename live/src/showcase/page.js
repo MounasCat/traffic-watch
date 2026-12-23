@@ -211,6 +211,7 @@ function footer() {
      "示例与评测",
      ["苏州大学", "/lookup/www.suda.edu.cn"],
      ["中文维基百科", "/lookup/zh.wikipedia.org"],
+     ["猜网站月浏览量", "/quiz"],
      ["模型评测", "#models"],
      ["GitHub 开源仓库", "https://github.com/MounasCat/traffic-watch"],
    ],
