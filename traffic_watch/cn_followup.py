@@ -45,7 +45,7 @@ def forecasts(locks=LOCKS):
     return records
 
 
-def verify(data, locked, cache=None, *, revised=False):
+def verify(data, locked, cache=None, *, revised=False, earlier_only=()):
     prior = cn_history.registry() | load(PRIOR)["sites"]
     if revised:
         from . import small_capacity
@@ -62,7 +62,9 @@ def verify(data, locked, cache=None, *, revised=False):
     _, _, pool = panel()
     for host, site in sites.items():
         record = locked[host]
-        if MONTH not in site["months"] or any(m > MONTH for m in site["months"]):
+        if (MONTH in site["months"]) == (host in earlier_only) or any(
+            m > MONTH for m in site["months"]
+        ):
             raise ValueError("Missing target or post-period observation")
         ref = site["source"][host][0]
         home = record["home"]
@@ -108,11 +110,11 @@ def verify(data, locked, cache=None, *, revised=False):
     return sites
 
 
-def score(sites, locked, *, locks=LOCKS):
+def score(sites, locked, *, locks=LOCKS, auxiliary=AUXILIARY):
     rows = []
     for host, site in sorted(sites.items()):
         fixed = locked[host]
-        cohort = AUXILIARY.get(host, "ranked" if fixed["ranked"] else "primary")
+        cohort = auxiliary.get(host, "ranked" if fixed["ranked"] else "primary")
         cold = fixed["v36"] or {}
         for month, period in sorted(site["months"].items()):
             lag = previous_case(host, site, month)
