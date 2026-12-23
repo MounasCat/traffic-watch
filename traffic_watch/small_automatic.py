@@ -41,9 +41,11 @@ def options(structural, value):
     }
 
 
-def collect(host, site, fixed, documents, prior, evidence):
-    route = cn_discovery.route(host, site, documents)
+def collect(host, site, fixed, documents, prior, evidence, *, components=False):
+    route = cn_discovery.route(host, site, documents, components=components)
     row = dict(route=route, method="home-structure", responses=None, point=None)
+    if components:
+        row["components"] = True
     if route in ROUTES and prior:
         if set(prior) != {"stats", "daily"} or any(
             set(ref) != {"url", "sha256"} for ref in prior.values()
@@ -62,7 +64,7 @@ def collect(host, site, fixed, documents, prior, evidence):
     return row
 
 
-def lock(inputs, documents, priors, evidence):
+def lock(inputs, documents, priors, evidence, *, components=False):
     if (
         set(priors) != {"month", "timezone", "sites"}
         or priors["month"] != BEFORE
@@ -72,7 +74,15 @@ def lock(inputs, documents, priors, evidence):
         raise ValueError("Expected the same hosts and only October in Asia/Shanghai")
     fixed = freeze(inputs, documents, revised=True, links=True)
     predictions = {
-        h: collect(h, inputs["sites"][h], row, documents, priors["sites"][h], evidence)
+        h: collect(
+            h,
+            inputs["sites"][h],
+            row,
+            documents,
+            priors["sites"][h],
+            evidence,
+            components=components,
+        )
         for h, row in fixed["sites"].items()
     }
     return fixed, dict(month=CURRENT, prior=BEFORE, timezone=TZ.key, sites=predictions)
@@ -83,7 +93,19 @@ def verify(host, site, fixed, row, cache=None):
     route = row["route"]
     if route not in (*ROUTES, "unarchived", "absent", "unmatched"):
         raise ValueError("Unrecognized discovery outcome")
-    if cache and collect(host, site, fixed, cache, row["responses"], cache) != row:
+    if (
+        cache
+        and collect(
+            host,
+            site,
+            fixed,
+            cache,
+            row["responses"],
+            cache,
+            components=row.get("components", False),
+        )
+        != row
+    ):
         raise ValueError("Source documents disagree with locked URL forecast")
     refs = row["responses"]
     point = None
@@ -114,10 +136,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("manifest", "documents", "prior", "evidence", "structural", "automatic"):
         parser.add_argument(field, type=Path)
+    parser.add_argument(
+        "--components", action="store_true", help="Read explicit static component metadata"
+    )
     args = parser.parse_args()
     if args.structural == args.automatic or args.structural.exists() or args.automatic.exists():
         parser.error("Select two different new paths")
-    data = lock(load(args.manifest), args.documents, load(args.prior), args.evidence)
+    data = lock(
+        load(args.manifest),
+        args.documents,
+        load(args.prior),
+        args.evidence,
+        components=args.components,
+    )
     for path, report in zip((args.structural, args.automatic), data, strict=True):
         with path.open("xb") as stream:
             stream.write(json_bytes(report))

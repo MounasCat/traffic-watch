@@ -8,6 +8,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 from lxml import html
 
 from .cn_months import TZ, period, verify_raw
+from .public_components import next_scripts, widget_links
 from .sitemap_month import homepage
 
 # Some Astro themes build their public statistics widget after hydration.
@@ -18,7 +19,9 @@ _PUBLIC_SHARE = re.compile(
 )
 
 
-def public_links(tree):
+def public_links(tree, *, components=True):
+    if components:
+        yield from widget_links(tree)
     yield from tree.xpath("//a[not(ancestor::template)]/@href")
     for script in tree.xpath("//script[not(@src) and not(ancestor::template)]"):
         if script.get("type", "").lower() not in (
@@ -64,8 +67,8 @@ def linked_pages(raw, host):
     return list(dict.fromkeys(pages))
 
 
-def installations(tree, host):
-    scripts = set()
+def installations(tree, host, *, components=True):
+    scripts = set(next_scripts(tree, host)) if components else set()
     for script in tree.xpath("//script[@data-website-id][@src and not(ancestor::template)]"):
         if script.get("data-auto-track", "").lower() == "false":
             continue
@@ -87,13 +90,13 @@ def installations(tree, host):
     return scripts
 
 
-def dashboard(raw, host=None, *, linked=None):
+def dashboard(raw, host=None, *, linked=None, components=True):
     """Pair a public link with a tracker on the homepage, never on a substitute page."""
     tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
-    scripts = installations(tree, host)
+    scripts = installations(tree, host, components=components)
     if linked is not None:
         tree = html.fromstring(linked, parser=html.HTMLParser(no_network=True))
-    return match_dashboard(scripts, public_links(tree))
+    return match_dashboard(scripts, public_links(tree, components=components))
 
 
 def match_dashboard(scripts, refs):
@@ -179,17 +182,17 @@ def _widget_links(code):
         yield match[2]
 
 
-def discover(host, raw, fetch, *, source_links=True):
+def discover(host, raw, fetch, *, source_links=True, components=True):
     """Discover a dashboard without searching a directory of share identifiers."""
-    found = dashboard(raw, host)
+    found = dashboard(raw, host, components=components)
     if not found:
         # A few publishers only advertise their statistics on an About page.
         # Follow at most one such page, only with an unambiguous installation
         # and no existing share. Never follow a chain or synthesize a URL.
         tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
-        scripts = installations(tree, host)
+        scripts = installations(tree, host, components=components)
         if len({tracker for _, tracker in scripts}) != 1 or any(
-            "/share/" in ref for ref in public_links(tree)
+            "/share/" in ref for ref in public_links(tree, components=components)
         ):
             return None
         if source_links:
@@ -201,7 +204,7 @@ def discover(host, raw, fetch, *, source_links=True):
         pages = linked_pages(raw, host)
         if not pages:
             return None
-        found = dashboard(raw, host, linked=fetch(pages[0]))
+        found = dashboard(raw, host, linked=fetch(pages[0]), components=components)
     return found
 
 

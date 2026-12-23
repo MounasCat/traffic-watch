@@ -21,7 +21,7 @@ WIDGETS = STUDIES / "small-widget.json"
 GROUPS = ("cn-verified", "cn-followup", "cn-transfer")
 
 
-def route(host, site, cache):
+def route(host, site, cache, *, components=False):
     """Replay the CLI against archived responses, selected by requested URL."""
     refs = site["source"][host]
     home = read_source(refs[0], cache)
@@ -39,7 +39,7 @@ def route(host, site, cache):
         return read_source(refs[1], cache)
 
     try:
-        found = discover(host, home, linked)
+        found = discover(host, home, linked, components=components)
     except FileNotFoundError:
         return "unarchived"
     if not found:
@@ -75,6 +75,9 @@ def replay(*, cache=None, routes=None):
             if row["month"] != CURRENT or row["cohort"] != "primary":
                 continue
             host = row["host"]
+            if "automatic" in row:
+                # Later URL forecasts have their own precommitted evaluation.
+                continue
             site = sites[host]
             binding = site["source"][host]
             if set(site["source"]) != {host}:
