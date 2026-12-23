@@ -12,12 +12,18 @@ from .small_blind import freeze as freeze_v34
 from .small_v36 import panel, predict
 
 
-def freeze(inputs, cache):
-    """Run exactly the same public feature capture through the three URL models."""
+def freeze(inputs, cache, *, revised=False):
+    """Run every requested URL model on the same captured public inputs."""
     sites = inputs["sites"]
     if not sites or set(inputs) - {"sites", "asOf", "timezone", "collected"}:
         raise ValueError("Expected a nonempty label-free collection")
     previous = registry() | load(INPUT)["sites"]
+    if revised:
+        from . import small_capacity
+        from .cn_followup import INPUT as SEEN
+
+        previous.update(load(SEEN)["sites"])
+        _, _, revised_pool = small_capacity.panel()
     known = {h.removeprefix("www.") for row in previous.values() for h in row["source"]}
     trackers = {r["tracker"] for r in previous.values()}
     inputs_v34 = {}
@@ -50,6 +56,12 @@ def freeze(inputs, cache):
         result["v36"] = None
         if result["v34"] is not None:
             result["v36"] = predict(host, result["home"], snapshot, pool)
+        if revised:
+            result["capacity"] = (
+                small_capacity.predict(host, result["home"], snapshot, revised_pool)
+                if result["v34"] is not None
+                else None
+            )
         # Preserve public map aggregates and digests for subsequent offline scoring.
         result["map"] = snapshot
     return locked
@@ -60,7 +72,8 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("cache", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--revised", action="store_true", help="Include the revised 38-site model")
     args = parser.parse_args()
-    predictions = freeze(load(args.manifest), args.cache)
+    predictions = freeze(load(args.manifest), args.cache, revised=args.revised)
     with args.output.open("xb") as output:
         output.write(json_bytes(predictions))

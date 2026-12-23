@@ -60,8 +60,8 @@ def panel():
     return homes, sites, pool
 
 
-def estimator(pool, landing, *, exclude=""):
-    return Forecast(pool, landing, exclude=exclude, features=features)
+def estimator(pool, landing, *, exclude="", rule=features):
+    return Forecast(pool, landing, exclude=exclude, features=rule)
 
 
 def caution(pool, model, values, snapshot):
@@ -78,10 +78,12 @@ def caution(pool, model, values, snapshot):
     return None
 
 
-def predict(host, home, snapshot, pool, *, models=None):
+def predict(host, home, snapshot, pool, *, models=None, rule=features):
     """Reuse fitted models only for a disjoint external cohort."""
-    landing, values = features(home, snapshot)
-    model = models[landing] if models else estimator(pool, landing, exclude=host)
+    landing, values = rule(home, snapshot)
+    model = models[landing] if models else estimator(pool, landing, exclude=host, rule=rule)
+    if model.features is not rule:
+        raise ValueError("Prediction rule differs from the fitted design")
     result = model.predict(host, home, snapshot)
     result["caution"] = caution(pool, model, values, snapshot)
     if not landing and home["datedDays"] < 2 and not home["archive"]:

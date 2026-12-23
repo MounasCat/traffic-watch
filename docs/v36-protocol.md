@@ -31,3 +31,17 @@ The first command verifies the [development replay](../data/studies/small-v36.js
 ## 中文说明
 
 先公开本轮完整预测，再揭示新样本实测。31 个开发站里包含上轮首次揭晓的 7 站。每次剔除整个目标站及其历史，评价新旧特征在同一批域名上的表现。未估算的站点保留在分母里。缺地图、特征超出训练范围只提示风险。单页工具站用 UTC 日界单列核对，源码模板与生产网页分开标注，不能并入北京时间精确主机检验。
+
+## Second lock after cohorts 01–05
+
+The [first V36 results](../data/studies/cn-followup-results.json) expose a failure on seven new sites. All seven use Astro. They are now development data. Keep the primary results above unchanged. Treat the separately registered www site as auxiliary. No same-site history, counter, hostname, popularity rank or ICP flag can enter the structural inputs.
+
+Test a second rule alongside the first in all subsequent primary batches. Use `python -m traffic_watch.small_lock --revised manifest.json CACHE out.json`. The first V36 baseline remains the 31-site fit. The revised model gets 38 development sites, including only November for the latest seven. It uses one log-median monthly response per site. Calibration of the empirical interval still uses actual November observations. The scope and month criteria stay fixed.
+
+For a sitemap with C content paths, D parent directories and L home links, keep the first flat-path rule for D ≤ 1. Otherwise use the greater of D and the square root of max(0, C − L × (1 + D)). This allows one homepage-sized listing per directory and one for the root. Cap the resulting breadth at L. Compute log(1 + breadth) separately before and after collapsing reciprocal translations, then average. These are heuristic inputs. They do not count people or visits.
+
+These choices followed explorations of grouping, alternative directory transforms, external-link caps, recency, page counts, shrinkage and Common Crawl host ranks on previously exposed data. On identical folds of 38 development sites the [comparison](../data/studies/small-capacity.json) improved strict hits from 22 to 25 but made the worst error larger. Report both. Replay with `python -m traffic_watch.small_capacity --check`.
+
+Use the [existing promotion check](../traffic_watch/cn_external.py) on the combined eligible new sites from 06 onward. Require at least five disjoint domains, predictions from both rules on every eligible site, no fewer strict hits and no increase in either median or P90 absolute log error, plus an improvement in at least one of those three metrics. Do not exclude misses, widen the definition of a hit or substitute a known counter in that comparison. Count repeated months only in separate evaluations. Publicly linked same-host information pages can bind the public share if their links and bytes are verifiable and the tracker is installed on the homepage. Report any ambiguous registrations separately.
+
+第一批 7 个新站已用于修正目录和训练权重，之后不能再当成独立验证。第二次锁定同时提交初版、修订版的预测，先提交，再核对。只有新站至少 5 个、全部有双模型结果，且严格命中数、中位误差与 P90 均不退步并至少有一项改进，才用修订版替换初版。
