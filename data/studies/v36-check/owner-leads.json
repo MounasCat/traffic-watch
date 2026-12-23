@@ -1,0 +1,17 @@
+{
+  "timezone": "Asia/Shanghai",
+  "month": "2026-11",
+  "sites": {
+    "giwifi.iluoli.ren": {
+      "origin": "https://github.com/gaoajia/GiWiFi-Wiki/blob/14122b3cc635c18fae2c70fd5f9ca5bcb960fce8/docs/07.关于/01.关于.md",
+      "report": "https://simpleanalytics.com/giwifi.iluoli.ren",
+      "started": "2026-12-23T21:20:04+00:00",
+      "status": "home-unavailable",
+      "automatic": null,
+      "requests": [
+        "home-dns-failure",
+        "robots-proxy-failure"
+      ]
+    }
+  }
+}
