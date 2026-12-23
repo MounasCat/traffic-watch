@@ -15,6 +15,7 @@
 | [Jansen、Jung、Salminen (2022)，PLOS ONE，S1](https://doi.org/10.1371/journal.pone.0268212.s001) | 摘取附表 1–3 中的匿名编号、国家、GA 与 Similarweb 月均访问次数，重算误差和留出校准 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，题名和来源见[原论文](https://doi.org/10.1371/journal.pone.0268212)。仅此部分数据按该许可署名 |
 | [Semrush](https://www.semrush.com/website/) 与 [Similarweb](https://www.similarweb.com/) 公开报告 | 保留小样本页面公开显示的舍入统计、响应摘要、取值状态和来源，仅用于[同月对照](provider-study.md) | 未附页面、用户轨迹或付费数据。未确认对商业使用或批量再分发的授权，项目查询不调用两家服务 |
 | [Umami 公开报表](../data/studies/cn-months.json)和[独立检验样本](../data/studies/cn-external.json) | 官网、站主公开分享页与首页跟踪标识匹配后，按精确主机取北京时间整月及逐日合计。保留公开地址、摘要与聚合事实 | 非审计样本。未保留访问者信息和临时授权令牌。面板运营者各自管理访问与使用条件 |
+| [中文网站历史月份](../data/studies/cn-history.json) | [V33 复核方法](v33.md#中文说明)沿用原计数器绑定，逐主机核对北京时间 2026 年 1–7 月的 45 条完整月报与 1,367 个日值 | 仅公开统计汇总及来源摘要。遵守各站点和公开面板的使用条款。过往月份不参与旧模型训练或新站留出评测 |
 | [校园与产品网站补充](../data/studies/cn-extra-months.json) | [核对方法](v30-evidence.md)区分现场首页、官网与项目链接、仅项目源码三种绑定。记录 3 个精确主机的 5 个完整站月 | 不进入 V26 留出检验。校园项目与机器人队分站不能代表学校官网。产品网站不含应用内流量。数据沿用发布方条款 |
 | [中文独立博客目录](https://github.com/timqian/chinese-independent-blogs)和[网站地图](monthly.md) | 目录用于发现站点。12 月提取同主机站点地图的去重网址数、内容路径和目录计数、首页内链数以及文件摘要 | 原始首页、地图与目录不随包分发。发布或商业使用前应复核各站条件 |
 | [19 个社区的公开统计与主题列表](../data/studies/cn-communities.json) | 2026 年 12 月 21 日 UTC 采集各站 about.json 和 latest.json 的聚合计数，保留时间、链接与 SHA-256 | 仅分析公开计数，未随包附带主题正文、用户资料、帖子 ID 或原始接口响应。按站核实再分发及商业使用条款 |

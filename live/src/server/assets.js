@@ -31,6 +31,7 @@ import html from "../../dist/web/traffic.html";
 import englishDashboard from "../../dist/web/traffic.en.html";
 import commonCss from "../style.css";
 import css from "../traffic.css";
+import historyStyles from "../history.css";
 import reach from "../reach.css";
 import horizons from "../horizons.css";
 import precision from "../precision.css";
@@ -53,6 +54,7 @@ const styles = [
   precision,
   reach,
   horizons,
+  historyStyles,
 ].join("\n");
 // The initial comparison contains two frozen reports from the same panel
 // as the API. No browser lookup or provider call is needed to open the page.

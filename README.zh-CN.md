@@ -24,7 +24,7 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 | 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
 | 对比网站趋势或检查异常 | [多站对比](https://traffic-watch.verdantelm2048.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) |
 | 核对一批网站的估算误差，或用历史 PV 预测下月 | [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [月度预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab#forecast) · [回测示例](docs/v30.md#中文使用说明) |
-| 查看完整自然月的公开浏览量 | [中文维基百科](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=zh.wikipedia.org) · [MoE Card](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=www.moecard.app) · [历史数据和导出](docs/v31.md#中文说明) |
+| 查看月度浏览量、环比、同比和 CSV | [中文维基百科 35 个月](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) · [MoE Card 缺月示例](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.moecard.app) · [V33 看板](docs/v33.md#中文说明) · [历史接口](docs/v31.md#中文说明) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
 | 验证估算误差与数据成本 | [月度 PV 回测](docs/v32.md#中文说明) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
@@ -99,7 +99,7 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 原有中文小站按全部样本计算为 **8/12**，独立新站只有 **2/12**。候选公式在新站上的中位误差从 2.31 倍增至 2.45 倍，因此保留原模型。部分特征采集晚于目标月，原样本也参与了方案选择。不能据此保证新网站、国内商业网站或高校官网的精度。
 
-[V26 新站核验](docs/v26.md)补充 15 个主机的 43 个完整站月。[V30 校园与产品网站补证](docs/v30-evidence.md)新增 5 个完整站月，全库有 **30 个公开计数器站点的 127 个完整站月**。校园手册和机器人队分站都不能代表大学官网。相同统计期和主机有公开计数时优先展示实测，实测不算模型命中。[V25 政府网站年报](docs/v25.md)按全年口径另行评估。
+[V26 新站核验](docs/v26.md)补充 15 个主机的 43 个完整站月。[V30 校园与产品网站补证](docs/v30-evidence.md)新增 5 个完整站月，[V33](docs/v33.md#中文说明)又补录 45 个历史站月。**30 个公开计数器站点共 172 个完整站月**。其中 6 个外部验证站点可复用原网址估算，18 个补录月份中有 8 个误差低于 1.8 倍。它们复用了旧站点。校园手册和机器人队分站都不能代表大学官网。相同统计期和主机有公开计数时优先展示实测，实测不算模型命中。[V25 政府网站年报](docs/v25.md)按全年口径另行评估。
 
 [V27 美国联邦网站回测](docs/v27.md)采用滚动 30 天窗口。对全部 181 个域名强制评分，低于 1.8 倍的从 99 站增至 106 站，区间覆盖 164 站。按网页展示规则，返回的区间都太宽，只显示上下界。另 18 个匹配信号较弱的站点仅有 1 站达标。
 

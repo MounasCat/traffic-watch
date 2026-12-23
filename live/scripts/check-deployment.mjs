@@ -46,6 +46,9 @@ export async function checkDeployment(input, request = fetch) {
       'id="traffic-form"',
       'id="preview-hour"',
       'id="traffic-chart"',
+      'id="month-history"',
+      'id="history-download"',
+      lang === "en" ? "Monthly pageviews" : "月度浏览量",
       ...[
         "overview",
         "annual",
@@ -137,7 +140,9 @@ export async function checkDeployment(input, request = fetch) {
   assert.ok(alias.includes('name="robots" content="noindex,follow"'));
   const trafficJs = await (await read("/traffic.js", "text/javascript")).text();
   assert.ok(trafficJs.includes("/api/traffic"));
-  await (await read("/traffic.css", "text/css")).text();
+  assert.ok(trafficJs.includes("includeHistory"));
+  const trafficCss = await (await read("/traffic.css", "text/css")).text();
+  assert.ok(trafficCss.includes("#history-bars"));
   const labJs = await (await read("/lab.js", "text/javascript")).text();
   assert.ok(labJs.includes("/api/v1/estimates/batch"));
   await (await read("/lab.css", "text/css")).text();
@@ -181,6 +186,14 @@ export async function checkDeployment(input, request = fetch) {
   assert.equal(history.data.timeZone, "UTC");
   assert.equal(history.data.months.length, 1);
   assert.equal(history.data.months[0].value, 328023200);
+  const counter = await (
+    await read(api + "/history?url=gorpeln.top", "application/json")
+  ).json();
+  assert.deepEqual(counter.data.hosts, ["gorpeln.top"]);
+  assert.equal(counter.data.timeZone, "Asia/Shanghai");
+  assert.equal(counter.data.months.length, 11);
+  assert.equal(counter.data.months[0].month, "2026-01");
+  assert.equal(counter.data.months[0].value, 1591);
 
   // Compare two known, single-host measurements. Repeating a host must not
   // change either the quota cost or the positions in the comparison.
@@ -208,7 +221,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, monthly history, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, two monthly archives, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

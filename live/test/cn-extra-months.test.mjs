@@ -19,10 +19,10 @@ const series = (host) =>
 test("the three extra scopes contribute five distinct records and two new hosts", () => {
   assert.equal(extra.rows.length, 5);
   assert.equal(external.rows.length, 43);
-  assert.equal(disclosures.length, 217);
+  assert.equal(disclosures.length, 262);
   assert.equal(evidenceHosts.length, 53);
   const measured = disclosures.filter((row) => row.hosts);
-  assert.equal(measured.length, 127);
+  assert.equal(measured.length, 172);
   assert.equal(new Set(measured.map((row) => row.host)).size, 30);
   assert.equal(
     new Set(measured.map((row) => row.host + "/" + row.period)).size,

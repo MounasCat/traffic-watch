@@ -323,6 +323,17 @@ def lookup(name, fetch=fetch_public):
             ):
                 raise ValueError("同一主机的计数器范围不一致或月份重复")
             result.update({m: r["pageviews"] for m, r in site["months"].items()})
+        for row in load(PUBLIC / "cn-history.json")["rows"]:
+            if row["host"] != name:
+                continue
+            if (
+                row["hosts"] != [name]
+                or list(first["source"]) != [name]
+                or row["url"] != first["share"]
+                or row["period"] in result
+            ):
+                raise ValueError("补录月份的主机或来源不一致，或月份重复")
+            result[row["period"]] = row["monthlyPv"]
         label = "公开计数器月 PV"
         if name in extra:
             from .cn_extra_months import PROFILES

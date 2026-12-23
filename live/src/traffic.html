@@ -62,6 +62,44 @@
 
             <div id="industry" hidden></div>
             <p class="dim" id="traffic-coverage"></p>
+            <section id="month-history" class="panel" aria-labelledby="history-title" hidden>
+              <div class="history-head">
+                <div>
+                  <h3 id="history-title">月度浏览量</h3>
+                  <p id="history-period"></p>
+                </div>
+                <button type="button" id="history-download">下载全部月份 CSV</button>
+              </div>
+              <div class="history-body">
+                <div class="history-data">
+                  <div class="history-picker">
+                    <button type="button" id="history-older" aria-label="上一个有记录的月份">‹</button>
+                    <select id="history-month" aria-label="选择统计月份"></select>
+                    <button type="button" id="history-newer" aria-label="下一个有记录的月份">›</button>
+                    <span id="history-only" hidden></span>
+                  </div>
+                  <div role="status" aria-atomic="true">
+                    <p class="history-total"><span class="visually-hidden" id="history-stamp"></span> <strong id="history-value"></strong> PV</p>
+                    <dl id="history-rates">
+                      <div><dt>较上月</dt><dd><strong id="history-mom"></strong><small id="history-last"></small></dd></div>
+                      <div><dt>较去年同月</dt><dd><strong id="history-yoy"></strong><small id="history-year"></small></dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <div id="history-chart">
+                  <div class="history-key">
+                    <span id="history-window"></span>
+                    <span id="history-gap" hidden>缺少记录</span>
+                    <span id="history-max"></span>
+                  </div>
+                  <div id="history-bars" role="group" aria-label="月度浏览量柱状图"></div>
+                </div>
+              </div>
+              <div class="history-foot">
+                <span id="history-scope"></span>
+                <a id="history-source" rel="noopener noreferrer" target="_blank">查看当月来源</a>
+              </div>
+            </section>
             <section id="pv-panel" class="panel" aria-label="浏览量推算" hidden>
               <div id="pv-summary" hidden>
                 <div>

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { historyInput, monthlyHistory } from "../src/monthly-history.js";
 import { historyRows } from "../src/history-export.js";
+import { historyWindow } from "../src/history-view.js";
 import { disclosures } from "../src/disclosures.js";
 import history from "../src/data/monthly-history.json" with { type: "json" };
 import publishers from "../src/data/sectors.json" with { type: "json" };
@@ -54,6 +55,21 @@ test("every archived series has valid source links, ordered months and an explic
     const months = data.months.map(({ month }) => month);
     assert.deepEqual(months, [...new Set(months)].sort());
     for (const row of data.months) {
+      // Independently check each chart window against UTC calendar arithmetic.
+      const date = new Date(row.month + "-01T00:00Z");
+      const previous = (lag) => {
+        const d = new Date(date);
+        d.setUTCMonth(d.getUTCMonth() - lag);
+        const key = d.toISOString().slice(0, 7);
+        return data.months.find((r) => r.month === key);
+      };
+      const frame = historyWindow(data.months, row.month);
+      assert.equal(frame.lastMonth.row, previous(1));
+      assert.equal(frame.lastYear.row, previous(12));
+      assert.ok(
+        frame.slots.length <= 12 &&
+          frame.slots.some((slot) => slot.row === row),
+      );
       const url = new URL(row.sourceUrl);
       assert.equal(url.protocol, "https:");
       assert.equal(url.username + url.password + url.search, "");
@@ -63,7 +79,7 @@ test("every archived series has valid source links, ordered months and an explic
     Wikimedia: 27351,
     ACPM: 352,
     SEC: 11,
-    Umami: 127,
+    Umami: 172,
   });
 });
 

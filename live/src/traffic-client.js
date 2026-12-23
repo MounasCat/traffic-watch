@@ -21,6 +21,7 @@ import { createRouter } from "./view-router.js";
 import { renderRolling } from "./rolling.js";
 import { setupAnnual, showYears, showCampus } from "./cn-client.js";
 import { setupPageviews } from "./pv-panel.js";
+import { setupHistory } from "./history-view.js";
 import { setupWorkspace } from "./workspace.js";
 import { createMotion } from "./showcase/motion.js";
 import { setupShowcase } from "./showcase/client.js";
@@ -56,6 +57,7 @@ const setText = (id, content) => {
   else byId(id).textContent = content;
 };
 const pvPanel = setupPageviews();
+const historyPanel = setupHistory(document);
 const updateShareCard = setupShareCard(document);
 const loadAnnual = setupAnnual();
 const input = byId("traffic-url");
@@ -285,6 +287,7 @@ function showDataset(data, animate = false) {
         }
       : data,
   );
+  historyPanel.show(data.monthlyHistory);
   renderProfile(document, data.profile);
   showSiteCheck(
     document,
@@ -600,6 +603,7 @@ async function lookup(direct = false) {
   current = null;
   dataset = null;
   pvPanel.reset();
+  historyPanel.reset();
   busy(true);
   byId("connect").hidden = true;
   byId("enable-setup").hidden = true;
@@ -767,6 +771,7 @@ setInterval(async () => {
   try {
     const data = await ask("/api/traffic", {
       url: current.targetUrl ?? current.url,
+      includeHistory: true,
     });
     if (query === sequence) showDataset(data);
   } catch {

@@ -1117,5 +1117,18 @@
   "按域名五折回测。": "Five folds by domain. ",
   "低于 1.8 倍的站数从 {0} 变为 {1}。{2}{3} 个站的误差降低。第 90 百分位误差从 {4} 变为 {5}。中位误差比的 95% 重采样区间为 {6} – {7}。": "Sites below 1.8× went from {0} to {1}. {2} Error fell for {3} sites. P90 went from {4} to {5}. The 95% bootstrap interval for the median error ratio is {6} – {7}. ",
   "新增 {0} 站达标，{1} 站退至阈值外。最差误差从 {2} 变为 {3}。": "{0} more sites qualified and {1} fell outside the threshold. Worst error went from {2} to {3}.",
-  "最差误差 {0}。": "Worst error: {0}."
+  "最差误差 {0}。": "Worst error: {0}.",
+  "没有该月记录": "No record for this month",
+  "基期为零": "Zero baseline",
+  "无记录": "No record",
+  "最高 {0} PV": "Peak of {0} PV",
+  "{0} 个完整月份": "{0} full months",
+  "单一主机 · {0}": "Single host · {0}",
+  "合计范围 · {0}": "Combined hosts · {0}",
+  "历史披露 · {0}。域名运营方可能已变更。": "Historical filing for {0}. Domain ownership may have changed.",
+  "出版网站 · {0}": "Publisher domain · {0}",
+  "维基项目 · {0} · 仅用户浏览量": "Wikimedia project · {0} · User pageviews only",
+  "学生运营的独立网站，不能代表学校官网。": "This student-run site is independent of the university website.",
+  "导出 CSV": "Export CSV",
+  "下载全部月份 CSV": "Download all months (CSV)"
 }
