@@ -184,3 +184,11 @@ projects reporting to this service, without an exact hostname filter.
   know the November results for two projects. Only the third project's
   counts are still unseen. Never mix these scores with cold-site estimates.
   The two rules do not change any previous October-based lock.
+
+Extend the same calendar protocol to a fourth public project at
+[yaomarkmu.github.io](https://yaomarkmu.github.io/), linked by its
+[university faculty directory](https://www.cs.sjtu.edu.cn/jiaoshiml/muyao.html).
+This is an English-language personal site of a faculty member at Shanghai
+Jiao Tong University. It measures neither a university portal nor the
+institution. Record the structural abstention separately. Apply both
+calendar rules without modification and keep any unavailable months.
