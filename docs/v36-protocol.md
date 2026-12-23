@@ -159,3 +159,28 @@ calculation of 7 PV using the weighted weekday rule with explicit zeros.
 Do not turn an omitted date into a zero or infer the local timezone.
 Keep these project-level records apart from exact-host data. Do not count
 two queries over the same daily series as independent measurements.
+
+## Calendar-only comparison
+
+A third public Statcounter project, linked from `gentryhuang.github.io`,
+uses a different canonical address. Keep the structural prediction and
+the project totals in a separate alias group even if a guest report is
+available. Only check the published guest link over HTTPS.
+
+For each Statcounter project with a usable history, compare two fixed
+forecasts over every consecutive set of four complete, positive monthly
+aggregates. Monthly zeros and missing months break the sequence. A full
+calendar can include days with explicit zero views. The population is
+projects reporting to this service, without an exact hostname filter.
+
+- For the baseline carry forward the previous month's PV per day.
+- For the candidate use the geometric mean of that daily rate and the
+  median daily rate from the preceding three months, including that
+  previous month. Convert both rates to the number of target calendar
+  days and round once to whole pageviews, with a minimum of one.
+- Use only previous months. Report every eligible month and a breakdown
+  by project, including all misses. Report strict 1.8× hits, median and
+  tail errors. This is a repeated-month test on a few projects. We already
+  know the November results for two projects. Only the third project's
+  counts are still unseen. Never mix these scores with cold-site estimates.
+  The two rules do not change any previous October-based lock.
