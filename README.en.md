@@ -6,7 +6,7 @@ Explore public pageviews, trends, [annual reports](https://traffic-watch.verdant
 
 [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) check up to 20 public sites in one batch. The [forecast tool](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast) uses a complete month of daily pageviews and runs locally. [Try an example or use the offline package](docs/v30.md).
 
-[Can you pick the busier site?](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) Check three pairs against the original public counters. See [how the small-site estimates are tested](docs/v34.md).
+[Can you pick the busier site?](docs/quiz.md) Check three pairs against the original public counters. See [how the small-site estimates are tested](docs/v34.md).
 
 ## Run locally
 
