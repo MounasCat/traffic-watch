@@ -1,3 +1,4 @@
+import { errorMessage, ui } from "../locale.js";
 import { trafficTarget } from "../traffic.js";
 import { isCurrent } from "../periods.js";
 import { download } from "../export.js";
@@ -26,7 +27,7 @@ export function setupFavorites({
   function updateStar(url) {
     const saved = favorites.some((row) => row.url === url);
     get("star").setAttribute("aria-pressed", String(saved));
-    get("star").textContent = saved ? "已关注" : "关注";
+    get("star").textContent = saved ? ui("已关注") : ui("关注");
   }
   async function remove(item) {
     if (item.expires) await ask("/api/watch", { id: item.id, remove: true });
@@ -43,8 +44,9 @@ export function setupFavorites({
       const saved = favorites.find((row) => row.url === url);
       if (saved) await remove(saved);
       else {
-        if (!storage) throw new Error("请启用浏览器本地存储。");
-        if (favorites.length >= 12) throw new Error("最多可关注 12 个网址。");
+        if (!storage) throw new Error(ui("请启用浏览器本地存储。"));
+        if (favorites.length >= 12)
+          throw new Error(ui("最多可关注 12 个网址。"));
         const item = { url, id: crypto.randomUUID() };
         const rank = data.reports.find((r) => r.listing);
         if (rank?.listing.history?.length) {
@@ -57,10 +59,10 @@ export function setupFavorites({
       }
       updateStar(active()?.targetUrl ?? active()?.url);
       get("message").textContent = saved
-        ? "已取消关注。"
-        : "已加入本机的关注列表。";
+        ? ui("已取消关注。")
+        : ui("已加入本机的关注列表。");
     } catch (error) {
-      get("message").textContent = error.message;
+      get("message").textContent = errorMessage(error);
     } finally {
       button.disabled = false;
     }
@@ -76,8 +78,8 @@ export function setupFavorites({
   function updateSelection() {
     get("compare-watch").disabled = chosen.size < 2 || chosen.size > 4;
     get("compare-watch").textContent = chosen.size
-      ? "对比已选网站（" + chosen.size + "）"
-      : "对比已选网站";
+      ? ui("对比已选网站（") + chosen.size + ui("）")
+      : ui("对比已选网站");
   }
   get("compare-watch").onclick = () => {
     navigate(comparisonPath([...chosen]));
@@ -89,8 +91,8 @@ export function setupFavorites({
       if (!entries.some((item) => item.url === url)) chosen.delete(url);
     updateSelection();
     get("watch-status").textContent = entries.length
-      ? "正在更新…"
-      : "查询网站后点击「关注」，在这里查看每周变化。";
+      ? ui("正在更新…")
+      : ui("查询网站后点击「关注」，在这里查看每周变化。");
     // Commit all refreshed rows together. Leave the last complete list in place.
     const cards = [];
     get("export-week").disabled = true;
@@ -98,16 +100,16 @@ export function setupFavorites({
       alerts = 0;
     weekly = [
       [
-        "网址",
-        "指标",
-        "结束日",
-        "最新值",
-        "变化",
-        "对比周期",
-        "下降阈值",
-        "单位",
-        "提醒",
-        "来源",
+        ui("网址"),
+        ui("指标"),
+        ui("结束日"),
+        ui("最新值"),
+        ui("变化"),
+        ui("对比周期"),
+        ui("下降阈值"),
+        ui("单位"),
+        ui("提醒"),
+        ui("来源"),
       ],
     ];
     for (let i = 0; i < entries.length; i += 3) {
@@ -133,30 +135,31 @@ export function setupFavorites({
         const change = node(
           "strong",
           row.rank
-            ? "第 " +
+            ? ui("第 ") +
                 number.format(row.rank) +
-                " 名 · " +
+                ui(" 名 · ") +
                 changeLabel(delta, true)
-            : "无排名记录",
+            : ui("无排名记录"),
         );
         if (alert) {
           change.className = "negative";
-          change.textContent += " · 触发提醒";
+          change.textContent += ui(" · 触发提醒");
         }
-        if (row.rank && !freshRank) change.textContent += " · 历史记录";
+        if (row.rank && !freshRank) change.textContent += ui(" · 历史记录");
         if (alert || pvAlert) card.className += " needs-attention";
         const until =
           item.expires > Date.now()
-            ? "排名跟踪至 " + new Date(item.expires).toISOString().slice(0, 10)
-            : "打开列表时更新";
-        const cancel = node("button", "取消关注");
+            ? ui("排名跟踪至 ") +
+              new Date(item.expires).toISOString().slice(0, 10)
+            : ui("打开列表时更新");
+        const cancel = node("button", ui("取消关注"));
         cancel.onclick = async () => {
           try {
             await remove(item);
             updateStar(active()?.targetUrl);
             refreshWatch();
           } catch (e) {
-            get("watch-status").textContent = e.message;
+            get("watch-status").textContent = errorMessage(e);
           }
         };
         card.append(title);
@@ -170,7 +173,7 @@ export function setupFavorites({
             reading.basis +
               " · " +
               changeLabel(reading.change, false) +
-              (pvAlert ? " · 触发提醒" : ""),
+              (pvAlert ? ui(" · 触发提醒") : ""),
           );
           if (pvAlert) difference.className = "negative";
           card.append(
@@ -179,9 +182,9 @@ export function setupFavorites({
             node(
               "small",
               reading.source +
-                " · 截至 " +
+                ui(" · 截至 ") +
                 reading.end +
-                (reading.fresh ? "" : " · 历史记录"),
+                (reading.fresh ? "" : ui(" · 历史记录")),
             ),
           );
           weekly.push([
@@ -194,19 +197,21 @@ export function setupFavorites({
             pvLimit.value,
             "%",
             pvAlert
-              ? "已触发"
+              ? ui("已触发")
               : !reading.fresh
-                ? "历史记录"
+                ? ui("历史记录")
                 : reading.change == null
-                  ? "样本不足"
-                  : "未触发",
+                  ? ui("样本不足")
+                  : ui("未触发"),
             reading.source,
           ]);
         } else {
           card.append(
             node(
               "p",
-              row.failed ? "本次查询失败，请稍后重试。" : "暂无公开 PV 数据",
+              row.failed
+                ? ui("本次查询失败，请稍后重试。")
+                : ui("暂无公开 PV 数据"),
             ),
           );
         }
@@ -218,26 +223,26 @@ export function setupFavorites({
           );
           weekly.push([
             row.url,
-            "全球排名",
+            ui("全球排名"),
             row.date,
             row.rank,
             changeLabel(delta, true),
-            "较 7 天前",
+            ui("较 7 天前"),
             threshold.value,
-            "名",
+            ui("名"),
             alert
-              ? "已触发"
+              ? ui("已触发")
               : !freshRank
-                ? "历史记录"
+                ? ui("历史记录")
                 : delta == null
-                  ? "样本不足"
-                  : "未触发",
+                  ? ui("样本不足")
+                  : ui("未触发"),
             "Tranco",
           ]);
         } else if (!reading)
           weekly.push([
             row.url,
-            row.failed ? "查询失败" : "暂无可比数据",
+            row.failed ? ui("查询失败") : ui("暂无可比数据"),
             "",
             "",
             "",
@@ -252,18 +257,18 @@ export function setupFavorites({
         const box = node("input", "");
         box.type = "checkbox";
         box.checked = chosen.has(row.url);
-        box.setAttribute("aria-label", "对比 " + labelFor(row));
+        box.setAttribute("aria-label", ui("对比 ") + labelFor(row));
         box.onchange = () => {
           if (box.checked && chosen.size === 4) {
             box.checked = false;
-            get("watch-status").textContent = "最多同时对比 4 个网站。";
+            get("watch-status").textContent = ui("最多同时对比 4 个网站。");
             return;
           }
           if (box.checked) chosen.add(row.url);
           else chosen.delete(row.url);
           updateSelection();
         };
-        label.append(box, node("span", "选入对比"));
+        label.append(box, node("span", ui("选入对比")));
         card.append(label, cancel);
         cards.push(card);
       });
@@ -271,13 +276,13 @@ export function setupFavorites({
     get("watch-list").replaceChildren(...cards);
     if (entries.length)
       get("watch-status").textContent =
-        "已查询 " +
+        ui("已查询 ") +
         entries.length +
-        " 个网址 · " +
+        ui(" 个网址 · ") +
         alerts +
-        " 个触发提醒" +
-        (failures ? " · " + failures + " 个查询异常" : "") +
-        "。提醒仅在此页面显示。";
+        ui(" 个触发提醒") +
+        (failures ? " · " + failures + ui(" 个查询异常") : "") +
+        ui("。提醒仅在此页面显示。");
     get("export-week").disabled = !entries.length;
   }
   get("export-week").onclick = () => download(weekly, "weekly-report");

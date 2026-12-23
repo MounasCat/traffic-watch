@@ -1,5 +1,6 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { buildDashboards } from "./scripts/dashboard-pages.mjs";
 import { packIndex } from "./scripts/pack-index.mjs";
 
 await mkdir("dist/.openai", { recursive: true });
@@ -13,6 +14,7 @@ try {
 }
 await cp("drizzle", "dist/drizzle", { recursive: true });
 await mkdir("dist/web", { recursive: true });
+await buildDashboards();
 for (const [name, entry] of [
   ["traffic", "traffic-client"],
   ["language", "language"],

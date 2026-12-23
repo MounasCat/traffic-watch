@@ -1,16 +1,19 @@
+import { reportLink as lookupLink } from "./dashboard-links.js";
+import { publisherName, reportTerm, reportedValue } from "./report-copy.js";
+import { english, ui, locale } from "./locale.js";
 import { campuses, campusValue, campusLink, campusBranches } from "./campus.js";
 import { setDigits } from "./showcase/digits.js";
 import { withYearChange, signedPercent } from "./periods.js";
 import { download } from "./export.js";
 const get = (id) => document.getElementById(id);
-const fmt = new Intl.NumberFormat("zh-CN");
+const fmt = new Intl.NumberFormat(locale);
 function make(tag, text) {
   const item = document.createElement(tag);
   if (text !== undefined) item.textContent = text;
   return item;
 }
 function source(url) {
-  const a = make("a", "年报原文");
+  const a = make("a", ui("年报原文"));
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
@@ -35,15 +38,16 @@ export function showCampus(target, rows = []) {
     related.append(
       make(
         "p",
-        row.name +
+        reportTerm(row.name) +
           " · " +
-          row.period +
-          "，" +
-          row.scope +
-          "，" +
-          row.metric +
-          row.value +
-          "。不能单独归给主站。",
+          reportTerm(row.period) +
+          ui("，") +
+          reportTerm(row.scope) +
+          ui("，") +
+          reportTerm(row.metric) +
+          (english ? " " : "") +
+          reportedValue(row.value) +
+          ui("。不能单独归给主站。"),
       ),
       reportLink(row),
     );
@@ -52,12 +56,12 @@ export function showCampus(target, rows = []) {
     related.append(
       make(
         "p",
-        "该校年报另有分站数据。以下记录只覆盖各自分站，不能计入主站总量。",
+        ui("该校年报另有分站数据。以下记录只覆盖各自分站，不能计入主站总量。"),
       ),
     );
     for (const [host, label] of branches) {
-      const a = make("a", label + " ›");
-      a.href = "/lookup/" + host;
+      const a = make("a", publisherName(label) + " ›");
+      a.href = lookupLink(host);
       related.append(a);
     }
   }
@@ -67,8 +71,8 @@ export function showCampus(target, rows = []) {
     ...rows.map((r) => {
       const row = make("div");
       row.append(
-        make("span", r.period),
-        make("strong", campusValue(r)),
+        make("span", reportTerm(r.period)),
+        make("strong", reportedValue(campusValue(r))),
         reportLink(r),
       );
       return row;
@@ -78,7 +82,7 @@ export function showCampus(target, rows = []) {
 
 function reportLink(r) {
   const a = source(campusLink(r));
-  if (r.page) a.textContent = "原文第 " + r.page + " 页";
+  if (r.page) a.textContent = ui("原文第 ") + r.page + ui(" 页");
   return a;
 }
 export function selectRecords(data, year, query, sector = "") {
@@ -88,7 +92,14 @@ export function selectRecords(data, year, query, sector = "") {
       (r) =>
         (!year || String(r.year) === year) &&
         (!sector || sector === (r.sector ?? r.name)) &&
-        [r.name, r.host, r.site, r.scope, r.sector]
+        [
+          r.name,
+          r.host,
+          r.site,
+          r.scope,
+          r.sector,
+          ...(english ? [r.name, r.scope, r.sector].map(reportTerm) : []),
+        ]
           .join(" ")
           .toLowerCase()
           .includes(term),
@@ -96,33 +107,40 @@ export function selectRecords(data, year, query, sector = "") {
     .sort((a, b) => b.year - a.year || (b.pv ?? 0) - (a.pv ?? 0));
 }
 
-const academicHead = ["学校", "统计范围", "报告期", "指标", "披露值", "来源"];
+const academicHead = [
+  ui("学校"),
+  ui("统计范围"),
+  ui("报告期"),
+  ui("指标"),
+  ui("披露值"),
+  ui("来源"),
+];
 const govHead = [
-  "政务网站",
-  "年份",
-  "年度 PV",
-  "PV 同比",
-  "独立用户访问总量",
-  "信息发布量",
-  "来源",
+  ui("政务网站"),
+  ui("年份"),
+  ui("年度 PV"),
+  ui("PV 同比"),
+  ui("独立用户访问总量"),
+  ui("信息发布量"),
+  ui("来源"),
 ];
 const governmentExport = [
-  "政务网站",
-  "域名",
-  "网站类别",
-  "网站标识码",
-  "年份",
-  "年度 PV",
-  "上年 PV",
-  "PV 同比 (%)",
-  "独立用户访问总量",
-  "信息发布量",
-  "年报来源",
+  ui("政务网站"),
+  ui("域名"),
+  ui("网站类别"),
+  ui("网站标识码"),
+  ui("年份"),
+  ui("年度 PV"),
+  ui("上年 PV"),
+  ui("PV 同比 (%)"),
+  ui("独立用户访问总量"),
+  ui("信息发布量"),
+  ui("年报来源"),
 ];
 export function exportAnnual(rows, academic) {
   return academic
     ? [
-        [...academicHead, "域名", "PDF 页码", "原文摘录", "SHA256"],
+        [...academicHead, ui("域名"), ui("PDF 页码"), ui("原文摘录"), "SHA256"],
         ...rows.map((r) => [
           r.name,
           r.scope,
@@ -157,13 +175,21 @@ export function exportAnnual(rows, academic) {
 function recordRow(r, academic) {
   const tr = make("tr"),
     head = make("td"),
-    a = make("a", r.name),
+    a = make("a", academic ? reportTerm(r.name) : r.name),
     foot = make("td");
-  a.href = "/lookup/" + r.host;
-  head.append(a, make("small", academic ? r.host : r.sector + " · " + r.host));
+  a.href = lookupLink(r.host);
+  head.append(
+    a,
+    make("small", academic ? r.host : reportTerm(r.sector) + " · " + r.host),
+  );
   foot.append(academic ? reportLink(r) : source(r.url));
   const fields = academic
-    ? [r.scope, r.period, r.metric, campusValue(r)]
+    ? [
+        reportTerm(r.scope),
+        reportTerm(r.period),
+        reportTerm(r.metric),
+        reportedValue(campusValue(r)),
+      ]
     : [
         r.year,
         fmt.format(r.pv),
@@ -203,17 +229,17 @@ export function setupDirectory() {
       get("cn-status"),
       !data
         ? busy
-          ? "正在加载年报…"
-          : "政务年报加载失败，请刷新重试。"
+          ? ui("正在加载年报…")
+          : ui("政务年报加载失败，请刷新重试。")
         : rows.length
-          ? "第 " +
+          ? (english ? "" : ui("第 ")) +
             (offset + 1) +
             "–" +
             Math.min(offset + size, rows.length) +
-            " 条，共 " +
+            ui(" 条，共 ") +
             rows.length +
-            " 条"
-          : "没有匹配记录，请更换筛选条件。",
+            ui(" 条")
+          : ui("没有匹配记录，请更换筛选条件。"),
     );
     get("cn-export").disabled = !rows.length;
     get("cn-export").onclick = () =>
@@ -241,34 +267,41 @@ export function setupDirectory() {
     get("cn-refresh").hidden = academic;
     get("cn-count").textContent = academic
       ? rows.length +
-        " 条披露 · " +
+        ui(" 条披露 · ") +
         new Set(rows.map((r) => r.name)).size +
-        " 所高校 · 按原单位展示"
+        ui(" 所高校 · 按原单位展示")
       : government
         ? fmt.format(rows.length) +
-          " 条年报 · " +
+          ui(" 条年报 · ") +
           new Set(rows.map((r) => r.site)).size +
-          " 个网站 · " +
+          ui(" 个网站 · ") +
           new Set(rows.map((r) => r.site.slice(0, 2))).size +
-          " 个省级地区"
+          ui(" 个省级地区")
         : "";
     if (clear) search.value = "";
     search.placeholder = academic
-      ? "搜索学校、部门或域名"
-      : "搜索网站名称、域名或标识码";
+      ? ui("搜索学校、部门或域名")
+      : ui("搜索网站名称、域名或标识码");
     search.setAttribute("aria-label", search.placeholder);
     get("cn-header").replaceChildren(
       ...(academic ? academicHead : govHead).map((x) => make("th", x)),
     );
-    sector.setAttribute("aria-label", academic ? "学校" : "网站类别");
-    sector.replaceChildren(new Option(academic ? "全部学校" : "全部类别", ""));
+    sector.setAttribute("aria-label", academic ? ui("学校") : ui("网站类别"));
+    sector.replaceChildren(
+      new Option(academic ? ui("全部学校") : ui("全部类别"), ""),
+    );
     const categories = [
       ...new Set(rows.map((r) => (academic ? r.name : r.sector))),
-    ].sort((a, b) => a.localeCompare(b, "zh-CN"));
-    for (const label of categories) sector.add(new Option(label, label));
-    year.replaceChildren(new Option(academic ? "全部报告期" : "全部年份", ""));
+    ].sort((a, b) => reportTerm(a).localeCompare(reportTerm(b), locale));
+    for (const label of categories)
+      sector.add(new Option(reportTerm(label), label));
+    year.replaceChildren(
+      new Option(academic ? ui("全部报告期") : ui("全部年份"), ""),
+    );
     for (const y of [...new Set(rows.map((r) => r.year))].sort((a, b) => b - a))
-      year.add(new Option(y + (academic ? " 年结束" : " 年"), String(y)));
+      year.add(
+        new Option(y + (academic ? ui(" 年结束") : ui(" 年")), String(y)),
+      );
     reset();
   }
   async function load() {
@@ -319,40 +352,44 @@ async function showFreshness() {
     if (!res.ok) throw Error();
     const { annual, scheduler } = await res.json();
     if (!annual.checked) {
-      label.textContent = "等待首次自动检查";
+      label.textContent = ui("等待首次自动检查");
       return;
     }
-    const at = new Intl.DateTimeFormat("zh-CN", {
+    const at = new Intl.DateTimeFormat(locale, {
       timeZone: "Asia/Shanghai",
       dateStyle: "medium",
       timeStyle: "short",
     }).format(annual.checked);
-    label.textContent = "最近检查 " + at + "（北京时间）";
+    label.textContent = ui("最近检查 ") + at + ui("（北京时间）");
     const details = [];
     if (scheduler?.mode)
       details.push(
-        scheduler.mode === "native" ? "站内定时更新" : "外部触发更新",
+        scheduler.mode === "native" ? ui("站内定时更新") : ui("外部触发更新"),
       );
     if (Number.isInteger(annual.records))
-      details.push("年报库 " + annual.records.toLocaleString("zh-CN") + " 条");
-    details.push("自动收录 " + annual.added + " 条");
-    if (annual.verified) details.push(annual.verified + " 份已比对原文");
+      details.push(
+        ui("年报库 ") + annual.records.toLocaleString(locale) + ui(" 条"),
+      );
+    details.push(ui("自动收录 ") + annual.added + ui(" 条"));
+    if (annual.verified) details.push(annual.verified + ui(" 份已比对原文"));
     if (annual.failed)
       details.push(
         annual.failed +
-          " 个链接待重试" +
+          ui(" 个链接待重试") +
           (annual.httpErrors
-            ? "（含 " + annual.httpErrors + " 个 HTTP 错误）"
+            ? ui("（含 ") + annual.httpErrors + ui(" 个 HTTP 错误）")
             : ""),
       );
     if (annual.review)
       details.push(
         annual.review +
-          " 个任务待核实" +
-          (annual.conflicts ? "（含 " + annual.conflicts + " 个冲突）" : ""),
+          ui(" 个任务待核实") +
+          (annual.conflicts
+            ? ui("（含 ") + annual.conflicts + ui(" 个冲突）")
+            : ""),
       );
     get("cn-maintenance").textContent = details.join(" · ");
   } catch {
-    label.textContent = "暂时无法读取自动检查时间";
+    label.textContent = ui("暂时无法读取自动检查时间");
   }
 }

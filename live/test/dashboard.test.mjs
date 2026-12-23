@@ -51,7 +51,7 @@ async function dashboard({
   storage = memory(),
   hash = "",
 } = {}) {
-  const { doc, window } = await page("/en/dashboard" + hash);
+  const { doc, window } = await page("/en/compare" + hash);
   const calls = [],
     exports = [];
   setupDashboard(doc, {
@@ -182,11 +182,11 @@ test("the archived comparison is inspectable, accessible by keyboard, filterable
 });
 
 test("checker links and examples only prefill public addresses and never start a live request", async () => {
-  for (const path of ["/", "/en", "/en/guide", "/en/challenge"]) {
+  for (const path of ["/", "/en/check", "/en/guide", "/en/challenge"]) {
     const { doc } = await page(path);
     assert.ok(doc.querySelector('a[href="/en/dashboard"]'), path);
   }
-  const { doc } = await page("/en#domain=EXAMPLE.org");
+  const { doc } = await page("/en/check#domain=EXAMPLE.org");
   let checks = 0;
   setupEnglish(doc, () => {
     checks++;
@@ -265,7 +265,7 @@ test("only validated public URLs are posted, with one explicit source selection 
     assert.equal(init.redirect, "error");
     assert.equal(init.headers["Content-Type"], "application/json");
   }
-  assert.equal(find(".sources a").href, "/en#domain=www.nasa.gov");
+  assert.equal(find(".sources a").href, "/en/check#domain=www.nasa.gov");
   assert.equal(all(".sources a").length, 1);
   assert.match(get("results").textContent, /No common series/);
   assert.match(

@@ -1,13 +1,14 @@
+import { ui } from "./locale.js";
 import model from "./data/daily-model.json" with { type: "json" };
 
 export const sectors = {
-  business: "企业与财经",
-  education: "教育",
-  motor: "汽车",
-  news: "新闻与媒体",
-  science: "科技",
-  shop: "电商",
-  town: "地方门户",
+  business: ui("企业与财经"),
+  education: ui("教育"),
+  motor: ui("汽车"),
+  news: ui("新闻与媒体"),
+  science: ui("科技"),
+  shop: ui("电商"),
+  town: ui("地方门户"),
 };
 export const example = (group) =>
   Object.hasOwn(model.examples, group) ? model.examples[group] : null;
@@ -25,9 +26,11 @@ export function dailyForecast(group, days) {
         row[0] <= row[1],
     )
   )
-    return { error: "请填写连续三天的正整数，每天的 PV 不能少于访问次数。" };
+    return {
+      error: ui("请填写连续三天的正整数，每天的 PV 不能少于访问次数。"),
+    };
   if (days.some((row) => row.some((n, i) => n > model.limits[group][i])))
-    return { error: "输入超过该行业训练样本的规模范围，暂不外推。" };
+    return { error: ui("输入超过该行业训练样本的规模范围，暂不外推。") };
   const v = days.map((r) => Math.log(r[0])),
     p = days.map((r) => Math.log(r[1]));
   const x = [

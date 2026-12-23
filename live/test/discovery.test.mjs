@@ -40,7 +40,8 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       "/guide",
       "/lab",
       "/en",
-      "/en/dashboard",
+      "/en/check",
+      "/en/compare",
       "/en/challenge",
       "/en/lab",
       "/en/guide",
@@ -66,13 +67,13 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       one('meta[property="og:image"]').content,
       origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg"),
     );
-    const dashboard = path === "/en/dashboard";
-    const zh = dashboard ? "/" : path.replace(/^\/en/, "") || "/";
-    const en = dashboard ? path : zh === "/" ? "/en" : "/en" + zh;
-    if (dashboard)
+    const supplemental = path === "/en/check" || path === "/en/compare";
+    const zh = supplemental ? "/" : path.replace(/^\/en/, "") || "/";
+    const en = supplemental ? path : zh === "/" ? "/en" : "/en" + zh;
+    if (supplemental)
       assert.equal(doc.querySelector('link[hreflang="zh-CN"]'), null);
     for (const [locale, target] of Object.entries({
-      ...(dashboard ? {} : { "zh-CN": zh }),
+      ...(supplemental ? {} : { "zh-CN": zh }),
       en,
       "x-default": en,
     }))
@@ -118,13 +119,16 @@ test("all and only the public documents appear in an origin-relative sitemap", a
       assert.equal(await reply.text(), "");
     }
   }
-  assert.equal(titles.size, 9);
+  assert.equal(titles.size, 10);
 });
 
 test("submitted hosts and parameters cannot enter a preview or crawler index", async () => {
   for (const path of [
     "/lookup/private.example.org/?token=xyz",
     "/?url=private.example.org",
+    "/en/lookup/private.example.org?token=xyz",
+    "/en?url=private.example.org",
+    "/en/dashboard",
   ]) {
     const { document: doc } = await page(path);
     assert.equal(
@@ -132,13 +136,18 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
       "noindex,follow",
     );
     assert.doesNotMatch(doc.head.innerHTML, /private\.example|token|xyz/);
-    assert.equal(doc.querySelector('link[rel="canonical"]').href, origin + "/");
+    assert.equal(
+      doc.querySelector('link[rel="canonical"]').href,
+      origin + (path.startsWith("/en") ? "/en" : "/"),
+    );
   }
   for (const path of [
     "/social.jpg",
     "/social-en.jpg",
     "/en/guide",
     "/en/dashboard",
+    "/en/check",
+    "/en/compare",
     "/en/lab",
     "/lab",
     "/en/challenge",
@@ -165,9 +174,9 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
 test("guide figures agree with the live snapshot and annual tables", async () => {
   const { document } = await page("/guide");
   const en = (await page("/en/guide")).document;
-  const home = (await page("/en")).document;
+  const checker = (await page("/en/check")).document;
   const nasa = pageviewSnapshot(new URL("https://www.nasa.gov"));
-  for (const doc of [en, home])
+  for (const doc of [en, checker])
     assert.ok(
       doc.body.textContent.includes(
         nasa.observation.value.toLocaleString("en-US"),
@@ -193,7 +202,7 @@ test("guide figures agree with the live snapshot and annual tables", async () =>
 });
 
 test("English checks show public records, separate estimates and no-data outcomes", async () => {
-  const { document: doc, window } = await page("/en");
+  const { document: doc, window } = await page("/en/check");
   let calls = 0;
   setupEnglish(doc, async (host) => {
     calls++;

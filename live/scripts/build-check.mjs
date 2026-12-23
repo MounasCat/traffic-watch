@@ -132,7 +132,7 @@ const english = (await buildPage("english", "learn", "Offline Traffic Watch"))
   .replaceAll('href="/en/guide"', 'href="' + repo + '#how-to-read-a-report"')
   .replaceAll('href="/en/challenge"', 'href="traffic-watch-check-en.html"')
   .replaceAll('href="/?lang=zh"', 'href="traffic-watch-check.html"')
-  .replace("Full dashboard (中文)", "离线站长实测")
+  .replace("中文看板", "离线站长实测")
   .replace(
     /<p class="hint">[\s\S]*?<\/p>/,
     '<p class="hint">Offline snapshot. This check runs entirely in your browser. Only external links need a connection.</p>',

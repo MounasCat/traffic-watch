@@ -1,3 +1,5 @@
+import { dashboardPath, isEnglishPath, lookupHost } from "./dashboard-path.js";
+
 // Keep actual links for sharing, open-in-new-tab and non-scripted navigation.
 // Only routes that this document owns may opt into same-document transitions.
 const pages = [
@@ -32,6 +34,7 @@ export function internalPath(event, location) {
   if (
     !a ||
     a.hasAttribute("download") ||
+    a.hasAttribute("data-language") ||
     (a.target && a.target !== "_self") ||
     a.relList?.contains("external")
   )
@@ -46,13 +49,15 @@ export function internalPath(event, location) {
   }
   if (to.origin !== location.origin || (to.search && !href.startsWith("#")))
     return null;
-  if (!to.hash && /^\/lookup\/[a-z0-9.-]+\/?$/i.test(to.pathname))
-    return to.pathname;
-  if (!href.startsWith("#") && to.pathname !== "/") return null;
+  const english = isEnglishPath(location.pathname);
+  if (english !== isEnglishPath(to.pathname)) return null;
+  const home = dashboardPath("/", english);
+  if (!to.hash && lookupHost(to.pathname)) return to.pathname;
+  if (!href.startsWith("#") && to.pathname !== home) return null;
   const hash = to.hash;
-  if (hash === "#overview" || !hash) return "/";
+  if (hash === "#overview" || !hash) return home;
   if (pages.includes(hash.slice(1)) || /^#(compare\?|site=)/.test(hash))
-    return "/" + hash;
+    return home + hash;
   return null;
 }
 
@@ -62,6 +67,7 @@ export function createRouter({
   history,
   location,
   render,
+  onAddressChange,
   reduce,
   motion,
 }) {
@@ -92,6 +98,7 @@ export function createRouter({
       url,
     );
     current.path = path();
+    onAddressChange?.(location);
   }
   function remember() {
     if (!current) return;
@@ -122,8 +129,12 @@ export function createRouter({
       if (!initial) root.dataset.navigated = "";
       pending = null;
       if (!history.state?.trafficEntry || location.hash === "#overview") {
-        replace(location.hash === "#overview" ? "/" : next.path);
-      }
+        replace(
+          location.hash === "#overview"
+            ? dashboardPath("/", isEnglishPath(location.pathname))
+            : next.path,
+        );
+      } else onAddressChange?.(location);
       const target = doc.getElementById(view);
       const old = doc.activeElement;
       render(view, { initial, inline, force });

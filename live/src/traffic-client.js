@@ -1,3 +1,5 @@
+import { displayFact, reportNote, sourceLabel } from "./report-copy.js";
+import { english, errorMessage, ui, locale } from "./locale.js";
 import { setupShareCard } from "./share-card.js";
 import { showSiteCheck } from "./cn-sites-view.js";
 import { setupTransfer } from "./transfer-view.js";
@@ -29,7 +31,12 @@ import { initTheme } from "./theme.js";
 import { createProbe } from "./chart-probe.js";
 import { paintChart } from "./traffic-chart.js";
 import { browserPublicTraffic } from "./browser-sources.js";
-import { readJsonResponse, readSharedTarget, sharePath } from "./navigation.js";
+import {
+  reportLink as sharePath,
+  otherLanguagePath,
+  draftDomain,
+} from "./dashboard-links.js";
+import { readJsonResponse, readSharedTarget } from "./navigation.js";
 
 import { comparePeriods, rankSeries } from "./comparison.js";
 
@@ -55,8 +62,8 @@ const input = byId("traffic-url");
 const form = byId("traffic-form");
 const report = byId("traffic-report");
 const chart = byId("traffic-chart");
-const number = new Intl.NumberFormat("zh-CN");
-const shortNumber = new Intl.NumberFormat("zh-CN", {
+const number = new Intl.NumberFormat(locale);
+const shortNumber = new Intl.NumberFormat(locale, {
   notation: "compact",
   maximumFractionDigits: 1,
 });
@@ -131,33 +138,33 @@ const darkPreference = window.matchMedia?.("(prefers-color-scheme: dark)");
 const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 const motion = createMotion(document, reducedMotion);
 const kind = {
-  pageviews: ["页面浏览量", "PV"],
-  "audited-month": ["认证月度浏览量", "PV"],
-  "counter-days": ["计数器日浏览量", "PV"],
-  "annual-estimate": ["年度浏览量估算", "PV"],
-  "annual-pv": ["年度浏览量", "PV"],
-  "campus-annual": ["高校年报披露", ""],
-  disclosure: ["网站历史披露", ""],
-  "forum-counts": ["社区公开统计", ""],
-  visits: ["访问次数", "次"],
-  "visit-study": ["访问量估算实验", "次"],
-  "estimated-visits": ["估算访问次数", "次"],
-  downloads: ["下载次数", "次"],
-  "question-views": ["问题累计浏览", "次"],
-  "public-counter": ["累计公开计数", "次"],
-  model: ["模型分发", ""],
-  repository: ["仓库活跃度", ""],
-  rank: ["域名排名", "名"],
-  popularity: ["域名流行度", ""],
-  experience: ["访问体验", ""],
-  backlinks: ["外链影响力", ""],
-  "origin-rank": ["浏览热度分组", ""],
-  references: ["百科引用", ""],
-  archive: ["网页存档", ""],
-  registration: ["域名登记", ""],
+  pageviews: [ui("页面浏览量"), "PV"],
+  "audited-month": [ui("认证月度浏览量"), "PV"],
+  "counter-days": [ui("计数器日浏览量"), "PV"],
+  "annual-estimate": [ui("年度浏览量估算"), "PV"],
+  "annual-pv": [ui("年度浏览量"), "PV"],
+  "campus-annual": [ui("高校年报披露"), ""],
+  disclosure: [ui("网站历史披露"), ""],
+  "forum-counts": [ui("社区公开统计"), ""],
+  visits: [ui("访问次数"), ui("次")],
+  "visit-study": [ui("访问量估算实验"), ui("次")],
+  "estimated-visits": [ui("估算访问次数"), ui("次")],
+  downloads: [ui("下载次数"), english ? "downloads" : "次"],
+  "question-views": [ui("问题累计浏览"), english ? "views" : "次"],
+  "public-counter": [ui("累计公开计数"), english ? "events" : "次"],
+  model: [ui("模型分发"), ""],
+  repository: [ui("仓库活跃度"), ""],
+  rank: [ui("域名排名"), ui("名")],
+  popularity: [ui("域名流行度"), ""],
+  experience: [ui("访问体验"), ""],
+  backlinks: [ui("外链影响力"), ""],
+  "origin-rank": [ui("浏览热度分组"), ""],
+  references: [ui("百科引用"), ""],
+  archive: [ui("网页存档"), ""],
+  registration: [ui("域名登记"), ""],
 };
 function unitsFor(metric) {
-  const [label, unit] = kind[metric] ?? ["统计数据", ""];
+  const [label, unit] = kind[metric] ?? [ui("统计数据"), ""];
   return { label, unit };
 }
 const valueText = (entry) =>
@@ -172,7 +179,7 @@ function renderCatalog() {
   byId("source-catalog").replaceChildren(
     ...catalog.map(([name, category, description, access, href]) => {
       const item = make("article", "catalog-entry");
-      const link = make("a", "", "来源文档");
+      const link = make("a", "", ui("来源文档"));
       link.href = href === "#connect" ? "#how" : href;
       if (href.startsWith("https:")) {
         link.target = "_blank";
@@ -204,13 +211,13 @@ const hasTrafficData = ({ metric }) =>
   ].includes(metric);
 function renderReportCards(reports, active) {
   byId("found-panel").hidden = !reports.length;
-  setText("found-count", `${reports.length} 个来源`);
+  setText("found-count", ui`${reports.length} 个来源`);
   const hasTraffic = reports.some(hasTrafficData);
   setText(
     "traffic-coverage",
     hasTraffic
       ? ""
-      : "本次查询暂无可显示的访问量。以下来源可供参考，各项指标独立统计。",
+      : ui("本次查询暂无可显示的访问量。以下来源可供参考，各项指标独立统计。"),
   );
   byId("traffic-coverage").hidden =
     hasTraffic || reports.some((r) => r.pvReference);
@@ -220,20 +227,20 @@ function renderReportCards(reports, active) {
       card.type = "button";
       card.setAttribute("aria-pressed", String(entry.source === active));
       const label = unitsFor(entry.metric).label;
-      const firstFact = entry.facts?.[0];
+      const firstFact = displayFact(entry.facts?.[0], entry.metric);
       const monthly =
         entry.metric === "pageviews" && entry.periodStart && firstFact;
       const summary = monthly
         ? number.format(firstFact.value)
         : entry.listing
-          ? `第 ${number.format(entry.listing.rank)} 名`
+          ? ui`第 ${number.format(entry.listing.rank)} 名`
           : entry.summary
             ? number.format(entry.summary.recent ?? 0)
             : firstFact
               ? `${valueText(firstFact)} ${firstFact.unit}`.trim()
               : label;
       card.append(
-        make("span", "", entry.source),
+        make("span", "", sourceLabel(entry.source)),
         make("strong", "", summary),
         make(
           "small",
@@ -242,8 +249,8 @@ function renderReportCards(reports, active) {
             ? firstFact.label + " · " + entry.asOf
             : entry.summary
               ? (entry.bucket === "hour"
-                  ? "最近可见 24 小时 · "
-                  : "最新周期 · ") + label
+                  ? ui("最近可见 24 小时 · ")
+                  : ui("最新周期 · ")) + label
               : (firstFact?.label ?? label),
         ),
       );
@@ -319,13 +326,15 @@ function render(data) {
   showYears(data.years);
   renderRolling(data);
   renderOutlook(byId("hz-report"), data);
-  const facts = ready ? (data.facts ?? []) : [];
+  const facts = ready
+    ? (data.facts ?? []).map((entry) => displayFact(entry, data.metric))
+    : [];
   byId("traffic-metrics").hidden = !trend || rank;
   byId("trend-pane").hidden = !trend || (rank && data.points.length < 2);
   byId("rank-pane").hidden = !rank;
   byId("facts-pane").hidden = !facts.length;
   setText("facts-title", unitsFor(data.metric).label);
-  setText("facts-note", data.note ?? "");
+  setText("facts-note", reportNote(data) ?? "");
   byId("facts-grid").replaceChildren(
     ...facts.map((entry) => {
       const card = make("article", "metric");
@@ -349,13 +358,15 @@ function render(data) {
     target.hostname +
       (target.pathname === "/" ? "" : decodePath(target.pathname)),
   );
-  setText("result-kind", ready ? unitsFor(data.metric).label : "数据查询");
-  setText("report-source", data.source || "来源查询");
+  setText("result-kind", ready ? unitsFor(data.metric).label : ui("数据查询"));
+  setText("report-source", sourceLabel(data.source) || ui("来源查询"));
   const sourceLink = byId("report-source-link");
   sourceLink.hidden = !data.sourceUrl;
   if (data.sourceUrl) {
     sourceLink.href = data.sourceUrl;
-    sourceLink.textContent = rank ? "查看 Tranco 榜单" : "查看原始数据来源";
+    sourceLink.textContent = rank
+      ? ui("查看 Tranco 榜单")
+      : ui("查看原始数据来源");
   }
   const estimates = byId("external-estimate");
   estimates.hidden =
@@ -364,76 +375,78 @@ function render(data) {
     data.sourceKind === "wiki";
   if (data.externalEstimateUrl) estimates.href = data.externalEstimateUrl;
   const labels = {
-    ready: "有数据",
-    missing: "没有公开数据",
-    unavailable: "暂不可用",
-    disabled: "未配置 API",
-    unconnected: "未接入",
-    waiting: "等首条记录",
-    "out-of-coverage": "来源未覆盖",
+    ready: ui("有数据"),
+    missing: ui("没有公开数据"),
+    unavailable: ui("暂不可用"),
+    disabled: ui("未配置 API"),
+    unconnected: ui("未接入"),
+    waiting: ui("等首条记录"),
+    "out-of-coverage": ui("来源未覆盖"),
   };
   byId("source-checks").replaceChildren(
     ...(data.sources ?? []).map(({ source, status }) => {
       const row = document.createElement("li");
-      row.textContent = `${source} · ${labels[status] ?? status}`;
+      row.textContent = `${sourceLabel(source)} · ${labels[status] ?? status}`;
       row.dataset.state = status;
       return row;
     }),
   );
   const timeZone =
-    data.sourceTimezone ?? (data.bucket === "hour" ? "北京时间" : "");
+    ui(data.sourceTimezone) ?? (data.bucket === "hour" ? ui("北京时间") : "");
   setText(
     "report-time",
     rank
-      ? `榜单日期 ${data.listing.date}`
+      ? ui`榜单日期 ${data.listing.date}`
       : data.summary?.nearest
-        ? `数据更新至 ${timeLabel(data.summary.nearest.time)} ${timeZone}`.trim()
+        ? ui`数据更新至 ${timeLabel(data.summary.nearest.time)} ${timeZone}`.trim()
         : data.asOf
-          ? `数据日期 ${data.asOf}`
+          ? ui`数据日期 ${data.asOf}`
           : data.measuredHost
-            ? `统计对象 ${data.measuredHost}`
+            ? ui`统计对象 ${data.measuredHost}`
             : "",
   );
   if (rank) {
-    setText("rank-number", `第 ${number.format(data.listing.rank)} 名`);
+    setText("rank-number", ui`第 ${number.format(data.listing.rank)} 名`);
     setText("rank-domain", data.measuredHost);
     setText("rank-date", data.listing.date);
-    setText("rank-axis-end", `第 ${number.format(data.listing.coverage)} 名`);
+    setText("rank-axis-end", ui`第 ${number.format(data.listing.coverage)} 名`);
     byId("rank-position").max = data.listing.coverage;
     byId("rank-position").value = data.listing.rank;
     const originLabel = {
-      api: "在线榜单",
-      cache: "近期缓存",
-      stale: "更新暂不可用，显示上次记录",
+      api: ui("在线榜单"),
+      cache: ui("近期缓存"),
+      stale: ui("更新暂不可用，显示上次记录"),
     };
     setText(
       "rank-scope",
       data.measuredHost +
         " · " +
-        (originLabel[data.listing.origin] ?? "本地快照"),
+        (originLabel[data.listing.origin] ?? ui("本地快照")),
     );
     const delta = data.points[0]?.views - data.listing.rank;
     const movement =
       delta === 0
-        ? "持平"
-        : (delta > 0 ? "上升" : "下降") +
+        ? ui("持平")
+        : (delta > 0 ? ui("上升") : ui("下降")) +
           number.format(Math.abs(delta)) +
-          " 名";
+          ui(" 名");
     setText(
       "rank-change",
       data.points.length > 1
-        ? "较 " + timeLabel(data.points[0].time) + " " + movement
-        : "当前只有一个榜单日期",
+        ? ui("较 ") + timeLabel(data.points[0].time) + " " + movement
+        : ui("当前只有一个榜单日期"),
     );
   }
   if (!ready) {
     const copy = {
-      unconnected:
+      unconnected: ui(
         "已查询的来源里暂无数据。站点所有者可以在下方接入自己的统计。",
-      waiting:
+      ),
+      waiting: ui(
         "已验证域名，正在等待首条页面浏览记录。请确认网站已安装采集脚本。",
-      missing: "该时段暂无 Wikimedia 浏览量，也未找到其他可显示的数据。",
-      retry: "部分来源暂时不可用。请稍后再试。",
+      ),
+      missing: ui("该时段暂无 Wikimedia 浏览量，也未找到其他可显示的数据。"),
+      retry: ui("部分来源暂时不可用。请稍后再试。"),
     };
     setText("report-empty", copy[data.status]);
     if (data.status === "unconnected") byId("setup-url").value = data.host;
@@ -454,63 +467,74 @@ function render(data) {
   const monthly = bucket === "month";
   const started = timeLabel(points[0].time),
     ended = timeLabel(points.at(-1).time);
-  setText("trend-title", rank ? "排名趋势 · 越靠上名次越高" : label + "趋势");
-  chart.setAttribute("aria-label", label + "随时间的变化");
+  setText(
+    "trend-title",
+    rank ? ui("排名趋势 · 越靠上名次越高") : label + ui("趋势"),
+  );
+  chart.setAttribute("aria-label", label + ui("随时间的变化"));
   setText("metric-column", label);
   const comparison = !rank && comparePeriods(points, bucket, summary.last);
   byId("comparison").hidden = !comparison;
   if (comparison) {
-    const window = daily ? "7 天" : "24 小时";
+    const window = daily ? ui("7 天") : ui("24 小时");
     const pct = comparison.percent;
     const variation =
       pct === null
-        ? "上期为 0"
+        ? ui("上期为 0")
         : pct === 0
-          ? "持平"
-          : (pct > 0 ? "上升 " : "下降 ") + Math.abs(pct).toFixed(1) + "%";
+          ? ui("持平")
+          : (pct > 0 ? ui("上升 ") : ui("下降 ")) +
+            Math.abs(pct).toFixed(1) +
+            "%";
     setText(
       "comparison",
-      `截至 ${timeLabel(comparison.end)}，最近完整 ${window}共 ${number.format(comparison.current)} ${unit}，此前 ${window}为 ${number.format(comparison.previous)} ${unit}，${variation}。`,
+      ui`截至 ${timeLabel(comparison.end)}，最近完整 ${window}共 ${number.format(comparison.current)} ${unit}，此前 ${window}为 ${number.format(comparison.previous)} ${unit}，${variation}。`,
     );
   }
   if (!rank) {
     setText(
       "recent-label",
-      monthly ? "最新月份" : daily ? "最新统计日" : "最近可见 24 小时",
+      monthly
+        ? ui("最新月份")
+        : daily
+          ? ui("最新统计日")
+          : ui("最近可见 24 小时"),
     );
     setText("recent-views", number.format(summary.recent ?? 0));
     setText(
       "recent-note",
       monthly
-        ? `访问次数 · ${data.measuredHost}`
+        ? ui`访问次数 · ${data.measuredHost}`
         : daily
           ? label
-          : `${points.filter(({ time }) => time > summary.nearest.time - 86400000).length} 个小时记录`,
+          : ui`${points.filter(({ time }) => time > summary.nearest.time - 86400000).length} 个小时记录`,
     );
     setText("total-views", number.format(summary.total));
-    setText("bucket-count", `${points.length} 个统计周期`);
+    setText("bucket-count", ui`${points.length} 个统计周期`);
     setText(
       "last-views",
-      summary.last ? number.format(summary.last.views) : "采集中",
+      summary.last ? number.format(summary.last.views) : ui("采集中"),
     );
     setText(
       "last-time",
       summary.last
         ? `${timeLabel(summary.last.time)} ${timeZone}`.trim()
-        : "当前小时尚未结束",
+        : ui("当前小时尚未结束"),
     );
     const compare = data.metric === "pageviews";
-    setText("signal-label", compare ? "流量异常" : "统计口径");
+    setText("signal-label", compare ? ui("流量异常") : ui("统计口径"));
     const signal = summary.anomaly;
     setText(
       "traffic-signal",
       !compare
         ? label
         : signal
-          ? { up: "流量突增", down: "流量骤降", normal: "正常范围" }[
-              signal.direction
-            ]
-          : "样本不足",
+          ? {
+              up: ui("流量突增"),
+              down: ui("流量骤降"),
+              normal: ui("正常范围"),
+            }[signal.direction]
+          : ui("样本不足"),
     );
     byId("traffic-signal").dataset.state = signal
       ? signal.direction === "normal"
@@ -520,18 +544,21 @@ function render(data) {
     setText(
       "expected-range",
       !compare
-        ? (data.note ?? `每周期按 ${unit} 统计`)
+        ? (reportNote(data) ?? ui`每周期按 ${unit} 统计`)
         : signal
-          ? `${number.format(signal.lower)} 至 ${number.format(signal.upper)} PV`
-          : "积累同周期记录后评估",
+          ? ui`${number.format(signal.lower)} 至 ${number.format(signal.upper)} PV`
+          : ui("积累同周期记录后评估"),
     );
   }
-  setText("granularity", monthly ? "按月" : daily ? "按日" : "按小时");
+  setText(
+    "granularity",
+    monthly ? ui("按月") : daily ? ui("按日") : ui("按小时"),
+  );
   setText(
     "trend-span",
-    `${started} 至 ${ended}${timeZone ? `（${timeZone}）` : ""}`,
+    ui`${started} 至 ${ended}${timeZone ? ui`（${timeZone}）` : ""}`,
   );
-  setText("record-label", rank ? "查看逐日排名" : "查看最近 24 条");
+  setText("record-label", rank ? ui("查看逐日排名") : ui("查看最近 24 条"));
   byId("traffic-rows").replaceChildren(
     ...points
       .slice(rank ? -90 : -24)
@@ -579,7 +606,7 @@ async function lookup(direct = false) {
   byId("setup-instructions").hidden = true;
   byId("setup-consent").checked = false;
   setText("setup-message", "");
-  status("正在查询可用数据源…");
+  status(ui("正在查询可用数据源…"));
   try {
     let shown = false;
     const server = await loadReports(ask, input.value, (partial) => {
@@ -587,7 +614,7 @@ async function lookup(direct = false) {
       shown = true;
       showDataset(partial, true);
       byId("copy-report").disabled = true;
-      setText("traffic-coverage", "正在汇总其他来源…");
+      setText("traffic-coverage", ui("正在汇总其他来源…"));
       byId("traffic-coverage").hidden = false;
     });
     if (request !== sequence) return;
@@ -618,13 +645,13 @@ async function lookup(direct = false) {
     status(
       result.status === "ready"
         ? partial
-          ? "已显示可用数据，部分来源暂时无法读取。"
-          : "查询完成。"
+          ? ui("已显示可用数据，部分来源暂时无法读取。")
+          : ui("查询完成。")
         : "",
     );
   } catch (error) {
     if (request === sequence) {
-      status(error.message, true);
+      status(errorMessage(error), true);
       if (!dataset) resultMode(false);
     }
   } finally {
@@ -665,9 +692,9 @@ byId("copy-report").addEventListener("click", async () => {
       new URL(sharePath(dataset.targetUrl ?? dataset.url), location.origin)
         .href,
     );
-    status("查询链接已复制。");
+    status(ui("查询链接已复制。"));
   } catch {
-    status("可复制地址栏中的查询链接。");
+    status(ui("可复制地址栏中的查询链接。"));
   }
 });
 
@@ -684,7 +711,9 @@ function config(data) {
   setText("dns-value", data.value);
   setText("snippet", data.snippet);
   byId("verify-dns").disabled = data.verified;
-  byId("verify-dns").textContent = data.verified ? "已验证" : "验证域名";
+  byId("verify-dns").textContent = data.verified
+    ? ui("已验证")
+    : ui("验证域名");
 }
 
 byId("setup-form").addEventListener("submit", async (event) => {
@@ -701,10 +730,10 @@ byId("setup-form").addEventListener("submit", async (event) => {
     config(data);
     setText(
       "setup-message",
-      data.verified ? "域名已验证。" : "接入配置已生成。",
+      data.verified ? ui("域名已验证。") : ui("接入配置已生成。"),
     );
   } catch (error) {
-    if (request === sequence) setText("setup-message", error.message);
+    if (request === sequence) setText("setup-message", errorMessage(error));
   } finally {
     button.disabled = false;
   }
@@ -720,9 +749,9 @@ byId("verify-dns").addEventListener("click", async () => {
     });
     if (request !== sequence) return;
     config(data);
-    setText("setup-message", "域名已验证，安装脚本后开始采集。");
+    setText("setup-message", ui("域名已验证，安装脚本后开始采集。"));
   } catch (error) {
-    if (request === sequence) setText("setup-message", error.message);
+    if (request === sequence) setText("setup-message", errorMessage(error));
     button.disabled = false;
   }
 });
@@ -811,7 +840,7 @@ function loadOverview({ initial, inline, force }) {
     probe.reset();
     busy(false);
     byId("connect").hidden = true;
-    input.value = "";
+    input.value = draftDomain(location);
     status("");
     resultMode(false, initial || !inline);
     requestAnimationFrame(presentation);
@@ -840,6 +869,10 @@ const router = createRouter({
   history,
   motion,
   reduce: reducedMotion,
+  onAddressChange(address) {
+    const switcher = document.querySelector("#masthead [data-language]");
+    if (switcher) switcher.setAttribute("href", otherLanguagePath(address));
+  },
   render(view, options) {
     workspace.route(view);
     syncOverviewLink();

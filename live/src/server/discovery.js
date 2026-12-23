@@ -1,3 +1,4 @@
+import { isEnglishPath } from "../dashboard-path.js";
 // Keep the public sitemap deliberately small. A lookup can target any host,
 // and indexed copies of a result page could imply we measured that site.
 const pages = {
@@ -18,11 +19,15 @@ const pages = {
     "批量核对最多 20 个网站的公开数据和估算误差，或根据一个完整月份的逐日浏览量预测下个月。真实 PV 在浏览器本地处理。",
   ],
   "/en": [
-    "Website Traffic Checker · Traffic Watch",
+    "Website traffic analysis and pageview trends · Traffic Watch",
+    "Explore traffic, pageviews, rankings and public sources. Compare sites, follow changes, read annual reports and check the accuracy of traffic estimates.",
+  ],
+  "/en/check": [
+    "Historical website traffic checker · Traffic Watch",
     "Look up reported pageviews or an estimated range for a website. Check the dates, domains and sources, then compare with your own analytics.",
   ],
-  "/en/dashboard": [
-    "Compare website traffic and trends · Traffic Watch",
+  "/en/compare": [
+    "Saved traffic comparisons · Traffic Watch",
     "Compare pageviews, visits or ranks for up to four websites. Inspect reporting dates, source coverage and unusual traffic, then download the chart as CSV.",
   ],
   "/en/challenge": [
@@ -42,9 +47,9 @@ const pages = {
 // Keep a language pair on the same task. A guide or self-check should never
 // send a search visitor to the other language's homepage.
 function alternates(path) {
-  // The Chinese dashboard shares / with the checker. That URL is already
-  // paired with /en, so avoid advertising a nonexistent /dashboard.
-  if (path === "/en/dashboard") return { en: path, "x-default": path };
+  // These two supplemental English tools have no separate Chinese route.
+  if (path === "/en/check" || path === "/en/compare")
+    return { en: path, "x-default": path };
   const zh = path.replace(/^\/en(?=\/|$)/, "") || "/";
   const en = zh === "/" ? "/en" : "/en" + zh;
   return { "zh-CN": zh, en, "x-default": en };
@@ -59,7 +64,7 @@ const escape = (value) =>
 
 export function metadata(url) {
   const known = Object.hasOwn(pages, url.pathname);
-  const path = known ? url.pathname : "/";
+  const path = known ? url.pathname : isEnglishPath(url.pathname) ? "/en" : "/";
   const en = path.startsWith("/en");
   const guide = path.endsWith("/guide");
   const [title, summary] = pages[path];
@@ -98,7 +103,7 @@ export function metadata(url) {
   <link rel="icon" href="/brand.svg" type="image/svg+xml" />
   <link rel="canonical" href="${canonical}" />
   ${indexable ? locales : ""}
-  ${path === "/en/dashboard" ? "" : '<meta property="og:locale:alternate" content="' + (en ? "zh_CN" : "en_US") + '" />'}
+  ${!alternates(path)["zh-CN"] ? "" : '<meta property="og:locale:alternate" content="' + (en ? "zh_CN" : "en_US") + '" />'}
   <meta property="og:site_name" content="Traffic Watch" />
   <meta property="og:locale" content="${en ? "en_US" : "zh_CN"}" />
   <meta property="og:type" content="${guide ? "article" : "website"}" />

@@ -1,4 +1,5 @@
-export const number = new Intl.NumberFormat("zh-CN");
+import { ui, locale } from "../locale.js";
+export const number = new Intl.NumberFormat(locale);
 export const get = (id) => document.getElementById(id);
 
 export function labelFor(row) {
@@ -11,12 +12,12 @@ export const node = (tag, text) => {
   return el;
 };
 export function changeLabel(delta, rank) {
-  if (delta == null) return "样本不足";
-  if (delta === 0) return "持平";
+  if (delta == null) return ui("样本不足");
+  if (delta === 0) return ui("持平");
   return (
-    (delta > 0 ? "上升 " : "下降 ") +
+    (delta > 0 ? ui("上升 ") : ui("下降 ")) +
     (rank
-      ? number.format(Math.abs(delta)) + " 名"
+      ? number.format(Math.abs(delta)) + ui(" 名")
       : Math.abs(delta).toFixed(1) + "%")
   );
 }

@@ -30,9 +30,9 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 
 ### 中英文入口
 
-[英文查询](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [英文实测](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [英文指南](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide)
+[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) · [英文看板](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [英文实测](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [英文指南](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide)
 
-直接打开官网首页时，中文浏览器进入完整看板，其他语言的浏览器进入英文查询页。页首可以切换语言，选择保存在当前浏览器中。分享给他人时可以直接使用对应语言的链接。[英文看板](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard)支持四站对比、异常标记、保存搜索与 CSV 导出。打开时先显示注明日期的历史示例，点击 Analyze 后才会发起流量查询。年报目录、关注列表与模型研究仍在中文看板。
+中英文看板共用一套页面和交互，包括流量查询、趋势图、年报、四站对比、关注列表、模型评测和来源目录。首次访问首页时根据浏览器语言显示，页首可切换语言并记住选择。切换时会保留当前公开报告或分享链接中的对比条件。原有的[英文快照查询](https://traffic-watch.verdantelm2048.chatgpt.site/en/check)和[保存的对比](https://traffic-watch.verdantelm2048.chatgpt.site/en/compare)仍可单独打开。
 
 ## 快速开始
 
@@ -45,7 +45,7 @@ npm --prefix live ci
 npm run dev
 ~~~
 
-等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/?lang=zh)、[查询指南](http://127.0.0.1:3000/guide)或[英文查询页](http://127.0.0.1:3000/en)。查询结果中可用「分享图片」保存带来源和日期的 PNG。另开终端可运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
+等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/?lang=zh)、[查询指南](http://127.0.0.1:3000/guide)或[英文看板](http://127.0.0.1:3000/en)。查询结果中可用「分享图片」保存带来源和日期的 PNG。另开终端可运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
 
 从当前源码运行 `npm --prefix live run build:check` 后，`dist/` 中的 `traffic-watch-check-en.html` 也能用英文离线核对实测值。请将它与 `traffic-watch-check.html` 和 `traffic-watch-en.html` 放在同一目录，便于互相跳转。
 

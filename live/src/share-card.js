@@ -1,3 +1,10 @@
+import {
+  publisherName,
+  reportTerm,
+  reportedValue,
+  sourceLabel,
+} from "./report-copy.js";
+import { ui, locale } from "./locale.js";
 // Build a small, public-only view of the report. Never capture the DOM, raw
 // URLs, provider messages, API credentials or values entered for calibration.
 import { evidenceFor } from "./disclosures.js";
@@ -5,7 +12,7 @@ import { campusReport } from "./campus.js";
 import { normalizeTarget } from "./public-url.js";
 
 const count = (n) => Number.isSafeInteger(n) && n >= 0;
-const format = (n) => n.toLocaleString("zh-CN");
+const format = (n) => n.toLocaleString(locale);
 const day = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 function hostname(value) {
@@ -26,10 +33,12 @@ function estimate(host, source, period, scope, value, low, high) {
     source,
     period,
     scope,
-    label: value == null ? "浏览量参考区间" : "浏览量估算",
+    label: value == null ? ui("浏览量参考区间") : ui("浏览量估算"),
     value: value == null ? bounds : format(value) + " PV",
     detail:
-      value == null ? "仅提供区间，无法可靠估算单点" : "参考区间  " + bounds,
+      value == null
+        ? ui("仅提供区间，无法可靠估算单点")
+        : ui("参考区间  ") + bounds,
   };
 }
 
@@ -43,9 +52,9 @@ function reachCards(reach) {
     return [
       estimate(
         host,
-        "站点地图 · 小型内容站模型",
+        ui("站点地图 · 小型内容站模型"),
         "2026-11",
-        "按小站自然月计数拟合 · 地图采集晚于目标月",
+        ui("按小站自然月计数拟合 · 地图采集晚于目标月"),
         r.estimate,
         r.low,
         r.high,
@@ -55,12 +64,12 @@ function reachCards(reach) {
     const us = row.key === "us";
     return estimate(
       host,
-      us ? "美国联邦站 · DAP 参考组" : "法国出版站 · ACPM 参考组",
-      us ? "2026-11-11 至 2026-12-10" : "2026-11",
-      "含子域信号 · " +
+      us ? ui("美国联邦站 · DAP 参考组") : ui("法国出版站 · ACPM 参考组"),
+      us ? ui("2026-11-11 至 2026-12-10") : "2026-11",
+      ui("含子域信号 · ") +
         (row.atypical
-          ? "信号组合少见，误差可能很大"
-          : "跨站模型推算，实际流量可能超出区间"),
+          ? ui("信号组合少见，误差可能很大")
+          : ui("跨站模型推算，实际流量可能超出区间")),
       row.wide || row.key === "regional" ? null : row.estimate,
       row.low,
       row.high,
@@ -80,7 +89,7 @@ function reportCard(report, forecast) {
     period,
     detail,
     scope,
-    source: origin,
+    source: sourceLabel(origin),
   });
   if (metric === "disclosure") {
     const row = evidenceFor(new URL("https://" + host)).find(
@@ -88,11 +97,11 @@ function reportCard(report, forecast) {
     );
     if (!row) return null;
     return item(
-      "月浏览量实测",
+      ui("月浏览量实测"),
       format(row.monthlyPv) + " PV",
-      row.period,
+      reportTerm(row.period),
       row.hosts.join(" + "),
-      "北京时间自然月 · 仅含安装公开计数器的页面",
+      ui("北京时间自然月 · 仅含安装公开计数器的页面"),
       row.kind,
     );
   }
@@ -100,12 +109,12 @@ function reportCard(report, forecast) {
     const row = campusReport(new URL("https://" + host))?.disclosures[0];
     if (!row) return null;
     return item(
-      row.metric,
-      row.value,
-      row.period,
-      row.name + " · " + row.scope,
-      "沿用学校年报原始统计口径，未换算为全站 PV",
-      "高校信息公开年报",
+      reportTerm(row.metric),
+      reportedValue(row.value),
+      reportTerm(row.period),
+      publisherName(row.name + " · " + row.scope),
+      ui("沿用学校年报原始统计口径，未换算为全站 PV"),
+      ui("高校信息公开年报"),
     );
   }
   if (
@@ -115,22 +124,22 @@ function reportCard(report, forecast) {
     listing.rank > 0
   ) {
     return item(
-      "域名排名",
-      "第 " + format(listing.rank) + " 名",
+      ui("域名排名"),
+      ui`第 ${format(listing.rank)} 名`,
       listing.date,
-      "Tranco 全球域名榜单",
-      "域名相对热度 · 不能直接换算访问量或 PV",
+      ui("Tranco 全球域名榜单"),
+      ui("域名相对热度 · 不能直接换算访问量或 PV"),
       "Tranco",
     );
   }
   if (day(periodStart) && day(asOf) && periodStart <= asOf) {
-    const period = periodStart + " 至 " + asOf;
+    const period = periodStart + ui(" 至 ") + asOf;
     if (metric === "annual-estimate" && forecast) {
       return estimate(
         host,
-        "政务门户模型",
+        ui("政务门户模型"),
         period,
-        "年度浏览量 · 不可按月均分",
+        ui("年度浏览量 · 不可按月均分"),
         forecast.estimate,
         forecast.lower,
         forecast.upper,
@@ -140,38 +149,38 @@ function reportCard(report, forecast) {
     if (count(pv)) {
       if (metric === "annual-pv")
         return item(
-          "年度浏览量",
+          ui("年度浏览量"),
           format(pv) + " PV",
           period,
-          "政务网站 · 全站披露",
-          "自然年统计 · 不代表当前月份或单个页面",
-          "中国政府网站年报",
+          ui("政务网站 · 全站披露"),
+          ui("自然年统计 · 不代表当前月份或单个页面"),
+          ui("中国政府网站年报"),
         );
       if (metric === "audited-month")
         return item(
-          "认证月浏览量",
+          ui("认证月浏览量"),
           format(pv) + " PV",
           period,
-          "单域名网站 · 自然月",
-          "固定快照 · 不含应用流量",
-          "ACPM 月度认证",
+          ui("单域名网站 · 自然月"),
+          ui("固定快照 · 不含应用流量"),
+          ui("ACPM 月度认证"),
         );
       if (metric === "visits" && source === "美国 DAP")
         return item(
-          "30 天浏览量",
+          ui("30 天浏览量"),
           format(pv) + " PV",
           period,
-          "美国联邦网站 · 单主机",
-          "滚动 30 天 · 仅覆盖参与 DAP 的页面",
+          ui("美国联邦网站 · 单主机"),
+          ui("滚动 30 天 · 仅覆盖参与 DAP 的页面"),
           source,
         );
       if (metric === "pageviews" && source === "Wikimedia · 30 天快照")
         return item(
-          "30 天浏览量",
+          ui("30 天浏览量"),
           format(pv) + " PV",
           period,
-          "维基项目 · 用户浏览",
-          "30 天实测合计 · 固定快照",
+          ui("维基项目 · 用户浏览"),
+          ui("30 天实测合计 · 固定快照"),
           source,
         );
     }
@@ -183,11 +192,11 @@ function reportCard(report, forecast) {
   const stamp = new Date(point.time).toISOString();
   if (metric === "estimated-visits" && source === "Similarweb API")
     return item(
-      "月访问次数估算",
-      format(point.views) + " 次",
+      ui("月访问次数估算"),
+      format(point.views) + ui(" 次"),
       stamp.slice(0, 7),
-      "自然月 · 主域名",
-      "访问次数与页面浏览量 PV 分别统计",
+      ui("自然月 · 主域名"),
+      ui("访问次数与页面浏览量 PV 分别统计"),
       source,
     );
   if (metric !== "pageviews" || !["day", "hour"].includes(bucket)) return null;
@@ -204,13 +213,13 @@ function reportCard(report, forecast) {
   const hour = bucket === "hour";
   const article = source === "Wikimedia Pageviews" && !hour;
   return item(
-    hour ? "小时浏览量" : "日浏览量",
+    hour ? ui("小时浏览量") : ui("日浏览量"),
     format(point.views) + " PV",
     hour ? stamp.slice(0, 16).replace("T", " ") + " UTC" : stamp.slice(0, 10),
     article
-      ? "维基单篇词条 · 标题已隐藏"
-      : "站点统计 · " + (hour ? "整点起 1 小时" : "来源统计日"),
-    article ? "仅含该词条的用户浏览量" : "按来源实际覆盖页面统计",
+      ? ui("维基单篇词条 · 标题已隐藏")
+      : ui("站点统计 · ") + (hour ? ui("整点起 1 小时") : ui("来源统计日")),
+    article ? ui("仅含该词条的用户浏览量") : ui("按来源实际覆盖页面统计"),
     source,
   );
 }
@@ -278,7 +287,7 @@ export function paintShareCard(canvas, card) {
     }
     ctx.fillText(value, x, y, width);
   }
-  text("流量观察   Traffic Watch", 110, 66, 26, 700, ink, 346);
+  text(ui("流量观察   Traffic Watch"), 110, 66, 26, 700, ink, 346);
   ctx.textAlign = "right";
   text(card.period, 848, 65, 24, 550, muted, 370);
   ctx.textAlign = "left";
@@ -289,7 +298,7 @@ export function paintShareCard(canvas, card) {
   text(card.scope, 52, 414, 24, 500, muted);
   ctx.fillStyle = "#b9cde3";
   ctx.fillRect(52, 450, 796, 1);
-  text("来源  " + card.source, 52, 501, 22, 570, muted, 422);
+  text(ui("来源  ") + card.source, 52, 501, 22, 570, muted, 422);
   ctx.textAlign = "right";
   text("github.com/MounasCat/traffic-watch", 848, 501, 19, 550, muted, 364);
   canvas.setAttribute(
@@ -302,7 +311,7 @@ export function paintShareCard(canvas, card) {
       card.detail,
       card.scope,
       card.source,
-    ].join("，"),
+    ].join(ui("，")),
   );
 }
 
@@ -336,7 +345,7 @@ export function setupShareCard(doc) {
     canvas.hidden = true;
     save.disabled = true;
     send.hidden = true;
-    status.textContent = "正在生成图片…";
+    status.textContent = ui("正在生成图片…");
     try {
       await doc.fonts?.ready;
       if (version !== revision) return;
@@ -352,10 +361,12 @@ export function setupShareCard(doc) {
         name: "traffic-watch-" + card.host.slice(0, 80) + ".png",
       };
       save.disabled = false;
-      status.textContent = "图片只在本机生成，已省略网址路径和手动输入的数据。";
+      status.textContent = ui(
+        "图片只在本机生成，已省略网址路径和手动输入的数据。",
+      );
     } catch {
       if (version === revision)
-        status.textContent = "无法生成图片，请使用新版浏览器重试。";
+        status.textContent = ui("无法生成图片，请使用新版浏览器重试。");
       return;
     }
     try {
@@ -394,7 +405,7 @@ export function setupShareCard(doc) {
       setTimeout(() => URL.revokeObjectURL(link.href), 30000);
       link.click();
     } catch {
-      status.textContent = "下载不可用，请尝试长按预览保存。";
+      status.textContent = ui("下载不可用，请尝试长按预览保存。");
     }
   });
   send.addEventListener("click", async () => {
@@ -404,7 +415,7 @@ export function setupShareCard(doc) {
       await nav.share({ files: [image.file] });
     } catch (error) {
       if (version === revision && error.name !== "AbortError")
-        status.textContent = "系统分享不可用，请下载图片后分享。";
+        status.textContent = ui("系统分享不可用，请下载图片后分享。");
     }
   });
   return (data, active, reach) => {
