@@ -169,3 +169,45 @@ complete and incomplete calendar tests separate, including failed checks.
 第 4 批仅作补充对照。繁体中文站的十月合计为 6 PV，有六个日值。
 旧模型在这一类首页只能返回组中心 8,042。按已固定的稀疏规则试算为 6。
 其他站点未能核对同一安装标识或没有合格的发现路径。
+
+## Separate check on earlier months
+
+[November receipts](../data/studies/v36-check/reported-november.json) have
+now been opened. Of 34 screened cases, 22 reconcile to a positive count, two
+are empty and ten have no permitted or accessible read. Of 24 additional
+leads, two reconcile to positive counts. Every one of those 24 positive
+monthly totals has missing daily observations. None qualifies for the
+complete-calendar evaluation or an expansion of the 16-site test.
+
+For a separate time check, fix **July → August 2026** before retrieving
+either period. Use exactly the 29 cases in the November receipts with
+a successful exact-host check on cloud.umami.is (23 screened and six
+additional). Include the controls and empty calendars. Check the same
+public share, installation, region and host again. Keep failures. No
+private dashboards, new URLs or future page characteristics are inputs.
+A new observation month does not make these new websites. They were
+selected based on availability in *later* months. No model is fit here.
+
+* Predict 31 August dates from July only. The reference is the positive
+  July total. The weekday estimate uses July 4–31 in full weeks with
+  weights 1, 1, 2, 4 in order. As in the release, require two or more
+  reported bins per weekday, a positive final week and at least seven
+  positive days in the final 28. Ignore absent days, include explicit
+  zeroes, and round to the nearest integer with ties to even.
+* The extension uses the same weekday forecast when available. Otherwise
+  allow the July total only when the sparse activity requirements above
+  hold (both months have 31 days). This alternative estimates **recorded
+  PV**. A lack of usable prior data is an abstention. No structural estimate
+  from a December page is substituted in this test. Lock each July result
+  before accessing August aggregates.
+* Report complete and gapped outcomes separately, with all outcomes
+  counted in the relevant denominator and error factors for returned
+  points only. A positive total must agree with all reported daily bins.
+  Maintain a second breakdown for automatically linked counters. This
+  checks the temporal rule conditional on verifying the counter. It cannot
+  measure new-site discovery in July.
+
+另做一次时间外推核验。固定 11 月能在 Umami 官方云上核实同一主机的
+29 个候选，先锁定 7 月数据生成的预测，再查 8 月。不用 12 月的首页结构补值。
+这些站点由较晚月份的可核查性筛出，不能称为陌生站独立盲测。
+将整月每天均有正数的报告与缺日或含零日的记录分开评分。
