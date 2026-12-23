@@ -8,9 +8,10 @@ from collections import Counter
 from hashlib import sha256
 from urllib.parse import urlsplit
 
+from . import small_current
 from .cn_verified import point_metrics
 from .io import json_bytes, write_json
-from .recorded_prior import compare, scale
+from .recorded_prior import compare, scale, typical_week
 from .signal_sources import STUDIES, load
 from .small_automatic import project
 
@@ -28,7 +29,17 @@ PINS = {
     "gapped-lock": "f6295e88d447f7c9ed52ee293d6646afa436c84f2362c58e9c9c5cd5c7f4012c",
     "gapped-priors": "bb3f3ba7b58d9efe257c3af4cbce231227b361ceb2a815ae1c25c6e73116f9d7",
 }
-METHODS = ("structure", "released", "withSparsePrior", "withBlend", "displayLinks", "replay")
+METHODS = (
+    "structure",
+    "released",
+    "withSparsePrior",
+    "withBlend",
+    "displayLinks",
+    "sitePoint",
+    "replay",
+    "weeklyOriginal",
+    "weeklyReplay",
+)
 
 
 def calendar(total, reported, length):
@@ -132,6 +143,40 @@ def summarize(rows):
     }
 
 
+def weekly_alternative(record, eligible, baseline):
+    """Post-outcome sensitivity check on already accepted October records only."""
+    if not eligible or (not record["point"] and not record["scale"]):
+        return baseline
+    days = calendar(record["total"], record["reported"], 31)
+    return typical_week(days, 31, 30) or baseline
+
+
+def original_sites():
+    """Verify that any gain on gapped reports transfers to the 16 complete outcomes."""
+    sites = {row["host"]: site for row, site in small_current.primary()}
+    samples = []
+    for r in load(small_current.RESULTS)["rows"]:
+        host = r["host"]
+        alternative = r["estimate"]
+        if r["method"] == "partial-weekday":
+            _, values = small_current.october(host, sites[host])
+            dates = {i: n for i, n in enumerate(values, 1) if n is not None}
+            alternative = typical_week(dates, 31, 30) or alternative
+        samples.append(
+            {
+                "host": host,
+                "actual": r["actual"],
+                "released": r["estimate"],
+                "weekly": alternative,
+            }
+        )
+    return {
+        "baseline": point_metrics(samples, "released"),
+        "alternative": point_metrics(samples, "weekly"),
+        "rows": samples,
+    }
+
+
 def study():
     labels = load_lock("reported-november")
     if (labels["month"], labels["timezone"]) != ("2026-11", "Asia/Shanghai"):
@@ -155,8 +200,10 @@ def study():
         # The replay reads actual V36 follow-up output from archived documents.
         # A new discovery may use the already fixed prior, never a refit.
         result = prediction["displayLinks"]
+        site_point = prediction["released"]
         if host in replay:
             cli = replay[host]
+            site_point = cli["estimate"]
             result = cli["projection"] if cli["projection"] is not None else cli["estimate"]
             if result != initial["manual"]["withSparsePrior"]:
                 raise ValueError("Replay must select the frozen prior or structural fallback")
@@ -166,7 +213,12 @@ def study():
                 "group": structure["distribution"],
                 "filing": structure["filing"],
                 **prediction,
+                "sitePoint": site_point,
                 "replay": result,
+                "weeklyOriginal": weekly_alternative(
+                    initial, initial["eligiblePath"], prediction["withSparsePrior"]
+                ),
+                "weeklyReplay": weekly_alternative(initial, host in replay, result),
                 **observation(ref),
             }
         )
@@ -205,6 +257,7 @@ def study():
     primary = [r for r in rows if r["group"] == "primary"]
     return {
         "screened": summarize(rows),
+        "weeklyOriginalSites": original_sites(),
         "primary": summarize(primary),
         "bothWeeks": summarize([r for r in primary if r.get("bothWeeks")]),
         "filing": summarize([r for r in primary if r["filing"]]),

@@ -124,6 +124,17 @@ class RecordedPriorTests(unittest.TestCase):
         report = study()
         self.assertEqual(RESULTS.read_bytes(), json_bytes(report))
         self.assertEqual(report["screened"]["attempts"], 34)
+        self.assertEqual(report["primary"]["recorded"], 19)
+        compare = report["primary"]["scores"]
+        self.assertEqual((compare["sitePoint"]["count"], compare["replay"]["count"]), (16, 17))
+        self.assertEqual(compare["released"]["hits"], 1)
+        self.assertEqual(compare["sitePoint"]["hits"], 4)
+        self.assertEqual(compare["replay"]["hits"], 5)
+        self.assertEqual(compare["weeklyReplay"]["hits"], 8)
+        records = {row["host"]: row for row in report["rows"]}
+        self.assertIsNone(records["angforever.top"]["sitePoint"])
+        self.assertEqual(records["angforever.top"]["replay"], 62)
+        self.assertEqual(records["blog.qwqsky.top"]["sitePoint"], 123)
         self.assertEqual(len(report["controls"]), 24)
         self.assertEqual(sum(report["screened"]["status"].values()), 34)
         self.assertNotIn("actual", report["controls"]["blog.xomoe.cn"])
