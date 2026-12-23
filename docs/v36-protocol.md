@@ -62,3 +62,13 @@ After checking the November results we identified two sites with no complete Oct
 4. Use the worst earlier leave-domain-out historical error and widen by 28 divided by the number of positive bins in those four weeks. This is an empirical warning band. If support is insufficient, revert to the locked structural forecast. Keep the complete-prior and structure-only comparisons in every report.
 
 10 月缺日时，仅在公开月计数与已返回的每日数求和一致、每个星期几至少提供两条记录、最近一周仍有活动等条件下试算。此项敏感性分析是在知道 11 月实测后设计的。缺日与真实零值分开处理，不能把上月部分数据收录为完整实测。
+
+## Earlier GA4 months from one publisher
+
+This is a separate transfer check on the [publisher's September archive](https://github.com/pgsty/pgsty.com/tree/f7e98f7e6bed673bb876bee63dd6188a091cb4a7/docs/impact-evidence). Keep all 16 hostnames in this group, counting the publisher once. No GA4 values enter training. Only include months whose first and last recorded dates are the calendar boundaries and whose recorded-day count equals the month length. The site reports filtering by hostname. Its migration procedure takes the higher daily count when streams overlap. Separate the four multi-stream histories, and flag the two sites with a visible ICP notice. The archive does not establish the GA4 property time zone. Do not merge these series with exact Asia/Shanghai PV or count them toward the model replacement decision.
+
+- Before collecting the totals from the evidence reviewer, commit the feature hashes and all structural forecasts. Inspect one month per hostname, the latest complete one, including cases with no forecast. Use only a public same-host homepage and optional sitemap. A cross-host redirect, mirror or source tree is insufficient. Reuse the fixed November designs including their date cutoff. Convert the 30-day point for each design to the target length using `round(point * days / 30)`.
+- For the temporal comparison use only the **immediately preceding complete month** of that exact host. Apply `round(previous_count * days / previous_days)`. Do not bridge a gap. Show coverage, strict hits, median, P90 and worst factor. Disclose abstentions, the single-stream subset, the filing subset and multiple streams separately. Leave zero-valued outcomes out of multiplicative errors and show them explicitly.
+- These structural snapshots postdate the outcomes. Their training cohort also postdates earlier months. This is a retrospective test of transfer to a different publisher, with possible hindsight about the site's design. It cannot demonstrate that the model would have succeeded at that date. A single publisher with multiple projects and translations does not provide 16 independent trials.
+
+同一发布方的 16 个站点单列。每个站只检验最近一个完整月，有且仅有相邻完整上月时才做上月外推。网页采集晚于目标月，模型训练也可能晚于目标月，不能当作当时的预测成绩。备案只说明页面展示的信息。归档的时区、迁移去重和实际埋点范围无法独立核实。
