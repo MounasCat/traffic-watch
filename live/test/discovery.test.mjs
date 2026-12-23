@@ -279,3 +279,15 @@ test("owner tools use same-origin lookups, reject native form posts and have bil
     assert.equal(document.querySelectorAll("form textarea").length, 2);
   }
 });
+
+test("the public service summary advertises docs without reflecting arbitrary input", async () => {
+  const result = await get("/llms.txt?url=private.invalid");
+  const info = await result.text();
+  assert.equal(result.status, 200);
+  assert.match(result.headers.get("content-type"), /^text\/plain/);
+  assert.ok(info.includes(origin + "/api/v1/openapi.json"));
+  assert.ok(info.includes(origin + "/en/quiz"));
+  assert.ok(info.includes(origin + "/quiz"));
+  assert.doesNotMatch(info, /other\.invalid|private\.invalid/);
+  assert.equal(await (await get("/llms.txt", "HEAD")).text(), "");
+});

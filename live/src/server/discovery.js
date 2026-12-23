@@ -148,6 +148,30 @@ Sitemap: ${url.origin}/sitemap.xml
 `,
       "text/plain",
     ];
+  if (url.pathname === "/llms.txt")
+    return [
+      `# Traffic Watch · 流量观察
+
+> Compare website pageviews from public reports and historical estimates. Input a public domain or homepage. Reports have dates, sources and coverage limits. The site works in English and Chinese.
+
+## Start here
+
+- [English dashboard](${url.origin}/en)
+- [中文看板](${url.origin}/)
+- [Check a website against your analytics](${url.origin}/en/challenge)
+- [Guess the monthly pageviews](${url.origin}/en/quiz)
+- [用真实月度 PV 试试你的判断](${url.origin}/quiz)
+
+## Public interfaces
+
+- [OpenAPI 3.1](${url.origin}/api/v1/openapi.json)
+- [Request examples and limits](https://github.com/MounasCat/traffic-watch/blob/main/docs/api.md)
+- [Source and offline tools](https://github.com/MounasCat/traffic-watch)
+
+For calendar-month PV use /api/v1/history. For estimates use /api/v1/estimates. A month with no record is unknown. Check the host, reporting scope and time zone before comparing results. Never present a forecast, rank, visitor count or visit count as measured pageviews. Keep site-owner analytics private.
+`,
+      "text/plain",
+    ];
   if (url.pathname === "/sitemap.xml")
     return [
       `<?xml version="1.0" encoding="UTF-8"?>

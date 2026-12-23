@@ -1,4 +1,4 @@
-import { channel } from "./metrics.js";
+import { actionCounter } from "./metrics.js";
 import { rounds, stage, winner } from "./page.js";
 
 export function setupQuiz(doc, win) {
@@ -7,29 +7,7 @@ export function setupQuiz(doc, win) {
   let index = 0,
     choice = null,
     score = 0;
-  const sent = new Set();
-  const via = channel(win.location.search);
-  function count(event, action) {
-    if (
-      !event.isTrusted ||
-      sent.has(action) ||
-      win.navigator.globalPrivacyControl ||
-      win.navigator.doNotTrack === "1"
-    )
-      return;
-    sent.add(action);
-    // Failure to count an action must not block a choice or navigation.
-    void win
-      .fetch("/events/quiz", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ via, action, lang: en ? "en" : "zh" }),
-        keepalive: true,
-        credentials: "omit",
-        referrerPolicy: "origin",
-      })
-      .catch(() => {});
-  }
+  const count = actionCounter(win, en);
   function render() {
     main.innerHTML = stage(en, index, choice, score);
     main.querySelector("h1").focus();

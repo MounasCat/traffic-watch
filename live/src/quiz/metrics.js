@@ -9,8 +9,46 @@ export const channels = [
   "registry",
   "other",
 ];
-export const actions = ["start", "finish", "record", "dashboard", "copy"];
+export const actions = [
+  "start",
+  "finish",
+  "record",
+  "dashboard",
+  "copy",
+  "lookup",
+];
 export function channel(search) {
   const tags = new URLSearchParams(search).getAll("via");
   return tags.length === 1 && channels.includes(tags[0]) ? tags[0] : "other";
+}
+
+// Count one trusted interaction of each kind per document. The caller never
+// passes a URL, query, choice, report or user identifier to the counter.
+export function actionCounter(win, en) {
+  const sent = new Set();
+  const via = channel(win.location.search);
+  return function count(event, action) {
+    if (
+      !event?.isTrusted ||
+      !actions.includes(action) ||
+      (action === "lookup" && via === "other") ||
+      sent.has(action) ||
+      win.navigator?.globalPrivacyControl ||
+      win.navigator?.doNotTrack === "1" ||
+      typeof win.fetch !== "function"
+    )
+      return;
+    sent.add(action);
+    // Failure to count an action must not block a choice or navigation.
+    void win
+      .fetch("/events/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ via, action, lang: en ? "en" : "zh" }),
+        keepalive: true,
+        credentials: "omit",
+        referrerPolicy: "origin",
+      })
+      .catch(() => {});
+  };
 }

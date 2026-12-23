@@ -1,5 +1,5 @@
 import { BudgetExceeded, takeBudget } from "./server/budget.js";
-import { recordQuiz } from "./server/quiz.js";
+import { recordQuiz, taggedArrival } from "./server/quiz.js";
 import { scheduled } from "./scheduler.js";
 import { servePage, serveAsset } from "./server/assets.js";
 import { body, json, readText } from "./server/http.js";
@@ -31,6 +31,11 @@ async function route(request, env, ctx) {
   if (method === "GET" || method === "HEAD") {
     const page = servePage(url, method);
     if (page && method === "GET") {
+      const arrival = taggedArrival(request, url, env.DB);
+      if (arrival)
+        ctx.waitUntil(
+          arrival.catch(() => console.error("Arrival write failed")),
+        );
       ctx.waitUntil(
         countPage(env.DB, url.hostname).catch(() =>
           console.error("Pageview write failed"),
