@@ -244,7 +244,7 @@ const scopeNames = new Map(
   }),
 );
 
-function scopeText(scope) {
+export function scopeText(scope) {
   const academic = scope.match(/^(\d{4}–\d{4}) 学年$/);
   if (academic) return academic[1] + " academic year";
   const year = scope.match(/^(\d{4}–\d{4}) 年度$/);
@@ -263,7 +263,7 @@ function scopeText(scope) {
 
 // Text-only presentation of familiar published quantities. Preserve qualifiers
 // such as "about" and "over". These figures never enter the numeric chart.
-function disclosureValue(value) {
+export function disclosureValue(value) {
   if (typeof value !== "string") return value;
   if (value === "超百万") return "Over 1 million";
   const match = value.match(
@@ -297,7 +297,7 @@ function disclosureValue(value) {
   return qualifier + formatNumber(Math.round(count)) + unit;
 }
 
-export function factText({ label, value, unit = "" }, metric) {
+export function factParts({ label, value, unit = "" }, metric) {
   let name = labelFor(label);
   const period = label.match(/^(\d{4}) 年(?: ([1-9]|1[012]) 月)?浏览量$/);
   if (period) {
@@ -325,9 +325,14 @@ export function factText({ label, value, unit = "" }, metric) {
     }
   }
   const suffix = units.get(unit) ?? scopeText(unit);
+  return { label: name, value, unit: suffix };
+}
+
+export function factText(entry, metric) {
+  const { label, value, unit } = factParts(entry, metric);
   return [
-    name,
-    formatValue(value) + (suffix && value != null ? " " + suffix : ""),
+    label,
+    formatValue(value) + (unit && value != null ? " " + unit : ""),
   ];
 }
 

@@ -1,3 +1,4 @@
+import { ui, locale } from "./locale.js";
 import data from "./data/sectors.json" with { type: "json" };
 
 const index = new Map();
@@ -57,14 +58,14 @@ export function relatedPublisher(url, doc) {
     r.name +
     " · " +
     r.domains.length +
-    " 个域名合计 " +
-    r.pv.toLocaleString("zh-CN") +
-    " PV。ACPM 2026 年 11 月统计，无法从合计值拆出当前域名的浏览量。";
+    ui(" 个域名合计 ") +
+    r.pv.toLocaleString(locale) +
+    ui(" PV。ACPM 2026 年 11 月统计，无法从合计值拆出当前域名的浏览量。");
   const a = doc.createElement("a");
   a.href = base + r.path;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.textContent = "核对品牌统计范围 ›";
+  a.textContent = ui("核对品牌统计范围 ›");
   node.append(text, a);
 }
 

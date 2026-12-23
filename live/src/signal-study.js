@@ -1,38 +1,40 @@
+import { reportLink as lookupLink } from "./dashboard-links.js";
+import { english, ui, locale } from "./locale.js";
 import temporal from "./data/signal-temporal.json" with { type: "json" };
 import snapshot from "./data/signal-study.json" with { type: "json" };
 import { setMetricRows } from "./showcase/digits.js";
 
 const { study, features } = snapshot;
-const fmt = new Intl.NumberFormat("zh-CN");
+const fmt = new Intl.NumberFormat(locale);
 const labels = {
-  base: "基线",
-  presence: "仅加数据可用标记",
-  links: "加链接网络排名",
-  scale: "加主机数和地图条目",
-  maps: "仅加地图条目",
-  searchFlag: "仅加词条数据可用标记",
-  search: "加词条搜索引流",
-  fallback: "有词条引流时才加入",
-  priorFlag: "仅加上年披露标记",
-  prior: "加上年发文量",
-  priorLinks: "上年发文与链接排名",
-  posts: "加当年发文量",
-  combined: "全部指标 · 组合",
-  linear: "全部指标 · 线性",
-  trees: "全部指标 · 随机树",
+  base: ui("基线"),
+  presence: ui("仅加数据可用标记"),
+  links: ui("加链接网络排名"),
+  scale: ui("加主机数和地图条目"),
+  maps: ui("仅加地图条目"),
+  searchFlag: ui("仅加词条数据可用标记"),
+  search: ui("加词条搜索引流"),
+  fallback: ui("有词条引流时才加入"),
+  priorFlag: ui("仅加上年披露标记"),
+  prior: ui("加上年发文量"),
+  priorLinks: ui("上年发文与链接排名"),
+  posts: ui("加当年发文量"),
+  combined: ui("全部指标 · 组合"),
+  linear: ui("全部指标 · 线性"),
+  trees: ui("全部指标 · 随机树"),
 };
 const sources = {
   cn: [
-    "Common Crawl · 2025 年 9–11 月",
+    ui("Common Crawl · 2025 年 9–11 月"),
     "https://data.commoncrawl.org/projects/hyperlinkgraph/cc-main-2025-sep-oct-nov/index.html",
   ],
   us: [
-    "Common Crawl · 2026 年 8–10 月",
+    ui("Common Crawl · 2026 年 8–10 月"),
     "https://data.commoncrawl.org/projects/hyperlinkgraph/cc-main-2026-aug-sep-oct/index.html",
   ],
-  maps: ["GSA · 2026 年 11 月", "https://digital.gov/guides/site-scanning"],
+  maps: [ui("GSA · 2026 年 11 月"), "https://digital.gov/guides/site-scanning"],
   search: [
-    "Wikimedia · 2026 年 11 月",
+    ui("Wikimedia · 2026 年 11 月"),
     "https://meta.wikimedia.org/wiki/Research:Wikipedia_clickstream",
   ],
 };
@@ -50,18 +52,19 @@ export function evidenceFor(url) {
 function evidenceText(r) {
   return [
     r.harmonic &&
-      "调和中心性排名 " +
+      ui("调和中心性排名 ") +
         fmt.format(r.harmonic) +
-        "，PageRank 排名 " +
+        ui("，PageRank 排名 ") +
         fmt.format(r.pageRank),
-    r.hosts && "收录主机 " + fmt.format(r.hosts) + " 个",
-    r.entries && r.maps + " 份网站地图共 " + fmt.format(r.entries) + " 条",
+    r.hosts && ui("收录主机 ") + fmt.format(r.hosts) + ui(" 个"),
+    r.entries &&
+      r.maps + ui(" 份网站地图共 ") + fmt.format(r.entries) + ui(" 条"),
     r.search &&
-      "搜索引擎进入百科词条「" +
+      ui("搜索引擎进入百科词条「") +
         r.title.replaceAll("_", " ") +
-        "」" +
+        (english ? "” " : "」") +
         fmt.format(r.search) +
-        " 次",
+        (english ? " clicks" : " 次"),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -73,7 +76,7 @@ function sourceLinks(node, r, china) {
   if (r.entries) items.push(sources.maps);
   if (r.search)
     items.push(sources.search, [
-      "词条对应关系",
+      ui("词条对应关系"),
       "https://www.wikidata.org/wiki/" + r.item,
     ]);
   node.replaceChildren(
@@ -97,11 +100,11 @@ export function showEvidence(target) {
     return;
   }
   const { entry: r, china } = info;
-  node.querySelector("p").textContent = evidenceText(r) + "。";
+  node.querySelector("p").textContent = evidenceText(r) + ui("。");
   node.querySelector(".dim").textContent =
-    (china ? "按主机匹配。" : "按根域汇总。") +
-    "这些历史指标不能直接换算成 PV。" +
-    (r.search ? "词条点击发生在维基百科，不计入该站访问量。" : "");
+    (china ? ui("按主机匹配。") : ui("按根域汇总。")) +
+    ui("这些历史指标不能直接换算成 PV。") +
+    (r.search ? ui("词条点击发生在维基百科，不计入该站访问量。") : "");
   sourceLinks(node.querySelector(".signal-links"), r, china);
 }
 
@@ -125,7 +128,7 @@ export function setupSignals(doc, annualSources = {}) {
   setMetricRows(
     get("years"),
     Object.entries(temporal).map(([year, row]) => [
-      year + " 年 · " + row.n + " 站",
+      year + ui(" 年 · ") + row.n + ui(" 站"),
       ...["base", "prior", "lastPV"].map(
         (key) => row.methods[key].median.toFixed(3) + "×",
       ),
@@ -149,24 +152,25 @@ export function setupSignals(doc, annualSources = {}) {
     get("actual").textContent =
       host +
       " · " +
-      (posts ? "年报披露 " : "DAP 记录 ") +
+      (posts ? ui("年报披露 ") : ui("DAP 记录 ")) +
       fmt.format(pv) +
       " PV";
     get("values").textContent =
       [
-        prior && "上年发文 " + fmt.format(prior) + " 条",
-        posts && "当年发文 " + fmt.format(posts) + " 条",
+        prior && ui("上年发文 ") + fmt.format(prior) + ui(" 条"),
+        posts && ui("当年发文 ") + fmt.format(posts) + ui(" 条"),
         evidenceText(r),
       ]
         .filter(Boolean)
-        .join(" · ") || "该站未匹配到补充数据。";
+        .join(" · ") || ui("该站未匹配到补充数据。");
     sourceLinks(get("links"), r, cohort === "cn");
     const source = doc.createElement("a");
     source.href =
       cohort === "cn"
-        ? (annualSources[host] ?? "/lookup/" + host)
+        ? (annualSources[host] ?? lookupLink(host))
         : "https://analytics.usa.gov/data/";
-    source.textContent = cohort === "cn" ? "查询该站年报" : "DAP 数据说明";
+    source.textContent =
+      cohort === "cn" ? ui("查询该站年报") : ui("DAP 数据说明");
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     get("links").prepend(source);
@@ -176,7 +180,7 @@ export function setupSignals(doc, annualSources = {}) {
         const m = summary.methods[key];
         return [
           cohort === "cn" && ["combined", "linear", "trees"].includes(key)
-            ? labels[key].replace("全部指标", "当年发文与链接")
+            ? labels[key].replace(ui("全部指标"), ui("当年发文与链接"))
             : labels[key],
           m.median.toFixed(3) + "×",
           m.p90.toFixed(3) + "×",
@@ -196,26 +200,32 @@ export function setupSignals(doc, annualSources = {}) {
     get("history").hidden = !cn;
     const { n, coverage: c } = summary;
     get("note").textContent = cn
-      ? "2025 全年 · " +
+      ? ui("2025 全年 · ") +
         n +
-        " 个政务网站，按省份留出。链接排名覆盖 " +
+        ui(" 个政务网站，按省份留出。链接排名覆盖 ") +
         c.harmonic +
-        " 个站。当年发文量随年报披露，仅供事后分析。"
-      : "2026 年 11 月 11 日至 12 月 10 日 · " +
+        ui(" 个站。当年发文量随年报披露，仅供事后分析。")
+      : ui("2026 年 11 月 11 日至 12 月 10 日 · ") +
         n +
-        " 个根域，按域名五折留出。链接排名覆盖 " +
+        ui(" 个根域，按域名五折留出。链接排名覆盖 ") +
         c.harmonic +
-        " 个，网站地图 " +
+        ui(" 个，网站地图 ") +
         c.entries +
-        " 个，词条引流 " +
+        ui(" 个，词条引流 ") +
         c.search +
-        " 个。DAP 只统计参与上报并入榜的主机。";
+        ui(" 个。DAP 只统计参与上报并入榜的主机。");
     get("baseline").textContent = cn
-      ? "基线使用排名、Chrome 热度、行政层级与部门类别。每次排除一整个省份和同根域站点。所有子组沿用完整样本的留出结果。可用标记在本组只记录是否匹配链接排名。"
+      ? ui(
+          "基线使用排名、Chrome 热度、行政层级与部门类别。每次排除一整个省份和同根域站点。所有子组沿用完整样本的留出结果。可用标记在本组只记录是否匹配链接排名。",
+        )
       : (cohort === "matched"
-          ? "原模型使用排名、Chrome 来源数和三个月热度。"
-          : "扩展组还使用引用子网数，允许 Chrome 缺失。未覆盖组和有词条引流组都沿用扩展组的留出结果。") +
-        " 搜索引流仅指从搜索引擎进入相关英文维基百科词条的点击。DAP 只统计参与上报且入榜的主机，覆盖不足时误差可能很大。";
+          ? ui("原模型使用排名、Chrome 来源数和三个月热度。")
+          : ui(
+              "扩展组还使用引用子网数，允许 Chrome 缺失。未覆盖组和有词条引流组都沿用扩展组的留出结果。",
+            )) +
+        ui(
+          " 搜索引流仅指从搜索引擎进入相关英文维基百科词条的点击。DAP 只统计参与上报且入榜的主机，覆盖不足时误差可能很大。",
+        );
     const preferred = hosts.includes(site.value)
       ? site.value
       : cn

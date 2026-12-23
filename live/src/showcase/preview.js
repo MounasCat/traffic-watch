@@ -1,3 +1,4 @@
+import { english, locale } from "../locale.js";
 import { setDigits } from "./digits.js";
 // The sample and the SVG share one coordinate system and one UTC time range.
 // Scrubbing never calls the live API, or replaces a measured value with a tween.
@@ -12,7 +13,7 @@ export const plot = {
   high: 800000,
 };
 const start = Date.parse(sample.wikiUTC.split(" ")[0] + "T00:00:00Z");
-const number = new Intl.NumberFormat("zh-CN");
+const number = new Intl.NumberFormat(locale);
 export const lastHour = sample.views.length - 1;
 export const previewPoints = sample.views.map((views, i) => [
   +(plot.x + (i * plot.w) / lastHour).toFixed(1),
@@ -22,14 +23,14 @@ export const previewPoints = sample.views.map((views, i) => [
 ]);
 export function readingAt(hour) {
   const time = new Date(start + hour * 3600000);
-  const stamp =
-    time.getUTCMonth() +
-    1 +
-    " 月 " +
-    time.getUTCDate() +
-    " 日 " +
-    time.toISOString().slice(11, 16) +
-    " UTC";
+  const date = english
+    ? time.toLocaleDateString(locale, {
+        timeZone: "UTC",
+        month: "short",
+        day: "numeric",
+      }) + ", "
+    : time.getUTCMonth() + 1 + " 月 " + time.getUTCDate() + " 日 ";
+  const stamp = date + time.toISOString().slice(11, 16) + " UTC";
   const value = number.format(sample.views[hour]);
   return { stamp, value, label: stamp + " · " + value + " PV" };
 }

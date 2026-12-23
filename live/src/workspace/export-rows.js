@@ -1,17 +1,18 @@
+import { ui } from "../locale.js";
 import { isoDay } from "../periods.js";
 
 // Keep the observation window, reporting host and provenance alongside every value.
 export function comparisonRows(matches) {
   const rows = [
     [
-      "查询网址",
-      "统计对象",
-      "来源",
-      "指标",
-      "统计日或结束日",
-      "数值",
-      "起始日",
-      "来源链接",
+      ui("查询网址"),
+      ui("统计对象"),
+      ui("来源"),
+      ui("指标"),
+      ui("统计日或结束日"),
+      ui("数值"),
+      ui("起始日"),
+      ui("来源链接"),
     ],
   ];
   for (const row of matches) {
@@ -21,7 +22,7 @@ export function comparisonRows(matches) {
         row.url,
         row.rankHost,
         "Tranco",
-        "全球排名",
+        ui("全球排名"),
         isoDay(point.time),
         point.views,
         isoDay(point.time),
@@ -32,7 +33,7 @@ export function comparisonRows(matches) {
         row.url,
         row.trafficHost,
         row.source,
-        "日 PV",
+        ui("日 PV"),
         isoDay(point.time),
         point.views,
         isoDay(point.time),
@@ -44,8 +45,8 @@ export function comparisonRows(matches) {
         [
           row.url,
           row.name,
-          "美国 DAP",
-          "30 天访问次数",
+          ui("美国 DAP"),
+          ui("30 天访问次数"),
           window.end,
           window.visits,
           window.start,
@@ -54,8 +55,8 @@ export function comparisonRows(matches) {
         [
           row.url,
           row.name,
-          "美国 DAP",
-          "30 天 PV",
+          ui("美国 DAP"),
+          ui("30 天 PV"),
           window.end,
           window.views,
           window.start,
@@ -68,8 +69,8 @@ export function comparisonRows(matches) {
       rows.push([
         row.url,
         row.name,
-        "中国政府网站年报",
-        "年度 PV",
+        ui("中国政府网站年报"),
+        ui("年度 PV"),
         end,
         year.views,
         end.slice(0, 4) + "-01-01",
@@ -81,14 +82,14 @@ export function comparisonRows(matches) {
         row.url,
         row.linksHost,
         "Majestic Million",
-        "外链排名",
+        ui("外链排名"),
         row.linksDate,
         row.links,
         "",
         "",
       ]);
     if (rows.length === start)
-      rows.push([row.url, "", "", "暂无数据", "", "", "", ""]);
+      rows.push([row.url, "", "", ui("暂无数据"), "", "", "", ""]);
   }
   return rows;
 }

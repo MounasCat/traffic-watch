@@ -1,3 +1,5 @@
+import { sourceLabel } from "../report-copy.js";
+import { ui } from "../locale.js";
 import { seriesFor, isoDay, isCurrent, periodChange } from "../periods.js";
 import { rankSeries, comparePeriods } from "../comparison.js";
 
@@ -50,7 +52,7 @@ export function siteSummary(url, data) {
     date: rank?.listing.date,
     history: rankSeries(rank?.listing.history ?? (rank ? [rank.listing] : [])),
     daily: daily(traffic),
-    source: traffic?.source,
+    source: sourceLabel(traffic?.source),
     trafficHost: traffic?.measuredHost ?? traffic?.url,
     visits: dap?.facts[0]?.value,
     pv: dap?.facts[1]?.value,
@@ -73,35 +75,35 @@ export function watchReading(row, now = Date.now()) {
     );
     const full = week.every(Number.isFinite);
     return {
-      label: full ? "近 7 天 PV" : "最新日 PV",
+      label: full ? ui("近 7 天 PV") : ui("最新日 PV"),
       end: isoDay(daily.time),
       value: full ? week.reduce((sum, n) => sum + n, 0) : daily.views,
       source: row.source,
       change: weekDelta(row.daily, false),
-      basis: "较前 7 天",
+      basis: ui("较前 7 天"),
       fresh: isCurrent(daily.time, now),
     };
   }
   if (window)
     return {
-      label: "30 天 PV",
+      label: ui("30 天 PV"),
       end: window.end,
       value: window.views,
-      source: "美国 DAP",
+      source: ui("美国 DAP"),
       change: periodChange(row.rolling),
-      basis: "较前 30 天",
+      basis: ui("较前 30 天"),
       fresh:
         (!row.dapEnd || window.end === row.dapEnd) &&
         isCurrent(window.time, now),
     };
   if (annual)
     return {
-      label: "年度 PV",
+      label: ui("年度 PV"),
       end: isoDay(annual.time),
       value: annual.views,
-      source: "中国政府网站年报",
+      source: ui("中国政府网站年报"),
       change: periodChange(row.years, true),
-      basis: "同比",
+      basis: ui("同比"),
       fresh: isCurrent(annual.time, now, true),
     };
   return null;

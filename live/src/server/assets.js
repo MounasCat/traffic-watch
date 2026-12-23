@@ -23,12 +23,12 @@ import logo from "../brand.svg";
 import englishCover from "../social-en.jpg";
 import cover from "../social.jpg";
 import { response } from "./http.js";
-import { studyPage } from "../dap.js";
+import { isEnglishPath, lookupHost } from "../dashboard-path.js";
 import feedback from "../showcase/feedback.css";
-import { showcase } from "../showcase/page.js";
 import motion from "../showcase/motion.css";
 import showroom from "../showcase/experience.css";
-import template from "../traffic.html";
+import html from "../../dist/web/traffic.html";
+import englishDashboard from "../../dist/web/traffic.en.html";
 import commonCss from "../style.css";
 import css from "../traffic.css";
 import reach from "../reach.css";
@@ -41,7 +41,6 @@ import theme from "../theme-init.js.txt";
 import client from "../../dist/web/traffic.bundle.txt";
 import tracker from "../tracker.js.txt";
 
-const html = studyPage(showcase(template));
 const styles = [
   css,
   showroom,
@@ -75,8 +74,10 @@ const documents = new Map([
   ["/", html],
   ["/lab", labPage("zh-CN")],
   ["/en/lab", labPage("en")],
-  ["/en", english],
-  ["/en/dashboard", dashboardPage],
+  ["/en", englishDashboard],
+  ["/en/dashboard", englishDashboard],
+  ["/en/check", english],
+  ["/en/compare", dashboardPage],
   ["/en/guide", englishGuide],
   ["/en/challenge", englishCheck],
   ["/challenge", challenge],
@@ -101,8 +102,11 @@ const assets = new Map([
 ]);
 
 export function servePage(url, method) {
-  const lookup = /^\/lookup\/[a-z0-9.-]+\/?$/i.test(url.pathname);
-  const page = lookup ? html : documents.get(url.pathname);
+  const page = lookupHost(url.pathname)
+    ? isEnglishPath(url.pathname)
+      ? englishDashboard
+      : html
+    : documents.get(url.pathname);
   if (!page) return null;
   const body =
     method === "HEAD"

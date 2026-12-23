@@ -1,3 +1,4 @@
+import { ui, locale } from "./locale.js";
 import forecast from "./data/wiki-forecast.json" with { type: "json" };
 import { setDigits, setMetricRows } from "./showcase/digits.js";
 import benchmark from "./data/benchmark.json" with { type: "json" };
@@ -21,18 +22,18 @@ export function setupForecast(doc) {
   const split = node("wiki-split");
   const [fit, cal, test] = forecast.periods;
   node("wiki-split-note").textContent =
-    `Wikimedia Pageviews · ${forecast.start} 至 ${forecast.end}。共 ${forecast.families} 类、${forecast.series} 个站点，${forecast.days.toLocaleString("zh-CN")} 个站点日。训练期 ${fit.join(" 至 ")}，校准期 ${cal.join(" 至 ")}，测试期 ${test.join(" 至 ")}。`;
+    ui`Wikimedia Pageviews · ${forecast.start} 至 ${forecast.end}。共 ${forecast.families} 类、${forecast.series} 个站点，${forecast.days.toLocaleString(locale)} 个站点日。训练期 ${fit.join(ui(" 至 "))}，校准期 ${cal.join(ui(" 至 "))}，测试期 ${test.join(ui(" 至 "))}。`;
   function render() {
     const stats = forecast[split.value];
     node("wiki-scope").textContent =
-      `测试覆盖 ${stats.projects} 个站点，${stats.windows.toLocaleString("zh-CN")} 个站点窗口。每个窗口连续 30 天，互不重叠。`;
+      ui`测试覆盖 ${stats.projects} 个站点，${stats.windows.toLocaleString(locale)} 个站点窗口。每个窗口连续 30 天，互不重叠。`;
     setMetricRows(
       node("wiki-results"),
       [
-        ["last", "沿用前 30 天"],
-        ["weekly", "同星期中位数"],
-        ["boost", "梯度提升修正"],
-        ["adaptive", "按流量分档"],
+        ["last", ui("沿用前 30 天")],
+        ["weekly", ui("同星期中位数")],
+        ["boost", ui("梯度提升修正")],
+        ["adaptive", ui("按流量分档")],
       ].map(([key, label]) => [
         label,
         pct(stats.methods[key].wape),
@@ -41,7 +42,7 @@ export function setupForecast(doc) {
       doc,
     );
     node("wiki-coverage").textContent =
-      `分档模型的参考区间覆盖了 ${pct(stats.coverage)} 的测试实测值，校准目标为 90%。该实验只适用于已有历史的维基项目。`;
+      ui`分档模型的参考区间覆盖了 ${pct(stats.coverage)} 的测试实测值，校准目标为 90%。该实验只适用于已有历史的维基项目。`;
   }
   split.addEventListener("change", render);
   render();
@@ -75,14 +76,14 @@ export function setupBenchmark() {
       const errors = forecastErrors(selection);
       const max = Math.max(1, ...errors.map((item) => item.percent ?? 0));
       get("experiment-note").textContent =
-        `Wikimedia · ${count.toLocaleString("zh-CN")} 个测试小时点。预测下一小时浏览量，误差为绝对误差总和除以实际浏览量总和（WAPE），越低越好。`;
+        ui`Wikimedia · ${count.toLocaleString(locale)} 个测试小时点。预测下一小时浏览量，误差为绝对误差总和除以实际浏览量总和（WAPE），越低越好。`;
       const bars = get("forecast-bars");
       errors.forEach(({ label, percent }, i) => {
         let row = bars.children[i];
         if (!row) {
           row = document.createElement("div");
           const name = document.createElement("span");
-          name.textContent = label;
+          name.textContent = ui(label);
           const bar = document.createElement("progress");
           bar.setAttribute("aria-hidden", "true");
           row.append(name, bar, document.createElement("strong"));
@@ -98,16 +99,16 @@ export function setupBenchmark() {
     const count =
       mode === "results" ? benchmark.series : benchmark.request_series_count;
     get("experiment-note").textContent =
-      `NAB · ${count} 条 AWS 监控序列。检出数按完整标注窗口计算，连续的窗外告警合为一段。延迟取已检出窗口的中位数。`;
+      ui`NAB · ${count} 条 AWS 监控序列。检出数按完整标注窗口计算，连续的窗外告警合为一段。延迟取已检出窗口的中位数。`;
     setMetricRows(
       get("detection-rows"),
       Object.entries(benchmark.methods).map(([key, label]) => {
         const r = benchmark[mode][key][quantile.value];
         return [
-          label,
+          ui(label),
           r.detected + " / " + r.events,
           r.false_events,
-          r.delay_minutes === null ? "—" : r.delay_minutes + " 分钟",
+          r.delay_minutes === null ? "—" : r.delay_minutes + ui(" 分钟"),
         ];
       }),
       document,

@@ -149,7 +149,7 @@ function renderSources(parent, result, exportFile, isComparison) {
   function historyLink(label) {
     if (target.pathname !== "/") return;
     const link = append(append(region, "p", null, "muted"), "a", label);
-    link.href = "/en#domain=" + encodeURIComponent(target.hostname);
+    link.href = "/en/check#domain=" + encodeURIComponent(target.hostname);
   }
   if (error) {
     append(region, "p", error, "problem");

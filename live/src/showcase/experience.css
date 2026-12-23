@@ -1530,3 +1530,85 @@ main details[open]:not([data-folding="close"]) > summary::after {
     font-size: 1rem;
   }
 }
+
+/* The English labels use the same controls and breakpoints. Leave room
+   for the longer names without changing the shared artwork or layout. */
+html:lang(en) .header .language,
+html:lang(en) .chapters button {
+  white-space: nowrap;
+}
+html:lang(en) .chapters > div {
+  min-width: 740px;
+  gap: 10px;
+}
+html:lang(en) .filters {
+  width: min(100%, 370px);
+  grid-template-columns: 0.65fr 1.2fr 1.1fr 1fr;
+}
+html:lang(en) #compare .examples a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.45rem;
+  font-size: 0.875rem;
+}
+html:lang(en) main select {
+  min-width: 0;
+  max-width: 100%;
+}
+html:lang(en) :is(.metric, .reach-stats, .domestic-grid, .pr-card) {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 735px) and (max-width: 840px) {
+  html:lang(en) .shell.header {
+    gap: 5px;
+    padding-left: 12px;
+  }
+  html:lang(en) .brand {
+    font-size: 0.94rem;
+  }
+  html:lang(en) .theme-switch button {
+    min-width: 38px;
+    width: 38px;
+  }
+}
+@media (max-width: 734px) {
+  html:lang(en) .chapters > div {
+    min-width: 675px;
+  }
+  html:lang(en) .hero-links {
+    padding-inline: 12px;
+    gap: 0 18px;
+  }
+  html:lang(en) #annual .annual-switch button {
+    padding-inline: 0.5rem;
+  }
+  html:lang(en) #cn-list td {
+    white-space: normal;
+  }
+}
+@media (max-width: 520px) {
+  html:lang(en) .hero-links {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: center;
+  }
+  html:lang(en) .hero-links > * {
+    justify-content: center;
+  }
+  html:lang(en) #compare-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 385px) {
+  html:lang(en) .shell.header {
+    padding-left: 10px;
+    gap: 2px;
+  }
+  html:lang(en) .brand {
+    font-size: 0.9rem;
+  }
+  html:lang(en) .lookup-form .primary {
+    padding-inline: 10px;
+  }
+}

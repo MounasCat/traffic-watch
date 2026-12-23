@@ -11,7 +11,7 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[Check a website](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
@@ -21,7 +21,7 @@ Enter a domain to see how many pages people viewed, which hosts the count includ
 
 ## How to read a report
 
-Try these domains in the [English checker](https://traffic-watch.verdantelm2048.chatgpt.site/en). The historical snapshot keeps the examples reproducible.
+Try these domains in the [snapshot checker](https://traffic-watch.verdantelm2048.chatgpt.site/en/check). The historical snapshot keeps the examples reproducible.
 
 | Domain | What the result means |
 | --- | --- |
@@ -31,11 +31,11 @@ Try these domains in the [English checker](https://traffic-watch.verdantelm2048.
 
 A visitor can make several visits and load many pages. Compare pageviews for the same dates and hosts. The [English guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) walks through a real annual report and a rolling 30-day window.
 
-The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en/dashboard) compares up to four sites. It opens with a dated Wikipedia example. Choose **US agencies** and select **Analyze** to compare two real host reports. Inspect the date range and sources before exporting the chart as CSV. [How the dashboard handles gaps and aliases](docs/v28.md)
+The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) and [Chinese dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) share the same charts, examples and controls. Explore [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org), [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/en#annual), [watchlists](https://traffic-watch.verdantelm2048.chatgpt.site/en#watch) and [model tests](https://traffic-watch.verdantelm2048.chatgpt.site/en#models). Switch languages in the header to keep the current public report or shared comparison.
 
 **Check a list or forecast next month.** Use [owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) to check up to 20 sites against your analytics and export CSV. Only the hostnames go to the snapshot service. For a [monthly forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast), enter a completed month of daily pageviews. The forecast and optional historical backtest run locally. [Try a real month](docs/v30.md#try-a-real-historical-forecast)
 
-The [full dashboard in Chinese](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) also offers [cross-site comparisons](https://traffic-watch.verdantelm2048.chatgpt.site/#compare), [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org), watchlists, anomaly detection and [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn). Use the language switch in the header to save your preference for future visits.
+[Compare up to four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) by metric and date. To reopen previously saved searches, use [Saved comparisons](https://traffic-watch.verdantelm2048.chatgpt.site/en/compare). It starts with an archived Wikipedia example. Choose **US agencies** and select **Analyze** to compare two host reports and export a CSV. [How comparisons handle gaps and aliases](docs/v28.md)
 
 ## Run locally
 
@@ -48,7 +48,7 @@ npm --prefix live ci
 npm run dev
 ```
 
-Wait for `Ready at`, then open the [English checker](http://127.0.0.1:3000/en), the [English dashboard](http://127.0.0.1:3000/en/dashboard) or the [Chinese dashboard](http://127.0.0.1:3000/?lang=zh). Reports with supported metrics can be exported as PNG cards with their date, scope and source. The hosted demo and release archives may lag behind this branch.
+Wait for `Ready at`, then open the [English dashboard](http://127.0.0.1:3000/en), [Chinese dashboard](http://127.0.0.1:3000/?lang=zh) or [snapshot checker](http://127.0.0.1:3000/en/check). Reports with supported metrics can be exported as PNG cards with their date, scope and source. The hosted demo and release archives may lag behind this branch.
 
 **Check your own site.** Open the [English self-check](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge), look up your domain and select the same dates and hosts in your analytics. The hosted service receives the domain. Your actual pageview count stays in your browser. Review the redacted summary before [sharing feedback](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check-en.yml).
 

@@ -1,3 +1,4 @@
+import { ui } from "./locale.js";
 import { selectReports } from "./report-order.js";
 
 // Either half can succeed even if the other request times out.
@@ -15,8 +16,12 @@ export async function loadReports(ask, url, onPartial) {
     throw main.reason;
   const data = main.value ?? refs.value;
   const sources = [
-    ...(main.value?.sources ?? [{ source: "流量查询", status: "unavailable" }]),
-    ...(refs.value?.sources ?? [{ source: "参考数据", status: "unavailable" }]),
+    ...(main.value?.sources ?? [
+      { source: ui("流量查询"), status: "unavailable" },
+    ]),
+    ...(refs.value?.sources ?? [
+      { source: ui("参考数据"), status: "unavailable" },
+    ]),
   ];
   const retry = sources.some((row) => row.status === "unavailable");
   return selectReports(

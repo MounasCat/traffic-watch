@@ -37,6 +37,29 @@ export async function checkDeployment(input, request = fetch) {
     return response;
   }
 
+  function verifyDashboard(html, path) {
+    const lang = path === "/" ? "zh-CN" : "en";
+    for (const fragment of [
+      '<html lang="' + lang + '"',
+      'src="/traffic.js"',
+      'href="/traffic.css"',
+      'id="traffic-form"',
+      'id="preview-hour"',
+      'id="traffic-chart"',
+      ...[
+        "overview",
+        "annual",
+        "compare",
+        "watch",
+        "models",
+        "catalog",
+        "how",
+      ].map((name) => 'data-view="' + name + '"'),
+      lang === "en" ? 'href="/en/compare"' : 'href="/en"',
+    ])
+      assert.ok(html.includes(fragment), path + " missing " + fragment);
+  }
+
   const api = "/api/v1";
   const spec = await (
     await read(api + "/openapi.json", "application/json")
@@ -52,7 +75,8 @@ export async function checkDeployment(input, request = fetch) {
   for (const path of [
     "/",
     "/en",
-    "/en/dashboard",
+    "/en/check",
+    "/en/compare",
     "/lab",
     "/en/lab",
     "/challenge",
@@ -76,7 +100,15 @@ export async function checkDeployment(input, request = fetch) {
       html.includes(`property="og:image" content="${image}"`),
       "Wrong sharing image on " + path,
     );
-    const dashboard = path === "/en/dashboard";
+    const saved = path === "/en/compare";
+    if (path === "/" || path === "/en") {
+      verifyDashboard(html, path);
+    }
+    if (path === "/en/check") {
+      assert.ok(
+        html.includes('id="lookup"') && html.includes('src="/english.js"'),
+      );
+    }
     if (path.endsWith("/lab")) {
       for (const id of ["audit-text", "forecast-text", "forecast-month"])
         assert.ok(html.includes('id="' + id + '"'));
@@ -84,13 +116,13 @@ export async function checkDeployment(input, request = fetch) {
         html.includes('src="/lab.js"') && html.includes('href="/lab.css"'),
       );
     }
-    if (dashboard) {
+    if (saved) {
       assert.ok(html.includes('src="/dashboard.js"'));
       assert.ok(html.includes('href="/dashboard.css"'));
       assert.ok(html.includes('id="sample"'));
       assert.ok(!html.includes("{{DashboardExample}}"));
     }
-    for (const lang of dashboard
+    for (const lang of saved || path === "/en/check"
       ? ["en", "x-default"]
       : ["en", "zh-CN", "x-default"]) {
       assert.ok(
@@ -99,6 +131,13 @@ export async function checkDeployment(input, request = fetch) {
       );
     }
   }
+  const alias = await (await read("/en/dashboard", "text/html")).text();
+  verifyDashboard(alias, "/en/dashboard");
+  assert.ok(alias.includes('rel="canonical" href="' + origin + '/en"'));
+  assert.ok(alias.includes('name="robots" content="noindex,follow"'));
+  const trafficJs = await (await read("/traffic.js", "text/javascript")).text();
+  assert.ok(trafficJs.includes("/api/traffic"));
+  await (await read("/traffic.css", "text/css")).text();
   const labJs = await (await read("/lab.js", "text/javascript")).text();
   assert.ok(labJs.includes("/api/v1/estimates/batch"));
   await (await read("/lab.css", "text/css")).text();
@@ -158,7 +197,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, nine pages, dashboard and owner tools, both social images, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

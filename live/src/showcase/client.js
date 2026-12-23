@@ -1,3 +1,4 @@
+import { ui } from "../locale.js";
 import { createMotion } from "./motion.js";
 import { setupPreview } from "./preview.js";
 import { drawWaves } from "../aurora.js";
@@ -12,7 +13,7 @@ function setupMenu(mobile) {
     body.classList.toggle("menu-open", open);
     nav.inert = mobile.matches && !open;
     toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "关闭导航" : "打开导航");
+    toggle.setAttribute("aria-label", open ? ui("关闭导航") : ui("打开导航"));
     for (const area of all("main, footer")) area.inert = open;
     if (open) {
       const current =
