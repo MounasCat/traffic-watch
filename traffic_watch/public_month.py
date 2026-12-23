@@ -123,6 +123,10 @@ class _IncompleteMonth(ValueError):
     """A verified public counter returned incomplete days or a conflicting sum."""
 
 
+class _EmptyPeriod(_IncompleteMonth):
+    """No PV and no daily bins. Both regions may serve the same public descriptor."""
+
+
 def _aggregates(key, url, headers, host, fetch):
     start, n = period(key)
     params = dict(
@@ -137,6 +141,11 @@ def _aggregates(key, url, headers, host, fetch):
             headers,
         )
     )
+    total = stats.get("pageviews")
+    if isinstance(total, dict):
+        total = total.get("value")
+    if type(total) is int and total == 0 and daily.get("pageviews") == []:
+        raise _EmptyPeriod("No recorded pageviews or daily bins")
     return stats, daily
 
 
@@ -175,7 +184,7 @@ def discover(host, raw, fetch, *, source_links=True):
     found = dashboard(raw, host)
     if not found:
         # A few publishers only advertise their statistics on an About page.
-        # At most one extra GET, only with an unambiguous homepage installation
+        # Follow at most one such page, only with an unambiguous installation
         # and no existing share. Never follow a chain or synthesize a URL.
         tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
         scripts = installations(tree, host)
@@ -233,15 +242,23 @@ def measure(host, raw, fetch, month="2026-11", *, allow_previous=False, prior_on
             if not isinstance(website, dict) or website.get("domain") != host:
                 return None
 
-        if prior_only:
-            return _prior(host, ref, url, headers, fetch)
+        allow_empty_retry = len(prefixes) == 2 and prefix == prefixes[0]
         try:
-            days = _panel_days(month, url, headers, host, fetch)
-        except _IncompleteMonth:
-            # One extra pair of requests is allowed only on the already verified
-            # public panel. Never fall back on permission or transport errors.
-            if not allow_previous or month != "2026-11":
-                raise
-            return _prior(host, ref, url, headers, fetch)
+            if prior_only:
+                return _prior(host, ref, url, headers, fetch)
+            try:
+                days = _panel_days(month, url, headers, host, fetch)
+            except _IncompleteMonth as err:
+                allow_empty_retry &= isinstance(err, _EmptyPeriod)
+                if not allow_previous or month != "2026-11":
+                    raise
+                return _prior(host, ref, url, headers, fetch)
+        except _EmptyPeriod:
+            # A generic Cloud link can resolve in both regions. An empty US
+            # series is not a valid estimate. Try EU only for that exact case,
+            # beginning with a fresh public descriptor and host check.
+            if allow_empty_retry:
+                continue
+            raise
         return dict(host=host, month=month, timezone=TZ.key, source=ref, pageviews=sum(days))
     return None

@@ -82,3 +82,7 @@ The initial 12 outcomes informed changes to public link discovery. Their automat
 3. Publish both paths and coverage. Score on all eligible hosts in these new batches, retaining failures in the denominator. Do not combine the 12 exposed cases with later blind scores. This checks reproducibility on archived responses. The public calls may fail at query time. Availability in a live run is a separate result.
 
 从第 11 批开始，锁定两版网页预测，并同步锁定从网址能自动找到的上月信号和回退结果。归档已知有公开面板，仍存在抽样偏差。发现路径、实际联网成功率和完全没有计数器的估算误差分别报告。
+
+For batch 12, `zhutmost.com` has Chinese posts but an English homepage, English navigation and an en-US root. Before opening the outcomes we classify this site as mixed-language, outside the Chinese-language primary group. Report the results both with and without that site. A registered root collecting a subdomain, such as the two later alias checks, is ineligible for the automatic prior path even when the reported hostname filter is exact. Include these cases separately.
+
+Keep the original discovery rule in the first locks for batches 12 and 13. A second, experimental parser may use literal Umami configuration in public HTML metadata or a serialized Next.js Script accompanied by a matching preload and hostname. Lock a separate set of decisions on the identical inputs before opening those results. Never add these methods to previous locks or treat an empty discovery result as a zero count.
