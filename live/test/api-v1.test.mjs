@@ -44,7 +44,7 @@ async function failure(response, status, code) {
 test("OpenAPI, method negotiation and CORS are scoped to the public routes", async () => {
   const spec = await call("/openapi.json");
   assert.deepEqual(await spec.json(), document);
-  for (const resource of ["traffic", "estimates"]) {
+  for (const resource of ["traffic", "estimates", "history"]) {
     for (const verb of ["get", "post"]) {
       const op = document.paths[path + "/" + resource][verb];
       assert.ok(op.operationId);

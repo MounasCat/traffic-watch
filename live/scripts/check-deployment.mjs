@@ -65,7 +65,7 @@ export async function checkDeployment(input, request = fetch) {
     await read(api + "/openapi.json", "application/json")
   ).json();
   assert.match(spec.openapi, /^3\.1\./);
-  for (const name of ["traffic", "estimates"])
+  for (const name of ["traffic", "estimates", "history"])
     assert.ok(spec.paths?.[api + "/" + name]?.get, "Missing GET " + name);
 
   const batch = api + "/estimates/batch";
@@ -171,6 +171,17 @@ export async function checkDeployment(input, request = fetch) {
   const { low, value, high } = estimated.estimates[0];
   assert.deepEqual([low, value, high], [524, 3269, 11862]);
 
+  const history = await (
+    await read(
+      api + "/history?url=zh.wikipedia.org&month=2026-11",
+      "application/json",
+    )
+  ).json();
+  assert.equal(history.data.scope, "project");
+  assert.equal(history.data.timeZone, "UTC");
+  assert.equal(history.data.months.length, 1);
+  assert.equal(history.data.months[0].value, 328023200);
+
   // Compare two known, single-host measurements. Repeating a host must not
   // change either the quota cost or the positions in the comparison.
   const reply = await read(batch, "application/json", {
@@ -197,7 +208,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, monthly history, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);
