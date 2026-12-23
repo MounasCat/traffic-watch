@@ -23,7 +23,7 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 
 **V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
 
-[低活跃小站补测](docs/v36-validation.md#中文补测结果)记录了 19 个缺日站的偏差和一个中文校园 Wiki 的 42 个月历史。命令行将缺日记录单列，原四站盲测成绩保持不变。
+[低活跃小站补测](docs/v36-validation.md#中文补测结果)记录了 19 个缺日站的偏差和一个中文校园 Wiki 的 42 个月历史。命令行将缺日记录单列，原四站盲测成绩保持不变。另见[某一周流量突增会怎样影响估算](docs/v36-weeks.md#中文说明)。
 
 月度档案新增 569 条，共 28,633 条记录、1,108 个统计对象。[下载离线工具](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb)后，可以通过 [MCP](docs/mcp.md) 在本地查询月度记录和比较网站，需要 Node.js 24 或更高版本。
 

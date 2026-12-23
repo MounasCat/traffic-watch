@@ -87,6 +87,7 @@ class PartialTest(unittest.TestCase):
 
         result = measure("site.example", raw, fetch, prior_only=True)
         self.assertEqual((result["model"], result["estimate"]), ("partial-weekday", 600))
+        self.assertNotIn("weekCheck", result)
         self.assertEqual(len(requested), 3)
         self.assertNotIn("ephemeral", json.dumps(result))
         self.assertIsNone(measure("other.example", raw, fetch, prior_only=True))

@@ -23,7 +23,7 @@ Enter a domain to see how many pages people viewed, which hosts the count includ
 
 **V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
 
-[Follow-up on low-traffic sites](docs/v36-validation.md) · See how the CLI handles missing dates and compare predictions with 42 historical months from a Chinese campus wiki. These checks are separate from the four-site test.
+[Follow-up on low-traffic sites](docs/v36-validation.md) · See how the CLI handles missing dates and compare predictions with 42 historical months from a Chinese campus wiki. [Check how much a single week can change the forecast](docs/v36-weeks.md). These checks are separate from the four-site test.
 
 [Offline MCP tools](docs/mcp.md) let a desktop assistant compare up to 20 domains and trace a monthly count back to its source. The [download](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb) requires Node.js 24 or later and works without a network connection.
 
