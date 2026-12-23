@@ -90,6 +90,7 @@ SOURCE_GLOBS = (
     "data/studies/sjtu-prior.json",
     "data/studies/gentry-rates.json",
     "data/studies/gentry-prior.json",
+    "data/studies/yifan-prior.json",
     "data/studies/statcounter-results.json",
     "data/studies/statcounter-projects.json",
     "data/studies/devexp-prior.json",

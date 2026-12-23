@@ -198,3 +198,31 @@ research group's website. [The university](https://sist.shanghaitech.edu.cn/rk/m
 identifies a faculty member. The group's [published homepage](https://github.com/foundation-model-research/foundation-model-research.github.io/blob/e3642f5a75e350f9093165b76ad2c37f3dbcb79e/index.html)
 identifies the counter. The same project comparison applies, including
 any structural abstention. Do not treat it as campus-wide data.
+
+## Independent Cloudflare browser counter
+
+Keep the academic homepage [fengyifan.site](https://fengyifan.site/) as a
+separate UTC, publisher-property check. The owner has published [the reporting
+code](https://github.com/yifanfeng97/fengyifan-site/blob/5bd42f4577054520b30ecbb0dd39a20669fce7b0/site/scripts/sync-visitors.mjs)
+and archived dates. Counter values are still unopened for November. Use
+only daily final pageview aggregates from the site's Cloudflare Web Analytics
+report. Sampling, browser blocking and the lack of an exact hostname filter
+limit comparability. The academic affiliation does not turn a personal
+website into a university-wide count.
+
+The [locked homepage](../data/studies/small-lock-yifan-01.json) has no
+archive link, no date, two internal paths and no usable sitemap. Retain
+abstention for all structural models and the undated diagnostic. Require
+exactly one final record per UTC date and reconcile the daily aggregates
+with the published computation. Do not substitute visitors, unique users
+or regional rankings for PV. If October is available, register the same
+last-four-weeks forecast used for the other controls before examining
+November. Omit a forecast if support is inadequate. Report this manual
+prior separately even if it is successful. Preserve any disagreement or
+missing dates outside the monthly lookup.
+
+The [October projection](../data/studies/yifan-prior.json) uses 31
+positive daily records finalized in the November 1 snapshot, totaling
+1,035 page loads. The November forecast is **932**. The collector omits
+groups with no country name. Check persistence across revisions and
+keep this filtered site-level series separate from host-level data.
