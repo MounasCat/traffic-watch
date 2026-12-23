@@ -66,7 +66,7 @@ def run():
     regions = regional["rows"]
 
     def raw(domain):
-        return features(index[domain], regions.get(domain, [0] * 11))
+        return features(index[domain], regions.get(domain, [0] * 12))
 
     sets = cohorts(index)
     sites = sets["fr"]

@@ -2,7 +2,7 @@
 
 从公网网址查询可追溯的指标。查询均为只读。单站接受 GET 查询参数或 POST JSON，批量查询只接受 POST JSON，不需要在客户端保存上游凭据。
 
-[OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [模型验证](lean.md)
+[OpenAPI 3.1 文件](../live/src/server/openapi.json) · [MCP 工具](mcp.md) · [服务部署](../live/README.md) · [模型验证](v32.md#中文说明)
 
 | 方法与路径 | 适用场景 | 数据来源 |
 | --- | --- | --- |
@@ -11,6 +11,8 @@
 | `POST /api/v1/estimates/batch` | [批量查询和同口径对比](v29.md)，一次 1 至 20 个网站首页 | 固定快照，按唯一主机扣费 |
 | `GET` 或 `POST /api/v1/history` | [完整自然月 PV](v31.md#中文说明)，传入 `url` 和可选 `month`，例如 `2026-11` | 固定公开档案，不补齐缺月，每次一个额度 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
+
+V32 保留原来的响应结构和模型标识。`fr-publishers` 中的 `compact` 使用 [V32 市场分布模型](v32.md#中文说明)。比较历史版本时请同时记录代码版本、统计周期和场景。相同域名在不同版本下可能得到不同估值。
 
 ## 在线试用
 

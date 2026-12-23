@@ -4,7 +4,7 @@ import { setupSiteStudy } from "./cn-sites-view.js";
 import { setupRecovery } from "./recovery-view.js";
 import { setDigits } from "./showcase/digits.js";
 import cnMonths from "./data/cn-months.json" with { type: "json" };
-import lean from "./data/lean-summary.json" with { type: "json" };
+import lean from "./data/market-summary.json" with { type: "json" };
 import monthly from "./data/monthly-summary.json" with { type: "json" };
 import summary from "./data/regional-summary.json" with { type: "json" };
 import calibration from "./data/dap-calibration.json" with { type: "json" };
@@ -107,7 +107,9 @@ function scenario(parent, r) {
     add(
       box,
       "p",
-      ui("结合 24 个地区的热度分布，区分主站与子域贡献。国内尚未校准。"),
+      ui(
+        "模型区分主站和子域，并比较主站在最热门地区与其余地区的热度。共使用 24 个地区的排名，尚未在国内完成校准。",
+      ),
     );
   if (r.atypical)
     add(
@@ -444,7 +446,7 @@ export function setupReach(doc) {
     doc.getElementById("reach-next").textContent = calibrated
       ? ui("校准后")
       : compact
-        ? ui("新版估算")
+        ? "V32"
         : updated != null
           ? ui("加入地区分布")
           : ui("加入地区信号");
@@ -452,11 +454,13 @@ export function setupReach(doc) {
     const regional = ["regional", "absent"].includes(key);
     doc.getElementById("reach-base").textContent = calibrated
       ? ui("旧版地区模型")
-      : counters
-        ? ui("仅全球榜")
-        : regional
-          ? ui("排名和链接图")
-          : ui("原模型");
+      : compact
+        ? "V31"
+        : counters
+          ? ui("仅全球榜")
+          : regional
+            ? ui("排名和链接图")
+            : ui("原模型");
     const context = {
       lean: ui`将 ${total} 个法国出版网站逐折当作陌生网址，按网页规则试算 2026 年 11 月全站 PV。其中 ${total - count} 站因相似样本不足未显示。参照 ACPM 认证月报。`,
       lean_all: ui(

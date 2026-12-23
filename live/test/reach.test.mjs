@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseHTML } from "linkedom";
 import study from "./fixtures/reach-results.json" with { type: "json" };
-import months from "./fixtures/lean.json" with { type: "json" };
+import months from "./fixtures/market.json" with { type: "json" };
 import regional from "./fixtures/regional.json" with { type: "json" };
 import dap from "./fixtures/dap-calibration.json" with { type: "json" };
 import { domainReach } from "../src/reach.js";
@@ -119,7 +119,7 @@ test("regional-only estimates keep bounds and campus origin scope separate", () 
   showReach(document, item, true);
   assert.doesNotMatch(panel.textContent, /仅提供区间/);
   showReach(document, query("v2ex.com"), false);
-  assert.match(panel.textContent, /27,577,649 PV/);
+  assert.match(panel.textContent, /29,205,639 PV/);
   assert.doesNotMatch(panel.textContent, /中国区主站排名档位/);
 });
 
@@ -143,7 +143,7 @@ test("compact predictions, peer selection and unusual combinations agree with Py
     showReach(document, item, false);
     const text = document.getElementById("reach").textContent;
     assert.equal(text.includes("信号组合在参考组中较少见"), expected.atypical);
-    assert.match(text, /138\/161/);
+    assert.match(text, /142\/161/);
   }
   showReach(document, query("www.irubik.cn"), false);
   assert.match(
@@ -160,17 +160,17 @@ test("the page separates coverage, forced estimates and fixed-snapshot month che
   const root = document.getElementById("reach-study");
   const select = document.getElementById("reach-group");
   const vendor = document.getElementById("reach-vendor");
-  assert.match(root.textContent, /138 \/ 161/);
+  assert.match(root.textContent, /142 \/ 161/);
   const table = root.querySelectorAll("#reach-cost tbody tr");
   assert.equal(table.length, 4);
-  assert.match(table[2].textContent, /68 站.*144.6.*1.319 倍/);
+  assert.match(table[2].textContent, /68 站.*144\.8.*1\.298 倍/);
   assert.match(root.textContent, /10 站因相似样本不足/);
   assert.match(vendor.textContent, /15 站.*本项目 13 个，Semrush 推算 8 个/);
   for (const [key, expected] of [
-    ["lean_all", /146 \/ 171/],
-    ["lean_oct", /27 \/ 38/],
-    ["lean_pro", /11 \/ 14/],
-    ["lean_transfer", /92 \/ 181/],
+    ["lean_all", /150 \/ 171/],
+    ["lean_oct", /29 \/ 38/],
+    ["lean_pro", /12 \/ 14/],
+    ["lean_transfer", /90 \/ 181/],
     ["month", /144 \/ 171/],
     ["us", /106 \/ 181/],
     ["transfer_fr", /124 \/ 171/],

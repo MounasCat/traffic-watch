@@ -108,7 +108,7 @@ def historical(rows, archive):
     }
 
 
-def paired(rows):
+def paired(rows, *, original=None):
     """Attach provider data to the November rows and score matched sites only."""
     panels, _ = provider_study.panels(provider_study.join(load(provider_study.DATA)))
     vendor = {r["host"]: r for r in panels if r["provider"] == "Semrush"}
@@ -116,7 +116,7 @@ def paired(rows):
         if r["domain"] in vendor:
             v = vendor[r["domain"]]
             if v["actual"] != r["actual"] or not np.isclose(
-                v["project"], r["baseline"], rtol=1e-10
+                v["project"], original[r["domain"]] if original else r["baseline"], rtol=1e-10
             ):
                 raise ValueError("Provider reference changed")
             r.update(
@@ -264,11 +264,11 @@ def export(path, rows, archive):
             )
 
 
-def learning_curve(sites, x, y, primary):
+def learning_curve(sites, x, y, primary, *, estimator=lean):
     """Thin only each outer training fold. Every fraction re-estimates support and CV+."""
     curve = {}
     for seed in (SEED, 7, 17, 2024, 2026):
-        full = primary if seed == SEED else lean.compare(x, y, seed)
+        full = primary if seed == SEED else estimator.compare(x, y, seed)
         samples = {}
         for quarter in (4, 3, 2, 1):
             t = full.copy() if quarter == 4 else np.full_like(full, np.nan)
@@ -284,7 +284,7 @@ def learning_curve(sites, x, y, primary):
                 # domain is never a candidate. Restore the original training order.
                 order = np.random.default_rng([seed, fold]).permutation(train)
                 chosen = np.sort(order[:n])
-                t[test] = lean.evaluate(x[chosen], y[chosen], x[test], seed + fold, fold)
+                t[test] = estimator.evaluate(x[chosen], y[chosen], x[test], seed + fold, fold)
             if not np.all(np.isfinite(t)) or not np.array_equal(
                 full[:, TrialColumn.FOLD], t[:, TrialColumn.FOLD]
             ):

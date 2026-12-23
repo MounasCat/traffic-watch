@@ -308,7 +308,7 @@ test("the bundled Worker serves measured PV, safe estimates and scoped live repo
   const sample = await byHost("v2ex.com");
   assert.equal(
     sample.estimates.find((r) => r.model === "compact").value,
-    27577649,
+    29205639,
   );
   assert.deepEqual(
     await get(

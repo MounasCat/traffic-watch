@@ -35,6 +35,7 @@ SOURCE_GLOBS = (
     "data/studies/dap-calibration.json",
     "data/studies/monthly-results.json",
     "data/studies/lean-results.json",
+    "data/studies/market-results.json",
     "data/studies/lean-archive.json",
     "data/studies/provider-study.json",
     "data/studies/cn-months.json",

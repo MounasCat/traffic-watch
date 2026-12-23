@@ -115,7 +115,7 @@ def run():
     models, checks, trials, stability = {}, {}, {}, {}
 
     def raw(key, h):
-        return vector(key, index[h], markets.get(h, [0] * 11))
+        return vector(key, index[h], markets.get(h, [0] * 12))
 
     trained = {}
     for key, sites in sets.items():
