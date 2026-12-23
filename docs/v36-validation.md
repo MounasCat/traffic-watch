@@ -100,3 +100,20 @@ For both groups, before reviewing these totals, fix the following rules.
 有三天以上正值、月初月末都有记录、首末活动间隔至少 21 天才试算。
 十一月缺日、埋点中断或总量不符不能等同于全站完整实测。
 34 个历史候选此前已按可用性筛查，只用于诊断。不得并入新站盲测。
+
+## Dedicated links and alternate origins
+
+[Batch 03](../data/studies/v36-check/batch-03.json) preserves eight more
+attempts. Count only blog.furry.ist as having an eligible linked counter.
+It reported 100 PV across 24 October dates. The unchanged prior-only command
+produced **147**, compared with **455** using the structural rule. A simple
+days-per-month ratio gives **97** as a diagnostic only. The registered
+weekday method has priority. Keep the same two evaluation definitions.
+
+One other shared dashboard registered a different host. Five providers were
+unavailable or excluded automation. The last project page could not be
+reached by the released discovery rule. Retain these as unverified inputs.
+
+第 3 批的 8 站中，只有 blog.furry.ist 的统计来源通过核对。
+原版程序自动识别 10 月的 24 个日值并预测 147 PV。
+无上月信号时的 455 PV 和按月长折算的 97 PV 单独保留作对照。
