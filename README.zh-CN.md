@@ -24,6 +24,7 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 | 查一个网站的 PV，核对实际统计对象 | [苏州市政府年报](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/www.suzhou.gov.cn) · [原文](https://www.suzhou.gov.cn/szsrmzf/zfgzndbb/202601/d02eb709dbbe4bba91441d2905e866f2.shtml) |
 | 对比网站趋势或检查异常 | [多站对比](https://traffic-watch.verdantelm2048.chatgpt.site/#compare) · [中文维基百科小时数据](https://traffic-watch.verdantelm2048.chatgpt.site/lookup/zh.wikipedia.org) |
 | 核对一批网站的估算误差，或用历史 PV 预测下月 | [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [月度预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab#forecast) · [回测示例](docs/v30.md#中文使用说明) |
+| 查看完整自然月的公开浏览量 | [中文维基百科](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=zh.wikipedia.org) · [MoE Card](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=www.moecard.app) · [历史数据和导出](docs/v31.md#中文说明) |
 | 将数据接入应用或 AI 助手 | [OpenAPI 3.1 规范](live/src/server/openapi.json) · [调用示例](docs/api.md) · [MCP 只读工具](docs/mcp.md) |
 | 接入自有站点、设置定时更新 | [Worker 与 D1 部署说明](live/README.md) · [安全边界](SECURITY.md) |
 | 验证估算误差与数据成本 | [月度 PV 回测](docs/lean.md) · [中文站点](docs/monthly.md) · [同类产品对照](docs/provider-study.md) |
@@ -78,8 +79,9 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 | `GET /api/v1/openapi.json` | 获取服务实际加载的接口规范 |
 | `GET · POST /api/v1/estimates` | 查首页对应的实测 PV 或分组估算，区分自然月和滚动 30 天 |
 | `POST /api/v1/estimates/batch` | 一次提交 1 至 20 个首页，按来源、模型和统计期分组比较 |
+| `GET · POST /api/v1/history` | [查询完整自然月 PV](docs/v31.md#中文说明)，保留统计范围、来源和时区，支持 `month=YYYY-MM` |
 | `GET · POST /api/v1/traffic` | 按来源读取报告、时间序列、排名、年度记录和异常提示 |
-| `POST /mcp` | 通过 `query_traffic` 获取单项摘要，或用 `compare_pageviews` 批量比较 |
+| `POST /mcp` | 通过 `query_traffic` 获取单项摘要，用 `compare_pageviews` 批量比较，用 `monthly_pageviews` 查历史月份 |
 
 [接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度，批量按主机去重后扣费。私有清单可以用[本地命令](docs/v29.md#中文用法)离线处理，最多 1,000 行，支持 JSON 和 CSV。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
 

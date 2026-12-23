@@ -33,6 +33,8 @@ A visitor can make several visits and load many pages. Compare pageviews for the
 
 The [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en) and [Chinese dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh) share the same charts, examples and controls. Explore [hourly trends](https://traffic-watch.verdantelm2048.chatgpt.site/en/lookup/zh.wikipedia.org), [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/en#annual), [watchlists](https://traffic-watch.verdantelm2048.chatgpt.site/en#watch) and [model tests](https://traffic-watch.verdantelm2048.chatgpt.site/en#models). Switch languages in the header to keep the current public report or shared comparison.
 
+**Explore past months.** Look up [Chinese Wikipedia](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=zh.wikipedia.org) or [MoE Card](https://traffic-watch.verdantelm2048.chatgpt.site/api/v1/history?url=www.moecard.app). The [archive](docs/v31.md) includes 27,841 complete calendar months across 1,044 reporting entities. Missing months stay blank.
+
 **Check a list or forecast next month.** Use [owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) to check up to 20 sites against your analytics and export CSV. Only the hostnames go to the snapshot service. For a [monthly forecast](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab#forecast), enter a completed month of daily pageviews. The forecast and optional historical backtest run locally. [Try a real month](docs/v30.md#try-a-real-historical-forecast)
 
 [Compare up to four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) by metric and date. To reopen previously saved searches, use [Saved comparisons](https://traffic-watch.verdantelm2048.chatgpt.site/en/compare). It starts with an archived Wikipedia example. Choose **US agencies** and select **Analyze** to compare two host reports and export a CSV. [How comparisons handle gaps and aliases](docs/v28.md)
@@ -72,9 +74,10 @@ The first request returns **2,301 pageviews** for November 2026 across `pengs.to
 | --- | --- |
 | `GET` or `POST /api/v1/estimates` | Looks up a domain or homepage in the bundled snapshot without contacting third parties. Calendar months and rolling 30-day windows are labeled separately. |
 | `POST /api/v1/estimates/batch` | [Compare up to 20 homepages](docs/v29.md) in one snapshot request. Matching periods and sources are grouped separately. |
+| `GET` or `POST /api/v1/history` | [Complete calendar months](docs/v31.md) with sources, host scope and time zone. Filter by `month=YYYY-MM` or omit it for all available months. |
 | `GET` or `POST /api/v1/traffic` | Returns reports by source, including time series, rankings, annual disclosures, and anomaly flags. This query may contact upstream providers. |
 | `GET /api/v1/openapi.json` | Returns the [OpenAPI 3.1 definition](live/src/server/openapi.json) for the running service. |
-| `POST /mcp` | Connect an HTTP MCP client and call `query_traffic` with one public `url` or `compare_pageviews` with a list of `urls`. |
+| `POST /mcp` | Connect an HTTP MCP client and call `query_traffic` with one public `url`, `compare_pageviews` with a list of `urls` or `monthly_pageviews` for history. |
 
 Use only public URLs. The dashboard, HTTP API, and MCP share a budget of 60 units per client and 600 per deployment per UTC minute. Each distinct hostname in a batch costs one unit. On HTTP 429, wait for the number of seconds in `Retry-After`. See the [HTTP examples](docs/api.md) and [MCP handshake](docs/mcp.md).
 
@@ -118,7 +121,7 @@ npx wrangler d1 migrations apply DB --remote
 npx wrangler deploy
 ```
 
-After deployment, run `node scripts/check-deployment.mjs https://your-domain.example` from `live/` with your own HTTPS origin. This checks OpenAPI, nine public pages, their language links, the sitemap, both social images, dashboard and owner tools assets, two individual snapshots and a batch comparison. It uses four quota units and needs no credentials.
+After deployment, run `node scripts/check-deployment.mjs https://your-domain.example` from `live/` with your own HTTPS origin. This checks OpenAPI, ten public pages, their language links, the sitemap, both social images, dashboard and owner tools assets, a calendar month, two individual snapshots and a batch comparison. It uses five quota units and needs no credentials.
 
 The [template](live/wrangler.example.toml) enables a scheduled check every ten minutes. Visit `/api/updates/status` on your deployment to inspect refresh activity. Keep optional provider credentials in server-side secrets and enable only data you have permission to display publicly. Review the [deployment guide](live/README.md) and [security notes](SECURITY.md).
 

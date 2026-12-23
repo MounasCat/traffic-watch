@@ -1,6 +1,7 @@
 import { BudgetExceeded } from "./budget.js";
 import { body, json, response } from "./http.js";
 import { Problem } from "../public-url.js";
+import { queryHistory } from "./history.js";
 import { queryBatch } from "./batch.js";
 import spec from "./openapi.json" with { type: "json" };
 import { queryTraffic } from "./query.js";
@@ -40,6 +41,14 @@ const batchTool = {
     idempotentHint: true,
     openWorldHint: false,
   },
+};
+
+const historyTool = {
+  name: "monthly_pageviews",
+  description:
+    "Read complete calendar-month pageviews for one public homepage from fixed sources. Include month as YYYY-MM for one month. Never treat a gap as zero or equate a project, group of hosts or historical domain with one current host.",
+  inputSchema: spec.components.schemas.HistoryInput,
+  annotations: batchTool.annotations,
 };
 
 const isObject = (value) =>
@@ -99,7 +108,8 @@ async function callTool(request, env, envelope, params) {
   if (typeof params?.name !== "string")
     return rpcError(envelope.id, -32602, "Missing tool name");
   const batch = params.name === batchTool.name;
-  if (!batch && params.name !== agentTool.name)
+  const history = params.name === historyTool.name;
+  if (!history && !batch && params.name !== agentTool.name)
     return rpcError(envelope.id, -32601, "Method not found");
   const args = params.arguments;
   if (
@@ -111,15 +121,29 @@ async function callTool(request, env, envelope, params) {
     return rpcError(envelope.id, -32602, "Expected a single urls array");
   if (
     !batch &&
+    !history &&
     (!isObject(args) ||
       typeof args.url !== "string" ||
       Object.keys(args).length !== 1)
   )
     return rpcError(envelope.id, -32602, "Expected a single url string");
 
+  if (
+    history &&
+    (!isObject(args) ||
+      typeof args.url !== "string" ||
+      Object.keys(args).some((key) => !["url", "month"].includes(key)) ||
+      (Object.hasOwn(args, "month") && typeof args.month !== "string"))
+  )
+    return rpcError(envelope.id, -32602, "Expected url and an optional month");
+
   try {
-    if (batch) {
-      const data = await queryBatch(env, request, args);
+    if (batch || history) {
+      const data = await (history ? queryHistory : queryBatch)(
+        env,
+        request,
+        args,
+      );
       return json({
         ...envelope,
         result: {
@@ -208,7 +232,10 @@ export async function mcp(request, env) {
     case "ping":
       return json({ ...envelope, result: {} });
     case "tools/list":
-      return json({ ...envelope, result: { tools: [agentTool, batchTool] } });
+      return json({
+        ...envelope,
+        result: { tools: [agentTool, batchTool, historyTool] },
+      });
     case "tools/call":
       return callTool(request, env, envelope, params);
     default:

@@ -5,6 +5,7 @@ import { trafficTarget } from "../traffic.js";
 import { BudgetExceeded, takeBudget } from "./budget.js";
 import { pageviewSnapshot } from "./estimates.js";
 import { body, json, response } from "./http.js";
+import { queryHistory } from "./history.js";
 import { queryBatch } from "./batch.js";
 import { queryTraffic } from "./query.js";
 import { trafficResponse } from "./reports.js";
@@ -13,6 +14,7 @@ import spec from "./openapi.json" with { type: "json" };
 const specPath = "/api/v1/openapi.json";
 const trafficPath = "/api/v1/traffic";
 const estimatePath = "/api/v1/estimates";
+const historyPath = "/api/v1/history";
 const batchPath = "/api/v1/estimates/batch";
 const errorCodes = {
   400: "invalid_request",
@@ -38,6 +40,7 @@ async function parameters(request, url) {
     if (Object.keys(input).length !== url.searchParams.size)
       throw new Problem("查询参数不能重复。");
   }
+  if (url.pathname === historyPath) return input;
   const traffic = url.pathname === trafficPath;
   const fields = traffic ? ["url", "scope"] : ["url"];
   if (Object.keys(input).some((key) => !fields.includes(key)))
@@ -56,6 +59,7 @@ async function lookup(request, env, url) {
     return queryBatch(env, request, await body(request));
   }
   const input = await parameters(request, url);
+  if (url.pathname === historyPath) return queryHistory(env, request, input);
   if (url.pathname === trafficPath) {
     // queryTraffic already charges the shared HTTP/MCP budget exactly once.
     const result = await queryTraffic(env, request, input.url, input.scope);
@@ -99,7 +103,9 @@ export async function publicApi(request, env, url) {
   let res;
   try {
     if (
-      ![trafficPath, estimatePath, batchPath, specPath].includes(url.pathname)
+      ![trafficPath, estimatePath, batchPath, historyPath, specPath].includes(
+        url.pathname,
+      )
     )
       throw new Problem("没有这个公开接口。", 404);
     if (!methods.includes(request.method))

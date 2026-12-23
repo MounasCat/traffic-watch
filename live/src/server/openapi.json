@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Traffic Watch API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 units per client, 600 per deployment. A batch uses one unit per distinct hostname). The MIT software license does not cover third-party data."
   },
   "servers": [
@@ -205,6 +205,87 @@
           }
         }
       }
+    },
+    "/api/v1/history": {
+      "get": {
+        "operationId": "getMonthlyHistory",
+        "summary": "Public monthly pageviews by homepage",
+        "description": "Read complete calendar-month observations from the archive without contacting the website. Omit month to get all matching months. Missing months are unknown. No estimates, annual totals or rolling windows are included.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Target"
+            }
+          },
+          {
+            "name": "month",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postMonthlyHistory",
+        "summary": "Public monthly pageviews by homepage",
+        "description": "Read complete calendar-month observations from the archive without contacting the website. Omit month to get all matching months. Missing months are unknown. No estimates, annual totals or rolling windows are included.",
+        "requestBody": {
+          "required": true,
+          "description": "Maximum 4096 bytes of UTF-8 JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/WrongMedia"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -376,6 +457,21 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/BatchResponse"
+            }
+          }
+        }
+      },
+      "HistoryResponse": {
+        "description": "A measured series or a reason for missing evidence",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HistoryResponse"
             }
           }
         }
@@ -1172,6 +1268,136 @@
           },
           "data": {
             "$ref": "#/components/schemas/Batch"
+          }
+        }
+      },
+      "Month": {
+        "type": "string",
+        "pattern": "^[1-9]\\d{3}-(?:0[1-9]|1[0-2])$",
+        "examples": ["2026-11"]
+      },
+      "HistoryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "month": {
+            "$ref": "#/components/schemas/Month"
+          }
+        }
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["month", "value", "sourceUrl", "approximate"],
+        "properties": {
+          "month": {
+            "$ref": "#/components/schemas/Month"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sourceUrl": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "approximate": {
+            "type": "boolean",
+            "description": "Whether the original disclosure explicitly gives an approximate figure."
+          }
+        }
+      },
+      "History": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "metric",
+          "period",
+          "requestedMonth",
+          "status",
+          "reason",
+          "source",
+          "scope",
+          "hosts",
+          "timeZone",
+          "months"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "metric": {
+            "const": "pageviews"
+          },
+          "period": {
+            "const": "calendar-month"
+          },
+          "requestedMonth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Month"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": ["measured", "unavailable"]
+          },
+          "reason": {
+            "enum": ["month-missing", "outside-coverage", "group-only", null]
+          },
+          "source": {
+            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", null]
+          },
+          "scope": {
+            "enum": [
+              "project",
+              "host",
+              "host-set",
+              "historical-domain",
+              "publisher-domain",
+              null
+            ]
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods."
+          },
+          "timeZone": {
+            "enum": ["UTC", "Asia/Shanghai", null],
+            "description": "Null if the source does not specify its reporting time zone."
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            },
+            "description": "Complete months only, oldest first. Omitted months have no comparable observation."
+          }
+        }
+      },
+      "HistoryResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["apiVersion", "data"],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "data": {
+            "$ref": "#/components/schemas/History"
           }
         }
       }
