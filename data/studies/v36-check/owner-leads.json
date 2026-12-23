@@ -12,6 +12,73 @@
         "home-dns-failure",
         "robots-proxy-failure"
       ]
+    },
+    "habitkids.online": {
+      "origin": "https://github.com/nialen/habbit-vercel/blob/7ad971c1164bb6f8e655a9a8c09e412dfa3d321a/README.md",
+      "report": "https://plausible.io/habitkids.online",
+      "status": "robots-redirect-and-insufficient-structure",
+      "automatic": {
+        "host": "habitkids.online",
+        "started": "2026-12-23T21:20:36+00:00",
+        "status": "no-forecast",
+        "queries": [
+          {
+            "host": "habitkids.online",
+            "kind": "home",
+            "code": "ValueError"
+          }
+        ],
+        "reason": "ValueError",
+        "ended": "2026-12-23T21:20:42+00:00"
+      },
+      "alternate": [
+        {
+          "host": "www.habitkids.online",
+          "started": "2026-12-23T21:20:52+00:00",
+          "status": "no-forecast",
+          "queries": [
+            {
+              "host": "www.habitkids.online",
+              "kind": "home",
+              "code": 200,
+              "sha256": "e64c149363928a3a875eb6e6f38ef4dcf6d090cb0a993ddc6c1717381f0c83fe"
+            },
+            {
+              "host": "www.habitkids.online",
+              "kind": "map",
+              "code": 404
+            },
+            {
+              "host": "www.habitkids.online",
+              "kind": "map",
+              "code": 404
+            }
+          ],
+          "reason": "ValueError",
+          "ended": "2026-12-23T21:21:06+00:00",
+          "structure": {
+            "home": {
+              "links": 1,
+              "homeSha256": "e64c149363928a3a875eb6e6f38ef4dcf6d090cb0a993ddc6c1717381f0c83fe",
+              "datedDays": 0,
+              "daysSince": null,
+              "archive": false,
+              "external": 0
+            },
+            "ranked": false,
+            "v33": null,
+            "v34": null,
+            "v36": null,
+            "capacity": null,
+            "mix": {
+              "creditOnly": 0,
+              "chatOrigins": 0
+            },
+            "links": null,
+            "map": null
+          }
+        }
+      ]
     }
   }
 }
