@@ -53,7 +53,8 @@ def verify_raw(month, stats, daily):
     return dict(days=values, visits=metric("visits"), seconds=metric("totaltime"))
 
 
-def verify_part(site, h, m, part, cache=None):
+def read_aggregates(site, h, m, part, cache=None):
+    """Validate the exact host, region and month before reading either response."""
     start, n = period(m)
     params = dict(
         hostname=[h],
@@ -92,6 +93,12 @@ def verify_part(site, h, m, part, cache=None):
             if hashlib.sha256(data).hexdigest() != ref["sha256"]:
                 raise ValueError("Changed counter response")
             raw.append(json.loads(data))
+    return raw
+
+
+def verify_part(site, h, m, part, cache=None):
+    _, n = period(m)
+    raw = read_aggregates(site, h, m, part, cache)
     if cache and any(part[k] != v for k, v in verify_raw(m, *raw).items()):
         raise ValueError("Snapshot and counter output disagree")
     days = part["days"]

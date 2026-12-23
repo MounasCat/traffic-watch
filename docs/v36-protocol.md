@@ -72,3 +72,13 @@ This is a separate transfer check on the [publisher's September archive](https:/
 - These structural snapshots postdate the outcomes. Their training cohort also postdates earlier months. This is a retrospective test of transfer to a different publisher, with possible hindsight about the site's design. It cannot demonstrate that the model would have succeeded at that date. A single publisher with multiple projects and translations does not provide 16 independent trials.
 
 同一发布方的 16 个站点单列。每个站只检验最近一个完整月，有且仅有相邻完整上月时才做上月外推。网页采集晚于目标月，模型训练也可能晚于目标月，不能当作当时的预测成绩。备案只说明页面展示的信息。归档的时区、迁移去重和实际埋点范围无法独立核实。
+
+## Complete pipeline from lock 11 onward
+
+The initial 12 outcomes informed changes to public link discovery. Their automatic lookup scores are retrospective. From batch 11 on, lock a second, URL-only forecast **before opening the target PV**. Pair `small-lock-NN.json` with `small-automatic-NN.json`. Preserve the structural comparison above, including the five eligible sites in locks 06, 08, 09 and 10. Do not promote a structural revision on the basis of the automatic estimates.
+
+1. Start from the exact homepage. Accept a visible share link or a literal public widget share that matches the installed tracker. A white-labelled widget must explicitly name the same endpoint. If the homepage has a unique analytics installation and no usable public share, try one linked same-host information page. For an Astro statistics widget with a clearly labelled source repository, the local client may first read public GitHub metadata and the corresponding public widget. Require the repository to link back to the same HTTPS host. The component must render its share as an anchor. Never execute scripts, extract private keys, guess share URLs or enumerate repositories.
+2. Admit only preverified, same-host public shares with a reproducible discovery path. If discovery fails, the matched October responses are unavailable, or the reconciliation fails, keep each version's original URL prediction or abstention. Ignore any analyst's direct link. Otherwise use the complete October weekday rule or, for a partial October, only the sensitivity rule committed in [9b5c97f](https://github.com/MounasCat/traffic-watch/commit/9b5c97fb79b84d40fc76f3f5969c655fa04da372). No target month requests or records are inputs to these forecasts.
+3. Publish both paths and coverage. Score on all eligible hosts in these new batches, retaining failures in the denominator. Do not combine the 12 exposed cases with later blind scores. This checks reproducibility on archived responses. The public calls may fail at query time. Availability in a live run is a separate result.
+
+从第 11 批开始，锁定两版网页预测，并同步锁定从网址能自动找到的上月信号和回退结果。归档已知有公开面板，仍存在抽样偏差。发现路径、实际联网成功率和完全没有计数器的估算误差分别报告。

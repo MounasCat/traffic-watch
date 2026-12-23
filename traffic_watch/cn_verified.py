@@ -60,6 +60,28 @@ def verify_script(host: str, site: dict, cache: Path) -> None:
             continue
         if script.get("data-auto-track") != "false":
             return
+    # In this pinned Butterfly build automatic collection is disabled.
+    # The loader sends the actual path once on load and after PJAX navigation.
+    # This exception validates installation only. Never execute the script,
+    # read a widget credential or use it as counter evidence.
+    if (
+        host == "www.oxue.de"
+        and ref["sha256"] == "8c19f32575e1ca6ae1eac247439dad0d5bdc6f1dff163a6638b57419a010c52e"
+        and authority == "anal.224322.xyz"
+    ):
+        expected = (
+            f"btf.getScript('https://{authority}/script.js'",
+            f"'data-website-id': '{site['tracker']}'",
+            "'data-auto-track': 'false'",
+            "}).then(() => {\n      runTrack()",
+            "umami.track(props => ({ ...props, url: window.location.pathname",
+            "btf.addGlobalFn('pjaxComplete', runTrack,",
+            "\n  loadUmamiJS()",
+        )
+        if any(
+            all(fragment in code for fragment in expected) for code in tree.xpath("//script/text()")
+        ):
+            return
     # One archived Next.js homepage serializes its Script component. Limit
     # this exception to its pinned homepage, script origin and tracker.
     if host == "2aran.com" and authority == "cloud.umami.is":

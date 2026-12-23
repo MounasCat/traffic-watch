@@ -29,10 +29,16 @@ def public_links(tree):
         ):
             continue
         code = script.text or ""
-        if "umami" not in code.lower() or "shareUrl" not in code:
+        if "shareUrl" not in code:
             continue
         for match in _PUBLIC_SHARE.finditer(code):
-            yield match[2]
+            # A white-labelled stats widget may omit the vendor's name.
+            # Its literal endpoint must agree with the dashboard origin.
+            endpoint = re.escape("https://" + urlsplit(match[2]).netloc)
+            if "umami" in code.lower() or re.search(
+                rf"""[{{,]\s*endpoint\s*:\s*(['"]){endpoint}\1\s*[,}}]""", code
+            ):
+                yield match[2]
 
 
 def linked_pages(raw, host):
@@ -87,11 +93,15 @@ def dashboard(raw, host=None, *, linked=None):
     scripts = installations(tree, host)
     if linked is not None:
         tree = html.fromstring(linked, parser=html.HTMLParser(no_network=True))
+    return match_dashboard(scripts, public_links(tree))
+
+
+def match_dashboard(scripts, refs):
     hits = {}
-    for ref in public_links(tree):
+    for ref in refs:
         match = re.fullmatch(
             r"https://([a-z0-9.-]+)(/analytics/(?:us|eu))?"
-            r"/share/([a-zA-Z0-9_-]{1,128})(?:/[a-zA-Z0-9._-]+)?"
+            r"/share/([a-zA-Z0-9_-]{1,128})(?:/[a-zA-Z0-9._-]+)?/?"
             r"(?:\?theme=(?:light|dark))?",
             ref,
         )
@@ -149,8 +159,19 @@ def _panel_days(key, url, headers, host, fetch):
         raise _IncompleteMonth from err
 
 
-def discover(host, raw, fetch):
-    """Find an explicit public share using page evidence alone."""
+def _widget_links(code):
+    # The source must expose the literal through a visible public anchor.
+    # A config name or a credential alone never authorizes a dashboard.
+    if not re.search(r"<a\s+[^>]{0,500}\bhref=\{shareLink\}", code):
+        return
+    if not re.search(r"\bshareLink\s*=\s*UMAMI_CONFIG\.shareUrl\s*;", code):
+        return
+    for match in _PUBLIC_SHARE.finditer(code):
+        yield match[2]
+
+
+def discover(host, raw, fetch, *, source_links=True):
+    """Discover a dashboard without searching a directory of share identifiers."""
     found = dashboard(raw, host)
     if not found:
         # A few publishers only advertise their statistics on an About page.
@@ -162,12 +183,16 @@ def discover(host, raw, fetch):
             "/share/" in ref for ref in public_links(tree)
         ):
             return None
+        if source_links:
+            from .public_widget import linked_widget
+
+            widget = linked_widget(host, raw, fetch)
+            if widget is not None:
+                return match_dashboard(scripts, _widget_links(widget))
         pages = linked_pages(raw, host)
         if not pages:
             return None
         found = dashboard(raw, host, linked=fetch(pages[0]))
-        if not found:
-            return None
     return found
 
 
