@@ -55,6 +55,7 @@ export async function dashboard(path, respond, mobile = false) {
   const records = new Map();
   const calls = [];
   const clipboard = [];
+  const downloads = [];
   const window = Object.assign(new dom.EventTarget(), {
     location,
     history,
@@ -102,7 +103,14 @@ export async function dashboard(path, respond, mobile = false) {
     location,
     navigator: window.navigator,
     console,
-    URL,
+    Blob,
+    URL: class extends URL {
+      static createObjectURL(blob) {
+        downloads.push(blob);
+        return "blob:" + origin + "/" + downloads.length;
+      }
+      static revokeObjectURL() {}
+    },
     URLSearchParams,
     crypto,
     TextDecoder,
@@ -139,5 +147,14 @@ export async function dashboard(path, respond, mobile = false) {
       displayErrors: false,
     });
   await setImmediate();
-  return { document, get, fire, location, calls, clipboard, records };
+  return {
+    document,
+    get,
+    fire,
+    location,
+    calls,
+    clipboard,
+    records,
+    downloads,
+  };
 }

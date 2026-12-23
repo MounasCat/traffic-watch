@@ -332,6 +332,25 @@ test("the bundled Worker serves measured PV, safe estimates and scoped live repo
   assert.equal(usage.used % 2, 0);
   await checkDeployment(origin, (url, init) => mf.dispatchFetch(url, init));
   assert.equal(outbound.length, 0);
+  const dashboardReport = async (options) => {
+    const response = await mf.dispatchFetch(
+      origin + "/api/traffic",
+      post({ url: "gorpeln.top", scope: "traffic", ...options }),
+    );
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const history = await dashboardReport({ includeHistory: true });
+  assert.equal(history.monthlyHistory.months.length, 11);
+  assert.equal(history.monthlyHistory.months[0].value, 1591);
+  for (const options of [
+    {},
+    { includeHistory: "true" },
+    { includeHistory: true, scope: "references" },
+    { includeHistory: true, url: "gorpeln.top/article" },
+  ]) {
+    assert.ok(!Object.hasOwn(await dashboardReport(options), "monthlyHistory"));
+  }
   const traffic = await get("/traffic?url=www.suzhou.gov.cn&scope=traffic");
   const annual = traffic.reports.find((r) => r.metric === "annual-pv");
   assert.equal(annual.years.find((r) => r.year === 2025).pageviews, 19519093);

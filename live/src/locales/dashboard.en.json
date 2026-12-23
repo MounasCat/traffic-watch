@@ -128,7 +128,7 @@
   "对比": "Compare",
   "四种观察方式": "Four ways to explore traffic",
   "流量趋势": "Traffic trends",
-  "按小时或按天查看浏览量": "Explore hourly and daily pageviews",
+  "按小时、天或自然月查看浏览量": "Hourly, daily and monthly pageviews",
   "中文维基百科 · Wikimedia": "Chinese Wikipedia · Wikimedia",
   "全球排名": "Global rankings",
   "追踪每日排名变化": "Track daily rank changes",
@@ -371,5 +371,15 @@
   "免费使用，无需注册。统计时间以各来源为准。": "Free to use without an account. Reporting periods vary by source.",
   "无访问次数": "Without visits",
   "已知访问次数 · 自然月": "Visits available · Calendar month",
-  "已知访问次数 · 日内快照": "Visits available · Intraday snapshot"
+  "已知访问次数 · 日内快照": "Visits available · Intraday snapshot",
+  "月度浏览量": "Monthly pageviews",
+  "下载全部月份 CSV": "Download all months (CSV)",
+  "上一个有记录的月份": "Previous available month",
+  "下一个有记录的月份": "Next available month",
+  "选择统计月份": "Choose a reporting month",
+  "较上月": "Month over month",
+  "较去年同月": "Year over year",
+  "缺少记录": "Missing",
+  "月度浏览量柱状图": "Monthly pageviews chart",
+  "查看当月来源": "View source for this month"
 }

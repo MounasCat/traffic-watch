@@ -14,7 +14,7 @@ const tools = [
   [
     "graph",
     "流量趋势",
-    "按小时或按天查看浏览量",
+    "按小时、天或自然月查看浏览量",
     "实测",
     "/lookup/zh.wikipedia.org",
     "中文维基百科 · Wikimedia",

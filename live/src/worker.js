@@ -5,6 +5,7 @@ import { body, json, readText } from "./server/http.js";
 import { publicApi } from "./server/api-v1.js";
 import { mcp } from "./server/mcp.js";
 import { queryTraffic } from "./server/query.js";
+import { monthlyHistory } from "./monthly-history.js";
 import { maintenance } from "./server/maintenance.js";
 import { watch } from "./watch.js";
 import { annualIndexFor } from "./cn-reports.js";
@@ -54,7 +55,14 @@ async function route(request, env, ctx) {
       method === "POST"
         ? await body(request)
         : { url: url.searchParams.get("url") };
-    return json(await queryTraffic(env, request, input?.url, input?.scope));
+    const data = await queryTraffic(env, request, input?.url, input?.scope);
+    // Only the dashboard requests the archive, alongside the main result.
+    // This adds no provider request and leaves the public reports unchanged.
+    if (input?.includeHistory === true && input.scope !== "references") {
+      const history = monthlyHistory(new URL(data.targetUrl));
+      if (history.status === "measured") data.monthlyHistory = history;
+    }
+    return json(data);
   }
   if (
     method === "POST" &&

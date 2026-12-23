@@ -2,9 +2,15 @@
 import records from "./data/disclosures.json" with { type: "json" };
 import external from "./data/cn-external.json" with { type: "json" };
 import extra from "./data/cn-extra-months.json" with { type: "json" };
+import history from "./data/cn-history.json" with { type: "json" };
 import months from "./data/cn-months.json" with { type: "json" };
 
-const counters = [...months.rows, ...external.rows, ...extra.rows];
+const counters = [
+  ...months.rows,
+  ...external.rows,
+  ...extra.rows,
+  ...history.rows,
+];
 export const disclosures = [...records, ...counters];
 const exact = new Map(counters.flatMap((r) => r.hosts.map((h) => [h, r.host])));
 const byHost = new Map();

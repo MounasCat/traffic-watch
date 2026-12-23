@@ -1,0 +1,210 @@
+/* Calendar-month observations have a separate scale from the live trend. */
+#month-history {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.history-head,
+.history-foot,
+.history-key,
+.history-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.history-head,
+.history-foot {
+  justify-content: space-between;
+}
+#history-period,
+.history-foot,
+.history-key,
+#history-rates dt,
+#history-rates small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+#history-period {
+  margin-top: 0.28rem;
+}
+#history-download {
+  font-size: 0.875rem;
+  color: var(--accent-dark);
+}
+.history-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.4rem;
+  align-items: end;
+  padding: 1.5rem 0;
+}
+#month-history[data-single="true"] .history-body {
+  display: block;
+  padding: 1rem 0;
+}
+.history-picker {
+  gap: 0.45rem;
+}
+.history-picker button {
+  width: 44px;
+  height: 44px;
+  padding: 0 0 0.14em;
+  font-size: 1.6rem;
+  font-weight: 450;
+  line-height: 1;
+  background: var(--subtle);
+  border: 0;
+}
+.history-picker button:disabled {
+  color: var(--muted);
+}
+#history-month {
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 620;
+  padding-left: 1rem;
+  border-radius: var(--pill);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background-color: var(--surface);
+}
+.history-total {
+  color: var(--muted);
+  margin-top: 0.65rem;
+}
+#history-value {
+  font-size: clamp(1.65rem, 4cqi, 2.6rem);
+  letter-spacing: -0.038em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+#history-rates {
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+#history-rates dd {
+  margin: 0.16rem 0 0;
+}
+#history-rates strong {
+  font-size: 1.17rem;
+  font-weight: 620;
+}
+#history-rates small {
+  display: block;
+  font-size: 0.76rem;
+}
+.history-key {
+  font-size: 0.8rem;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.7rem;
+}
+#history-max {
+  margin-left: auto;
+}
+#history-gap::before,
+#history-bars button:disabled i {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--border) 0 3px,
+    transparent 3px 6px
+  );
+  border: 1px dashed var(--muted);
+}
+#history-gap::before {
+  content: "";
+  display: inline-block;
+  margin-right: 0.36rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  vertical-align: -0.04rem;
+  border-radius: 3px;
+}
+#history-bars {
+  --plot: 8.25rem;
+  display: flex;
+  background: linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100%
+    calc(var(--plot) / 2) repeat-y;
+}
+#history-bars button {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  height: var(--plot);
+  margin-bottom: 1.8rem;
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 520;
+}
+#history-bars i {
+  width: min(72%, 3rem);
+  min-height: 3px;
+  border-radius: min(0.42rem, 0.7cqi) min(0.42rem, 0.7cqi) 0 0;
+  background: color-mix(in srgb, var(--accent) 46%, var(--surface));
+}
+#history-bars button[data-zero] i {
+  min-height: 0;
+  border-top: 2px solid var(--muted);
+}
+#history-bars button:disabled {
+  opacity: 1;
+}
+#history-bars button:disabled i {
+  height: 100%;
+}
+#history-bars span {
+  position: absolute;
+  top: calc(100% + 0.48rem);
+}
+#history-bars
+  button:is([aria-pressed="true"], :hover, :focus-visible):enabled
+  i {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#history-bars button[aria-pressed="true"] span {
+  color: var(--accent-dark);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.history-foot {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.history-foot a {
+  color: var(--accent-dark);
+}
+@container (max-width: 49rem) {
+  .history-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.1rem 0;
+  }
+  #history-rates small {
+    font-size: 0.8rem;
+  }
+  #history-bars {
+    --plot: 7rem;
+  }
+  #history-bars button {
+    font-size: 0.73rem;
+  }
+}
+@media (forced-colors: active) {
+  #history-bars i {
+    border: 1px solid ButtonText;
+  }
+  #history-bars button[aria-pressed="true"] i {
+    border: 3px solid Highlight;
+  }
+}

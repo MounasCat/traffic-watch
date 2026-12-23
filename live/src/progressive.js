@@ -4,7 +4,11 @@ import { selectReports } from "./report-order.js";
 // Either half can succeed even if the other request times out.
 export async function loadReports(ask, url, onPartial) {
   const load = async (scope) => {
-    const data = await ask("/api/traffic", { url, scope });
+    const data = await ask("/api/traffic", {
+      url,
+      scope,
+      ...(scope === "traffic" ? { includeHistory: true } : {}),
+    });
     if (data.status === "ready") onPartial(data);
     return data;
   };

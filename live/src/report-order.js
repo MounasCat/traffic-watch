@@ -35,6 +35,7 @@ export function selectReports(meta, candidates) {
     ...visible[0],
     ...(meta.reach ? { reach: meta.reach } : {}),
     ...(meta.profile ? { profile: meta.profile } : {}),
+    ...(meta.monthlyHistory ? { monthlyHistory: meta.monthlyHistory } : {}),
     sources: meta.sources,
     targetUrl: meta.targetUrl,
     externalEstimateUrl: meta.externalEstimateUrl,
