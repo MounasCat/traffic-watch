@@ -3,34 +3,92 @@
 import json
 import re
 from datetime import timedelta
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from lxml import html
 
 from .cn_months import TZ, period, verify_raw
 from .sitemap_month import homepage
 
+# Some Astro themes build their public statistics widget after hydration.
+# Read a narrowly scoped literal. Never execute JavaScript or guess a share ID.
+_PUBLIC_SHARE = re.compile(
+    r"""(?:[{,]\s*)(?:shareUrl|"shareUrl"|'shareUrl')\s*:\s*"""
+    r"""(["'])(https://[a-z0-9.-]+/(?:analytics/(?:us|eu)/)?share/[^"'\\\s]{1,255})\1\s*[,}]"""
+)
 
-def dashboard(raw, host=None):
-    # Require a unique pairing of a public link with a script served by the same host.
+
+def public_links(tree):
+    yield from tree.xpath("//a[not(ancestor::template)]/@href")
+    for script in tree.xpath("//script[not(@src) and not(ancestor::template)]"):
+        if script.get("type", "").lower() not in (
+            "",
+            "module",
+            "text/javascript",
+            "application/javascript",
+        ):
+            continue
+        code = script.text or ""
+        if "umami" not in code.lower() or "shareUrl" not in code:
+            continue
+        for match in _PUBLIC_SHARE.finditer(code):
+            yield match[2]
+
+
+def linked_pages(raw, host):
+    """Only accept literal same-origin information links present on the homepage."""
+    root = "https://" + homepage(host) + "/"
     tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+    if tree.xpath("//base[@href]") or any(
+        re.search(r"\b(?:nofollow|none)\b", tag.get("content", ""), re.I)
+        for tag in tree.xpath("//meta[@name]")
+        if tag.get("name", "").lower() == "robots"
+    ):
+        return []
+    pages = []
+    for node in tree.xpath("//a[@href and not(ancestor::template)]"):
+        if set(node.get("rel", "").lower().split()) & {"nofollow", "ugc", "sponsored"}:
+            continue
+        href = node.get("href")
+        if re.fullmatch(
+            rf"(?:{re.escape(root)}|/)?(?:about|stats|statistics|analytics)(?:/|\.html|/index\.html)?",
+            href,
+        ):
+            pages.append(urljoin(root, href))
+    return list(dict.fromkeys(pages))
+
+
+def installations(tree, host):
     scripts = set()
-    for script in tree.xpath("//script[@data-website-id][@src]"):
-        if script.get("data-auto-track") == "false":
+    for script in tree.xpath("//script[@data-website-id][@src and not(ancestor::template)]"):
+        if script.get("data-auto-track", "").lower() == "false":
             continue
         domains = script.get("data-domains")
         if host and domains and host not in [s.strip() for s in domains.split(",")]:
             continue
         loc = urlsplit(script.get("src"))
         tracker = script.get("data-website-id")
-        if loc.scheme == "https" and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", tracker):
+        if (
+            loc.scheme == "https"
+            and not loc.path.endswith("/recorder.js")
+            and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", tracker)
+        ):
             scripts.add((loc.netloc, tracker))
             # Older hosted installations use this one script URL with modern
             # cloud.umami.is dashboards. Never transfer a share between origins.
             if loc.geturl() == "https://analytics.umami.is/script.js":
                 scripts.add(("cloud.umami.is", tracker))
-    hits = set()
-    for ref in tree.xpath("//a/@href"):
+    return scripts
+
+
+def dashboard(raw, host=None, *, linked=None):
+    """Pair a public link with a tracker on the homepage, never on a substitute page."""
+    tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+    scripts = installations(tree, host)
+    if linked is not None:
+        tree = html.fromstring(linked, parser=html.HTMLParser(no_network=True))
+    hits = {}
+    for ref in public_links(tree):
         match = re.fullmatch(
             r"https://([a-z0-9.-]+)(/analytics/(?:us|eu))?"
             r"/share/([a-zA-Z0-9_-]{1,128})(?:/[a-zA-Z0-9._-]+)?"
@@ -44,15 +102,18 @@ def dashboard(raw, host=None):
             continue
         for domain, tracker in scripts:
             if server == domain:
-                hits.add((homepage(server), share, tracker, ref))
-    return next(iter(hits)) if len(hits) == 1 else None
+                # The same share is often linked twice with a title suffix or
+                # theme parameter. Different regions or trackers stay distinct.
+                identity = (homepage(server), region, share, tracker)
+                hits.setdefault(identity, (server, share, tracker, ref))
+    return next(iter(hits.values())) if len(hits) == 1 else None
 
 
 class _IncompleteMonth(ValueError):
     """A verified public counter returned incomplete days or a conflicting sum."""
 
 
-def _panel_days(key, url, headers, host, fetch):
+def _aggregates(key, url, headers, host, fetch):
     start, n = period(key)
     params = dict(
         hostname=host,
@@ -66,16 +127,56 @@ def _panel_days(key, url, headers, host, fetch):
             headers,
         )
     )
+    return stats, daily
+
+
+def _prior(host, ref, url, headers, fetch):
+    from . import partial_prior, previous_month
+
+    stats, daily = _aggregates(previous_month.BEFORE, url, headers, host, fetch)
+    try:
+        days = verify_raw(previous_month.BEFORE, stats, daily)["days"]
+    except ValueError:
+        return partial_prior.forecast(host, stats, daily, ref)
+    return previous_month.forecast(host, days, ref)
+
+
+def _panel_days(key, url, headers, host, fetch):
+    stats, daily = _aggregates(key, url, headers, host, fetch)
     try:
         return verify_raw(key, stats, daily)["days"]
     except ValueError as err:
         raise _IncompleteMonth from err
 
 
-def measure(host, raw, fetch, month="2026-11", *, allow_previous=False):
-    """Read only one hostname. Never combine aliases on a newly encountered site."""
-    period(month)
+def discover(host, raw, fetch):
+    """Find an explicit public share using page evidence alone."""
     found = dashboard(raw, host)
+    if not found:
+        # A few publishers only advertise their statistics on an About page.
+        # At most one extra GET, only with an unambiguous homepage installation
+        # and no existing share. Never follow a chain or synthesize a URL.
+        tree = html.fromstring(raw, parser=html.HTMLParser(no_network=True))
+        scripts = installations(tree, host)
+        if len({tracker for _, tracker in scripts}) != 1 or any(
+            "/share/" in ref for ref in public_links(tree)
+        ):
+            return None
+        pages = linked_pages(raw, host)
+        if not pages:
+            return None
+        found = dashboard(raw, host, linked=fetch(pages[0]))
+        if not found:
+            return None
+    return found
+
+
+def measure(host, raw, fetch, month="2026-11", *, allow_previous=False, prior_only=False):
+    """Read only one hostname. In prior-only mode never query the target period."""
+    period(month)
+    if prior_only and (month != "2026-11" or allow_previous):
+        raise ValueError("Use exactly one forecast mode for the supported month")
+    found = discover(host, raw, fetch)
     if not found:
         return None
     server, share, tracker, ref = found
@@ -107,6 +208,8 @@ def measure(host, raw, fetch, month="2026-11", *, allow_previous=False):
             if not isinstance(website, dict) or website.get("domain") != host:
                 return None
 
+        if prior_only:
+            return _prior(host, ref, url, headers, fetch)
         try:
             days = _panel_days(month, url, headers, host, fetch)
         except _IncompleteMonth:
@@ -114,8 +217,6 @@ def measure(host, raw, fetch, month="2026-11", *, allow_previous=False):
             # public panel. Never fall back on permission or transport errors.
             if not allow_previous or month != "2026-11":
                 raise
-            from .previous_month import forecast
-
-            return forecast(host, _panel_days("2026-10", url, headers, host, fetch), ref)
+            return _prior(host, ref, url, headers, fetch)
         return dict(host=host, month=month, timezone=TZ.key, source=ref, pageviews=sum(days))
     return None

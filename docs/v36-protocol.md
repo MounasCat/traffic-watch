@@ -51,3 +51,14 @@ Use the [existing promotion check](../traffic_watch/cn_external.py) on the combi
 Starting with the next previously unseen collection after lock 08, also store a forecast with `--revised --links`. We halve the weight of an external domain linked only from the footer or credit markup. Each distinct supported chat service linked over HTTPS adds one. The per-site records contain only two aggregate counts. No account, handle or destination path is saved. Both adjustments precede log(1 + count). No external link is followed.
 
 This third estimate is exploratory. The comparison in [small-links-results.json](../data/studies/small-links-results.json) used the 38-site development set, after trying many homepage indicators. The three sites in locks 06 and 08 had already been disclosed to the project team. Do not count them as fresh tests of the link change. Publish alongside both main models and keep the earlier promotion criterion unchanged.
+
+## Incomplete October, a separate sensitivity test
+
+After checking the November results we identified two sites with no complete October in the V36 primary sample and two in the V34 primary sample. Missing October was already known. The model author has not inspected their failed October counts. Fix this test before inspecting those values. It cannot provide a fresh label holdout.
+
+1. Reuse only a verified public share for that exact host. Query the October aggregate and daily series in Asia/Shanghai, without requesting November or reading any comparison-period total.
+2. Continue to require every daily bin to be present and strictly positive for a reported month. A separate forecast is possible if all available dates are unique and in October, the values are nonnegative integers, and their sum is identical to the separately returned positive integer total. Never add such a partial series to the observed-month archive.
+3. Consider the last 28 calendar days. Each weekday must have at least two explicitly returned values and at least seven bins must be positive overall, including one or more in the final week. Apply the existing 1, 1, 2, 4 calendar-week weights, normalized over the reported values for each weekday. Keep explicit zeroes. Leave absent dates missing. Sum weekday means over the 30 days of November.
+4. Use the worst earlier leave-domain-out historical error and widen by 28 divided by the number of positive bins in those four weeks. This is an empirical warning band. If support is insufficient, revert to the locked structural forecast. Keep the complete-prior and structure-only comparisons in every report.
+
+10 月缺日时，仅在公开月计数与已返回的每日数求和一致、每个星期几至少提供两条记录、最近一周仍有活动等条件下试算。此项敏感性分析是在知道 11 月实测后设计的。缺日与真实零值分开处理，不能把上月部分数据收录为完整实测。

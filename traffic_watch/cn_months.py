@@ -44,7 +44,11 @@ def verify_raw(month, stats, daily):
     if [r["x"][:10] for r in bins] != dates:
         raise ValueError("Missing or duplicate days")
     values = [r["y"] for r in bins]
-    if any(type(v) is not int or v <= 0 for v in values) or sum(values) != metric("pageviews"):
+    if (
+        type(metric("pageviews")) is not int
+        or any(type(v) is not int or v <= 0 for v in values)
+        or sum(values) != metric("pageviews")
+    ):
         raise ValueError("Incomplete dates or monthly PV mismatch")
     return dict(days=values, visits=metric("visits"), seconds=metric("totaltime"))
 
