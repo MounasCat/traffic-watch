@@ -118,3 +118,18 @@ the homepage only. A public, whole-calendar-month pageview count for the
 combined property is eligible only for a separate scope check. Do not
 replace the single-host target, infer a monthly total from visits or prorate
 a rolling window. Retain the lock even if no compatible label is public.
+
+## Educational and documentation sites
+
+Test the [Shanghai school admissions project](https://fangtuo.top/)
+against the [publisher's own analytics](https://github.com/letuluvme-hub/tonyfang/tree/f920c9afc9d7073437c36b3473d3c7a6ba620ae1)
+separately. Register structural estimates before reading target values. If
+the local reporting calendar covers all of October with a compatible PV
+definition, also lock the October weekday projection before checking November.
+Keep publisher aggregates separate from the exact-host matched panels. Report
+any missing dates, filters, unknown coverage or different definition.
+
+Include [devexp.cn](https://devexp.cn/) as an independent test of coverage
+on a client-rendered documentation site with a visible filing number.
+Keep the precommitted abstention even if a complete target later appears.
+Require a public guest report for a Statcounter comparison.
