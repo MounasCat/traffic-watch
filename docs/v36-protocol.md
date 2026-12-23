@@ -149,3 +149,13 @@ to the mapped content sites from the same 38-host calibration panel.
 The sidebar lists 67 paths in 16 sections. Do not infer actual publication
 dates or call this a sitemap. Do not upgrade the original abstention or
 use the pilot for other sites without a new independent evaluation.
+
+Before inspecting November, also lock two project-level projections from
+Statcounter's public guest views. The daily query stops on 31 October.
+For 六月长河 the October sum is 276 PV across all 31 positive day bins,
+yielding a forecast of 263 PV. For devexp.cn only five of the 31 dates
+are positive. Its formal method abstains. Record a separate sensitivity
+calculation of 7 PV using the weighted weekday rule with explicit zeros.
+Do not turn an omitted date into a zero or infer the local timezone.
+Keep these project-level records apart from exact-host data. Do not count
+two queries over the same daily series as independent measurements.
