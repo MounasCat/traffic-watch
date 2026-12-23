@@ -117,3 +117,36 @@ reached by the released discovery rule. Retain these as unverified inputs.
 第 3 批的 8 站中，只有 blog.furry.ist 的统计来源通过核对。
 原版程序自动识别 10 月的 24 个日值并预测 147 PV。
 无上月信号时的 455 PV 和按月长折算的 97 PV 单独保留作对照。
+
+## Forecasts fixed for the 34 screened candidates
+
+[The October-only decisions](../data/studies/v36-check/gapped-priors.json)
+preserve a forecast or an explicit missing value per method, including the
+automatic and analyst-supplied paths. All trials use the locked structural
+model. Of 34 sites, 3 have complete October calendars, 8 support a partial
+weekday estimate, 6 have some reconciled October activity but insufficient
+weekday support and 8 have an empty October response. Six were subject to
+robots exclusions and three only had restricted or nofollow source links.
+Two complete October records already existed in the public archive. Use a
+fresh exact-host binding for any November recheck, including those two.
+Skip any disallowed or inaccessible request and preserve its status.
+
+The first three methods in [the comparison](../traffic_watch/recorded_prior.py)
+are structure alone, the released prior rule on archived URLs and the addition
+of the predeclared sparse recorded-volume check. As an additional diagnostic
+after the Batch 03 outcome, test equal weights in log space between the
+structural estimate and a supported partial-weekday estimate if at least seven
+October dates are absent and both ends of the month meet the activity checks.
+When either forecast is missing or the month has fewer gaps, keep the preceding
+method. Do not treat Batch 03 as validation of this blend.
+
+A further parser check accepts a public link containing just the dashboard
+display settings for date range (30 days or 12 months), first page or theme.
+Reject duplicate parameters, filters and unrecognized settings. Discard the
+display settings before constructing any calendar request. Two homepages
+contain such links. One has no October observations. This extra route is
+recorded separately from the original URL path.
+
+34 站预测中的自动流程只用存档首页能找到的公开统计。手工提供的面板另列，
+缺失仍为空。另测两项改动，一项比较稀疏日期下的结构与上月信号组合，
+一项仅识别报表链接的显示参数。未核实的月份不进入计算。
