@@ -1165,5 +1165,11 @@
   "百度统计网站 · {0}。2023 年月表与逐日合计一致，时区和主机筛选条件未公布。": "Baidu Tongji property · {0}. Daily counts match the 2023 monthly totals. Time zone and host filters are unknown.",
   "站长公布的百度统计月表与逐日计数。统计时区和主机筛选条件未公布。": "Baidu Tongji monthly totals and daily counts published by the site owner. Time zone and host filters are unknown.",
   "Plausible 站点 · {0}。UTC+8，未导入其他来源，未按主机筛选。": "Plausible property · {0}. UTC+8, without imports or a hostname filter.",
-  "站长开放的 Plausible 统计，按 UTC+8 核对每日与每月浏览量，不含导入数据。": "Public Plausible dashboard. UTC+8 monthly views agree with daily counts. Imports excluded."
+  "站长开放的 Plausible 统计，按 UTC+8 核对每日与每月浏览量，不含导入数据。": "Public Plausible dashboard. UTC+8 monthly views agree with daily counts. Imports excluded.",
+  "方拓工作室 · {0}。UTC+8，仅计已安装脚本的页面，未按主机筛选。": "Fangtuo · {0}. UTC+8, instrumented pages only, without a hostname filter.",
+  "上海中考练习项目发布的计数，按 UTC+8 核对每日浏览量和月初累计值。": "A Shanghai exam practice site publishes daily pageviews and cumulative counts in UTC+8.",
+  "Statcounter 项目 · {0}。可能跨域，时区未注明。月值取自逐日合计，零值日无法排除统计中断。": "Statcounter project · {0}. Daily pageview sums can span multiple hosts. The time zone is unknown and zeros may reflect tracking outages.",
+  "当月 {0} 天中，{1} 天有正值。": "Of {0} calendar days, {1} had recorded pageviews.",
+  "站主公开的项目报表，逐日浏览量按月汇总，可能跨域，时区未注明。": "Publisher-linked project reports. Daily counts may span multiple hosts. The reporting time zone is unknown.",
+  "{0} 个月有记录": "{0} months with records"
 }

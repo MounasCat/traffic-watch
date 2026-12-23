@@ -81,7 +81,18 @@ test("every archived series has valid source links, ordered months and an explic
       );
       const url = new URL(row.sourceUrl);
       assert.equal(url.protocol, "https:");
-      assert.equal(url.username + url.password + url.search, "");
+      assert.equal(url.username + url.password, "");
+      if (data.scope === "counter-project") {
+        assert.match(
+          url.href,
+          /^https:\/\/statcounter\.com\/p[0-9]+\/(?:summary\/)?\?guest=1$/,
+        );
+        assert.ok(
+          row.positiveDays >= 1 &&
+            row.positiveDays <= 31 &&
+            row.positiveDays <= row.value,
+        );
+      } else assert.equal(url.search, "");
     }
   }
   assert.deepEqual(counts, {
@@ -96,11 +107,28 @@ test("every archived series has valid source links, ordered months and an explic
     "PGSTY · GA4": 177,
     "CUGER · Baidu Tongji": 7,
     Plausible: 12,
+    Fangtuo: 1,
+    Statcounter: 225,
     "Nextfield · Cloudflare": 2,
   });
 });
 
 test("keep publisher GA4 and edge scopes separate from exact-host counters", () => {
+  const project = lookup("devexp.cn", "2026-11");
+  assert.equal(project.scope, "counter-project");
+  assert.equal(project.timeZone, null);
+  assert.deepEqual(
+    [project.months[0].positiveDays, project.months[0].value],
+    [6, 8],
+  );
+  const [names, values] = historyRows(project);
+  assert.equal(values[names.indexOf("positive_days")], 6);
+  assert.equal(lookup("yaomarkmu.github.io", "2026-11").months[0].value, 821);
+  const school = lookup("fangtuo.top", "2026-11");
+  assert.equal(school.scope, "publisher-property");
+  assert.equal(school.timeZone, "Asia/Shanghai");
+  assert.equal(school.months[0].value, 227);
+  assert.equal(lookup("fangtuo.top", "2026-10").reason, "month-missing");
   const pigsty = lookup("pigsty.cc", "2026-09");
   assert.equal(pigsty.scope, "publisher-host");
   assert.equal(pigsty.timeZone, null);

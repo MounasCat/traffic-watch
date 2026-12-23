@@ -368,9 +368,12 @@ def lookup(name, fetch=fetch_public, *, forecast_only=False):
     if series:
         label = {
             "publisher-host": "按主机统计的 GA4 浏览量，统计时区、逐日明细未公布",
+            "counter-project": "Statcounter 项目每日浏览量合计，可能跨域，时区未公布，不能确认零值日的统计覆盖",
             "publisher-property": "百度统计网站月度 PV，已核对逐日合计，统计时区与主机过滤条件未公布",
             "edge-zone": "Cloudflare 区域月度 PV，UTC 自然月，可能包括其他主机及机器人",
         }[series["scope"]]
+        if series["provider"] == "Fangtuo":
+            label = "站方自建计数，UTC+8，仅计已安装脚本的页面，未按主机筛选"
         if series["provider"] == "Plausible":
             label = "Plausible 站点月度 PV，UTC+8，未导入其他来源，未按主机筛选"
         return label, series

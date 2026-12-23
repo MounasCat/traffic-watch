@@ -1,6 +1,20 @@
 import { ui } from "./locale.js";
 export const catalog = [
   [
+    "Statcounter",
+    "hugo.111520.xyz",
+    ui("站主公开的项目报表，逐日浏览量按月汇总，可能跨域，时区未注明。"),
+    ui("免费公开"),
+    "https://statcounter.com/p12800592/?guest=1",
+  ],
+  [
+    "Fangtuo",
+    "fangtuo.top",
+    ui("上海中考练习项目发布的计数，按 UTC+8 核对每日浏览量和月初累计值。"),
+    ui("免费公开"),
+    "https://github.com/letuluvme-hub/tonyfang/blob/f920c9afc9d7073437c36b3473d3c7a6ba620ae1/data/stats.json",
+  ],
+  [
     "Plausible",
     "xuanwo.io",
     ui(

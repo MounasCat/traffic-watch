@@ -2,7 +2,7 @@
 
 import argparse
 
-from . import cuger_months, nextfield, pgsty_months, plausible_months
+from . import cuger_months, fangtuo, nextfield, pgsty_months, plausible_months, statcounter_projects
 from .io import write_json
 from .signal_sources import PUBLIC, load
 
@@ -61,7 +61,13 @@ def build():
             "timeZone": property_["timezone"],
             "months": {k: r["pageviews"] for k, r in property_["months"].items()},
         }
-    return series
+    if fangtuo.HOST in series:
+        raise ValueError("Duplicate publisher property")
+    series[fangtuo.HOST], _ = fangtuo.build()
+    projects, _ = statcounter_projects.build()
+    if series.keys() & projects.keys():
+        raise ValueError("Ambiguous public project address")
+    return series | projects
 
 
 if __name__ == "__main__":

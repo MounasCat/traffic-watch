@@ -112,6 +112,23 @@ export function publicSeries(host) {
   return null;
 }
 
+// Distinguish property-wide counts even when the same kind of source
+// is available for different publishers.
+const propertyDetails = {
+  Plausible: {
+    label: "Plausible 月度 PV",
+    note: "Plausible 原生站点计数，UTC+8，未导入其他来源，未按主机筛选。",
+  },
+  "CUGER · Baidu Tongji": {
+    label: "百度统计月度 PV",
+    note: "2023 年百度统计月表与逐日计数之和一致。站长未公布时区和主机筛选条件。",
+  },
+  Fangtuo: {
+    label: "方拓工作室月度 PV",
+    note: "站方自建计数，UTC+8，逐日合计与月初累计值之差一致。仅覆盖已安装脚本的页面，未按主机筛选。",
+  },
+};
+
 export function disclosureReport(url) {
   const series = publicSeries(url.hostname);
   if (
@@ -124,7 +141,7 @@ export function disclosureReport(url) {
     series
   ) {
     const entry = series;
-    const plausible = entry.provider === "Plausible";
+    const property = propertyDetails[entry.provider];
     const [month, pv] = Object.entries(entry.months)
       .sort(([a], [b]) => a.localeCompare(b))
       .at(-1);
@@ -142,9 +159,8 @@ export function disclosureReport(url) {
             "web-application": "网页应用月度 PV",
             "publisher-site": "站主披露月度 PV",
             "publisher-host": "按主机统计的 GA4 浏览量",
-            "publisher-property": plausible
-              ? "Plausible 月度 PV"
-              : "百度统计月度 PV",
+            "publisher-property": property?.label,
+            "counter-project": "Statcounter 项目月度 PV",
             "edge-zone": "Cloudflare 区域月度 PV",
             "government-portal": "门户月度 PV",
           }[entry.scope],
@@ -153,9 +169,9 @@ export function disclosureReport(url) {
         },
       ],
       note: {
-        "publisher-property": plausible
-          ? "Plausible 原生站点计数，UTC+8，未导入其他来源，未按主机筛选。"
-          : "2023 年百度统计月表与逐日计数之和一致。站长未公布时区和主机筛选条件。",
+        "publisher-property": property?.note,
+        "counter-project":
+          "Statcounter 项目逐日浏览量合计，可能包含多个域名。时区未公布，零值日也可能是统计中断。",
         "publisher-host":
           "发布方按主机汇总 GA4 screenPageViews，未公布统计时区或逐日明细。" +
           (entry.attribution ?? ""),

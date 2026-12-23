@@ -1320,6 +1320,12 @@
             "type": "string",
             "pattern": "^https?://"
           },
+          "positiveDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31,
+            "description": "Statcounter calendar days with at least one recorded pageview. Other days are explicit upstream zeros but continuous tracking cannot be established."
+          },
           "approximate": {
             "type": "boolean",
             "description": "Whether the original disclosure explicitly gives an approximate figure."
@@ -1369,7 +1375,7 @@
             "enum": ["month-missing", "outside-coverage", "group-only", null]
           },
           "source": {
-            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", "Playlist Out", "Heo", "PGSTY · GA4", "Nextfield · Cloudflare", "CUGER · Baidu Tongji", "Plausible", null]
+            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", "Playlist Out", "Heo", "PGSTY · GA4", "Nextfield · Cloudflare", "CUGER · Baidu Tongji", "Plausible", "Fangtuo", "Statcounter", null]
           },
           "scope": {
             "enum": [
@@ -1382,6 +1388,7 @@
               "web-application",
               "publisher-site",
               "publisher-property",
+              "counter-project",
               "publisher-host",
               "edge-zone",
               null
@@ -1393,7 +1400,7 @@
               "type": "string"
             },
             "uniqueItems": true,
-            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods. For a government portal or a web application the name is its public address, with reporting scope defined by the publisher. Web application PV do not use a hostname filter. For publisher-site, the monthly series is defined by the owner and daily coverage and host isolation are unverified. For publisher-property, daily views match the monthly totals. Baidu Tongji host filters and reporting time zone are undisclosed. Plausible excludes imported counts and has no hostname filter. For publisher-host, the publisher grouped GA4 screenPageViews by exact hostname in an unspecified reporting time zone. For edge-zone, the address identifies a Cloudflare zone, which can include more than one host and bot traffic."
+            "description": "Identifiers for the reported scope. For Wikimedia this identifies a project across access methods. For a government portal or a web application the name is its public address, with reporting scope defined by the publisher. Web application PV do not use a hostname filter. For publisher-site, the monthly series is defined by the owner and daily coverage and host isolation are unverified. For counter-project, the listed host links to a Statcounter project. Monthly sums are derived from daily views and may span multiple hosts. The time zone is unknown. Days with zero views may reflect missing tracking. All-zero months are omitted. For publisher-property, daily views agree with a monthly total or the change in a cumulative counter. Fangtuo includes instrumented pages only, with no host filter. Baidu Tongji host filters and reporting time zone are undisclosed. Plausible excludes imported counts and has no hostname filter. For publisher-host, the publisher grouped GA4 screenPageViews by exact hostname in an unspecified reporting time zone. For edge-zone, the address identifies a Cloudflare zone, which can include more than one host and bot traffic."
           },
           "attribution": {
             "type": "string",

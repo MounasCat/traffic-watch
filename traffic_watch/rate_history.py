@@ -15,10 +15,12 @@ def forecast(history: dict[str, int], target: str) -> dict | None:
         end = cursor - timedelta(days=1)
         key = end.strftime("%Y-%m")
         pv = history.get(key)
-        if pv is None or pv == 0:
+        if pv is None:
             return None
         if type(pv) is not int or pv < 0:
             raise ValueError("Expected a non-negative calendar PV")
+        if pv == 0:
+            return None
         rates.append(pv / end.day)
         cursor = end.replace(day=1)
     length = monthrange(start.year, start.month)[1]

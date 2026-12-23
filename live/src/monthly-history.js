@@ -60,6 +60,7 @@ function evidence(url) {
         month,
         value,
         sourceUrl: row.catalog,
+        ...(row.positiveDays ? { positiveDays: row.positiveDays[month] } : {}),
         approximate: false,
       })),
     };

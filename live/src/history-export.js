@@ -14,6 +14,7 @@ export function historyRows(data) {
       "source",
       "source_url",
       "reason",
+      ...(data.scope === "counter-project" ? ["positive_days"] : []),
       ...(data.attribution ? ["attribution", "terms_url"] : []),
     ],
     ...(data.months.length ? data.months : [null]).map((row) => [
@@ -28,6 +29,7 @@ export function historyRows(data) {
       data.source,
       row?.sourceUrl,
       data.reason,
+      ...(data.scope === "counter-project" ? [row?.positiveDays] : []),
       ...(data.attribution ? [data.attribution, data.termsUrl] : []),
     ]),
   ];

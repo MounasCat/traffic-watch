@@ -132,6 +132,8 @@ const labels = new Map(
     "月度 PV": "Monthly pageviews",
     "网页应用月度 PV": "Monthly web app PV",
     "按主机统计的 GA4 浏览量": "GA4 views by hostname",
+    "Statcounter 项目月度 PV": "Statcounter project monthly PV",
+    "方拓工作室月度 PV": "Fangtuo monthly PV",
     "Plausible 月度 PV": "Plausible monthly PV",
     "百度统计月度 PV": "Baidu Tongji monthly PV",
     "Cloudflare 区域月度 PV": "Cloudflare zone monthly PV",
@@ -433,6 +435,10 @@ export function explanation(report) {
   if (report.metric === "forum-counts")
     return "Cumulative views cover the sampled public topics only. Active accounts cover a different period.";
   if (report.metric === "disclosure") {
+    if (report.source === "Statcounter")
+      return "Sum of daily Statcounter pageviews. A project can cover multiple hosts. The time zone is unknown and zeros may reflect tracking outages.";
+    if (report.source === "Fangtuo")
+      return "The daily total agrees with the change in the publisher’s cumulative count between month starts in UTC+8. Only instrumented pages are counted, without a hostname filter.";
     if (report.source === "Plausible")
       return "Native Plausible pageviews in UTC+8, with no imported data or hostname filter.";
     if (report.source === "CUGER · Baidu Tongji")
