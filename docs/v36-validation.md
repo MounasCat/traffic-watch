@@ -46,3 +46,57 @@ it as a second site.
 但均无合格的十月数据。先锁定结构预测，再查询十一月。首轮联网失败和后续成功取得
 公开网页的结果分开保留。只有逐日正值与整月汇总完全一致的精确主机才能计分。
 候选、未核实月份和已核实站点分别计数。原版 16 站和其中 4 站的自动流程盲测结果不变。
+
+## Incomplete calendars
+
+None of the three readable counters in Batch 01 returned daily bins for
+November. The monthly aggregate was zero in each case. None is a verified zero.
+The eight leads contribute no scoreable case.
+
+[Batch 02](../data/studies/v36-check/batch-02.json) preserves four further
+attempts. A root that redirects its robots file (liyueovo.top) is kept outside
+the named subdomain. Do not follow the HTTP-only disclosure from a different
+origin for blog.bbcslook.top. Respect robots exclusions on the two self-hosted
+dashboards. The phrase "prioritized" means that the dedicated analytics page
+would take priority over an About page. This change alone does not authorize
+retrieval or verify any data.
+
+For blog.wei.qzz.io the V36 CLI used five reported October dates adding up to
+the published total of 35, too few to extrapolate individual weekdays. Its
+pre-recorded fallback is **305**. Before opening November, separately lock a
+test of **34** for the recorded counter, scaled from 35 × 30 / 31. This
+alternative concerns the counter only. It makes no guarantee that tracking
+was continuous.
+
+[An additional diagnostic panel](../data/studies/v36-check/gapped-lock.json)
+contains all 34 previously screened Umami candidates from two earlier searches
+where the November screen flagged low counts or missing/mismatched observations.
+This is **not a blind sample**. Three hosts with earlier published months and
+three language controls remain separate. Preserve abstentions, no-map cases,
+opt-outs and failures. No new model training. Use the same V36 release code
+for structure and automatic discovery. A manually confirmed disclosure may be
+shown separately. It cannot count as a successful automatic discovery.
+
+For both groups, before reviewing these totals, fix the following rules.
+
+1. Keep the primary test unchanged. A second analysis can compare a *recorded*
+   counter when the exact full-month total is a positive integer, daily dates
+   are unique and in range, all daily values are non-negative integers, and the
+   sum equals that total. Report the number of observed dates. Missing dates
+   remain unknown, never imputed as zero. Retain empty and inconsistent
+   calendars as unscored. Do not add any gapped records to the primary archive.
+2. Apply the October weekday rule first. If its evidence checks fail, try the
+   following diagnostic only for that secondary question. Scale the reconciled
+   October recorded total by 30 / 31, rounding to the nearest integer with a
+   minimum of one. Require three or more positive dates, at least one in October
+   1–7 and one in October 25–31, and at least 21 elapsed days between the first
+   and last. Otherwise keep the released forecast or abstention. Keep manual
+   and URL-only forecasts apart. Do not use November counts to select methods.
+3. Show coverage, errors, strict hit rates and failures. In a further subset
+   check, require activity in the first and last weeks of the outcome month
+   as well. It is a description of availability, never a forecasting input.
+
+十月只有零散日值时，比较的是站主统计工具实际记录的整月总数。
+有三天以上正值、月初月末都有记录、首末活动间隔至少 21 天才试算。
+十一月缺日、埋点中断或总量不符不能等同于全站完整实测。
+34 个历史候选此前已按可用性筛查，只用于诊断。不得并入新站盲测。
