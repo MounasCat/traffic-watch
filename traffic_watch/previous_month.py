@@ -6,19 +6,22 @@ from . import cn_history
 from .cn_months import previous_case
 from .io import write_json
 from .signal_sources import PUBLIC, STUDIES, load
+from .week_scenarios import compare
 
 OUTPUT = PUBLIC / "prior-month.json"
 CURRENT = "2026-11"
 BEFORE = "2026-10"
 
 
+def _october(days):
+    if len(days) != 31:
+        raise ValueError("Expected the complete October counter")
+    return compare(days, 30)
+
+
 def project(days):
     """Continue the V30 weekday rule from the 31 days of October into November."""
-    if len(days) != 31 or any(type(v) is not int or v <= 0 for v in days):
-        raise ValueError("Expected the complete October counter")
-    # Trimming a whole four weeks preserves weekdays across the month boundary.
-    week = [sum(w * days[-28 + 7 * k + j] for k, w in enumerate([1, 1, 2, 4])) for j in range(7)]
-    return round(sum(week[j % 7] for j in range(30)) / 8)
+    return _october(days)[0]
 
 
 def residuals():
@@ -38,9 +41,9 @@ def residuals():
     return factors
 
 
-def forecast(host, days, source, *, errors=None):
+def forecast(host, days, source, *, errors=None, include_weeks=False):
     """Keep this product separate from measurements and cold-start estimates."""
-    point = project(days)
+    point, weeks = _october(days)
     if errors is None:
         errors = residuals()
     scores = sorted(
@@ -50,7 +53,7 @@ def forecast(host, days, source, *, errors=None):
     if not 1 <= rank <= len(scores):
         raise ValueError("Insufficient independent counter history")
     radius = scores[rank - 1]
-    return dict(
+    result = dict(
         host=host,
         source=source,
         month=CURRENT,
@@ -62,6 +65,11 @@ def forecast(host, days, source, *, errors=None):
         low=max(1, int(point / radius)),
         high=ceil(point * radius),
     )
+    # The public snapshot has its own fixed schema. Only the live URL client
+    # requests the scenario comparison, which never affects the point or band.
+    if include_weeks:
+        result["weekCheck"] = weeks
+    return result
 
 
 def build():

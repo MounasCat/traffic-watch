@@ -145,6 +145,8 @@ class PublicInformationTest(unittest.TestCase):
         self.assertEqual(result["source"], URI)
         self.assertEqual(result["priorPv"], 310)
         self.assertEqual(result["model"], "prior-weekday")
+        self.assertEqual(result["weekCheck"]["weeklyScenarios"], [300] * 4)
+        self.assertEqual(result["weekCheck"]["compatibleEstimate"], result["estimate"])
         self.assertEqual(calls[:4], [ROOT, ROOT + "sitemap.xml", ROOT + "robots.txt", INFO])
         self.assertEqual(len(calls), 7)
         self.assertNotIn("temporary", json.dumps(result))

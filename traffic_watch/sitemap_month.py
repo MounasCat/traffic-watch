@@ -438,6 +438,14 @@ def estimate_unknown(name, fetch, *, forecast_only):
         recorded, report = report, None
     if report:
         if report.get("model") in ("prior-weekday", "partial-weekday"):
+            if "weekCheck" in report:
+                candidate = report["weekCheck"]["compatibleEstimate"]
+                if candidate is None:
+                    note += (
+                        "上月四周波动较大，无法找到一个对四种延续情景误差都低于 1.8 倍的整数估值。"
+                    )
+                elif candidate != report["estimate"]:
+                    note += "另列仅针对上月四种延续情景的试算值，实际误差可能更大。"
             basis = "部分日期" if report["model"] == "partial-weekday" else "完整自然月"
             status = "未查询 11 月实测。" if forecast_only else "未取得合格的 11 月实测。"
             return f"11 月 PV 估算，依据该主机公开的 10 月计数（{basis}）。{status}{note}", report

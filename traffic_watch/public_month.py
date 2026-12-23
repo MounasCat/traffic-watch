@@ -187,7 +187,7 @@ def _prior(host, ref, url, headers, fetch):
                 caution="unknown-tracking-coverage",
                 **calendar,
             )
-    return previous_month.forecast(host, days, ref)
+    return previous_month.forecast(host, days, ref, include_weeks=True)
 
 
 def _panel_month(key, url, headers, host, ref, fetch):
