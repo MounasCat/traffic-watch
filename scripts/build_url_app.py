@@ -13,6 +13,7 @@ MODULES = (
     "cn_reports",
     "cold_activity",
     "cold_cadence",
+    "cold_links",
     "cold_product",
     "cold_reference",
     "cold_start",
@@ -47,7 +48,7 @@ def build(path):
     if path.suffix != ".pyz":
         raise ValueError("Choose a .pyz output file")
     inputs = {f"traffic_watch/{name}.py": ROOT / "traffic_watch" / f"{name}.py" for name in MODULES}
-    for table in ("cold-reference.tsv", "cold-cadence.json"):
+    for table in ("cold-reference.tsv", "cold-cadence.json", "cold-link-reference.json"):
         inputs[f"traffic_watch/model/{table}"] = ROOT / "data/studies" / table
     for name in (
         "LICENSE",
@@ -57,6 +58,7 @@ def build(path):
         "docs/v38-protocol.md",
         "docs/v39-protocol.md",
         "docs/v40-protocol.md",
+        "docs/v40-homepage.md",
     ):
         inputs[name] = ROOT / name
     if any(source.is_symlink() or not source.is_file() for source in inputs.values()):

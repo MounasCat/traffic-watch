@@ -175,7 +175,13 @@ def map_sensitivity(host, site, prediction, *, exclude=()):
 
 
 def lookup(
-    name, fetch=fetch_document, *, cms_maps=False, product_check=False, activity_check=False
+    name,
+    fetch=fetch_document,
+    *,
+    cms_maps=False,
+    product_check=False,
+    activity_check=False,
+    github_links=False,
 ):
     record = receipt(name, fetch, compare=True, cms_maps=cms_maps, product_check=product_check)
     result = record["prediction"]
@@ -228,6 +234,10 @@ def lookup(
             **{key: activity[key] for key in ("estimate", "low", "high")},
         )
         label += "另列 V40 结构实验值，仅用相同页面，尚无独立验证。"
+    if github_links:
+        from . import cold_links
+
+        result["linkCheck"] = cold_links.compare(record["host"], record["site"], record["context"])
     if product := record.get("product"):
         result["productCheck"] = dict(model="v40-product", **product)
         label += "另列产品站实验估值。该方案由既往低估启发，尚无独立准确率证据。"

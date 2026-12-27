@@ -1,4 +1,4 @@
-"""A URL-only estimate for local use. No analytics credentials or API keys."""
+"""Estimate a public URL locally. The default requires no credentials."""
 
 import argparse
 import json
@@ -16,6 +16,7 @@ def estimate(
     cms_maps=False,
     product_check=False,
     activity_check=False,
+    github_links=False,
     fetch=cold_start.fetch_document,
 ):
     """Emit model evidence only. Exclude markup and private counts."""
@@ -26,6 +27,7 @@ def estimate(
         cms_maps=cms_maps,
         product_check=product_check,
         activity_check=activity_check,
+        github_links=github_links,
     )
     return {"host": host, "client": VERSION, **point}
 
@@ -37,8 +39,8 @@ def describe(point, en):
     yield f"{point['host']}   {point['month']}   {point['estimate']:,} PV"
     yield t("Reference range", "参考范围") + f"   {point['low']:,} – {point['high']:,} PV"
     yield t(
-        "Structure only. No traffic report or ranking was read. The range can miss badly.",
-        "仅按网页结构估算，未读取流量报表或排名。实际流量可能远在范围之外。",
+        "The primary uses page structure alone. Its reference range can miss badly.",
+        "主估值仅按网页结构估算，未读取流量报表或排名。实际流量可能远在范围之外。",
     )
     if point["basis"] == "peer-center":
         yield t(
@@ -75,6 +77,26 @@ def describe(point, en):
     if "experimental" in point:
         label = t("Experimental comparison", "实验对照")
         yield label + f"   {point['experimental']['estimate']:,} PV"
+    if check := point.get("linkCheck"):
+        if check["status"] == "estimated":
+            label = t("Public link experiment", "公开引用实验估值")
+            yield label + f"   {check['estimate']:,} PV"
+            yield t(
+                f"{check['owners']} citing owners in {check['files']} GitHub files. "
+                "Links do not measure clicks. No independent validation.",
+                f"GitHub 检索返回 {check['files']} 个文件，筛选后剩 {check['owners']} 个引用账号。"
+                "引用不代表点击，实验未经独立验证。",
+            )
+        elif check["status"] == "unavailable":
+            yield t(
+                "GitHub search unavailable. Check gh sign-in or quota. Primary unchanged.",
+                "GitHub 检索不可用，请检查 gh 登录和查询额度。主估值不变。",
+            )
+        else:
+            yield t(
+                "Link experiment only applies to supported homepages without a usable sitemap.",
+                "仅在没有可用地图且首页特征足够时尝试引用实验。",
+            )
     if activity := point.get("activityCheck"):
         label = t("V40 research comparison", "V40 结构实验估值")
         yield label + f"   {activity['estimate']:,} PV"
@@ -115,6 +137,11 @@ def main(argv=None):
         help="Compare the V40 activity model on the same documents",
     )
     parser.add_argument(
+        "--github-links",
+        action="store_true",
+        help="When no sitemap is usable, send only the host to GitHub code search via gh",
+    )
+    parser.add_argument(
         "--save-json",
         type=Path,
         metavar="FILE",
@@ -127,6 +154,7 @@ def main(argv=None):
             cms_maps=options.cms_maps,
             product_check=options.product_check,
             activity_check=options.activity_check,
+            github_links=options.github_links,
         )
     except cold_start.ERRORS as exc:
         # Do not echo credentials, pasted URLs or private response bodies.

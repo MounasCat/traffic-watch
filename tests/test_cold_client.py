@@ -154,6 +154,7 @@ class URLClientTests(unittest.TestCase):
                         "LICENSE",
                         "traffic_watch/model/cold-reference.tsv",
                         "traffic_watch/model/cold-cadence.json",
+                        "traffic_watch/model/cold-link-reference.json",
                     },
                 )
                 self.assertIsNone(archive.testzip())
