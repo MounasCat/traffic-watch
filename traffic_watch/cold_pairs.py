@@ -22,7 +22,7 @@ BATCHES = {
 }
 
 
-def verify_capture(host, capture, cache=None):
+def verify_capture(host, capture, cache=None, *, legacy_filing=False):
     """Replay a pair without traffic data and keep first-attempt availability."""
     if homepage(host) != host or set(capture) != {
         "site",
@@ -54,7 +54,7 @@ def verify_capture(host, capture, cache=None):
         ):
             raise ValueError("Estimate lacks a homepage")
         return
-    validate_site(host, site, cache)
+    validate_site(host, site, cache, legacy_filing=legacy_filing)
     if attempts[-1]["at"] != site["capturedAt"]:
         raise ValueError("Different capture time")
     context = capture["context"]
@@ -97,7 +97,7 @@ def locks(cache: Path | None = None):
             key = host.removeprefix("www.")
             if key in held or cold_reference.peers(host).keys() != peers.keys():
                 raise ValueError("Duplicate or related domain")
-            verify_capture(host, row, cache)
+            verify_capture(host, row, cache, legacy_filing=True)
             held[key] = (host, row)
     return dict(held.values())
 

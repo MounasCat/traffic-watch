@@ -63,6 +63,7 @@ class DistributionTests(unittest.TestCase):
                     "docs/NAB-LICENSE.txt",
                     "docs/traffic-watch-check-v40.html",
                     "data/studies/cold-citations.json",
+                    "data/studies/cold-citations-05.json",
                     "data/studies/cold-issue-links.json",
                     "data/studies/cold-link-lock.json",
                     "data/studies/cold-link-reference.json",
