@@ -1,5 +1,6 @@
 // Use the same source for the portable HTML file and both hosted languages.
 // Externalize the executable script and stylesheet for the Worker's CSP.
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { parseHTML } from "linkedom";
 import catalog from "../src/data/cold-catalog.json" with { type: "json" };
@@ -94,17 +95,31 @@ function page(source, en) {
   return { html: doc.toString(), css, js };
 }
 
-export async function buildBlind() {
-  const source = await readFile("src/blind/portable.html", "utf8");
+export function portableFile(source) {
+  // The browser normalizes line endings before applying inline CSP hashes.
+  // Only the two literal blocks run. The JSON script is a data island.
+  source = source.replace(/\r\n?/g, "\n");
+  for (const tag of ["style", "script"]) {
+    const token = "{{" + tag + "Hash}}";
+    const parts = source.split("<" + tag + ">");
+    if (source.split(token).length !== 2 || parts.length !== 2)
+      throw Error("Missing or ambiguous offline block");
+    const end = parts[1].indexOf("</" + tag + ">");
+    if (end < 0) throw Error("Unterminated inline block");
+    const hash = createHash("sha256").update(parts[1].slice(0, end));
+    source = source.replace(token, hash.digest("base64"));
+  }
   // Keep the download identical to the Python-generated file. A callback
   // avoids replacement-string expansion inside arbitrary JSON text.
   const marker = '<script id="archive" type="application/json">{}</script>';
   if (source.split(marker).length !== 2) throw Error("Missing catalog marker");
   const data = JSON.stringify(catalog).replaceAll("<", "\\u003c");
-  const offline = source.replace(marker, () =>
-    marker.replace("{}", () => data),
-  );
-  await writeFile("dist/web/portable.html", offline);
+  return source.replace(marker, () => marker.replace("{}", () => data));
+}
+
+export async function buildBlind() {
+  const source = await readFile("src/blind/portable.html", "utf8");
+  await writeFile("dist/web/portable.html", portableFile(source));
   const zh = page(source, false);
   const en = page(source, true);
   if (zh.js !== en.js || zh.css !== en.css)

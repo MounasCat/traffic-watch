@@ -7,9 +7,8 @@ import { setImmediate } from "node:timers/promises";
 import { createContext, runInContext } from "node:vm";
 import { parseHTML } from "linkedom";
 
-const names = ["batch", "batch-en", "check", "check-en", "en"].map(
-  (s) => "traffic-watch-" + s + ".html",
-);
+const pages = ["batch", "batch-en", "check", "check-en", "en", "check-v40"];
+const names = pages.map((s) => "traffic-watch-" + s + ".html");
 const folder = new URL("../../dist/", import.meta.url);
 for (const name of names) {
   const html = await readFile(new URL(name, folder), "utf8");
@@ -42,7 +41,7 @@ for (const name of names) {
     structuredClone,
     atob,
     btoa,
-    navigator: {},
+    navigator: { language: "en" },
     fetch: () => {
       calls.push("fetch");
       throw new Error("No network");
@@ -50,6 +49,7 @@ for (const name of names) {
   });
   for (const node of document.querySelectorAll("style, script")) {
     const script = node.localName === "script";
+    if (script && node.getAttribute("type") === "application/json") continue;
     const directive = policy
       .split(/;\s*/)
       .find((s) => s.startsWith(script ? "script-src " : "style-src "));
@@ -69,7 +69,15 @@ for (const name of names) {
     assert.equal(event.defaultPrevented, true);
     await setImmediate();
   };
-  if (name.includes("-batch")) {
+  if (name.endsWith("-check-v40.html")) {
+    assert.doesNotMatch(policy, /unsafe-inline/);
+    assert.equal(byId("factor").textContent, "2,041.73×");
+    assert.equal(byId("nestedHits").textContent, "24/45");
+    byId("publisher").click();
+    assert.equal(byId("factor").textContent, "1.15×");
+    byId("language").click();
+    assert.equal(document.documentElement.lang, "zh-CN");
+  } else if (name.includes("-batch")) {
     byId("audit-sample").click();
     await submit("audit-form");
     assert.equal(

@@ -6,6 +6,7 @@ are always identified separately from pre-recorded predictions.
 """
 
 import argparse
+from base64 import b64encode
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -203,13 +204,33 @@ def embed(page, data):
     return before + marker + payload + end + after
 
 
+def portable(page, data):
+    """Authorize only the two literal blocks in the offline file.
+
+    Browser HTML parsing normalizes line endings before checking CSP hashes.
+    The JSON island is inert and independent of the executable script.
+    """
+    page = page.replace("\r\n", "\n").replace("\r", "\n")
+    for tag in ("style", "script"):
+        token = "{{" + tag + "Hash}}"
+        start = f"<{tag}>"
+        if page.count(token) != 1 or page.count(start) != 1:
+            raise ValueError("Missing or ambiguous offline block")
+        body, end, _ = page.split(start)[1].partition(f"</{tag}>")
+        if not end:
+            raise ValueError("Unterminated inline block")
+        digest = b64encode(sha256(body.encode()).digest()).decode("ascii")
+        page = page.replace(token, digest)
+    return embed(page, data)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     result = build()
     original = PORTABLE.read_text(encoding="utf-8")
-    updated = embed(TEMPLATE.read_text(encoding="utf-8"), result)
+    updated = portable(TEMPLATE.read_text(encoding="utf-8"), result)
     if args.write:
         write_json(OUTPUT, result)
         with staged_file(PORTABLE) as target:

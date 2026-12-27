@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
@@ -200,6 +201,7 @@ test("the checker is downloadable without hosted scripts or referrer tracking", 
   assert.equal(asset.headers.get("x-robots-tag"), "noindex");
   const raw = await asset.text();
   assert.match(raw, /connect-src 'none'/);
+  assert.doesNotMatch(raw, /unsafe-inline|\{\{(?:style|script)Hash\}\}/);
   assert.doesNotMatch(raw, /<script[^>]+src=|blind-metrics|<link /);
   assert.equal(
     (await worker.fetch(new Request(origin + path, { method: "HEAD" }), { DB }))
@@ -207,6 +209,13 @@ test("the checker is downloadable without hosted scripts or referrer tracking", 
     null,
   );
   const { document } = parseHTML(raw);
+  const policy = document.querySelector("meta[http-equiv]").content;
+  for (const selector of ["style", "script:not([type])"]) {
+    const source = document.querySelector(selector).textContent;
+    const hash = createHash("sha256").update(source).digest("base64");
+    const directive = selector === "style" ? "style-src" : "script-src";
+    assert.ok(policy.includes(directive + " 'sha256-" + hash + "'"));
+  }
   const catalog = JSON.parse(document.getElementById("archive").textContent);
   assert.equal(catalog.sites["foldcraftlauncher.cn"].estimate, 101);
   for (const page of ["/blind", "/en/blind"]) {

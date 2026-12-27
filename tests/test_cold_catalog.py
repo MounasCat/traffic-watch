@@ -15,7 +15,11 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(catalog, load_snapshot(cold_catalog.OUTPUT))
         page = cold_catalog.PORTABLE.read_text(encoding="utf-8")
         template = cold_catalog.TEMPLATE.read_text(encoding="utf-8")
-        self.assertEqual(cold_catalog.embed(template, catalog), page)
+        self.assertEqual(cold_catalog.portable(template, catalog), page)
+        self.assertNotIn("unsafe-inline", page)
+        self.assertEqual(page.count("'sha256-"), 2)
+        windows = template.replace("\n", "\r\n")
+        self.assertEqual(cold_catalog.portable(windows, catalog), page)
         self.assertEqual(catalog["invitations"], 177)
         self.assertEqual(catalog["invitationPoints"], 169)
         history = catalog["comparison"]

@@ -35,6 +35,10 @@ class OwnerReviewTests(unittest.TestCase):
         self.assertEqual(result["missing"], 177)
         self.assertIsNone(result["scoresByManualReview"])
 
+    def test_prior_estimates_cannot_be_replaced(self):
+        with patch.object(audit, "OWNER_SHA", "0" * 64), self.assertRaises(ValueError):
+            audit.audit(self.root)
+
     def test_all_models_get_the_same_denominator(self):
         point = dict(estimate=500, low=50, high=1500)
         row = dict(v37=point, v38=dict(point, estimate=501), v40=dict(point, estimate=900))

@@ -8,6 +8,7 @@ The report omits names and PV. Treat even aggregate scores as private.
 import argparse
 import json
 import re
+from hashlib import sha256
 from pathlib import Path
 
 from . import cold_activity_study, cold_home, cold_owners, cold_reference, cold_replay
@@ -18,13 +19,21 @@ from .small_snapshot import load_snapshot
 DAYS = month_dates(MONTH)
 LIMIT = 8192
 MANUAL = "reviewed.csv"
+OWNER_SHA = "61508b8ff325940db61544539aaceb525b4a4c707add934865fc6691ccfc1976"
+ACTIVITY_SHA = "349b6d8dffac56762dfb08a876ef187d1229c4af688adea92f4476722cbc3b09"
 
 
 def ledger():
     """Join both original cohorts. Retain every rejection and comparison point."""
-    a = load_snapshot(cold_owners.OUTPUT)
-    b = load_snapshot(cold_home.LOCK)
-    research = load_snapshot(cold_activity_study.LOCK)
+
+    def original(path, expected):
+        if sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError("The published pre-disclosure lock changed")
+        return load_snapshot(path)
+
+    a = original(cold_owners.OUTPUT, OWNER_SHA)
+    b = original(cold_home.LOCK, cold_home.LOCK_SHA)
+    research = original(cold_activity_study.LOCK, ACTIVITY_SHA)
     sites = a["sites"] | b["sites"]
     if (
         len(sites) != 177
