@@ -31,6 +31,8 @@ PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-v40.h
 TEMPLATE = PUBLIC.parent / "blind" / "portable.html"
 OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
 SOURCES = {
+    # A replay points to its captured inputs. Its prediction was computed later.
+    "replay": ["e21777feee0251675aa4558ba8a826e09b020e98", "small-snapshot.json"],
     "activity": ["3e7b01978bb75d3fd6d11afafcb4a97a7fa1d9b4", "cold-activity-lock.json"],
     "homeLinks": ["9b0d8ba0742702d8c7692bf88445afdff373ffe2", "cold-link-lock.json"],
     "owners": [OWNER_COMMIT, "cold-owner-lock.json"],

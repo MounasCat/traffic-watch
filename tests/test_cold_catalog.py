@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from traffic_watch import cold_catalog, cold_pairs
+from traffic_watch.signal_sources import STUDIES
 from traffic_watch.small_snapshot import load_snapshot
 
 
@@ -51,7 +52,13 @@ class CatalogTests(unittest.TestCase):
             "peers",
             "thin",
         }
+        evidence = {}
+        for batch, (commit, filename) in catalog["sources"].items():
+            self.assertRegex(commit, "^[0-9a-f]{40}$")
+            source = load_snapshot(STUDIES / filename)
+            evidence[batch] = source if batch == "control" else source["sites"]
         for host, row in rows.items():
+            self.assertIn(host, evidence[row["batch"]])
             self.assertLessEqual(set(row), allowed)
             if host in locked:
                 point = locked[host]["primary"]

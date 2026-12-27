@@ -67,6 +67,9 @@ for (const lang of ["en", "zh-CN"]) {
     one("abstain").onclick();
     assert.equal(one("compare").hidden, true);
     assert.equal(one("pv").value, "");
+    one("host").value = "dorck.cn";
+    one("lookup").onsubmit(submit);
+    assert.match(one("source").getAttribute("href"), /\/small-snapshot\.json$/);
     one("host").value = "b.ncii.cn";
     one("lookup").onsubmit(submit);
     assert.equal(one("linkStudy").hidden, false);

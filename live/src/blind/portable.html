@@ -377,10 +377,9 @@ function score(value) {
 }
 function showRecord(item) {
   showingExample = false;
-  const source = archive.sources[item.batch];
+  const [commit, file] = archive.sources[item.batch];
   put("context", text("存档日期 ", "Recorded ") + item.day + " UTC.");
-  byId("source").href = source ? repo + "/blob/" + source[0] + "/data/studies/" + source[1]
-    : repo + "/blob/main/docs/v37.md";
+  byId("source").href = repo + "/blob/" + commit + "/data/studies/" + file;
 }
 function personalInput() {
   // A modified count must never appear to be attested by the public report.

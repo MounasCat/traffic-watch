@@ -55,13 +55,11 @@ export function structureSnapshot(input) {
   if (!Object.hasOwn(catalog.sites, domain))
     return { ...scope, status: "unavailable", reason: "outside-snapshot" };
   const record = catalog.sites[domain];
-  const [commit, file] = catalog.sources[record.batch] || [];
+  const [commit, file] = catalog.sources[record.batch];
   const source = {
     provenance: provenanceOf(record.batch),
     capturedDayUTC: record.day,
-    sourceUrl: commit
-      ? repo + "/blob/" + commit + "/data/studies/" + file
-      : repo + "/blob/main/docs/v37.md",
+    sourceUrl: repo + "/blob/" + commit + "/data/studies/" + file,
   };
   if (!record.estimate)
     return {
