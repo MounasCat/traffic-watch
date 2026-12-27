@@ -1,0 +1,93 @@
+{
+  "batches": {
+    "12": {
+      "commit": "91d20a9dca0ae0faa67317cee89ba0c40cf555be",
+      "published": "2026-12-27T23:09:00Z",
+      "capture": "77760b4c487df311eb5cfe02028ca07412e2f6b692acffac0ae95d0e492e7dfd",
+      "activity": "3681403d26dabf9f4722e36219e4cdc17e648dbb89c7e7b9357194533132afae",
+      "exclusions": {
+        "blog.danzaii.cn": "Year in review without whole-host monthly PV",
+        "data.nmg.gov.cn": "Institutional portal with undefined visit metric",
+        "www.yingkou.gov.cn": "Municipal supervision bulletin without a pageview count"
+      }
+    },
+    "13": {
+      "commit": "b3672a05eedcd396181f6c490f4a80744915e7f9",
+      "published": "2026-12-27T23:17:44Z",
+      "capture": "b22bff274e616e331379457033ec4d5bed7618ad71cded4435e6e2ea72a468b1",
+      "activity": "da521711cad91b4f8c758b6f4be5642b58949ef7685ffadc71d0bbe923424a72",
+      "exclusions": {
+        "zwfwj.chifeng.gov.cn": "Different year and unverified scope of a subpath on a shared host"
+      }
+    }
+  },
+  "records": {
+    "blog.danzaii.cn": {
+      "url": "https://blog.danzaii.cn/p/year-in-review-2026/",
+      "checked": "2026-12-27T23:09:14.344048Z",
+      "sha256": "fe4561b39515ee4289741090f35fe0db3dc8171cfdd7c2f111bff53f52a05245"
+    },
+    "data.nmg.gov.cn": {
+      "url": "https://data.nmg.gov.cn/oportal/statistic/",
+      "checked": "2026-12-27T23:09:32.306704Z",
+      "sha256": "4a5499a13f058409df6027415f3d0241ee6e9162d6c21602f4c229cbd9b81b19",
+      "source": "内蒙古自治区公共数据开放平台",
+      "script": {
+        "checked": "2026-12-27T23:12:42.260665Z",
+        "sha256": "eac0cb155ab6b071a4ca313a77d105145996c1f4c60e1efeaa9dc501301bbf75"
+      },
+      "chart": {
+        "checked": "2026-12-27T23:13:22.261690Z",
+        "sha256": "05be48d3f546d6f3104d65f1428aff698d328e70b403ea4aecd6ef11f66432bb",
+        "metric": "网站访问量",
+        "months": [
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08",
+          "2026-09",
+          "2026-10",
+          "2026-11",
+          "2026-12"
+        ],
+        "november2026": {
+          "value": 110209,
+          "pageviewDefinition": null,
+          "timezone": null,
+          "daily": null,
+          "hostCoverage": null
+        }
+      }
+    },
+    "www.yingkou.gov.cn": {
+      "url": "https://www.yingkou.gov.cn/001/001007/001007002/20261211/7ef8ea92-b258-413e-a117-f46577e6fb4b.html",
+      "checked": "2026-12-27T23:09:37.017575Z",
+      "sha256": "df7c2cda81fb221c1212381094406a3c2c87d2bd97b5d0a90d7daecf2200f4c1"
+    },
+    "zwfwj.chifeng.gov.cn": {
+      "url": "https://zwfwj.chifeng.gov.cn/oportal/statistic/",
+      "checked": "2026-12-27T23:17:52.348871Z",
+      "sha256": "5fed7d9ccb55102360e4c16c4426c6e895f80af7298f28ef33ca448a9b97d5fd",
+      "source": "赤峰市公共数据开放网",
+      "script": {
+        "checked": "2026-12-27T23:18:13.933264Z",
+        "sha256": "0c0de402e265ca91b0b2ab4a128b8778c909c558b40e3551af32ab7781f75a6d"
+      },
+      "chart": {
+        "checked": "2026-12-27T23:18:19.015536Z",
+        "sha256": "795bcedf34068b478bf8d7112378fdcd7e5a1cd67285cc4af7fb21194c1b1061",
+        "metric": "网站访问量",
+        "months": [
+          "2025-05",
+          "2025-06",
+          "2025-07",
+          "2025-08",
+          "2025-09",
+          "2025-10",
+          "2025-11",
+          "2025-12"
+        ]
+      }
+    }
+  }
+}
