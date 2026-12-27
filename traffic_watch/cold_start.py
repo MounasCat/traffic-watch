@@ -174,7 +174,9 @@ def map_sensitivity(host, site, prediction, *, exclude=()):
     }
 
 
-def lookup(name, fetch=fetch_document, *, cms_maps=False, product_check=False):
+def lookup(
+    name, fetch=fetch_document, *, cms_maps=False, product_check=False, activity_check=False
+):
     record = receipt(name, fetch, compare=True, cms_maps=cms_maps, product_check=product_check)
     result = record["prediction"]
     if result is None:
@@ -214,6 +216,18 @@ def lookup(name, fetch=fetch_document, *, cms_maps=False, product_check=False):
     if record["via"] and re.search(r"/[0-9]{4}-[0-9]{3}[0-9xX]/", record["via"]["url"]):
         label += "该站使用期刊模板。同类机构的三份实测均超过区间上限。"
         result["warning"] = "journal-template"
+    if activity_check:
+        from . import cold_activity
+
+        site = record["site"]
+        activity = cold_activity.forecast(
+            record["host"], site["home"], site["map"], record["context"]
+        )
+        result["activityCheck"] = dict(
+            model=cold_activity.MODEL,
+            **{key: activity[key] for key in ("estimate", "low", "high")},
+        )
+        label += "另列 V40 结构实验值，仅用相同页面，尚无独立验证。"
     if product := record.get("product"):
         result["productCheck"] = dict(model="v40-product", **product)
         label += "另列产品站实验估值。该方案由既往低估启发，尚无独立准确率证据。"

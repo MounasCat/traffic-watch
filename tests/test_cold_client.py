@@ -63,6 +63,27 @@ class URLClientTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cold_product.evidence(b"wrong capture", baseline)
 
+    def test_activity_reuses_documents_and_never_changes_the_primary(self):
+        trace = []
+
+        def fetch(url):
+            trace.append(url)
+            return self.fixtures[url]
+
+        baseline = url_only.estimate(self.host, fetch=fetch)
+        trace.clear()
+        alternate = url_only.estimate(self.host, fetch=fetch, activity_check=True)
+        self.assertEqual(trace, list(self.fixtures))
+        self.assertIn("V40 结构实验", "\n".join(url_only.describe(alternate, False)))
+        self.assertIn("Independent accuracy", "\n".join(url_only.describe(alternate, True)))
+        check = alternate.pop("activityCheck")
+        self.assertEqual(check["model"], "v40-activity")
+        self.assertLessEqual(check["low"], check["estimate"])
+        self.assertLessEqual(check["estimate"], check["high"])
+        for row in (alternate, baseline):
+            row.pop("capturedAt")
+        self.assertEqual(alternate, baseline)
+
     def test_two_precommitted_controls_and_an_explicitly_post_hoc_example(self):
         path = STUDIES / "cold-product-04.json"
         self.assertEqual(

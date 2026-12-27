@@ -38,3 +38,13 @@ The first DNS lookup failed. A second public collection through the Cloud HTTP p
 For a separate field check, take all three outside agencies in the archived [government website reports](../live/src/cn-reports.js) with a 2025 annual total and a hostname starting with `yjgl.` or `yjglj.` under `gov.cn`. Use the median annual count multiplied by the number of days in the target month and divided by 365. This predicts 145,042 in October. The peer totals vary by nearly three orders of magnitude. Treat this as a rough diagnostic. No annual rate is a measured month. Neither the site nor the estimate belongs to the private small-site trial.
 
 深圳这家部门网站的月报只作跨领域对照。先锁定 10 月与 11 月两组估值，再核对官方发布的浏览次数、范围和时间。10 月按原估值乘以 31 / 30，11 月保留原值。早期月份仅复核连续性，不增加独立站点数。另以三家同类外地部门的年报中位数按天折算，单列为估值。锁定前仅查看标题、首页和站点地图。
+
+## V40 activity comparison
+
+The previous 36 development sites and nine transfer sites have known outcomes. We examined their scores while choosing the formula, including **72 combinations** in the final structural comparison. That entire history is exploratory. The new option does not replace the V37 primary or the V38 comparison. It is not an independent validation on those 45 hosts.
+
+For non-sparse sites use the same five inputs, loss, calibration panel and availability rules. Add visible internal paths to the translation-adjusted map volume before taking log1p. A missing map stays missing. These counts can overlap and serve only as a proxy for size. Retain the breadth and navigation axes. Add one pseudocount to the V38 weighted outgoing domains. Replace its sum of log age and log recent date mass with the larger of those two transformed values. Both come from the same visible dates. Keep the sparse group unchanged. Use exactly the same transform in each training fold. This comparison needs no extra requests.
+
+The code exposes a separate `--activity-check`. Keep every original estimate or abstention on the 177 prior invitations. Record the new points separately before comparing any private reports. Do not select the nearest model per site or change thresholds after a report arrives. The earlier [acceptance rules](v37-protocol.md) still apply.
+
+本次在已见答案的旧站上比较过多种方案，最后的结构试验就有 72 种组合。V40 只增加单列的研究估值，所有原始主估值、拒估和验收条件不变。日期较少且导航有限的站点可能依旧出现数量级误差。

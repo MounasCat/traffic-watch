@@ -11,6 +11,7 @@ MODULES = (
     "__init__",
     "cn_campus",
     "cn_reports",
+    "cold_activity",
     "cold_cadence",
     "cold_product",
     "cold_reference",

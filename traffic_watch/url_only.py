@@ -9,10 +9,18 @@ from .sitemap_month import homepage
 VERSION = "40.0.0"
 
 
-def estimate(url, *, cms_maps=False, product_check=False, fetch=cold_start.fetch_document):
+def estimate(
+    url, *, cms_maps=False, product_check=False, activity_check=False, fetch=cold_start.fetch_document
+):
     """Emit model evidence only. Exclude markup and private counts."""
     host = homepage(url)
-    _, point = cold_start.lookup(host, fetch, cms_maps=cms_maps, product_check=product_check)
+    _, point = cold_start.lookup(
+        host,
+        fetch,
+        cms_maps=cms_maps,
+        product_check=product_check,
+        activity_check=activity_check,
+    )
     return {"host": host, "client": VERSION, **point}
 
 
@@ -61,6 +69,13 @@ def describe(point, en):
     if "experimental" in point:
         label = t("Experimental comparison", "实验对照")
         yield label + f"   {point['experimental']['estimate']:,} PV"
+    if activity := point.get("activityCheck"):
+        label = t("V40 research comparison", "V40 结构实验估值")
+        yield label + f"   {activity['estimate']:,} PV"
+        yield t(
+            "Chosen on historical sites. Independent accuracy is unknown.",
+            "在已知样本上选出。未经过独立验证，核对时仍以原估值为准。",
+        )
     if product := point.get("productCheck"):
         label = t("Experimental product estimate", "产品站实验估值")
         yield label + f"   {product['estimate']:,} PV"
@@ -88,10 +103,18 @@ def main(argv=None):
         action="store_true",
         help="Try an unvalidated product-site estimate on the same documents",
     )
+    parser.add_argument(
+        "--activity-check",
+        action="store_true",
+        help="Compare the V40 activity model on the same documents",
+    )
     options = parser.parse_args(argv)
     try:
         point = estimate(
-            options.url, cms_maps=options.cms_maps, product_check=options.product_check
+            options.url,
+            cms_maps=options.cms_maps,
+            product_check=options.product_check,
+            activity_check=options.activity_check,
         )
     except cold_start.ERRORS as exc:
         # Do not echo credentials, pasted URLs or private response bodies.
