@@ -60,7 +60,7 @@ def fetch_document(url):
     return fetch_public(url, {"Accept": media, "Accept-Language": "zh-CN,zh;q=0.8,en;q=0.5"})
 
 
-def collect(name, fetch=fetch_document):
+def collect(name, fetch=fetch_document, *, compare=False):
     """Read a robots file, homepage and optional same-host sitemap tree once."""
     host = homepage(name)
     root = f"https://{host}/"
@@ -97,7 +97,12 @@ def collect(name, fetch=fetch_document):
         map=sitemap,
     )
     validate_site(host, site)
-    return dict(site=site, via=via)
+    captured = dict(site=site, via=via)
+    if compare:
+        from .cold_cadence import evidence
+
+        captured["context"] = evidence(raw, host)
+    return captured
 
 
 def forecast(host, site, *, exclude=()):
@@ -109,10 +114,17 @@ def forecast(host, site, *, exclude=()):
     return display(host, home, snapshot, cold_reference.peers(host, exclude=exclude))
 
 
-def receipt(name, fetch=fetch_document):
+def receipt(name, fetch=fetch_document, *, compare=False):
     host = homepage(name)
-    capture = collect(host, fetch)
-    prediction = forecast(host, capture["site"])
+    capture = collect(host, fetch, compare=compare)
+    site = capture["site"]
+    prediction = forecast(host, site)
+    if compare:
+        from .cold_cadence import forecast as alternate
+
+        capture["challenger"] = (
+            alternate(host, site["home"], site["map"], capture["context"]) if prediction else None
+        )
     return dict(
         method="structure-only",
         version=VERSION,
@@ -125,7 +137,7 @@ def receipt(name, fetch=fetch_document):
 
 
 def lookup(name, fetch=fetch_document):
-    record = receipt(name, fetch)
+    record = receipt(name, fetch, compare=True)
     result = record["prediction"]
     if result is None:
         raise ValueError("首页缺少足够的日期或导航信息，也没有可用的站点地图")
@@ -136,4 +148,15 @@ def lookup(name, fetch=fetch_document):
         homeSha256=record["site"]["home"]["homeSha256"],
     )
     label = "2026 年 11 月小站 PV 试算，只用页面结构。可能严重高估低流量站，参考范围不保证覆盖。"
+    # Never select the nearer of two predictions after seeing the answer.
+    # Show an explicit experiment only when the point actually differs.
+    other = record["challenger"]
+    if other["estimate"] != result["estimate"]:
+        result["experimental"] = dict(
+            model="v38-cadence", **{key: other[key] for key in ("estimate", "low", "high")}
+        )
+        label += "另列更新日期与链接类型实验值，尚未证明优于原模型。"
+    if record["via"] and re.search(r"/[0-9]{4}-[0-9]{3}[0-9xX]/", record["via"]["url"]):
+        label += "该站使用期刊模板。同类机构的三份实测均超过区间上限。"
+        result["warning"] = "journal-template"
     return label, result
