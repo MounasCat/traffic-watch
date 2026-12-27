@@ -31,3 +31,16 @@ The collector retried a failed DNS resolution for blog.tsh520.cn using an exact-
 The public display on jiakezhu.github.io advertises daily pageviews starting in November. No visible ICP filing. Locked from the homepage alone at 764 primary, 867 cadence and 929 activity, before retrieving the linked data. A running series from November onwards is admissible as a secondary comparison if it has all Shanghai dates for the exact host. It cannot enter the primary evaluation without an independent November total. Retain missing dates and zero dates as distinct outcomes.
 
 第二组为中文 GitHub Pages 公开展示站，未见备案。查看站主公布的统计文件前已锁定三版估值。日序列若缺少独立月总数，只作辅助对照。
+
+## Public candidates 09
+
+[All three pre-report primary attempts for two hosts](../data/studies/cold-lock-09.json) · [Activity](../data/studies/cold-activity-09.json)
+
+| Publisher documentation | Primary | Cadence | Activity | Scope to check |
+| --- | ---: | ---: | ---: | --- |
+| [hiohk.github.io](https://github.com/Hiohk/Hiohk.github.io/blob/06fc6d256085a73add56967d01e4894214fc20a6/README.md#L137-L149) | 488 | 373 | 407 | The footer offers a daily chart. Verify availability, dates, time basis and hostname. |
+| [www.hustzhy.cn](https://github.com/HAOYI0727/ZHY-Blog/blob/a8c8be4b0e731d45f556fee82377190aa416901d/README.md#L183) | 1,266 | 1,515 | 2,514 | The publisher offers rolling windows only. Do not request or score them. A failed DNS attempt precedes a successful same-host HTTPS capture through the environment proxy. |
+
+No visible homepage filing for either host. Every outcome in this section stays outside the owner trial.
+
+第三组两个站的预测均已锁定。公开页面能选“全部”也要核实日期和汇总范围。滚动 30 天不等同于上一个自然月。
