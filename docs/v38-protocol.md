@@ -22,3 +22,11 @@ Keep unconfirmed host filters, uncertain time zones, absent calendar days, parti
 ## 中文口径
 
 第一批四个备案线索来自站长公开的统计入口。先锁定，再判断有没有可用整月数字。两个算法共享同一次首页和地图，主估值为 V37。另算日期分布与外链类型的实验结果，两列都保留。无法出值的站不得删除。采集过程遇到的空响应、DNS 失败和抓取规则不可用单列。候选规则在旧样本上筛选过，旧数据的改善不计入新站盲测。
+
+## Invitations from the reviewed homepage archive
+
+Freeze [both estimates](../data/studies/cold-owner-lock.json) for **all 92** exact hosts displaying ICP text among the [470 snapshot sites](../data/studies/small-snapshot.json) in V36. We have seen their web pages. None supplied labels for the V37 reference. The added [input table](../data/studies/cold-owner-inputs.json) contains content digests, the two link counts, weighted date signal and a link-review flag. Eight have anchors whose text or destination suggests traffic information. This heuristic can miss public reports and can flag unrelated content. Keep all 92, including all eight. These predictions contain zero observations and contribute zero hits.
+
+Check three [separate controls](../data/studies/cold-owner-controls.json) without a visible filing because their pages reference the same publishing plugin as one filing candidate. Never treat the presence of a plugin as evidence of public analytics, monthly coverage or an outcome. Reports already seen by a model developer, volunteered approximations, and self-graded entries without supporting evidence are not new independent labels. Reconcile eligible November evidence and identify repeat domains, common operators and any prior visibility before scoring.
+
+既有 470 站页面中，92 站能看到备案号。整批提前锁定，无需知道这些站有没有公开流量。八个站的首页锚点有统计相关字样，另 84 站仅能说明该规则未匹配。此前见过这些页面，不能称为从未见过的新域名。另有三站仅作为发布插件对照。锁定数、获得实测数和命中数始终分开。
