@@ -1,11 +1,12 @@
 """Compare two frozen structure-only forecasts on identical opportunities."""
 
 import argparse
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
 from . import cold_cadence, cold_reference, cold_replay, cold_start
+from .counter_51 import digest, month_dates
 from .io import write_json
 from .signal_sources import STUDIES, load
 from .sitemap_month import homepage
@@ -75,9 +76,9 @@ def verify_capture(host, capture, cache=None):
 def locks(cache: Path | None = None):
     held = {}
     peers = cold_reference.peers("unseen.example")
-    for batch, digest in BATCHES.items():
+    for batch, expected in BATCHES.items():
         path = STUDIES / f"cold-lock-{batch}.json"
-        if sha256(path.read_bytes()).hexdigest() != digest:
+        if sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError("Public lock changed")
         inputs = load_snapshot(path)
         cases = inputs.pop("sites")
@@ -118,6 +119,79 @@ def compare(baseline, candidate):
     return outcomes
 
 
+def reconcile_publisher(data, locked):
+    """Keep the site's unfiltered project report separate from exact-host results."""
+    report, scope = data["report"], data["coverage"]
+    host = report["host"]
+    if (
+        host not in locked
+        or report["month"] != MONTH
+        or report["providerTimeZone"] is not None
+        or report["predictionCommit"] != "f37fd619987d847744d688c20d984cd859bff44b"
+        or (scope["host"], scope["icp"]) != (host, report["icp"])
+        or not locked[host]["site"]["icp"]
+    ):
+        raise ValueError("Publisher, scope or forecast does not match")
+
+    series = report["daily"]
+    days = month_dates(MONTH)
+    if (
+        sorted(series) != days
+        or any(type(pv) is not int or pv <= 0 for pv in series.values())
+        or type(report["pageviews"]) is not int
+        or sum(series.values()) != report["pageviews"]
+        or report["zeroDays"] != []
+        or report["annualStamp"] != days[0] + " 00:00:00"
+        or report["quarterStamps"] != [d + " 00:00:00" for d in days]
+        or report["dailyProjectionSha256"] != digest(dict(host=host, month=MONTH, daily=series))
+    ):
+        raise ValueError("Incomplete or mismatched monthly and daily series")
+    after_lock = datetime(2026, 12, 27, 18, 1, 31, tzinfo=UTC)
+    for key in ("yearly", "quarterly"):
+        receipt = report["sourceResponses"][key]
+        if (
+            len(bytes.fromhex(receipt["sha256"])) != 32
+            or datetime.fromisoformat(receipt["retrievedUTC"]) <= after_lock
+        ):
+            raise ValueError("Unverified or premature chart request")
+    pages = scope["sampledPages"]
+    maps = scope["sitemaps"]
+    urls = {r["url"] for r in pages}
+    if (
+        len(urls) != scope["checkedTemplates"]
+        or len(urls) != len(pages)
+        or report["reference"] not in urls
+        or not all(p["html"] and p["sameCollector"] for p in pages)
+        or scope["matchedTemplates"] != len(pages)
+        or any(not q["url"].startswith(f"https://{host}/") for q in pages + maps)
+        or maps[0]["element"] != "sitemapindex"
+        or maps[0]["entries"] != len(maps) - 1
+        or not all(r["element"] == "urlset" and r["sameHost"] for r in maps[1:])
+        or sum(r["entries"] for r in maps[1:]) != scope["sitemapEntries"]
+        or scope["uniqueUrls"] != scope["sitemapEntries"]
+    ):
+        raise ValueError("Missing or conflicting installation evidence")
+
+    return dict(
+        scope="publisher-property",
+        timeZone=None,
+        sampled=len(pages),
+        **{
+            key: cold_replay.observation(host, True, report["pageviews"], locked[host][key])
+            for key in ("primary", "challenger")
+        },
+    )
+
+
+def publisher():
+    path = STUDIES / "cold-publisher-01.json"
+    if sha256(path.read_bytes()).hexdigest() != (
+        "1b536a81d6d185b49a21b784f649b1bfc07e0c2b88def5a22bb7bd50222919c9"
+    ):
+        raise ValueError("Published evidence has changed")
+    return reconcile_publisher(load_snapshot(path), locks())
+
+
 def replay():
     table = cold_cadence.contexts()
     cases = {host: fields for host, *fields in cold_replay.previous_sites()}
@@ -150,7 +224,7 @@ def replay():
         reports[key + "WithTransfer"] = compare(
             baseline["rows"][key] + baseline["rows"]["transfer"], rows[key] + rows["transfer"]
         )
-    return dict(month=MONTH, historical=reports, challengerRows=rows)
+    return dict(month=MONTH, historical=reports, challengerRows=rows, publisher=publisher())
 
 
 if __name__ == "__main__":

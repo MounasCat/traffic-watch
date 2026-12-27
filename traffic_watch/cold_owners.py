@@ -32,7 +32,7 @@ _LINK = re.compile(
 )
 
 
-def has_link(host, raw):
+def has_link(host, raw, *, include_icons=False):
     tree = html.document_fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
     for anchor in tree.xpath("//a[@href and not(ancestor::template or ancestor::script)]"):
         try:
@@ -42,6 +42,12 @@ def has_link(host, raw):
         if link.scheme not in ("http", "https") or not link.hostname:
             continue
         label = " ".join(anchor.xpath(".//text()|@title|@aria-label|.//img/@alt"))
+        # Keep the first scan reproducible. A later review can also inspect
+        # accessibility labels inside icon-only links and public report paths.
+        if include_icons:
+            label += " " + " ".join(anchor.xpath(".//@title|.//@aria-label"))
+            if link.path.startswith("/public-dashboards/"):
+                return True
         if _LINK.search(" ".join((link.hostname, link.path, label))):
             return True
     return False
@@ -60,7 +66,7 @@ def sites():
     return dict(sorted(rows.items()))
 
 
-def extract(folders):
+def extract(folders, *, include_icons=False):
     data = {}
     for host, row in sites().items():
         digest = row["home"]["homeSha256"]
@@ -70,7 +76,10 @@ def extract(folders):
         raw = path.read_bytes()
         if sha256(raw).hexdigest() != digest:
             raise ValueError("Original homepage differs")
-        data[host] = dict(linkHint=has_link(host, raw), context=cold_cadence.evidence(raw, host))
+        data[host] = dict(
+            linkHint=has_link(host, raw, include_icons=include_icons),
+            context=cold_cadence.evidence(raw, host),
+        )
     return data
 
 
@@ -111,6 +120,28 @@ def freeze(records):
     )
 
 
+def controls():
+    """Recheck the three plugin controls without adding them to the ICP set."""
+    path = STUDIES / "cold-owner-controls.json"
+    if sha256(path.read_bytes()).hexdigest() != (
+        "095b41c389dae24aacfe83f7562bfeebf49f39919a60fb6be29c5c6409be44e4"
+    ):
+        raise ValueError("Unexpected controls")
+    original = load_snapshot(INPUT)["sites"]
+    records = load_snapshot(path)
+    for host, locked in records.items():
+        site = original[host]
+        primary = cold_start.forecast(host, site)
+        alternate = cold_cadence.forecast(host, site["home"], site["map"], locked["context"])
+        if (
+            site["icp"]
+            or limits(primary) != locked["primary"]
+            or limits(alternate) != locked["challenger"]
+        ):
+            raise ValueError("Control prediction mismatch")
+    return records
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -122,6 +153,13 @@ if __name__ == "__main__":
         parser.error("Writing requires original homepage captures")
     inputs = extract(args.cache) if args.cache else load_snapshot(CONTEXT)
     lock = freeze(inputs)
+    controls()
+    if args.cache:
+        review = extract(args.cache, include_icons=True)
+        print(
+            "Additional link hints:",
+            [k for k, v in review.items() if v["linkHint"] and not inputs[k]["linkHint"]],
+        )
     if args.write:
         write_json(CONTEXT, inputs)
         write_json(OUTPUT, lock)

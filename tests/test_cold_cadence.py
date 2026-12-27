@@ -104,3 +104,72 @@ class CadenceTest(unittest.TestCase):
         self.assertEqual(result["estimate"], old["prediction"]["estimate"])
         self.assertIn("实验", label)
         self.assertEqual(result["experimental"]["model"], "v38-cadence")
+
+    def test_publisher_tier_rejects_missing_dates_and_wrong_scope(self):
+        from traffic_watch.signal_sources import STUDIES
+
+        record = load(STUDIES / "cold-publisher-01.json")
+        held = cold_pairs.locks()
+        result = cold_pairs.reconcile_publisher(record, held)
+        self.assertEqual(result["scope"], "publisher-property")
+        self.assertIsNone(result["timeZone"])
+        self.assertEqual(result["primary"]["actual"], 2018)
+        for key, value in [
+            ("providerTimeZone", "Asia/Shanghai"),
+            ("pageviews", 2019),
+            ("daily", {}),
+            ("quarterStamps", record["report"]["quarterStamps"][:-1]),
+            ("month", "2026-10"),
+        ]:
+            changed = deepcopy(record)
+            changed["report"][key] = value
+            with self.assertRaises(ValueError):
+                cold_pairs.reconcile_publisher(changed, held)
+        changed = deepcopy(record)
+        changed["coverage"]["sampledPages"][0]["sameCollector"] = False
+        with self.assertRaises(ValueError):
+            cold_pairs.reconcile_publisher(changed, held)
+
+    def test_journal_markers_are_a_warning_only(self):
+        origin = "https://journal.example/"
+        url = origin + "CN/1234-5678/home.shtml"
+        pages = {
+            origin + "robots.txt": b"User-agent: *\nDisallow: /sitemap",
+            origin: ('<script>window.location.href="' + url + '";</script>').encode(),
+            url: b'<a href="/archives/">Blog</a><p>2026-11-01</p>',
+        }
+        old = cold_start.receipt(origin, pages.__getitem__)
+        _, result = cold_start.lookup(origin, pages.__getitem__)
+        self.assertEqual(result["warning"], "journal-template")
+        self.assertEqual(result["estimate"], old["prediction"]["estimate"])
+
+
+class OwnerPredictions(unittest.TestCase):
+    def test_public_invitation_is_replayable_and_contains_no_outcomes(self):
+        from traffic_watch import cold_owners as owners
+
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            inputs = load(owners.CONTEXT)
+            locked = owners.freeze(inputs)
+            self.assertEqual(locked, load(owners.OUTPUT))
+            self.assertEqual(len(locked["sites"]), 92)
+            self.assertEqual(sum(s["linkHint"] for s in inputs.values()), 8)
+            self.assertEqual(len(owners.controls()), 3)
+            host = next(iter(inputs))
+            self.assertEqual(
+                set(locked["sites"][host]),
+                {"primary", "challenger", "homeSha256", "capturedAt", "linkHint"},
+            )
+            inputs[host]["pageviews"] = 500
+            with self.assertRaises(ValueError):
+                owners.freeze(inputs)
+            inputs.pop(host)
+            with self.assertRaises(ValueError):
+                owners.freeze(inputs)
+
+    def test_expanded_link_review_does_not_rewrite_the_first_flag(self):
+        from traffic_watch.cold_owners import has_link
+
+        raw = '<a href="/panels/"><span title="总访问量">PV</span></a>'.encode()
+        self.assertFalse(has_link("example.org", raw))
+        self.assertTrue(has_link("example.org", raw, include_icons=True))
