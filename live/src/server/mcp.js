@@ -1,6 +1,8 @@
 import { BudgetExceeded } from "./budget.js";
 import { body, json, response } from "./http.js";
 import { Problem } from "../public-url.js";
+import { structureTool } from "../blind/snapshot.js";
+import { queryStructure } from "./structure.js";
 import { queryHistory } from "./history.js";
 import { queryBatch } from "./batch.js";
 import spec from "./openapi.json" with { type: "json" };
@@ -109,7 +111,8 @@ async function callTool(request, env, envelope, params) {
     return rpcError(envelope.id, -32602, "Missing tool name");
   const batch = params.name === batchTool.name;
   const history = params.name === historyTool.name;
-  if (!history && !batch && params.name !== agentTool.name)
+  const structure = params.name === structureTool.name;
+  if (!history && !batch && !structure && params.name !== agentTool.name)
     return rpcError(envelope.id, -32601, "Method not found");
   const args = params.arguments;
   if (
@@ -138,12 +141,13 @@ async function callTool(request, env, envelope, params) {
     return rpcError(envelope.id, -32602, "Expected url and an optional month");
 
   try {
-    if (batch || history) {
-      const data = await (history ? queryHistory : queryBatch)(
-        env,
-        request,
-        args,
-      );
+    if (batch || history || structure) {
+      const lookup = structure
+        ? queryStructure
+        : history
+          ? queryHistory
+          : queryBatch;
+      const data = await lookup(env, request, args);
       return json({
         ...envelope,
         result: {
@@ -234,7 +238,7 @@ export async function mcp(request, env) {
     case "tools/list":
       return json({
         ...envelope,
-        result: { tools: [agentTool, batchTool, historyTool] },
+        result: { tools: [agentTool, batchTool, historyTool, structureTool] },
       });
     case "tools/call":
       return callTool(request, env, envelope, params);

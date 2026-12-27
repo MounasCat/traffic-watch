@@ -5,6 +5,7 @@ import { trafficTarget } from "../traffic.js";
 import { BudgetExceeded, takeBudget } from "./budget.js";
 import { pageviewSnapshot } from "./estimates.js";
 import { body, json, response } from "./http.js";
+import { queryStructure } from "./structure.js";
 import { queryHistory } from "./history.js";
 import { queryBatch } from "./batch.js";
 import { queryTraffic } from "./query.js";
@@ -14,6 +15,7 @@ import spec from "./openapi.json" with { type: "json" };
 const specPath = "/api/v1/openapi.json";
 const trafficPath = "/api/v1/traffic";
 const estimatePath = "/api/v1/estimates";
+const structurePath = "/api/v1/structure";
 const historyPath = "/api/v1/history";
 const batchPath = "/api/v1/estimates/batch";
 const errorCodes = {
@@ -59,6 +61,8 @@ async function lookup(request, env, url) {
     return queryBatch(env, request, await body(request));
   }
   const input = await parameters(request, url);
+  if (url.pathname === structurePath)
+    return queryStructure(env, request, input);
   if (url.pathname === historyPath) return queryHistory(env, request, input);
   if (url.pathname === trafficPath) {
     // queryTraffic already charges the shared HTTP/MCP budget exactly once.
@@ -103,9 +107,14 @@ export async function publicApi(request, env, url) {
   let res;
   try {
     if (
-      ![trafficPath, estimatePath, batchPath, historyPath, specPath].includes(
-        url.pathname,
-      )
+      ![
+        trafficPath,
+        estimatePath,
+        batchPath,
+        historyPath,
+        structurePath,
+        specPath,
+      ].includes(url.pathname)
     )
       throw new Problem("没有这个公开接口。", 404);
     if (!methods.includes(request.method))

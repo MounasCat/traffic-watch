@@ -57,7 +57,9 @@ test("MCP negotiates initialization, discovery and tool metadata without D1", as
     "MCP-Protocol-Version": "2026-07-28",
   });
   const { tools } = (await list.json()).result;
-  assert.equal(tools.length, 3);
+  assert.equal(tools.length, 4);
+  assert.equal(tools[3].name, "estimate_from_structure");
+  assert.equal(tools[3].annotations.openWorldHint, false);
   assert.equal(tools[2].name, "monthly_pageviews");
   assert.deepEqual(tools[2].inputSchema.required, ["url"]);
   assert.equal(tools[2].annotations.openWorldHint, false);

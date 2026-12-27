@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Traffic Watch API",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "Read-only public website metrics and estimates. Queries share a UTC minute quota with the dashboard and MCP (60 units per client, 600 per deployment. A batch uses one unit per distinct hostname). The MIT software license does not cover third-party data."
   },
   "servers": [
@@ -286,6 +286,79 @@
           }
         }
       }
+    },
+    "/api/v1/structure": {
+      "get": {
+        "operationId": "getStructure",
+        "summary": "Archived estimate from site structure",
+        "description": "Read the November 2026 structure-only snapshot for one exact hostname. There is no network fallback or target traffic lookup. Keep controls and historical replays separate from pre-recorded trials.",
+        "parameters": [
+          {
+            "name": "url",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Homepage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/StructureResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postStructure",
+        "summary": "Archived estimate from site structure",
+        "description": "Read the November 2026 structure-only snapshot for one exact hostname. There is no network fallback or target traffic lookup. Keep controls and historical replays separate from pre-recorded trials.",
+        "requestBody": {
+          "required": true,
+          "description": "Maximum 4096 bytes of UTF-8 JSON.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StructureInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/StructureResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowed"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/WrongMedia"
+          },
+          "429": {
+            "$ref": "#/components/responses/Limited"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -475,6 +548,21 @@
             }
           }
         }
+      },
+      "StructureResponse": {
+        "description": "Saved model output, abstention or a snapshot miss. No measured count is returned.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/StructureResponse"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -483,17 +571,25 @@
         "minLength": 1,
         "maxLength": 512,
         "description": "Public hostname or HTTP(S) URL. Query strings and fragments are discarded. Omit credentials and nonstandard ports.",
-        "examples": ["v2ex.com"]
+        "examples": [
+          "v2ex.com"
+        ]
       },
       "Scope": {
         "type": "string",
-        "enum": ["all", "traffic", "references"],
+        "enum": [
+          "all",
+          "traffic",
+          "references"
+        ],
         "default": "all"
       },
       "TrafficInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url"],
+        "required": [
+          "url"
+        ],
         "properties": {
           "url": {
             "$ref": "#/components/schemas/Target"
@@ -506,7 +602,9 @@
       "EstimateInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url"],
+        "required": [
+          "url"
+        ],
         "properties": {
           "url": {
             "$ref": "#/components/schemas/Target"
@@ -516,11 +614,18 @@
       "Period": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["kind", "start", "end"],
+        "required": [
+          "kind",
+          "start",
+          "end"
+        ],
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["calendar-month", "rolling-30d"]
+            "enum": [
+              "calendar-month",
+              "rolling-30d"
+            ]
           },
           "start": {
             "type": "string",
@@ -535,7 +640,13 @@
       "Observation": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["source", "sourceUrl", "hosts", "period", "value"],
+        "required": [
+          "source",
+          "sourceUrl",
+          "hosts",
+          "period",
+          "value"
+        ],
         "properties": {
           "source": {
             "type": "string"
@@ -561,7 +672,10 @@
       "Peer": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["domain", "sourceUrl"],
+        "required": [
+          "domain",
+          "sourceUrl"
+        ],
         "properties": {
           "domain": {
             "type": "string"
@@ -588,7 +702,12 @@
         "properties": {
           "basis": {
             "type": "string",
-            "enum": ["fr-publishers", "us-federal", "small-sites", "prior-month"]
+            "enum": [
+              "fr-publishers",
+              "us-federal",
+              "small-sites",
+              "prior-month"
+            ]
           },
           "model": {
             "type": "string",
@@ -630,10 +749,19 @@
             "type": "object",
             "description": "Full envelope across leave-one-domain-out fits. Present when reporting a ranked reference range for a home-structure estimate. This interval can be very wide.",
             "additionalProperties": false,
-            "required": ["low", "high"],
+            "required": [
+              "low",
+              "high"
+            ],
             "properties": {
-              "low": { "type": "integer", "minimum": 1 },
-              "high": { "type": "integer", "minimum": 1 }
+              "low": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "high": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           },
           "flags": {
@@ -691,7 +819,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["measured", "estimated", "unavailable"]
+            "enum": [
+              "measured",
+              "estimated",
+              "unavailable"
+            ]
           },
           "observation": {
             "anyOf": [
@@ -729,7 +861,10 @@
       "Source": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["source", "status"],
+        "required": [
+          "source",
+          "status"
+        ],
         "properties": {
           "source": {
             "type": "string"
@@ -742,7 +877,10 @@
       "Point": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["time", "value"],
+        "required": [
+          "time",
+          "value"
+        ],
         "properties": {
           "time": {
             "type": "integer",
@@ -757,13 +895,21 @@
       "Fact": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["label", "value", "unit"],
+        "required": [
+          "label",
+          "value",
+          "unit"
+        ],
         "properties": {
           "label": {
             "type": "string"
           },
           "value": {
-            "type": ["number", "string", "null"]
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
           },
           "unit": {
             "type": "string"
@@ -773,7 +919,10 @@
       "Rank": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rank", "date"],
+        "required": [
+          "rank",
+          "date"
+        ],
         "properties": {
           "rank": {
             "type": "integer",
@@ -788,7 +937,12 @@
       "Ranking": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["rank", "date", "coverage", "history"],
+        "required": [
+          "rank",
+          "date",
+          "coverage",
+          "history"
+        ],
         "properties": {
           "rank": {
             "type": "integer",
@@ -813,7 +967,12 @@
       "Window": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["start", "end", "visits", "pageviews"],
+        "required": [
+          "start",
+          "end",
+          "visits",
+          "pageviews"
+        ],
         "properties": {
           "start": {
             "type": "string",
@@ -851,7 +1010,11 @@
           },
           "direction": {
             "type": "string",
-            "enum": ["normal", "up", "down"]
+            "enum": [
+              "normal",
+              "up",
+              "down"
+            ]
           },
           "center": {
             "type": "number"
@@ -873,7 +1036,14 @@
       "Year": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["year", "pageviews", "uv", "posts", "sourceUrl", "site"],
+        "required": [
+          "year",
+          "pageviews",
+          "uv",
+          "posts",
+          "sourceUrl",
+          "site"
+        ],
         "properties": {
           "year": {
             "type": "integer",
@@ -1060,7 +1230,13 @@
       "Traffic": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url", "scope", "status", "reports", "sources"],
+        "required": [
+          "url",
+          "scope",
+          "status",
+          "reports",
+          "sources"
+        ],
         "properties": {
           "url": {
             "type": "string"
@@ -1070,7 +1246,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["ready", "partial", "empty", "unavailable"]
+            "enum": [
+              "ready",
+              "partial",
+              "empty",
+              "unavailable"
+            ]
           },
           "reports": {
             "type": "array",
@@ -1089,7 +1270,10 @@
       "TrafficResponse": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["apiVersion", "data"],
+        "required": [
+          "apiVersion",
+          "data"
+        ],
         "properties": {
           "apiVersion": {
             "const": "v1"
@@ -1102,7 +1286,10 @@
       "SnapshotResponse": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["apiVersion", "data"],
+        "required": [
+          "apiVersion",
+          "data"
+        ],
         "properties": {
           "apiVersion": {
             "const": "v1"
@@ -1115,7 +1302,10 @@
       "Error": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["apiVersion", "error"],
+        "required": [
+          "apiVersion",
+          "error"
+        ],
         "properties": {
           "apiVersion": {
             "const": "v1"
@@ -1123,7 +1313,11 @@
           "error": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["code", "message", "requestId"],
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
             "properties": {
               "code": {
                 "type": "string",
@@ -1150,7 +1344,9 @@
       "BatchInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["urls"],
+        "required": [
+          "urls"
+        ],
         "properties": {
           "urls": {
             "type": "array",
@@ -1168,7 +1364,10 @@
       "ComparisonEntry": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["index", "value"],
+        "required": [
+          "index",
+          "value"
+        ],
         "properties": {
           "index": {
             "type": "integer",
@@ -1185,18 +1384,30 @@
       "Comparison": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["status", "basis", "model", "period", "entries"],
+        "required": [
+          "status",
+          "basis",
+          "model",
+          "period",
+          "entries"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["measured", "estimated"]
+            "enum": [
+              "measured",
+              "estimated"
+            ]
           },
           "basis": {
             "type": "string",
             "description": "The analytics provider for measured counts or model basis for estimates."
           },
           "model": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "period": {
             "$ref": "#/components/schemas/Period"
@@ -1235,7 +1446,11 @@
           "counts": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["measured", "estimated", "unavailable"],
+            "required": [
+              "measured",
+              "estimated",
+              "unavailable"
+            ],
             "properties": {
               "measured": {
                 "type": "integer",
@@ -1275,7 +1490,10 @@
       "BatchResponse": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["apiVersion", "data"],
+        "required": [
+          "apiVersion",
+          "data"
+        ],
         "properties": {
           "apiVersion": {
             "const": "v1"
@@ -1288,12 +1506,16 @@
       "Month": {
         "type": "string",
         "pattern": "^[1-9]\\d{3}-(?:0[1-9]|1[0-2])$",
-        "examples": ["2026-11"]
+        "examples": [
+          "2026-11"
+        ]
       },
       "HistoryInput": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["url"],
+        "required": [
+          "url"
+        ],
         "properties": {
           "url": {
             "$ref": "#/components/schemas/Target"
@@ -1306,7 +1528,12 @@
       "HistoryEntry": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["month", "value", "sourceUrl", "approximate"],
+        "required": [
+          "month",
+          "value",
+          "sourceUrl",
+          "approximate"
+        ],
         "properties": {
           "month": {
             "$ref": "#/components/schemas/Month"
@@ -1369,13 +1596,38 @@
             ]
           },
           "status": {
-            "enum": ["measured", "unavailable"]
+            "enum": [
+              "measured",
+              "unavailable"
+            ]
           },
           "reason": {
-            "enum": ["month-missing", "outside-coverage", "group-only", null]
+            "enum": [
+              "month-missing",
+              "outside-coverage",
+              "group-only",
+              null
+            ]
           },
           "source": {
-            "enum": ["Wikimedia", "Umami", "ACPM", "SEC", "GovHK", "MOI", "Playlist Out", "Heo", "PGSTY · GA4", "Nextfield · Cloudflare", "CUGER · Baidu Tongji", "Plausible", "Fangtuo", "Statcounter", "Cloudflare Web Analytics", null]
+            "enum": [
+              "Wikimedia",
+              "Umami",
+              "ACPM",
+              "SEC",
+              "GovHK",
+              "MOI",
+              "Playlist Out",
+              "Heo",
+              "PGSTY · GA4",
+              "Nextfield · Cloudflare",
+              "CUGER · Baidu Tongji",
+              "Plausible",
+              "Fangtuo",
+              "Statcounter",
+              "Cloudflare Web Analytics",
+              null
+            ]
           },
           "scope": {
             "enum": [
@@ -1412,7 +1664,12 @@
             "description": "The publisher’s original terms, when supplied with a data credit."
           },
           "timeZone": {
-            "enum": ["UTC", "Asia/Shanghai", "UTC+08:00", null],
+            "enum": [
+              "UTC",
+              "Asia/Shanghai",
+              "UTC+08:00",
+              null
+            ],
             "description": "Null if the source does not specify its reporting time zone."
           },
           "months": {
@@ -1427,7 +1684,10 @@
       "HistoryResponse": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["apiVersion", "data"],
+        "required": [
+          "apiVersion",
+          "data"
+        ],
         "properties": {
           "apiVersion": {
             "const": "v1"
@@ -1436,6 +1696,247 @@
             "$ref": "#/components/schemas/History"
           }
         }
+      },
+      "Homepage": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "description": "Public hostname or HTTP(S) homepage without a path, credentials, query or fragment. The host including www is matched exactly.",
+        "examples": [
+          "ameow.xyz"
+        ]
+      },
+      "StructureInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Homepage"
+          }
+        }
+      },
+      "StructureResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "apiVersion",
+          "data"
+        ],
+        "properties": {
+          "apiVersion": {
+            "const": "v1"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Structure"
+          }
+        }
+      },
+      "Structure": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "month",
+              "metric",
+              "scope",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "month": {
+                "const": "2026-11"
+              },
+              "metric": {
+                "const": "pageviews"
+              },
+              "scope": {
+                "const": "exact-host"
+              },
+              "status": {
+                "const": "unavailable"
+              },
+              "reason": {
+                "const": "outside-snapshot"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "month",
+              "metric",
+              "scope",
+              "provenance",
+              "capturedDayUTC",
+              "sourceUrl",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "month": {
+                "const": "2026-11"
+              },
+              "metric": {
+                "const": "pageviews"
+              },
+              "scope": {
+                "const": "exact-host"
+              },
+              "provenance": {
+                "enum": [
+                  "locked",
+                  "control",
+                  "replay"
+                ]
+              },
+              "capturedDayUTC": {
+                "type": "string",
+                "format": "date"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "pattern": "^https://github\\.com/MounasCat/traffic-watch/blob/"
+              },
+              "status": {
+                "const": "abstained"
+              },
+              "reason": {
+                "const": "no-estimate"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "month",
+              "metric",
+              "scope",
+              "provenance",
+              "capturedDayUTC",
+              "sourceUrl",
+              "status",
+              "basis",
+              "estimate",
+              "caution"
+            ],
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              },
+              "month": {
+                "const": "2026-11"
+              },
+              "metric": {
+                "const": "pageviews"
+              },
+              "scope": {
+                "const": "exact-host"
+              },
+              "provenance": {
+                "enum": [
+                  "locked",
+                  "control",
+                  "replay"
+                ]
+              },
+              "capturedDayUTC": {
+                "type": "string",
+                "format": "date"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "pattern": "^https://github\\.com/MounasCat/traffic-watch/blob/"
+              },
+              "status": {
+                "const": "estimated"
+              },
+              "basis": {
+                "enum": [
+                  "homepage",
+                  "home-and-map",
+                  "peer-center"
+                ]
+              },
+              "estimate": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "model",
+                  "value",
+                  "low",
+                  "high",
+                  "peers"
+                ],
+                "properties": {
+                  "model": {
+                    "const": "v37-structure"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "low": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "high": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "peers": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "caution": {
+                "enum": [
+                  "limited-navigation",
+                  "shared-center",
+                  null
+                ]
+              },
+              "experimental": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "model",
+                  "value"
+                ],
+                "properties": {
+                  "model": {
+                    "const": "v38-cadence"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }
