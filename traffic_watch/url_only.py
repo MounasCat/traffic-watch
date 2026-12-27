@@ -10,7 +10,12 @@ VERSION = "40.0.0"
 
 
 def estimate(
-    url, *, cms_maps=False, product_check=False, activity_check=False, fetch=cold_start.fetch_document
+    url,
+    *,
+    cms_maps=False,
+    product_check=False,
+    activity_check=False,
+    fetch=cold_start.fetch_document,
 ):
     """Emit model evidence only. Exclude markup and private counts."""
     host = homepage(url)
