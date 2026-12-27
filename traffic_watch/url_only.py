@@ -1,0 +1,110 @@
+"""A URL-only estimate for local use. No analytics credentials or API keys."""
+
+import argparse
+import json
+
+from . import cold_start
+from .sitemap_month import homepage
+
+VERSION = "40.0.0"
+
+
+def estimate(url, *, cms_maps=False, product_check=False, fetch=cold_start.fetch_document):
+    """Emit model evidence only. Exclude markup and private counts."""
+    host = homepage(url)
+    _, point = cold_start.lookup(host, fetch, cms_maps=cms_maps, product_check=product_check)
+    return {"host": host, "client": VERSION, **point}
+
+
+def describe(point, en):
+    def t(english, chinese):
+        return english if en else chinese
+
+    yield f"{point['host']}   {point['month']}   {point['estimate']:,} PV"
+    yield t("Reference range", "参考范围") + f"   {point['low']:,} – {point['high']:,} PV"
+    yield t(
+        "Structure only. No traffic report or ranking was read. The range can miss badly.",
+        "仅按网页结构估算，未读取流量报表或排名。实际流量可能远在范围之外。",
+    )
+    if point["basis"] == "peer-center":
+        yield t(
+            f"Only {point['sites']} comparable sites. The point is a shared group estimate.",
+            f"仅有 {point['sites']} 个同类样本，展示同组稳健中心。",
+        )
+    elif point["pages"] is None:
+        yield t("Homepage only. No usable sitemap.", "没有可用的站点地图，仅使用首页。")
+    else:
+        yield t("Sitemap URLs", "地图收录网址") + f"   {point['pages']:,}"
+    if point.get("warning") == "journal-template":
+        yield t(
+            "Journal template. All three previously checked sites exceeded the upper endpoint.",
+            "期刊模板。同类机构三站实测均超出参考范围上限。",
+        )
+    if point["group"] == "thin":
+        yield t(
+            "Sparse HTML. A download site may be underestimated by orders of magnitude.",
+            "首页日期和链接很少，下载或交互型网站可能被低估几个数量级。",
+        )
+    if point.get("caution") == "extrapolation":
+        yield t("Some signals fall outside the peer range.", "部分信号超出参考站范围。")
+    test = point.get("mapSensitivity")
+    if test:
+        if test["homepageEstimate"] is None:
+            yield t("No estimate without the sitemap.", "仅靠首页无法估算。")
+        else:
+            yield t("Without the sitemap", "移除地图后") + f"   {test['homepageEstimate']:,} PV"
+        if test["largeShift"]:
+            yield t(
+                "The two estimates differ by at least 1.8×. Their accuracy is unknown.",
+                "有无地图的估值相差至少 1.8 倍，无法据此判断哪组更准。",
+            )
+    if "experimental" in point:
+        label = t("Experimental comparison", "实验对照")
+        yield label + f"   {point['experimental']['estimate']:,} PV"
+    if product := point.get("productCheck"):
+        label = t("Experimental product estimate", "产品站实验估值")
+        yield label + f"   {product['estimate']:,} PV"
+        yield t(
+            f"Only {product['sparseMaps']} sparse sites. No independent accuracy evidence.",
+            f"针对已知低估提出的实验，稀疏站样本仅 {product['sparseMaps']} 个。未经独立验证。",
+        )
+        if product["capped"]:
+            yield t("Sitemap size capped at the training boundary.", "地图超出训练范围，按边界计算。")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Estimate November 2026 pageviews from public HTTPS page structure."
+    )
+    parser.add_argument("url", help="Public hostname or HTTPS homepage")
+    parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument("--en", action="store_true", help="English output")
+    parser.add_argument("--json", action="store_true", help="Machine-readable output")
+    parser.add_argument(
+        "--cms-maps", action="store_true", help="Allow bounded same-host CMS indexes"
+    )
+    parser.add_argument(
+        "--product-check",
+        action="store_true",
+        help="Try an unvalidated product-site estimate on the same documents",
+    )
+    options = parser.parse_args(argv)
+    try:
+        point = estimate(
+            options.url, cms_maps=options.cms_maps, product_check=options.product_check
+        )
+    except cold_start.ERRORS as exc:
+        # Do not echo credentials, pasted URLs or private response bodies.
+        if options.en:
+            parser.error("No estimate. Check the HTTPS homepage and its access rules.")
+        parser.error(f"未能估算，请核对 HTTPS 首页、访问许可和页面结构（{type(exc).__name__}）。")
+    if options.json:
+        print(json.dumps(point, ensure_ascii=False, allow_nan=False))
+    else:
+        print("\n".join(describe(point, options.en)))
+        if options.product_check and "productCheck" not in point:
+            print("Product check not applicable." if options.en else "当前页面不符合产品站实验条件。")
+
+
+if __name__ == "__main__":
+    main()

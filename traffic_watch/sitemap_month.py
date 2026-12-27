@@ -531,9 +531,16 @@ if __name__ == "__main__":
         action="store_true",
         help="搭配 --structure-only，尝试站内 CMS 地图，最多读取八份子地图",
     )
+    parser.add_argument(
+        "--product-check",
+        action="store_true",
+        help="搭配 --structure-only，另列产品站实验值，不增加联网请求",
+    )
     parser.add_argument("--visits", type=int, help="可选，额外提供 2026 年 11 月访问次数")
     parser.add_argument("--seconds", type=int, help="可选，同月访问总时长（秒）")
     args = parser.parse_args()
+    if args.product_check and not args.structure_only:
+        parser.error("--product-check 需要 --structure-only")
     if args.cms_maps and not args.structure_only:
         parser.error("--cms-maps 需要 --structure-only")
     try:
@@ -542,7 +549,9 @@ if __name__ == "__main__":
             if args.structure_only:
                 from .cold_start import lookup as structural_lookup
 
-                label, result = structural_lookup(name, cms_maps=args.cms_maps)
+                label, result = structural_lookup(
+                    name, cms_maps=args.cms_maps, product_check=args.product_check
+                )
             else:
                 label, result = lookup(name, forecast_only=args.forecast_only)
         else:

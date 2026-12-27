@@ -15,7 +15,6 @@ from urllib.parse import urljoin, urlsplit
 from lxml import html
 
 from . import cold_reference, small_capacity, small_site, small_v36
-from .signal_sources import STUDIES
 from .small_public import peer_range
 
 _SKIP = {"noscript", "script", "style", "svg", "template"}
@@ -92,7 +91,7 @@ def inspect_home(raw: bytes, host: str, as_of: date = small_site.AS_OF) -> HomeC
     return HomeContext(len(domains - deep), len(deep), fsum(30 / (30 + d) for d in days))
 
 
-TABLE = STUDIES / "cold-cadence.json"
+TABLE = cold_reference.model_file("cold-cadence.json")
 DIGEST = "79d3aa8290b80db352ac5cd1115990f3ebd5262d7517af9caf24269bdff55837"
 
 

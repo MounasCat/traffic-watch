@@ -1,0 +1,142 @@
+"""Verify that a standalone URL estimate uses no hidden analytics lookups."""
+
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from scripts.build_url_app import MODULES, build
+from traffic_watch import cold_pairs, cold_product, url_only
+from traffic_watch.signal_sources import STUDIES
+from traffic_watch.small_snapshot import load_snapshot
+
+
+class URLClientTests(unittest.TestCase):
+    host = "product.example.org"
+    base = "https://product.example.org/"
+
+    def setUp(self):
+        self.fixtures = {
+            self.base + "robots.txt": b"User-agent: *\nAllow: /",
+            self.base: (
+                "<html><head><title>下载工具</title></head>"
+                "<body><a href='/install'>Install</a>"
+                "<a href='https://status.example.com/'>Stats</a>"
+                "<script>alert('ignore me')</script></body></html>"
+            ).encode(),
+            self.base + "sitemap.xml": (
+                b"<urlset><url><loc>https://product.example.org/install</loc></url></urlset>"
+            ),
+        }
+
+    def test_product_experiment_uses_the_same_documents_and_keeps_the_primary(self):
+        trace = []
+
+        def fetch(url):
+            trace.append(url)
+            return self.fixtures[url]
+
+        baseline = url_only.estimate(self.host, fetch=fetch)
+        self.assertEqual(trace, list(self.fixtures))
+        trace.clear()
+        candidate = url_only.estimate(self.host, fetch=fetch, product_check=True)
+        self.assertEqual(trace, list(self.fixtures))
+        self.assertIn("产品站实验", "\n".join(url_only.describe(candidate, False)))
+        self.assertIn("No independent accuracy", "\n".join(url_only.describe(candidate, True)))
+        product = candidate.pop("productCheck")
+        self.assertEqual(product["model"], "v40-product")
+        self.assertEqual(product["sparseMaps"], 4)
+        for record in (baseline, candidate):
+            record.pop("capturedAt")
+        self.assertEqual(candidate, baseline)
+        self.fixtures[self.base] = b"<html><title>News</title><body>download</body></html>"
+        page = url_only.estimate(self.host, fetch=fetch, product_check=True)
+        self.assertNotIn("productCheck", page)
+        with self.assertRaises(ValueError):
+            cold_product.evidence(b"wrong capture", baseline)
+
+    def test_two_precommitted_controls_and_an_explicitly_post_hoc_example(self):
+        path = STUDIES / "cold-product-04.json"
+        self.assertEqual(
+            sha256(path.read_bytes()).hexdigest(),
+            "bbae339e77b94cca57b1d7b9c423e5a9d2dbe5d0c17e7386ff898f5a4b808e1d",
+        )
+        frozen = load_snapshot(path)
+        self.assertEqual(frozen["pairedSha256"], cold_pairs.BATCHES["04"])
+        self.assertEqual(
+            frozen["modelSha256"], sha256(Path(cold_product.__file__).read_bytes()).hexdigest()
+        )
+        locked = cold_pairs.locks()
+        for host, row in frozen["sites"].items():
+            site = locked[host]["site"]
+            point = cold_product.forecast(host, site["home"], site["map"], row["purpose"])
+            self.assertEqual(point, row["point"])
+        host = "foldcraftlauncher.cn"
+        site = locked[host]["site"]
+        experiment = cold_product.forecast(host, site["home"], site["map"], True)
+        self.assertEqual(experiment["estimate"], 2513)
+        self.assertEqual(locked[host]["primary"]["estimate"], 101)
+        self.assertNotIn(host, frozen["sites"])
+
+    def test_cli_never_echoes_pasted_credentials(self):
+        stream = io.StringIO()
+        with (
+            redirect_stderr(stream),
+            self.assertRaises(SystemExit),
+            patch("socket.getaddrinfo", side_effect=AssertionError),
+        ):
+            url_only.main(["https://user:topsecret@host.example.org/", "--en"])
+        self.assertNotIn("topsecret", stream.getvalue())
+
+    def test_standalone_zip_reproduces_a_receipt_outside_the_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "app.pyz"
+            build(path)
+            digest = sha256(path.read_bytes()).hexdigest()
+            build(path)
+            self.assertEqual(digest, sha256(path.read_bytes()).hexdigest())
+            with ZipFile(path) as archive:
+                names = set(archive.namelist())
+                self.assertEqual(
+                    {n for n in names if n.endswith(".py") and n != "__main__.py"},
+                    {"traffic_watch/" + name + ".py" for name in MODULES},
+                )
+                self.assertEqual(
+                    {n for n in names if not n.endswith((".py", ".md"))},
+                    {
+                        "LICENSE",
+                        "traffic_watch/model/cold-reference.tsv",
+                        "traffic_watch/model/cold-cadence.json",
+                    },
+                )
+                self.assertIsNone(archive.testzip())
+            fixtures = {k: v.decode() for k, v in self.fixtures.items()}
+            # -I ignores the checkout and PYTHONPATH. The estimator can only
+            # come from the ZIP, third-party packages from this interpreter.
+            code = """import sys,json
+sys.path.insert(0,'app.pyz')
+from traffic_watch.url_only import estimate
+docs={k:v.encode() for k,v in json.load(sys.stdin).items()}
+print(json.dumps(estimate("product.example.org",fetch=docs.__getitem__,product_check=True)))
+"""
+            output = subprocess.check_output(
+                [sys.executable, "-I", "-c", code],
+                cwd=folder,
+                input=json.dumps(fixtures),
+                text=True,
+                timeout=45,
+            )
+            found = json.loads(output)
+            expected = url_only.estimate(
+                self.host, fetch=self.fixtures.__getitem__, product_check=True
+            )
+            for record in (found, expected):
+                record.pop("capturedAt")
+            self.assertEqual(found, expected)
