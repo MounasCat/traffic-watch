@@ -1,0 +1,4 @@
+# Historical false positive only. The old JSON key was the public JS filename.
+# The value is the verified SHA-256 of that 11,146-byte script. The current
+# snapshot stores the path and digest separately. No rule or path is disabled.
+f62b0a9f4f1de75c06225550b383fa8774c3b7b6:data/studies/cold-publisher-01.json:generic-api-key:84

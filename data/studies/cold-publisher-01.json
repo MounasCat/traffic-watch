@@ -76,13 +76,6 @@
       "2026-11-29 00:00:00",
       "2026-11-30 00:00:00"
     ],
-    "templateSha256": {
-      "/zhan-dian-shu-ju": "d639638486344720268a32861f658df6e0c86e7dfad642c35b06c99a5b1a63c4",
-      "/plugins/data-statistics/assets/static/esm/loader.js": "afb1ece2e20a275c14e680db241018f036503600f4209a4382cc63c45f8e0c00",
-      "/plugins/data-statistics/assets/static/esm/chunks/traffic-statistics-DH_2wlV-.js": "0c7409e6595b90f7bd5b69a1a863f114a2e4195c01305337040aec4af80cea69",
-      "/plugins/data-statistics/assets/static/esm/chunks/utils-DiE0_EyB.js": "2a07f60b5a308d8adf1420c5ad857ab4a382e6c5fa8616232599ef5b5910aab1",
-      "/plugins/data-statistics/assets/static/esm/chunks/tokens-Dvt0CGho.js": "4a26427f14f78a09aa28042004badde2fde873fa6c4423fb9d9fc4cdddc4ebed"
-    },
     "sourceResponses": {
       "yearly": {
         "sha256": "a9f74090901bcd64510cfe51374650af1c8cda936798bf9b1a49844ad75b8217",
@@ -93,7 +86,29 @@
         "retrievedUTC": "2026-12-27T18:04:45+00:00"
       }
     },
-    "dailyProjectionSha256": "45ae891b4b5e1ff5b094ef746bcf95128d7b833079550be643a24b4acffdfa37"
+    "dailyProjectionSha256": "45ae891b4b5e1ff5b094ef746bcf95128d7b833079550be643a24b4acffdfa37",
+    "templates": [
+      {
+        "path": "/zhan-dian-shu-ju",
+        "sha256": "d639638486344720268a32861f658df6e0c86e7dfad642c35b06c99a5b1a63c4"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/loader.js",
+        "sha256": "afb1ece2e20a275c14e680db241018f036503600f4209a4382cc63c45f8e0c00"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/traffic-statistics-DH_2wlV-.js",
+        "sha256": "0c7409e6595b90f7bd5b69a1a863f114a2e4195c01305337040aec4af80cea69"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/utils-DiE0_EyB.js",
+        "sha256": "2a07f60b5a308d8adf1420c5ad857ab4a382e6c5fa8616232599ef5b5910aab1"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/tokens-Dvt0CGho.js",
+        "sha256": "4a26427f14f78a09aa28042004badde2fde873fa6c4423fb9d9fc4cdddc4ebed"
+      }
+    ]
   },
   "coverage": {
     "sourceId": "a004",

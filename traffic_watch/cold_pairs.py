@@ -186,7 +186,7 @@ def reconcile_publisher(data, locked):
 def publisher():
     path = STUDIES / "cold-publisher-01.json"
     if sha256(path.read_bytes()).hexdigest() != (
-        "1b536a81d6d185b49a21b784f649b1bfc07e0c2b88def5a22bb7bd50222919c9"
+        "a67315179153fa57a54d30148556cf3e6c7badf0f2e82d912ebdb032213bb1c4"
     ):
         raise ValueError("Published evidence has changed")
     return reconcile_publisher(load_snapshot(path), locks())
