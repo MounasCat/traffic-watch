@@ -18,3 +18,13 @@ The [second paired lock](../data/studies/cold-lock-02.json) uses only the **live
 [Batch 03](../data/studies/cold-lock-03.json) covers the personal academic homepage jinxin.me. This site offers a public analytics link and shows no visible ICP filing on the sampled homepage. Keep it out of the ICP and private-report tests regardless of outcome. Its HTTPS root was captured at 18:43:54 UTC. The receipt time records completion of the URL checks. Neither of the two default sitemap paths returned a map.
 
 另锁定一个教师个人主页。首页未见备案号，且有公开统计入口。只作学术个人站对照，不并入备案小站或无公开报表测试。
+
+## Product and documentation controls
+
+After seeing a severe underprediction for a software site in batch 02, we designed [one separate candidate](../traffic_watch/cold_product.py). The two [batch 04 hosts](../data/studies/cold-lock-04.json) were discovered through links to public reports. Neither has a visible ICP filing on the archived homepage. They are supplementary product controls. Their results cannot establish performance on private sites, regardless of accuracy.
+
+The [additional points](../data/studies/cold-product-04.json) were recorded before requesting those reports. Require an undated homepage with no archive link, an explicit software, download, utility or documentation cue in the title or description, and a valid map. Take log content volume, with the existing translation adjustment. The 36-site panel contributes 30 known maps, only four of them from sparse sites. Use separate feed and sparse intercepts, one shared slope with penalty 2, Huber cutoff log(1.8), and the observed training range as a cap. Predict the sparse intercept plus the shared size effect. This alternative does not read the host's filename, ranking, tracker, listing or traffic. Keep the original and experimental V38 predictions independent of this comparison. No extra fetches.
+
+Score using the same rules. Keep missing values, host subsets, provider-local time and unreconciled totals separate. This product diagnostic cannot replace the primary model based on these two cases. Include earlier software cases only as retrospective checks.
+
+另锁定两个无可见备案号的产品站对照。针对无日期、无归档入口、明确提供下载或文档的页面，实验使用站点地图内容量，不用首页链接数作为上限。两个站进入试验前已看到页面结构，未查看流量报表。该方案在得知之前软件下载站严重低估后提出，原例不再作为新模型的盲测。
