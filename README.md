@@ -11,23 +11,28 @@ English · [简体中文](README.zh-CN.md)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) · [See the backtest](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) · [Compare websites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare) · [Verify an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [HTTP API & MCP](#query-the-api) · [Self-host](#self-hosting)
+[Open dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) · [Check an estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github) · [Run locally](#run-locally) · [API & MCP](#query-the-api) · [Self-host](#self-hosting)
 
 </div>
 
 Enter a domain to see how many pages people viewed, which hosts the count includes and who published it. When public counts are missing, Traffic Watch shows an estimated range or explains why the evidence is too limited. You can check your own site without uploading private analytics.
 
-[**Estimate a small site from its URL**](docs/v39.md) · See how a sitemap affects the estimate. We recorded predictions and abstentions for [92 hosts](docs/v38.md) and [85 more](docs/v39-protocol.md) before asking for measurements. [Volunteer a site](https://github.com/MounasCat/traffic-watch/issues/23).
+## One URL, two very different errors
 
-[**Can a URL tell you how many pageviews a site gets?**](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) Compare five methods, change the error limit and open the source for each count. You can also [guess which site gets more traffic](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) in three quick rounds.
+A publisher reported 2,018 pageviews for November 2026. The model estimated 2,316. A software site with just 11 URLs in its sitemap reported 206,215 pageviews. The same model estimated 101.
 
-[![Compare URL-only estimates with real November counts for 16 small Chinese-language sites](docs/images/benchmark-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github)
+[**Check both cases in your browser**](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github) · [See the original predictions and reports](docs/v40.md) · [Compare 16 earlier sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github)
 
-**V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
+| What you have | Where to start |
+| --- | --- |
+| A domain | [Search the dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) for public records, estimates and source links. |
+| Your own monthly PV | [Download the offline checker](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html) and compare a total or 30 days of CSV locally. It includes 564 host records, including abstentions. |
+| A site outside the snapshot | [Get the Python app](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-url-v40.pyz) and [check its dependencies and usage](docs/v40.md#how-to-check-your-own-site). The app reads permitted public HTML and sitemaps from your machine. |
+| An MCP client | [Install the offline package](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb) to check, compare and trace historical numbers. [Setup](docs/mcp.md) requires Node.js 24 or later. |
 
-[Follow-up on low-traffic sites](docs/v36-validation.md) · See how the CLI handles missing dates and compare predictions with 42 historical months from a Chinese campus wiki. [Check how much a single week can change the forecast](docs/v36-weeks.md). These checks are separate from the four-site test.
+**Help measure the error.** We saved 169 estimates and eight abstentions for 177 mainland candidates. No eligible private reports have been matched yet. [Volunteer a public homepage](https://github.com/MounasCat/traffic-watch/issues/23) before disclosing any counts. Keep private data and credentials out of the issue.
 
-[Offline MCP tools](docs/mcp.md) let a desktop assistant compare up to 20 domains and trace a monthly count back to its source. The [download](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb) requires Node.js 24 or later and works without a network connection.
+[Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Sitemap experiment](docs/v39.md) · [Release checksums](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS)
 
 ## How to read a report
 
@@ -73,6 +78,7 @@ In a second terminal, try a measured count, a model estimate, and a report with 
 ```sh
 BASE=http://127.0.0.1:3000
 curl -fsS "$BASE/api/v1/estimates?url=pengs.top"
+curl -fsS "$BASE/api/v1/structure?url=ameow.xyz"
 curl -fsS "$BASE/api/v1/estimates?url=blog.diqigan.cn"
 curl -fsS "$BASE/api/v1/traffic" -H 'Content-Type: application/json' \
   --data '{"url":"www.suzhou.gov.cn","scope":"traffic"}'
@@ -85,9 +91,10 @@ The first request returns **2,301 pageviews** for November 2026 across `pengs.to
 | `GET` or `POST /api/v1/estimates` | Looks up a domain or homepage in the bundled snapshot without contacting third parties. Calendar months and rolling 30-day windows are labeled separately. |
 | `POST /api/v1/estimates/batch` | [Compare up to 20 homepages](docs/v29.md) in one snapshot request. Matching periods and sources are grouped separately. |
 | `GET` or `POST /api/v1/history` | [Complete calendar months](docs/v31.md) with sources, host scope and time zone. Filter by `month=YYYY-MM` or omit it for all available months. |
+| `GET` or `POST /api/v1/structure` | Read a saved URL-only estimate for one exact host. Missing or insufficient evidence is explicit. The original point and later comparisons have distinct fields. |
 | `GET` or `POST /api/v1/traffic` | Returns reports by source, including time series, rankings, annual disclosures, and anomaly flags. This query may contact upstream providers. |
 | `GET /api/v1/openapi.json` | Returns the [OpenAPI 3.1 definition](live/src/server/openapi.json) for the running service. |
-| `POST /mcp` | Connect an HTTP MCP client and call `query_traffic` with one public `url`, `compare_pageviews` with a list of `urls` or `monthly_pageviews` for history. |
+| `POST /mcp` | Use `query_traffic` for live reports, `compare_pageviews` for lists, `monthly_pageviews` for calendar months and `estimate_from_structure` for archived URL-only estimates. |
 
 Use only public URLs. The dashboard, HTTP API, and MCP share a budget of 60 units per client and 600 per deployment per UTC minute. Each distinct hostname in a batch costs one unit. On HTTP 429, wait for the number of seconds in `Retry-After`. See the [HTTP examples](docs/api.md) and [MCP handshake](docs/mcp.md).
 
@@ -98,6 +105,12 @@ printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch
 ```
 
 ## How accurate are URL-only estimates?
+
+**[V40 research results](docs/v40-activity.md).** We tried multiple formulas on the same 45 historical sites. The selected formula came within 1.8× on 30. Holding out an entire source before choosing a formula brought this to 24/45. Five estimates in the first check missed by at least 5×. The V37 point remains primary.
+
+**V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
+
+[Follow-up on low-traffic sites](docs/v36-validation.md) · See how the CLI handles missing dates and compare predictions with 42 historical months from a Chinese campus wiki. [Check how much a single week can change the forecast](docs/v36-weeks.md). These checks are separate from the four-site test.
 
 For each held-out website, we divide the larger of its estimated and measured PV counts by the smaller. A perfect match scores 1. The table counts errors **strictly below 1.8×** for November 2026.
 

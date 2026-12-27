@@ -10,6 +10,8 @@
 
 维护看板时只编辑 `src/traffic.html` 和 `src/showcase/` 里的共享组件。`scripts/dashboard-pages.mjs` 在构建时翻译文字和无障碍标签，缺少静态译文会使构建失败。译文位于 `src/locales/`。动态文案使用 `ui()` 或 `ui` 模板字符串，参数依次写作 `{0}`、`{1}`。仅在显示时翻译数据源名称，保留 API 返回值、原始引文、选项值和筛选键。运行 `npm test` 会检查两种语言的控件、图形、交互与回测数字。
 
+[V40 核对页](../docs/v40.md)位于 `/blind` 与 `/en/blind`。它们共用 `src/blind/portable.html` 和结构估值快照，构建脚本将托管页的脚本和样式分开。`/traffic-watch-check-v40.html` 返回可单独保存的离线文件。下载版不包含统计脚本。输入域名、实测 PV 和逐日 CSV 的比较都在浏览器内完成。核对页的查询不会向 API 发送输入。要在服务端查询同一份结构存档，请用 `GET /api/v1/structure?url=ameow.xyz` 或对应 POST 接口。
+
 [中英文小站回测](../docs/v36.md#中文说明)分别位于 `/benchmark` 与 `/en/benchmark`，共享同一组公开计数。`?method=latest&limit=15&scope=icp&paired=1` 只看五种方法都有记录、首页带备案号的站点，阈值为 1.5 倍。`limit` 可选 15、18、20、30、50。`method` 可选 `structure`、`revised`、`automatic`、`latest`、`replay`。仅最后一项包含揭晓以后的修复。
 
 ### 发布前验收
@@ -27,7 +29,7 @@ node scripts/check-deployment.mjs https://your-domain.example
 ## 对外接入
 
 - [HTTP API v1](../docs/api.md) 提供三个只读查询，`/api/v1/traffic` 按来源返回报告，`/api/v1/estimates` 读取固定快照，[`POST /api/v1/estimates/batch`](../docs/v29.md) 批量比较最多 20 个主机。可从 `/api/v1/openapi.json` 下载 [OpenAPI 3.1 定义](src/server/openapi.json)。
-- [MCP 接入](../docs/mcp.md) 通过 `POST /mcp` 调用 `query_traffic` 或 `compare_pageviews`。原有网页继续使用 `/api/traffic`。
+- [MCP 接入](../docs/mcp.md) 通过 `POST /mcp` 调用 `query_traffic`、`compare_pageviews`、`monthly_pageviews` 或 `estimate_from_structure`。原有网页继续使用 `/api/traffic`。
 - 仅开放 v1 的无凭据跨域读取。接入、验证、采集和批量更新沿用各自的访问规则。服务端配置的授权来源须允许对外展示。
 
 ## 免费来源与覆盖范围
@@ -221,6 +223,8 @@ TRAFFIC_WATCH_URL=https://your-site.example node scripts/refresh-traffic.mjs
 `/lookup/zsb.jmu.edu.cn` 展示招生分站的日均和单日记录。`/lookup/www.chinanews.com.cn` 并列显示两份未标注统计期的材料。国内年报页提供新的披露目录，模型评测页可核对两站五组日均 UV 与日均 PV 的换算。数据为人工核对的历史快照，不参与当前流量告警和排行训练。完整清单为 `src/data/disclosures.json`，逐期结果由主项目中的 `python -m traffic_watch.disclosures` 生成。
 
 ### 互动页与隐私
+
+带推广来源标记的核对页会汇总主动查询、点击案例或进入 GitHub 的次数。每个动作每个文档至多记录一次，默认展示不计，忽略开启 GPC 或 DNT 的访问。此类交互不能直接换算为人数。详见[渠道计数口径](../docs/quiz.md)。
 
 `/quiz` 和 `/en/quiz` 共用三组历史公开计数，交互和评分在浏览器内完成。新部署需同时应用 `drizzle/0010_quiz_daily.sql`。`POST /events/quiz` 只接受同源请求和固定的语言、渠道、动作枚举，独立额度为每客户端每分钟 20 次、全站每分钟 300 次。浏览器发送 GPC 或 DNT 时跳过计数。`quiz_daily` 只保存 UTC 日期和分组计数，不存网址、原始来源页、分数、答题选项或用户标识。该表仅供部署方查看。短期限流表沿用其他接口的处理方式。详见[统计口径](../docs/v34.md)。
 

@@ -11,23 +11,29 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-3867a6)](live/src/server/openapi.json)
 [![GitHub release](https://img.shields.io/github/v/release/MounasCat/traffic-watch)](https://github.com/MounasCat/traffic-watch/releases/latest)
 
-[中文看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github) · [核对估算误差](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github) · [站长实测](https://traffic-watch.verdantelm2048.chatgpt.site/challenge) · [批量核验与预测](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [HTTP API v1](docs/api.md) · [MCP 接入](docs/mcp.md) · [模型评测](docs/studies.md) · [参与贡献](CONTRIBUTING.md)
+[打开看板](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github) · [核对估值](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github) · [快速开始](#快速开始) · [开放接口](#开放接口) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
 Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统计、公开计数、官方披露和域名信号整理为独立报告，标注统计范围、日期和出处。缺少实测浏览量时，可查看模型参考区间或数据不足的原因。
 
-[**只用网址估算小站**](docs/v39.md#中文说明) · [92 站](docs/v38.md#中文说明)和[新增 85 站](docs/v39-protocol.md)已提前记录预测或拒估。可检查结果对站点地图的依赖。[站长可先报网址参加盲测](https://github.com/MounasCat/traffic-watch/issues/23)。
+## 同一套算法，为什么一个差 1.15 倍，另一个差 2,042 倍？
 
-[**只给一个网址，能把月浏览量估得多准？**](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github) 切换五种方法、调整误差上限，点击域名查看站主公开的月报。也可以先试试[三道流量竞猜题](https://traffic-watch.verdantelm2048.chatgpt.site/quiz?via=github)。
+2026 年 11 月，一家个人站公布了 2,018 次浏览，模型估出 2,316 次。另一家软件下载站的站点地图只有 11 个网址，模型只估出 101 次，按该主机汇总的月报却有 206,215 次。
 
-[![逐站对照 16 个中文小站的估算与真实计数](docs/images/benchmark-zh.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github)
+[**在浏览器里核对这两个案例**](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github) · [查看锁定记录和原始依据](docs/v40.md#中文说明) · [逐站复核早期 16 站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github)
 
-**V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
+| 你手上有 | 可以做什么 |
+| --- | --- |
+| 一个网址 | [查公开记录和估算范围](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github)，按来源、日期与主机核对。 |
+| 自己的月报 | [下载离线核对页](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html)。对照 564 条存档，在本地输入整月 PV 或导入 30 天 CSV，未收录和拒估分开显示。 |
+| 未收录的小站 | [下载 Python 工具](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-url-v40.pyz)，[按说明安装依赖](docs/v40.md#中文说明)，从本机读取允许访问的公开页面和站点地图。 |
+| 支持 MCP 的客户端 | [安装离线包](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb)，查询历史月份、批量比较和核对网址估值。[接入说明](docs/mcp.md)列出了 Node.js 24 及以上版本的用法。 |
 
-[低活跃小站补测](docs/v36-validation.md#中文补测结果)记录了 19 个缺日站的偏差和一个中文校园 Wiki 的 42 个月历史。命令行将缺日记录单列，原四站盲测成绩保持不变。另见[某一周流量突增会怎样影响估算](docs/v36-weeks.md#中文说明)。
+**欢迎站长参与独立测试。** 177 个国内候选主机中，169 个已锁定估值，8 个拒估。尚未取得合格私有报表。请[先只报公开首页和类型](https://github.com/MounasCat/traffic-watch/issues/23)，等估值留档后再核对，不要公开后台、访客数据或凭据。
 
-月度档案新增 569 条，共 28,633 条记录、1,108 个统计对象。[下载离线工具](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb)后，可以通过 [MCP](docs/mcp.md) 在本地查询月度记录和比较网站，需要 Node.js 24 或更高版本。
+[查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [站点地图实验](docs/v39.md#中文说明) · [文件校验值](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS)
+
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
@@ -75,6 +81,7 @@ npm run dev
 ~~~sh
 # 使用固定快照，查询时不请求第三方网站
 curl -fsS 'http://127.0.0.1:3000/api/v1/estimates?url=pengs.top'
+curl -fsS 'http://127.0.0.1:3000/api/v1/structure?url=ameow.xyz'
 
 # 查流量、来源与时间序列
 curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
@@ -90,12 +97,19 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 | `GET · POST /api/v1/estimates` | 查首页对应的实测 PV 或分组估算，区分自然月和滚动 30 天 |
 | `POST /api/v1/estimates/batch` | 一次提交 1 至 20 个首页，按来源、模型和统计期分组比较 |
 | `GET · POST /api/v1/history` | [查询完整自然月 PV](docs/v31.md#中文说明)，保留统计范围、来源和时区，支持 `month=YYYY-MM` |
+| `GET · POST /api/v1/structure` | 输入完整主机名，查询固定月份的结构估值。区分主估值、实验值、未收录和拒估 |
 | `GET · POST /api/v1/traffic` | 按来源读取报告、时间序列、排名、年度记录和异常提示 |
-| `POST /mcp` | 通过 `query_traffic` 获取单项摘要，用 `compare_pageviews` 批量比较，用 `monthly_pageviews` 查历史月份 |
+| `POST /mcp` | 用 `query_traffic` 查报告，`compare_pageviews` 批量比较，`monthly_pageviews` 查自然月，`estimate_from_structure` 查存档里的网址估值 |
 
 [接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度，批量按主机去重后扣费。私有清单可以用[本地命令](docs/v29.md#中文用法)离线处理，最多 1,000 行，支持 JSON 和 CSV。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
 
 ## 估算有多准
+
+**[V40 研究结果](docs/v40-activity.md#中文结果)**。在看过答案的 45 个旧站上试过多种公式，选出的公式有 30 站误差严格低于 1.8 倍，5 站误差至少 5 倍。把整批来源先留出，再从其余来源中选择公式，命中为 24/45。新公式单列为研究值，继续用 V37 主估值核对。
+
+**V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
+
+[低活跃小站补测](docs/v36-validation.md#中文补测结果)记录了 19 个缺日站的偏差和一个中文校园 Wiki 的 42 个月历史。命令行将缺日记录单列，原四站盲测成绩保持不变。另见[某一周流量突增会怎样影响估算](docs/v36-weeks.md#中文说明)。
 
 2026 年 11 月回测中，误差倍数等于估值与实测值中较大的数除以较小的数。误差严格小于 1.8 倍才算达标。
 
