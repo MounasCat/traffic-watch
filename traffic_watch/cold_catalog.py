@@ -22,6 +22,7 @@ PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-v40.h
 TEMPLATE = PUBLIC.parent / "blind" / "portable.html"
 OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
 SOURCES = {
+    "activity": ["3e7b01978bb75d3fd6d11afafcb4a97a7fa1d9b4", "cold-activity-lock.json"],
     "owners": [OWNER_COMMIT, "cold-owner-lock.json"],
     "homes": ["4119240dbc0abb0d15d8c4b430e9c51c0b53b167", "cold-cn-home-01.json"],
     "control": [OWNER_COMMIT, "cold-owner-controls.json"],
@@ -125,12 +126,28 @@ def build():
             day = capture["history"][-1]["at"]
             sites[host] = item(batch, day, capture["primary"], capture["challenger"])
 
-    selected = [r for r in sites.values() if r["batch"] in ("homes", "owners")]
+    # The later experiment has separate provenance. Do not silently replace
+    # either comparison in an old lock or publish it on the public controls.
+    activity = load_snapshot(STUDIES / SOURCES["activity"][1])
+    selected = {h: r for h, r in sites.items() if r["batch"] in ("homes", "owners")}
+    if (
+        activity["month"] != MONTH
+        or activity["model"] != "v40-activity"
+        or activity["sites"].keys() != selected.keys()
+    ):
+        raise ValueError("Unexpected V40 invitation panel")
+    for host, record in selected.items():
+        entry = activity["sites"][host]
+        point = entry["point"]
+        if entry["batch"] != record["batch"] or bool(point) != ("estimate" in record):
+            raise ValueError("Changed availability or cohort")
+        if point:
+            record["activity"] = point["estimate"]
     return dict(
         month=MONTH,
         sources=SOURCES,
         invitations=len(selected),
-        invitationPoints=sum("estimate" in r for r in selected),
+        invitationPoints=sum("estimate" in r for r in selected.values()),
         sites=dict(sorted(sites.items())),
     )
 

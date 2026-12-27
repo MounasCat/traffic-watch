@@ -1933,6 +1933,29 @@
                     "minimum": 1
                   }
                 }
+              },
+              "activity": {
+                "type": "object",
+                "description": "Exploratory V40 estimate for the 169 invitations with a point. Score the original estimate only.",
+                "additionalProperties": false,
+                "required": [
+                  "model",
+                  "value",
+                  "sourceUrl"
+                ],
+                "properties": {
+                  "model": {
+                    "const": "v40-activity"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sourceUrl": {
+                    "type": "string",
+                    "pattern": "^https://github\\.com/MounasCat/traffic-watch/blob/"
+                  }
+                }
               }
             }
           }

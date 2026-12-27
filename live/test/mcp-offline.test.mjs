@@ -261,6 +261,11 @@ test("reproducible MCPB runs outside the checkout with the same source and scope
   assert.deepEqual(hello.result.serverInfo, serverInfo);
   assert.deepEqual(list.result.tools, snapshotTools);
   assert.equal(structure.result.structuredContent.estimate.value, 2477);
+  assert.equal(structure.result.structuredContent.activity.value, 2437);
+  assert.match(
+    structure.result.structuredContent.activity.sourceUrl,
+    /cold-activity-lock\.json$/,
+  );
   assert.equal(structure.result.structuredContent.provenance, "locked");
   const report = batchReport(batchHosts(urls), pageviewSnapshot);
   assert.deepEqual(comparison.result.structuredContent, report);

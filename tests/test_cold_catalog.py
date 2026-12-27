@@ -27,6 +27,7 @@ class CatalogTests(unittest.TestCase):
             "basis",
             "estimate",
             "experimental",
+            "activity",
             "low",
             "high",
             "peers",
@@ -37,6 +38,11 @@ class CatalogTests(unittest.TestCase):
             if host in locked:
                 point = locked[host]["primary"]
                 self.assertEqual(row.get("estimate"), point["estimate"] if point else None)
+            self.assertEqual(
+                "activity" in row,
+                row["batch"] in {"homes", "owners"} and "estimate" in row,
+            )
+        self.assertEqual(rows["ameow.xyz"]["activity"], 2437)
         self.assertEqual(rows["blog.ybyq.wang"]["basis"], "abstained")
         self.assertTrue(rows["foldcraftlauncher.cn"]["thin"])
 

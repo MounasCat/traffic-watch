@@ -126,6 +126,7 @@ footer .tools a:hover {text-decoration:underline}
 <div><strong class="point" id="estimate"></strong> PV</div>
 <div id="range"></div>
 <p class="hint" id="alternate"></p>
+<p class="hint" id="study" hidden><a id="activity" target="_blank" rel="noreferrer noopener"></a></p>
 <p class="hint" id="note"></p>
 </div>
 <div>
@@ -250,11 +251,13 @@ function clear() {
   byId("pv").value = "";
   byId("daily").open = false;
   byId("source").removeAttribute("href");
+  byId("activity").removeAttribute("href");
+  byId("study").hidden = true;
   byId("result").hidden = true;
   byId("fresh").hidden = true;
   put("command", "");
   for (const key of ["notice", "status", "estimate", "range", "domain", "context",
-                     "note", "alternate", "gap"]) put(key, "");
+                     "note", "alternate", "activity", "gap"]) put(key, "");
 }
 function score(value) {
   if (!selected?.estimate) return;
@@ -320,7 +323,13 @@ function lookup(input, demo = false) {
   }
   put("estimate", number(item.estimate));
   put("range", text("参考范围 ", "Reference range ") + number(item.low) + " – " + number(item.high));
-  if (item.experimental) put("alternate", text("实验估值 ", "Experimental point ") + number(item.experimental) + " PV");
+  if (item.experimental) put("alternate", text("V38 对照 ", "V38 comparison ") + number(item.experimental) + " PV");
+  if (item.activity) {
+    const [commit, file] = archive.sources.activity;
+    byId("study").hidden = false;
+    byId("activity").href = repo + "/blob/" + commit + "/data/studies/" + file;
+    put("activity", text("V40 研究估值 ", "V40 research estimate ") + number(item.activity) + " PV");
+  }
   const note = item.thin ? text("静态链接很少，下载站可能被严重低估。", "Sparse HTML. Download sites can be severely underestimated.")
     : item.basis === "peer-center" ? text("只显示同组参考站的稳健中心。", "A shared estimate for a small group of peers.")
     : item.basis === "homepage" ? text("仅用首页", "Homepage only") : text("首页与站点地图", "Homepage and sitemap");

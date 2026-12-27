@@ -48,6 +48,8 @@ for (const lang of ["en", "zh-CN"]) {
     one("host").value = "https://AMEOW.XYZ./";
     one("lookup").onsubmit(submit);
     assert.equal(one("estimate").textContent, "2,477");
+    assert.match(one("activity").textContent, /2,437/);
+    assert.equal(one("study").hidden, false);
     assert.equal(one("pv").value, "");
     one("pv").value = "2,477";
     one("check").onsubmit(submit);
@@ -60,6 +62,8 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(one("result").hidden, true);
     assert.equal(one("pv").value, "");
     assert.equal(one("command").textContent, "");
+    assert.equal(one("activity").textContent, "");
+    assert.equal(one("study").hidden, true);
     one("host").value = "unknown.example.org";
     one("lookup").onsubmit(submit);
     assert.equal(one("compare").hidden, true);
