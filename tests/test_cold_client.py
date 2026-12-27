@@ -125,6 +125,33 @@ class URLClientTests(unittest.TestCase):
                 url_only.main(args)
             self.assertEqual(path.read_text(encoding="utf-8"), "preserve this file")
 
+    def test_public_links_require_an_explicit_full_option(self):
+        with (
+            patch.object(url_only, "estimate", return_value={}) as estimate,
+            redirect_stderr(io.StringIO()),
+            redirect_stdout(io.StringIO()),
+        ):
+            with self.assertRaises(SystemExit):
+                url_only.main([self.host, "--g", "--json"])
+            estimate.assert_not_called()
+            url_only.main([self.host, "--github-links", "--json"])
+            self.assertTrue(estimate.call_args.kwargs["github_links"])
+
+    def test_literal_hostname_is_checked_before_any_fetch(self):
+        for value in (
+            "demo\nsite.cn",
+            "demo\tsite.cn",
+            "\x00demo.cn",
+            "demo.cn?",
+            "demo.cn/#",
+            "-demo.cn",
+            "a-.cn",
+            "a" * 64 + ".cn",
+        ):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                url_only.estimate(value, fetch=self.fail)
+        self.assertEqual(url_only.homepage("HTTPS://DEMO-1.example.CN/"), "demo-1.example.cn")
+
     def test_cli_never_echoes_pasted_credentials(self):
         stream = io.StringIO()
         with (

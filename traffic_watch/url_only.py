@@ -117,7 +117,9 @@ def describe(point, en):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Estimate November 2026 pageviews from public HTTPS page structure."
+        # Sending a hostname to GitHub requires the full --github-links opt-in.
+        allow_abbrev=False,
+        description="Estimate November 2026 pageviews from public HTTPS page structure.",
     )
     parser.add_argument("url", help="Public hostname or HTTPS homepage")
     parser.add_argument("--version", action="version", version=VERSION)

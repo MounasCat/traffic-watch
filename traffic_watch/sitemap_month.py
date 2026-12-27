@@ -160,18 +160,25 @@ def home_links(raw, host):
 
 
 def homepage(text):
-    u = urlsplit(text if "://" in text else "https://" + text)
+    # Validate the literal input before any URL parser can silently strip
+    # tabs, line breaks or empty query delimiters and contact a different host.
+    match = (
+        re.fullmatch(
+            r"(?:https://)?((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})/?",
+            text,
+            re.IGNORECASE | re.ASCII,
+        )
+        if isinstance(text, str) and len(text) <= 262
+        else None
+    )
+    host = match[1].lower() if match else ""
     if (
-        u.scheme != "https"
-        or u.netloc.lower() != u.hostname
-        or u.path not in ("", "/")
-        or u.query
-        or u.fragment
-        or not re.fullmatch(r"(?:[a-z0-9-]+\.)+[a-z]{2,}", u.hostname)
-        or u.hostname.endswith((".internal", ".localhost", ".local", ".onion", ".home.arpa"))
+        not host
+        or len(host) > 253
+        or host.endswith((".internal", ".localhost", ".local", ".onion", ".home.arpa"))
     ):
         raise ValueError("请输入公开网站的 HTTPS 首页")
-    return u.hostname
+    return host
 
 
 def fetch_public(url, headers=None):
