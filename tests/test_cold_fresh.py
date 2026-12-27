@@ -17,13 +17,21 @@ class LaterLeadTests(unittest.TestCase):
         self.assertEqual(rows["www.aiheadn.cn"]["primary"]["estimate"], 880)
         self.assertNotIn("05", cold_pairs.BATCHES)
 
+    def test_library_peer_center_does_not_replace_an_abstention(self):
+        control = cold_fresh.verify_controls()
+        self.assertEqual(len(control), 3)
+        self.assertEqual(sum(bool(r["primary"]) for r in control.values()), 1)
+        self.assertIsNone(control["www.gzhzlib.cn"]["primary"])
+        self.assertNotIn("06", cold_pairs.BATCHES)
+
     def test_changed_record_does_not_score(self):
         with TemporaryDirectory() as tmp:
             with patch.object(cold_fresh, "STUDIES", Path(tmp)):
-                for kind in cold_fresh.DIGESTS:
-                    (Path(tmp) / f"cold-{kind}-05.json").write_bytes(b"{}")
+                for key in cold_fresh.DIGESTS:
+                    kind, batch = key.split("-")
+                    (Path(tmp) / f"cold-{key}.json").write_bytes(b"{}")
                     with self.assertRaisesRegex(ValueError, "records have changed"):
-                        cold_fresh.pinned(kind)
+                        cold_fresh.pinned(kind, batch)
 
     def test_no_report_before_capture(self):
         with patch.object(cold_fresh, "COMMITTED", "2026-11-30T00:00:00+00:00"):
