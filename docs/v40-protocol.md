@@ -12,3 +12,9 @@ The [second paired lock](../data/studies/cold-lock-02.json) uses only the **live
 ## 中文口径
 
 记录原始尝试和成功读取的页面。公开源码只提供发现线索，按在线首页与可用地图锁定两组估值。抽屉菜单里的备案声明、其他域名复用的备案信息和首页可见编号分别记录。只有主机、统计周期、全站覆盖和逐日合计均能核实，才进入对应成果组。
+
+## Supplementary academic control
+
+[Batch 03](../data/studies/cold-lock-03.json) covers the personal academic homepage jinxin.me. This site offers a public analytics link and shows no visible ICP filing on the sampled homepage. Keep it out of the ICP and private-report tests regardless of outcome. Its HTTPS root was captured at 18:43:54 UTC. The receipt time records completion of the URL checks. Neither of the two default sitemap paths returned a map.
+
+另锁定一个教师个人主页。首页未见备案号，且有公开统计入口。只作学术个人站对照，不并入备案小站或无公开报表测试。
