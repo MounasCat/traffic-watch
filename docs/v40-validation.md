@@ -1,0 +1,25 @@
+# V40 · Post-release validation
+
+[Rules in force before V37](https://github.com/MounasCat/traffic-watch/blob/v40/docs/v37-protocol.md) · [Released code](https://github.com/MounasCat/traffic-watch/releases/tag/v40)
+
+This branch records new observations separately. It does not change the shipped model, earlier benchmark scores or the 177 private-report invitations. The target remains November 2026. These opportunities were discovered in public source code for sites with apparent analytics links. Even a qualifying public count belongs in the public control group. Links in source do not establish a live share, tracker identity or a full month.
+
+## Public candidates 07
+
+[All primary and cadence estimates](../data/studies/cold-lock-07.json) · [Activity estimates on the same pages](../data/studies/cold-activity-07.json)
+
+| Site and discovery link | Primary | Cadence | Activity | Initial finding |
+| --- | ---: | ---: | ---: | --- |
+| [blog.tsh520.cn](https://github.com/tianshihao2003/dumplingandcakeblog/blob/f55868f2e973769d784ad642da758f43be568d57/src/config/footerConfig.ts#L57) | 8,169 | 8,190 | 7,424 | ICP declaration and a locally served analytics script. Require a matching public link, explicit analytics origin, tracker and domain. |
+| [www.eksnotebook.com](https://github.com/sstilman/notebook/blob/9bb9931d566bfbd9e4e6bc13dc35e01a81f87985/docusaurus.config.ts#L233) | — | — | — | ICP in source only. Access rules unavailable. A previously failed lead. |
+| [yaoxi.wiki](https://github.com/yaoxiovo/yaoxi-ovo/blob/e2152fa126c60a7a0b2bd1fad91c4b2556b4e298/index.html#L612) | 167 | 169 | 155 | Public link. No verified filing. |
+| [meisijiya.site](https://github.com/meisijiya/meisijiya.github.io/blob/e8425f6f735faafe5bf5eb914c3eacc26a0cb3bd/tongji/index.html#L240) | 223 | 194 | 229 | A linked statistics page. Check the live link independently. |
+| [wty-yy.github.io](https://github.com/wty-yy/Blog-SourceCode/blob/9ebaec65c576619eb71ba4946d940b03d9266510/_config.fluid.yml#L335) | — | — | — | Redirect on the access rules. |
+| [carlosme.fun](https://github.com/ChinaCarlos/carlos-blog/blob/eb66d2b7cb3f848f59901c81065fff27d934e76f/.vitepress/theme/components/SkyHome.vue#L45) | — | — | — | Thin homepage. Preserve refusal. |
+| [zyt0002.github.io](https://github.com/zyt0002/zyt0002.github.io/blob/57f95d4339a79943c5c2f805374b8721ddcd7588/js/app.js#L714) | 147 | 155 | 165 | Site script in source. Require the live page to offer the same public share. |
+
+The collector retried a failed DNS resolution for blog.tsh520.cn using an exact-host public HTTPS request through the environment proxy. Its initial failure remains recorded. None of the seven target reports was requested in this pass before publishing these numbers. Do not convert refusals to zero. Require a publisher-authorized dashboard, a single exact host with all paths, the Shanghai calendar and an independently returned monthly total equal to 30 daily counts. Report missing or zero days separately.
+
+## 中文
+
+在 V40 发布后，从站主公开代码中找到七条线索，先保留全部请求尝试、四个主估值和三次拒估。三套模型都只使用页面结构，备案声明不参与预测。后续只读站主明确公开的月度汇总和对应日汇总。公开对照与无公开报表的站主盲测分开列示，不替换发布时保存的任何结果。
