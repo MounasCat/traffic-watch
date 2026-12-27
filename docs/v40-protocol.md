@@ -76,3 +76,11 @@ Use only explicit public dashboard links and the aggregates available there. Che
 Record [two additional diagnostics](../data/studies/cold-citations-05.json) for all hosts in this batch before opening any analytics. Reuse the exact HTTPS hostname to look for references in public code, up to 100 file matches, with the same [eligibility and extraction rules](v40-citations.md) as in the historical screen. For the V38 point, take the higher of that point and its geometric mean with the citation-derived lower quartile estimate. No citations or insufficient reference hosts means unchanged. For supported homepage estimates with no usable sitemap, include a second result, `homeLinks`. Use the [V40 link experiment](v40-homepage.md) after removing owners associated with directory files. Never fill in an abstention. This optional signal needs an additional search. It does not enter the primary or the offline URL estimate.
 
 另在看报表前用公开代码引用量做两项补充对照。限前 100 条检索结果，在 V38 估值和引用参照之间按对数取中点，只上调，不填补拒估。若无可用地图且首页特征足够，另用剔除目录文件后的引用数做一次首页实验。主成绩仍按 V37 计算。
+
+## Library and research controls
+
+We found a [statistics listing](https://www.gzhzlib.cn/zzjg/list_8.aspx?lcid=5) on the Haizhu library site and visit-related labels at [Capital Normal University Library](https://lib.cnu.edu.cn/) and [a scientific data center](https://www.nesdc.org.cn/). The labels alone do not establish any website PV. Save [the three primary opportunities](../data/studies/cold-lock-06.json) and [exploratory points](../data/studies/cold-control-06.json) before reviewing the listing or looking for any reports. All three homepages show an ICP-style notice. They are institutional controls, outside the independent-site sample.
+
+For November 2026, V37 and V38 both abstain on the two libraries. Keep those refusals. Record 7,430 PV separately for each, the same reference center from five sparse peers, with no customization for a library. For www.nesdc.org.cn, compare V37 at 1,160, V38 at 1,760 and V40 activity at 1,511. Do not convert in-person attendance, dataset downloads, visitor counts, all-time counters, projected monthly averages or section views to sitewide monthly pageviews.
+
+图书馆和科研机构只作额外对照。先固定两次拒估和一个主估值，再核实“数据统计”“访问量”是否指官网全部路径的自然月浏览次数。两家图书馆的 7,430 次是同一组五站的参考中心，不是独立估值。读者到馆人次、数据下载量、访客数、累计访问等均不计为月 PV。
