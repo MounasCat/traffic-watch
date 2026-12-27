@@ -60,6 +60,8 @@ V40 研究值与原估值读取同一批页面。对有日期、归档或普通�
 
 **为什么仍用 V37 作为正式核对值？** 选公式时已经看过这些站的答案。最后一轮就比较了 72 种组合。把整批来源先留出，再在其他来源中选公式、重拟合和预测，结果仅 24/45 达标，其中迁移站 3/9。候选集合本身也受旧数据启发，这次检查仍是回放。177 个待核验主机中，169 个已单独锁定 V40 研究值，8 个保留拒估。尚无合格私有报表，不计算其命中率。
 
+[Public code citations](v40-citations.md) gave mixed results when the number of search matches changed. [中文对照](v40-citations.md#中文结果)另列直接调整与部分调整。
+
 ## Reproduction
 
 ~~~sh
