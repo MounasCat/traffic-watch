@@ -2,7 +2,7 @@
 
 [English documentation](README.md) · [简体中文](README.zh-CN.md)
 
-[Compare two estimates without reading counters](docs/v38.md) · [Join the blind test](https://github.com/MounasCat/traffic-watch/issues/23)
+[Estimate a small site without reading counters](docs/v39.md) · [Join the blind test](https://github.com/MounasCat/traffic-watch/issues/23)
 
 Explore public pageviews, trends, [annual reports](https://traffic-watch.verdantelm2048.chatgpt.site/en#annual) and [model tests](https://traffic-watch.verdantelm2048.chatgpt.site/en#models) in the [English dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en). [Compare up to four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en#compare), reopen [saved comparisons](https://traffic-watch.verdantelm2048.chatgpt.site/en/compare) or use the [snapshot checker](https://traffic-watch.verdantelm2048.chatgpt.site/en/check). Read the [traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) or [check your estimate](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge) against your own analytics.
 

@@ -15,9 +15,10 @@ from lxml import etree, html
 
 from .cn_campus import NoRedirect
 from .signal_sources import PUBLIC, STUDIES, load
+from .sitemap_scope import Scope
 
 
-def parse_map(raw, host, alternates=None):
+def parse_map(raw, host, alternates=None, *, scope=Scope.STANDARD):
     if len(raw) > 4_000_000 or b"<!DOCTYPE" in raw or not raw.strip():
         raise ValueError("Unsupported sitemap")
     root = etree.fromstring(raw, parser=etree.XMLParser(resolve_entities=False, no_network=True))
@@ -31,7 +32,7 @@ def parse_map(raw, host, alternates=None):
         u = urlsplit(loc)
         if u.netloc != host or u.scheme != "https" or u.fragment or u.query:
             raise ValueError("Unexpected sitemap origin or URL scope")
-        if index and not re.fullmatch(r"/(?:[a-zA-Z0-9_-]+/)*sitemap[a-zA-Z0-9_-]*\.xml", u.path):
+        if index and not scope.accepts(host, loc):
             raise ValueError("Unsupported child sitemap")
         result.add(loc)
         if not index and alternates is not None:
@@ -44,7 +45,7 @@ def parse_map(raw, host, alternates=None):
                     and href.startswith(f"https://{host}/")
                 ):
                     alternates.setdefault(loc, set()).add((href, language))
-    if not result or (index and len(result) > 4):
+    if not result or (index and len(result) > scope.value):
         raise ValueError("Empty or large sitemap")
     return index, result
 
@@ -78,18 +79,27 @@ def topic_pages(pages, alternates):
     return result
 
 
-def read_maps(host, entry, fetch, *, initial=None, locations=None):
+def read_maps(host, entry, fetch, *, initial=None, locations=None, scope=Scope.STANDARD):
+    if scope is Scope.CMS and not scope.accepts(host, entry, entry=True):
+        raise ValueError("Unexpected sitemap entry")
     docs = []
     alternates = {}
+    total = 0
 
     def read(url):
+        nonlocal total
         raw = initial if url == entry and initial is not None else fetch(url)
-        index, links = parse_map(raw, host, alternates)
+        total += len(raw)
+        if scope is Scope.CMS and total > 12_000_000:
+            raise ValueError("Sitemap collection exceeds the combined size limit")
+        index, links = parse_map(raw, host, alternates, scope=scope)
         docs.append(dict(url=url, sha256=sha256(raw).hexdigest()))
         return index, links
 
     index, links = read(entry)
     if index:
+        if entry in links:
+            raise ValueError("Sitemap references itself")
         pages = set()
         for url in sorted(links):
             nested, urls = read(url)
@@ -181,10 +191,9 @@ def fetch_public(url, headers=None):
         return raw
 
 
-def probe(host, raw=None, fetch=fetch_public, *, locations=None):
-    for name in ("sitemap.xml", "sitemap-index.xml"):
+def probe(host, raw=None, fetch=fetch_public, *, locations=None, scope=Scope.STANDARD, robots=b""):
+    for entry in scope.entries(host, robots):
         try:
-            entry = f"https://{host}/{name}"
             raw_map = fetch(entry)
             # Some static hosts serve the HTML app (HTTP 200) for unknown
             # paths. Only try the second same-origin name in this case or on
@@ -196,7 +205,7 @@ def probe(host, raw=None, fetch=fetch_public, *, locations=None):
                 raise
         else:
             return {
-                **read_maps(host, entry, fetch, initial=raw_map, locations=locations),
+                **read_maps(host, entry, fetch, initial=raw_map, locations=locations, scope=scope),
                 **home_links(raw if raw is not None else fetch(f"https://{host}/"), host),
             }
     raise ValueError("没有匹配的公开站点地图")
@@ -517,16 +526,23 @@ if __name__ == "__main__":
         action="store_true",
         help="只用上月公开计数或网站结构估算 11 月，跳过目标月查表和请求",
     )
+    parser.add_argument(
+        "--cms-maps",
+        action="store_true",
+        help="搭配 --structure-only，尝试站内 CMS 地图，最多读取八份子地图",
+    )
     parser.add_argument("--visits", type=int, help="可选，额外提供 2026 年 11 月访问次数")
     parser.add_argument("--seconds", type=int, help="可选，同月访问总时长（秒）")
     args = parser.parse_args()
+    if args.cms_maps and not args.structure_only:
+        parser.error("--cms-maps 需要 --structure-only")
     try:
         name = homepage(args.url)
         if args.visits is None and args.seconds is None:
             if args.structure_only:
                 from .cold_start import lookup as structural_lookup
 
-                label, result = structural_lookup(name)
+                label, result = structural_lookup(name, cms_maps=args.cms_maps)
             else:
                 label, result = lookup(name, forecast_only=args.forecast_only)
         else:

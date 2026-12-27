@@ -10,11 +10,11 @@ import re
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from lxml import etree, html
 
 from .sitemap_month import homepage, read_maps, structure
+from .sitemap_scope import Scope
 from .small_site import AS_OF, home_signals, validate_home
 
 _ICP = re.compile(
@@ -22,7 +22,6 @@ _ICP = re.compile(
     r"(?:ICP备|ICP证|ICP经营许可证)第?\d{5,12}号",
     re.I,
 )
-_MAP_PATH = re.compile(r"/(?:[a-zA-Z0-9_-]+/)*sitemap[a-zA-Z0-9_-]*\.xml")
 _MAP_KEYS = {"links", "homeSha256", "pages", "content", "directories", "documents"}
 
 
@@ -47,26 +46,21 @@ def _origin(host: str, captured_at: str) -> None:
         raise ValueError("Capture precedes the reference month end")
 
 
-def _map_url(url: str, host: str) -> None:
-    if not isinstance(url, str):
-        raise ValueError("Invalid sitemap URL")
-    path = urlsplit(url).path
-    if url != f"https://{host}{path}" or not _MAP_PATH.fullmatch(path):
-        raise ValueError("Expected a same-origin HTTPS sitemap")
-
-
-def extract_site(host: str, raw: bytes, documents: dict[str, bytes], captured_at: str) -> dict:
+def extract_site(
+    host: str, raw: bytes, documents: dict[str, bytes], captured_at: str, *, scope=Scope.STANDARD
+) -> dict:
     """Replay the entry XML followed by its children. Pass {} when a map is unavailable."""
     _origin(host, captured_at)
     home = home_signals(raw, host)
     sitemap = None
     if documents:
-        if len(documents) > 5:
+        if len(documents) > scope.value + 1:
             raise ValueError("Too many sitemap documents")
-        for url in documents:
-            _map_url(url, host)
+        for i, url in enumerate(documents):
+            if not scope.accepts(host, url, entry=i == 0):
+                raise ValueError("Expected a same-origin HTTPS sitemap")
         try:
-            sitemap = read_maps(host, next(iter(documents)), documents.__getitem__)
+            sitemap = read_maps(host, next(iter(documents)), documents.__getitem__, scope=scope)
         except (KeyError, etree.LxmlError) as err:
             raise ValueError("Incomplete or invalid sitemap") from err
         if len(sitemap["documents"]) != len(documents):
@@ -99,13 +93,13 @@ def _read(cache: Path, digest: str) -> bytes:
     return raw
 
 
-def _documents(host: str, sitemap: dict, digest: str) -> dict[str, str]:
+def _documents(host: str, sitemap: dict, digest: str, scope: Scope) -> dict[str, str]:
     if (
         not isinstance(sitemap, dict)
         or set(sitemap) not in (_MAP_KEYS, _MAP_KEYS | {"topics", "parents"})
         or sitemap["homeSha256"] != digest
         or not isinstance(sitemap["documents"], list)
-        or not 1 <= len(sitemap["documents"]) <= 5
+        or not 1 <= len(sitemap["documents"]) <= scope.value + 1
     ):
         raise ValueError("Invalid sitemap fields or mixed homepage versions")
     structure(sitemap)
@@ -114,14 +108,15 @@ def _documents(host: str, sitemap: dict, digest: str) -> dict[str, str]:
         if not isinstance(doc, dict) or set(doc) != {"url", "sha256"}:
             raise ValueError("Unexpected sitemap reference")
         url = doc["url"]
-        _map_url(url, host)
+        if not scope.accepts(host, url, entry=not docs):
+            raise ValueError("Expected a same-origin HTTPS sitemap")
         if url in docs:
             raise ValueError("Duplicate sitemap document")
         docs[url] = _digest(doc["sha256"])
     return docs
 
 
-def validate_site(host: str, row: dict, cache: Path | None = None) -> None:
+def validate_site(host: str, row: dict, cache: Path | None = None, *, scope=Scope.STANDARD) -> None:
     """Reject extra fields, including target labels. Optionally replay original bytes."""
     if not isinstance(row, dict) or set(row) != {"home", "map", "url", "capturedAt", "icp"}:
         raise ValueError("Invalid site fields")
@@ -134,11 +129,11 @@ def validate_site(host: str, row: dict, cache: Path | None = None) -> None:
     ):
         raise ValueError("Invalid homepage metadata")
     digest = _digest(home.get("homeSha256"))
-    docs = _documents(host, sitemap, digest) if sitemap is not None else {}
+    docs = _documents(host, sitemap, digest, scope) if sitemap is not None else {}
     validate_home(home, digest, sitemap)
     if cache is not None:
         originals = {url: _read(cache, key) for url, key in docs.items()}
-        replay = extract_site(host, _read(cache, digest), originals, row["capturedAt"])
+        replay = extract_site(host, _read(cache, digest), originals, row["capturedAt"], scope=scope)
         if replay != row:
             raise ValueError("Captured features do not match the originals")
 

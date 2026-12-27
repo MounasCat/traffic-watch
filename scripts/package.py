@@ -50,6 +50,8 @@ SOURCE_GLOBS = (
     "data/studies/cold-publisher-*.json",
     "data/studies/cold-owner-*.json",
     "data/studies/cold-replay.json",
+    "data/studies/cold-cn-home-*.json",
+    "data/studies/cold-cn-review-*.json",
     "data/studies/cold-journals-01.json",
     "data/studies/cold-journal-observations.json",
     "data/studies/small-home.json",
