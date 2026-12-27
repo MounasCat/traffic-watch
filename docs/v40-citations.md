@@ -39,6 +39,23 @@ The 100-file half adjustment to V38 improved the estimate for guangzhengli.com f
 
 We already knew these outcomes while comparing alternatives. We tried 18 additional feature fits and 72 lower-limit combinations with the smaller search cap before testing the higher cap and the half adjustment. Both searches cover the same sites. Treat this as sensitivity analysis. It provides no estimate of accuracy on unseen private sites.
 
+## Does a link from before November help?
+
+We ran a second check using issue authors, separately from code. On December 27 we searched for `"https://HOST/" updated:<2026-10-31 is:issue is:public in:body -repo:MounasCat/traffic-watch`. The cutoff leaves a day before the target month even in Shanghai. We took up to 100 issues per host, newest creation first. Both creation and update had to precede the cutoff. This uses the current search index. It will miss deleted or subsequently updated threads.
+
+Require the literal HTTPS prefix including the slash in the lowercased body. Exclude authors ending in `[bot]` or `-bot`, the exact login `github-actions` and cases where the author or repository owner matches a hostname label. Exclude repositories with the exact names `rss`, `feed`, `mirror`, `github-actions`, `bot`, `rsshub`, `daily` and `awesome-list`. This cannot remove every mirror or self-link. Count each remaining author once per hostname. [The snapshot](../data/studies/cold-issue-links.json) contains only the number returned and the number of qualifying authors. Sixteen domains had results, one reached the cap, and just **nine** had qualifying authors.
+
+Apply the same lower-quartile calculation to author counts, with the same host and source exclusions. No issue count is treated as a traffic observation.
+
+| Base | Adjustment | Host hits | Median | P90 | ≥5× | Source hits | Median | P90 | ≥5× |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V38 | Direct | 29/45 | 1.4853× | 4.1502× | 3 | 27/45 | 1.6069× | 3.7849× | 2 |
+| V38 | Half | 28/45 | 1.5004× | 4.1502× | 3 | 26/45 | 1.6332× | 3.7849× | 2 |
+| V40 | Direct | 31/45 | 1.4349× | 4.3386× | 4 | 28/45 | 1.4865× | 3.9033× | 4 |
+| V40 | Half | 30/45 | 1.4335× | 4.3386× | 4 | 27/45 | 1.4880× | 3.9033× | 4 |
+
+**The entire gain in hits depends on a single site.** The direct rule raised the V40 domain-split estimate for blog.0y.hk from 235 to 841 against 1,253 PV. With just one of its two qualifying authors the hit disappears in both splits. Two other domain-split predictions moved further from the reported totals. The V40 transfer result held at 6/9. Taking the larger of the two half adjustments for code and issues also failed to beat the structural hit count. No public search is required to use the released URL tool.
+
 ~~~sh
 python -m traffic_watch.cold_citations
 python -m unittest discover -s tests -p 'test_cold_citations.py'
@@ -51,3 +68,5 @@ python -m unittest discover -s tests -p 'test_cold_citations.py'
 按训练站每个引用账号对应的流量取对数下四分位，乘以目标站的账号数，只在参照值更高时尝试上调。表中 Direct 直接采用较大值，Half 则沿对数方向只调一半。
 
 以 V38 为例，上限 55 时直接上调，逐站留出的五倍以上误差从 3 站降到 1 站。上限改为 100 后，又回到 3 站，且达标数从 28 降到 27。上限 100 并只调整一半，逐站达标 29/45，按整批来源留出仍为 26/45。低估很严重的站有所改善，也有小站被调得过高。这批旧站参与了方案筛选，不能代替新站盲测。正式估算仍无需代码检索账号或额外网络请求。
+
+另外用统计月前最后更新的 GitHub 公开议题做了一次对照。45 站中只有 9 站找到符合条件的引用作者。按作者数直接上调，V40 逐站达标从 30/45 升至 31/45，按来源从 27/45 升至 28/45。两项增加都来自 blog.0y.hk，估算从 235 调到 841，对应实测 1,253。该站两名作者少算一名，两项增益就都消失了。另有两个站被推得更远，迁移组仍为 6/9。公开议题可能被删除、更新或重复转载，旧站上的小幅变化不足以支持更换主模型。

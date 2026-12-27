@@ -24,10 +24,30 @@ class CitationStudyTests(unittest.TestCase):
         self.assertEqual(study.adjust(10, 4, data), 40)
         self.assertEqual(study.adjust(10, 4, reversed(data)), 40)
 
+    def test_public_references_are_bounded(self):
+        for values in ([True, 0], [0, 1], [3, False], [101, 1], [1, -1]):
+            with self.assertRaises(ValueError):
+                study.matches(values, 100)
+
+    def test_issue_coverage_and_sensitivity_to_one_author(self):
+        refs = study.issue_authors()
+        self.assertEqual(len(refs), 45)
+        self.assertEqual(sum(n > 0 for n in refs.values()), 9)
+        self.assertEqual(refs["blog.0y.hk"], 2)
+        # One fewer qualifying account on this host erases both extra hits.
+        refs["blog.0y.hk"] -= 1
+        with patch.object(study, "issue_authors", return_value=refs):
+            hits = {
+                split: results["after"]["hits"]
+                for channel, model, split, results in study.replay()
+                if (channel, model) == ("issue-authors", "v40")
+            }
+        self.assertEqual((hits["byHost"], hits["bySource"]), (30, 27))
+
     def test_archived_screen_never_changes_coverage(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError):
             rows = list(study.replay())
-        self.assertEqual(len(rows), 20)
+        self.assertEqual(len(rows), 30)
         for cap, model, split, scores in rows:
             before = scores["before"]
             for after in scores.values():
@@ -40,3 +60,9 @@ class CitationStudyTests(unittest.TestCase):
                 self.assertEqual(scores["after"]["hits"], 27)
                 self.assertEqual(scores["softened"]["hits"], 29)
                 self.assertEqual(scores["softened"]["largeErrors"], 2)
+            if (cap, model, split) == ("issue-authors", "v40", "byHost"):
+                self.assertEqual(scores["after"]["hits"], 31)
+                self.assertEqual(scores["softened"]["hits"], 30)
+            if (cap, model, split) == ("issue-authors", "v40", "bySource"):
+                self.assertEqual(scores["after"]["hits"], 28)
+                self.assertEqual(scores["after"]["largeErrors"], 4)

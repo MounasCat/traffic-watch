@@ -1,7 +1,7 @@
-"""Offline stress test of a public-code citation signal on known historical results.
+"""Offline stress tests of public links on known historical results.
 
-Only the number of distinct repository owners is used. It is a censored
-count from public search results rather than a count of incoming visitors.
+Distinct linking repository owners and issue authors are counted separately.
+Each count is censored and cannot establish how many visitors followed a link.
 This experiment never calls GitHub or changes the URL client's forecasts.
 """
 
@@ -16,27 +16,42 @@ from .small_site import MONTH
 from .small_snapshot import load_snapshot
 
 COUNTS = STUDIES / "cold-citations.json"
+ISSUES = STUDIES / "cold-issue-links.json"
 CAPS = (55, 100)
+
+
+def matches(pair, limit: int) -> int:
+    """Read one [results returned, qualifying accounts] pair."""
+    returned, accounts = pair
+    if (
+        type(returned) is not int
+        or type(accounts) is not int
+        or not 0 <= accounts <= returned <= limit
+    ):
+        raise ValueError("Invalid public search counts")
+    return accounts
+
+
+def issue_authors(path=ISSUES):
+    """Only issue bodies last updated before the observation month."""
+    record = load_snapshot(path)
+    if (
+        record["month"] != MONTH
+        or record["observed"] != "2026-12-27"
+        or record["updatedBefore"] != "2026-10-31"
+    ):
+        raise ValueError("Different issue search window")
+    return {h: matches(pair, 100) for h, pair in record["sites"].items()}
 
 
 def citations(path=COUNTS):
     record = load_snapshot(path)
     if record["month"] != MONTH or record["observed"] != "2026-12-27":
         raise ValueError("Different period for citation comparison")
-    result = {}
-    for cap in CAPS:
-        refs = {}
-        for host, pair in record["sites"].items():
-            returned, owners = pair[str(cap)]
-            if (
-                type(returned) is not int
-                or type(owners) is not int
-                or not 0 <= owners <= returned <= cap
-            ):
-                raise ValueError("Invalid public search counts")
-            refs[host] = owners
-        result[cap] = refs
-    return result
+    return {
+        cap: {h: matches(pair[str(cap)], cap) for h, pair in record["sites"].items()}
+        for cap in CAPS
+    }
 
 
 def adjust(point, n, donors, *, soften=False):
@@ -109,7 +124,8 @@ def replay():
         "v38": load_snapshot(cold_pairs.RESULTS)["challengerRows"],
         "v40": load_snapshot(cold_activity_study.REPLAY)["rows"],
     }
-    for cap, refs in citations().items():
+    sources = {**citations(), "issue-authors": issue_authors()}
+    for cap, refs in sources.items():
         for model, rows in versions.items():
             split = dict(compare(rows, panels, refs))
             combined = split["site"] + split["transfer"]
