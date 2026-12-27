@@ -18,21 +18,24 @@ from .sitemap_scope import Scope
 from .small_site import AS_OF, home_signals, validate_home
 
 _ICP = re.compile(
-    r"[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘晋蒙陕吉闽贵粤青藏川宁琼蜀黔滇]"
+    r"[京津沪渝冀豫云辽黑湘皖鲁新苏浙赣鄂桂甘陇晋蒙陕吉闽贵粤青藏川宁琼蜀黔滇]"
     r"(?:ICP备|ICP证|ICP经营许可证)第?\d{5,12}号",
     re.I,
 )
 _MAP_KEYS = {"links", "homeSha256", "pages", "content", "directories", "documents"}
 
 
-def _filing(raw: bytes) -> bool:
+def _filing(raw: bytes, *, legacy=False) -> bool:
     # A visible ICP-style string is a scope hint, not a registry verification.
     tree = html.document_fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
     text = tree.xpath(
         "//body//text()[not(ancestor::script or ancestor::style or ancestor::noscript "
         "or ancestor::template or ancestor::svg)]"
     )
-    return bool(_ICP.search(re.sub(r"\s+", "", "".join(text))))
+    # The first five public batches predate support for Gansu's 陇 prefix.
+    # Replay those frozen flags without changing any recorded estimates.
+    matches = _ICP.finditer(re.sub(r"\s+", "", "".join(text)))
+    return any(not legacy or not match[0].startswith("陇") for match in matches)
 
 
 def _origin(host: str, captured_at: str) -> None:
@@ -47,7 +50,13 @@ def _origin(host: str, captured_at: str) -> None:
 
 
 def extract_site(
-    host: str, raw: bytes, documents: dict[str, bytes], captured_at: str, *, scope=Scope.STANDARD
+    host: str,
+    raw: bytes,
+    documents: dict[str, bytes],
+    captured_at: str,
+    *,
+    scope=Scope.STANDARD,
+    legacy_filing=False,
 ) -> dict:
     """Replay the entry XML followed by its children. Pass {} when a map is unavailable."""
     _origin(host, captured_at)
@@ -72,7 +81,7 @@ def extract_site(
         "map": sitemap,
         "url": f"https://{host}/",
         "capturedAt": captured_at,
-        "icp": _filing(raw),
+        "icp": _filing(raw, legacy=legacy_filing),
     }
 
 
@@ -116,7 +125,9 @@ def _documents(host: str, sitemap: dict, digest: str, scope: Scope) -> dict[str,
     return docs
 
 
-def validate_site(host: str, row: dict, cache: Path | None = None, *, scope=Scope.STANDARD) -> None:
+def validate_site(
+    host: str, row: dict, cache: Path | None = None, *, scope=Scope.STANDARD, legacy_filing=False
+) -> None:
     """Reject extra fields, including target labels. Optionally replay original bytes."""
     if not isinstance(row, dict) or set(row) != {"home", "map", "url", "capturedAt", "icp"}:
         raise ValueError("Invalid site fields")
@@ -133,7 +144,14 @@ def validate_site(host: str, row: dict, cache: Path | None = None, *, scope=Scop
     validate_home(home, digest, sitemap)
     if cache is not None:
         originals = {url: _read(cache, key) for url, key in docs.items()}
-        replay = extract_site(host, _read(cache, digest), originals, row["capturedAt"], scope=scope)
+        replay = extract_site(
+            host,
+            _read(cache, digest),
+            originals,
+            row["capturedAt"],
+            scope=scope,
+            legacy_filing=legacy_filing,
+        )
         if replay != row:
             raise ValueError("Captured features do not match the originals")
 

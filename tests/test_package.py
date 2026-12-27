@@ -61,6 +61,16 @@ class DistributionTests(unittest.TestCase):
                     "COPYRIGHT.md",
                     "docs/data-sources.md",
                     "docs/NAB-LICENSE.txt",
+                    "docs/traffic-watch-check-v40.html",
+                    "data/studies/cold-citations.json",
+                    "data/studies/cold-citations-05.json",
+                    "data/studies/cold-control-06.json",
+                    "data/studies/cold-issue-links.json",
+                    "data/studies/cold-link-lock.json",
+                    "data/studies/cold-link-reference.json",
+                    "data/studies/cold-activity-replay.json",
+                    "live/src/blind/portable.html",
+                    "live/src/data/cold-catalog.json",
                 ):
                     self.assertEqual(
                         archive.read(f"traffic-watch/{name}"), (ROOT / name).read_bytes()

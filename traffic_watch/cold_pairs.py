@@ -16,10 +16,13 @@ from .small_snapshot import load_snapshot, validate_site
 RESULTS = STUDIES / "cold-pairs.json"
 BATCHES = {
     "01": "3565b455e11d790c2eaf477949602b864be011eb309bdcb68849b5b428e1fb3e",
+    "02": "81d37b495427c3e6d0a133c64554f678e2ce90f0564500ffdf9a39d52a430e7c",
+    "03": "2cc028750bda4fae33d268b8c66bd249a08f9a02534b7349ad883ddc34924fee",
+    "04": "72bcfd41a8a895fd29847c282ce7e9deaafbfd9c8b967a07da3970d3fa291462",
 }
 
 
-def verify_capture(host, capture, cache=None):
+def verify_capture(host, capture, cache=None, *, legacy_filing=False):
     """Replay a pair without traffic data and keep first-attempt availability."""
     if homepage(host) != host or set(capture) != {
         "site",
@@ -51,7 +54,7 @@ def verify_capture(host, capture, cache=None):
         ):
             raise ValueError("Estimate lacks a homepage")
         return
-    validate_site(host, site, cache)
+    validate_site(host, site, cache, legacy_filing=legacy_filing)
     if attempts[-1]["at"] != site["capturedAt"]:
         raise ValueError("Different capture time")
     context = capture["context"]
@@ -94,7 +97,7 @@ def locks(cache: Path | None = None):
             key = host.removeprefix("www.")
             if key in held or cold_reference.peers(host).keys() != peers.keys():
                 raise ValueError("Duplicate or related domain")
-            verify_capture(host, row, cache)
+            verify_capture(host, row, cache, legacy_filing=True)
             held[key] = (host, row)
     return dict(held.values())
 

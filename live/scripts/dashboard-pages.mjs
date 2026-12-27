@@ -41,12 +41,20 @@ export function englishDashboard(source) {
   const { document } = parseHTML(source);
   document.documentElement.lang = "en";
   translateTree(document.body);
+  const bilingual = [
+    "/lab",
+    "/challenge",
+    "/guide",
+    "/quiz",
+    "/benchmark",
+    "/blind",
+  ];
   for (const a of document.querySelectorAll("a[href]")) {
     const path = a.getAttribute("href");
     if (
       path.startsWith("/lookup/") ||
       path.startsWith("/#") ||
-      ["/lab", "/challenge", "/guide", "/quiz", "/benchmark"].includes(path)
+      bilingual.includes(path)
     )
       a.setAttribute("href", dashboardPath(path, true));
   }

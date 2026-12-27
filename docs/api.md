@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `GET /api/v1/openapi.json` | 导入 API 客户端或生成类型 | 当前服务实际打包的规范 |
 | `GET` 或 `POST /api/v1/estimates` | 只知道网站域名，想查一个有明确起止日期的 PV 数字或区间 | 随服务发布的固定快照，查询不访问第三方 |
+| `GET` 或 `POST /api/v1/structure` | 核对单个主机按网页结构得出的历史月 PV 估值 | 预先记录与历史复算分列，不向目标站或统计服务发请求 |
 | `POST /api/v1/estimates/batch` | [批量查询和同口径对比](v29.md)，一次 1 至 20 个网站首页 | 固定快照，按唯一主机扣费 |
 | `GET` 或 `POST /api/v1/history` | [完整自然月 PV](v31.md#中文说明)，传入 `url` 和可选 `month`，例如 `2026-11` | 固定公开档案，不补齐缺月，每次一个额度 |
 | `GET` 或 `POST /api/v1/traffic` | 需要各来源的时间序列、异常、年报、排名或来源状态 | 公共接口、站主授权公开的汇总、缓存和固定快照 |
@@ -76,6 +77,28 @@ curl -fsS --get "$BASE/api/v1/estimates" --data-urlencode 'url=blog.diqigan.cn'
 - 单站查询的 `url` 必填，最长 512 个字符。可传域名或使用标准端口的 HTTP(S) 网址。省略协议默认 HTTPS。拒绝 IP、本地域名、用户凭据和非标准端口。服务会去除查询串和片段。
 - GET 将参数分别进行 URL 编码。POST 使用 `Content-Type: application/json`，正文是一个 UTF-8 对象，最多 4,096 字节。不要同时在 POST 的地址上加查询参数。未知字段、重复的 GET 参数和不支持的 scope 会返回 400。
 - 只提交可公开的地址。访问日志可能记录 GET 原始地址。流量查询会将适用的域名或路径发送给对应数据源。请勿附带访问令牌、私有路径或个人信息。
+
+## 仅依据页面结构的估值
+
+从 OpenAPI 文件 `info.version = 1.5.0` 开始提供。路径版本仍为 v1。部署后可以用下方请求查一个存档值。
+
+~~~sh
+curl 'http://127.0.0.1:3000/api/v1/structure?url=ameow.xyz'
+curl -H 'Content-Type: application/json' -d '{"url":"ameow.xyz"}' \
+  http://127.0.0.1:3000/api/v1/structure
+~~~
+
+输入只接受 `url`。请使用完整主机名或标准 HTTP(S) 首页，保留 www。拒绝路径、登录信息、查询串、片段和额外参数，包括实测 PV。每次有效查询占用一个共享额度。浏览器核对页可直接在本地比较，使用此接口则会把查询的主机名发给 API。
+
+| data.status | 含义 | 示例 |
+| --- | --- | --- |
+| `estimated` | 有估值。参考区间和参考站数分别见 `estimate.low`、`high` 和 `peers` | ameow.xyz 的 `estimate.value` 为 2,477 |
+| `abstained` | 采集时证据不足，保留原始拒估 | catsmind.cn |
+| `unavailable` | 档案中没有这个精确主机，查询到此结束 | www.ameow.xyz |
+
+均返回 HTTP 200。缺失与拒估不带估值字段。月份固定为 2026-11，指标为 pageviews。数据来自项目保存的公开页面结构，不包含目标站后台实测。可用记录的 `provenance` 区分 `locked` 预先记录、`control` 对照和 `replay` 事后复算。对应证据为 `sourceUrl`，采集日或最后一次尝试日见 `capturedDayUTC`。
+
+`basis` 为 `homepage` 时只使用首页，为 `home-and-map` 时另有同站地图，为 `peer-center` 时只有相近类别的小样本稳健中心。`caution=limited-navigation` 提示脚本型或下载站可能严重低估。`experimental` 对应 V38。可选的 `activity` 对应 V40 研究值，并单列 `sourceUrl`。只有 177 个候选主机中此前成功估算的 169 个有此字段。对另行锁定的 112 个仅用首页估算的主机，可选字段 `homeLinks` 返回[首页加公开代码引用的实验值](v40-homepage.md)及独立来源。查询时不会向 GitHub 发送域名。以上实验均不参与主估值评分。可对新站运行 [Python 工具](v40.md)。
 
 ## 批量查询
 

@@ -18,11 +18,15 @@ export const actions = [
   "lookup",
   "compare",
   "evidence",
+  "blind",
+  "repo",
+  "example",
 ];
 
 // The dashboard and benchmark collect no interaction counts for untagged visits.
 export function needsChannel(action) {
-  return ["lookup", "compare", "evidence"].includes(action);
+  const tagged = ["lookup", "compare", "evidence", "blind", "repo", "example"];
+  return tagged.includes(action);
 }
 
 export function channel(search) {

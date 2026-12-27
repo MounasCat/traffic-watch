@@ -56,3 +56,11 @@ A tie by size hides a 6.5-fold difference in pageviews. 站点地图中都是 14
 Each public counter covers one hostname across all paths. Daily totals match the full calendar month in Asia/Shanghai. The examples were chosen for this quiz. [See the full model study](v34.md).
 
 每个公开计数器都按单一主机、所有路径计算，核对北京时间整月总数与逐日之和。三道题经过挑选，模型精度请看[完整评测](v34.md#中文说明)。
+
+## V40 核对页
+
+站点的 `/blind` 与 `/en/blind` 共用一份内容和本地计算逻辑。有来源标记时，`blind` 代表主动提交查询，`example` 代表主动选择公开案例，`repo` 代表点击仓库入口。每个动作在同一文档中最多计一次，默认加载的案例不计。计数请求只发送动作、语言和预定义渠道。域名、文件、实际 PV、误差和来源网址均不进入计数。GPC 和 DNT 会关闭这些动作计数。
+
+下载的单文件 HTML 没有计数脚本。在线动作次数无法识别独立真人，也无法证明用户给项目加星。
+
+“复制公开案例链接”只会复制本站固定路径、`?via=friend` 和一个公开案例标记。输入自己的域名或实测数据后，复制的是默认公开案例。域名、PV、CSV、原页面查询参数或任意片段均不进入分享链接。网站不会替用户发布。打开分享链接不会自动产生案例点击事件。

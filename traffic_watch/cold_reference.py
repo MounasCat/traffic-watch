@@ -8,13 +8,23 @@ before parsing any of that peer's features or outcomes.
 import argparse
 import json
 from hashlib import sha256
+from importlib.resources import files
+from zipimport import zipimporter
 
 from .io import json_bytes, staged_file
 from .signal_sources import STUDIES
 from .sitemap_month import homepage
 from .small_site import Peer
 
-TABLE = STUDIES / "cold-reference.tsv"
+
+def model_file(name):
+    """A standalone zip application has no physical studies directory."""
+    if isinstance(__loader__, zipimporter):
+        return files("traffic_watch") / "model" / name
+    return STUDIES / name
+
+
+TABLE = model_file("cold-reference.tsv")
 DIGEST = "beb79d86e5b9f4e717c94a1058aceec45dbc1bd19731daf84d0da251030aa27f"
 
 # These are exclusion boundaries for the fixed panel, not a general-purpose

@@ -61,7 +61,9 @@ def fetch_document(url):
     return fetch_public(url, {"Accept": media, "Accept-Language": "zh-CN,zh;q=0.8,en;q=0.5"})
 
 
-def collect(name, fetch=fetch_document, *, compare=False, scope=Scope.STANDARD):
+def collect(
+    name, fetch=fetch_document, *, compare=False, scope=Scope.STANDARD, product_check=False
+):
     """Read a robots file, homepage and optional same-host sitemap tree once."""
     host = homepage(name)
     root = f"https://{host}/"
@@ -103,6 +105,13 @@ def collect(name, fetch=fetch_document, *, compare=False, scope=Scope.STANDARD):
         from .cold_cadence import evidence
 
         captured["context"] = evidence(raw, host)
+    if product_check:
+        # Use exactly the same HTML as the primary model. No script execution
+        # or extra requests for analytics, downloads or linked pages.
+        from . import cold_product
+
+        purpose = cold_product.evidence(raw, home)
+        captured["product"] = cold_product.forecast(host, home, sitemap, purpose)
     return captured
 
 
@@ -115,10 +124,10 @@ def forecast(host, site, *, exclude=(), scope=Scope.STANDARD):
     return display(host, home, snapshot, cold_reference.peers(host, exclude=exclude))
 
 
-def receipt(name, fetch=fetch_document, *, compare=False, cms_maps=False):
+def receipt(name, fetch=fetch_document, *, compare=False, cms_maps=False, product_check=False):
     host = homepage(name)
     scope = Scope.CMS if cms_maps else Scope.STANDARD
-    capture = collect(host, fetch, compare=compare, scope=scope)
+    capture = collect(host, fetch, compare=compare, scope=scope, product_check=product_check)
     site = capture["site"]
     prediction = forecast(host, site, scope=scope)
     if compare:
@@ -165,8 +174,16 @@ def map_sensitivity(host, site, prediction, *, exclude=()):
     }
 
 
-def lookup(name, fetch=fetch_document, *, cms_maps=False):
-    record = receipt(name, fetch, compare=True, cms_maps=cms_maps)
+def lookup(
+    name,
+    fetch=fetch_document,
+    *,
+    cms_maps=False,
+    product_check=False,
+    activity_check=False,
+    github_links=False,
+):
+    record = receipt(name, fetch, compare=True, cms_maps=cms_maps, product_check=product_check)
     result = record["prediction"]
     if result is None:
         raise ValueError("首页缺少足够的日期或导航信息，也没有可用的站点地图")
@@ -184,6 +201,9 @@ def lookup(name, fetch=fetch_document, *, cms_maps=False):
         )
     elif result["basis"] == "homepage":
         label += "未取得可用站点地图，估值只依据首页。"
+    if result["group"] == "thin":
+        result["warning"] = "limited-navigation"
+        label += "首页导航和日期很少，下载或交互型网站可能被低估几个数量级。"
     sensitivity = map_sensitivity(record["host"], record["site"], result)
     if sensitivity is not None:
         result["mapSensitivity"] = sensitivity
@@ -202,4 +222,25 @@ def lookup(name, fetch=fetch_document, *, cms_maps=False):
     if record["via"] and re.search(r"/[0-9]{4}-[0-9]{3}[0-9xX]/", record["via"]["url"]):
         label += "该站使用期刊模板。同类机构的三份实测均超过区间上限。"
         result["warning"] = "journal-template"
+    if activity_check:
+        from . import cold_activity
+
+        site = record["site"]
+        activity = cold_activity.forecast(
+            record["host"], site["home"], site["map"], record["context"]
+        )
+        result["activityCheck"] = dict(
+            model=cold_activity.MODEL,
+            **{key: activity[key] for key in ("estimate", "low", "high")},
+        )
+        label += "另列 V40 结构实验值，仅用相同页面，尚无独立验证。"
+    if github_links:
+        from . import cold_links
+
+        result["linkCheck"] = cold_links.compare(record["host"], record["site"], record["context"])
+    if product := record.get("product"):
+        result["productCheck"] = dict(model="v40-product", **product)
+        label += "另列产品站实验估值。该方案由既往低估启发，尚无独立准确率证据。"
+    elif product_check:
+        label += "当前页面不符合产品站实验条件，未给出该项估值。"
     return label, result

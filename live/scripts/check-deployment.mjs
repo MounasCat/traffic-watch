@@ -68,7 +68,7 @@ export async function checkDeployment(input, request = fetch) {
     await read(api + "/openapi.json", "application/json")
   ).json();
   assert.match(spec.openapi, /^3\.1\./);
-  for (const name of ["traffic", "estimates", "history"])
+  for (const name of ["traffic", "estimates", "history", "structure"])
     assert.ok(spec.paths?.[api + "/" + name]?.get, "Missing GET " + name);
 
   const batch = api + "/estimates/batch";
@@ -80,6 +80,8 @@ export async function checkDeployment(input, request = fetch) {
     "/en",
     "/en/check",
     "/en/compare",
+    "/blind",
+    "/en/blind",
     "/lab",
     "/en/lab",
     "/challenge",
@@ -89,7 +91,9 @@ export async function checkDeployment(input, request = fetch) {
   ]) {
     const page = origin + path;
     const image =
-      origin + (path.startsWith("/en") ? "/social-en.jpg" : "/social.jpg");
+      origin +
+      (path.endsWith("/blind") ? "/blind" : "/social") +
+      (path.startsWith("/en") ? "-en.jpg" : ".jpg");
     assert.ok(
       map.includes("<loc>" + page + "</loc>"),
       "Missing sitemap entry " + path,
@@ -111,6 +115,21 @@ export async function checkDeployment(input, request = fetch) {
       assert.ok(
         html.includes('id="lookup"') && html.includes('src="/english.js"'),
       );
+    }
+    if (path.endsWith("/blind")) {
+      for (const id of [
+        "lookup",
+        "archive",
+        "pv",
+        "csv",
+        "localFile",
+        "shareCase",
+        "cutoff",
+        "nestedHits",
+      ])
+        assert.ok(html.includes('id="' + id + '"'));
+      assert.ok(html.includes('src="/blind.js"'));
+      assert.ok(html.includes('href="/blind.css"'));
     }
     if (path.endsWith("/lab")) {
       for (const id of ["audit-text", "forecast-text", "forecast-month"])
@@ -143,6 +162,25 @@ export async function checkDeployment(input, request = fetch) {
   assert.ok(trafficJs.includes("includeHistory"));
   const trafficCss = await (await read("/traffic.css", "text/css")).text();
   assert.ok(trafficCss.includes("#history-bars"));
+  await (await read("/blind.css", "text/css")).text();
+  await (await read("/blind.js", "text/javascript")).text();
+  await (await read("/blind-metrics.js", "text/javascript")).text();
+  const path = api + "/structure?url=ameow.xyz";
+  const lookup = await read(path, "application/json");
+  const saved = (await lookup.json()).data;
+  assert.equal(saved.status, "estimated");
+  assert.equal(saved.estimate.value, 2477);
+  assert.equal(saved.provenance, "locked");
+  assert.equal(saved.activity.value, 2437);
+  const file = await read("/traffic-watch-check-v40.html", "text/html");
+  assert.match(file.headers.get("content-disposition"), /attachment/);
+  const raw = await file.text();
+  assert.match(raw, /connect-src 'none'/);
+  assert.doesNotMatch(raw, /unsafe-inline|blind-metrics|id="shareCase"/);
+  assert.match(raw, /script-src 'sha256-/);
+  assert.match(raw, /style-src 'sha256-/);
+  assert.match(raw, /id="localFile"/);
+  assert.match(raw, /--save-json estimate\.json/);
   const labJs = await (await read("/lab.js", "text/javascript")).text();
   assert.ok(labJs.includes("/api/v1/estimates/batch"));
   await (await read("/lab.css", "text/css")).text();
@@ -151,7 +189,12 @@ export async function checkDeployment(input, request = fetch) {
   ).text();
   assert.ok(dashboardJs.includes("/api/v1/traffic"));
   await (await read("/dashboard.css", "text/css")).text();
-  for (const path of ["/social.jpg", "/social-en.jpg"]) {
+  for (const path of [
+    "/social.jpg",
+    "/social-en.jpg",
+    "/blind.jpg",
+    "/blind-en.jpg",
+  ]) {
     const cover = await (await read(path, "image/jpeg")).bytes();
     assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
   }
@@ -225,7 +268,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, ten pages, shared dashboards and owner tools, both social images, two monthly archives, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, twelve pages, shared dashboards and owner tools, four social images and the offline checker, two monthly archives, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

@@ -1,5 +1,6 @@
-// Both tools use the same validators and snapshot functions as the HTTP API.
+// The tools use the same validators and snapshot functions as the HTTP API.
 // The local server never imports a live provider, database or request handler.
+import { structureTool, structureSnapshot } from "./blind/snapshot.js";
 import { batchHosts, batchReport } from "./batch-snapshot.js";
 import { historyInput, monthlyHistory } from "./monthly-history.js";
 import { Problem } from "./public-url.js";
@@ -9,7 +10,7 @@ import spec from "./server/openapi.json" with { type: "json" };
 export const serverInfo = {
   name: "traffic-watch",
   title: "Traffic Watch",
-  version: "36.0.0",
+  version: "40.0.0",
   websiteUrl: "https://traffic-watch.verdantelm2048.chatgpt.site/en",
 };
 
@@ -50,6 +51,7 @@ export const snapshotTools = [
     },
     annotations,
   },
+  structureTool,
 ];
 
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -65,13 +67,17 @@ export function rpcError(id, code, message) {
 function callTool(id, params, version) {
   const args = params?.arguments;
   const batch = params?.name === "compare_pageviews";
-  if (!batch && params?.name !== "monthly_pageviews")
+  const structure = params?.name === structureTool.name;
+  if (!batch && !structure && params?.name !== "monthly_pageviews")
     return rpcError(id, -32602, "Expected a supported tool name");
   if (!isObject(args))
     return rpcError(id, -32602, "Expected a tool arguments object");
   if (batch) {
     if (!Array.isArray(args.urls) || Object.keys(args).length !== 1)
       return rpcError(id, -32602, "Expected a single urls array");
+  } else if (structure) {
+    if (typeof args.url !== "string" || Object.keys(args).length !== 1)
+      return rpcError(id, -32602, "Expected a single url string");
   } else if (
     typeof args.url !== "string" ||
     (Object.hasOwn(args, "month") && typeof args.month !== "string") ||
@@ -84,6 +90,8 @@ function callTool(id, params, version) {
     let data;
     if (batch) {
       data = batchReport(batchHosts(args.urls), pageviewSnapshot);
+    } else if (structure) {
+      data = structureSnapshot(args.url);
     } else {
       const { url, month } = historyInput(args);
       data = monthlyHistory(url, month);

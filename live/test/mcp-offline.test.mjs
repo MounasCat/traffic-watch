@@ -84,7 +84,7 @@ test("stdio negotiation supports discovery, older clients and standalone input s
       hello.result.protocolVersion,
       version === "future" ? "2025-11-25" : version,
     );
-    assert.equal(hello.result.serverInfo.version, "36.0.0");
+    assert.equal(hello.result.serverInfo.version, "40.0.0");
     assert.deepEqual(hello.result.capabilities, { tools: {} });
     const { result } = dispatch(
       call("monthly_pageviews", { url: "example.org" }),
@@ -102,7 +102,7 @@ test("stdio negotiation supports discovery, older clients and standalone input s
   const { tools } = dispatch(rpc("tools/list")).result;
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ["compare_pageviews", "monthly_pageviews"],
+    ["compare_pageviews", "monthly_pageviews", "estimate_from_structure"],
   );
   for (const tool of tools) {
     assert.equal(tool.annotations.readOnlyHint, true);
@@ -191,6 +191,7 @@ test("reproducible MCPB runs outside the checkout with the same source and scope
     createHash("sha256").update(archive).digest("hex"),
   );
   assert.deepEqual(build(folder), first);
+  t.diagnostic("MCPB SHA-256 " + first.fileSha256);
   assert.deepEqual(await readFile(file), archive);
   const dir = join(folder, "unpacked");
   execFileSync("unzip", ["-q", file, "-d", dir]);
@@ -245,7 +246,7 @@ test("reproducible MCPB runs outside the checkout with the same source and scope
     "102no.com",
     "bücher.de",
   ];
-  const [hello, list, comparison, specific] = run(
+  const [hello, list, comparison, specific, structure] = run(
     entry,
     [
       init("2025-11-25"),
@@ -253,11 +254,19 @@ test("reproducible MCPB runs outside the checkout with the same source and scope
       rpc("tools/list"),
       call("compare_pageviews", { urls }),
       call("monthly_pageviews", { url: "zh.wikipedia.org", month: "2024-02" }),
+      call("estimate_from_structure", { url: "ameow.xyz" }),
     ],
     { cwd: folder },
   );
   assert.deepEqual(hello.result.serverInfo, serverInfo);
   assert.deepEqual(list.result.tools, snapshotTools);
+  assert.equal(structure.result.structuredContent.estimate.value, 2477);
+  assert.equal(structure.result.structuredContent.activity.value, 2437);
+  assert.match(
+    structure.result.structuredContent.activity.sourceUrl,
+    /cold-activity-lock\.json$/,
+  );
+  assert.equal(structure.result.structuredContent.provenance, "locked");
   const report = batchReport(batchHosts(urls), pageviewSnapshot);
   assert.deepEqual(comparison.result.structuredContent, report);
   assert.deepEqual(JSON.parse(comparison.result.content[0].text), report);

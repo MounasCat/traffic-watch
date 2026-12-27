@@ -1,14 +1,14 @@
 # 用 MCP 查询网站流量
 
-将支持 HTTP 的 MCP 客户端连接到 `POST /mcp`。服务提供三个只读工具。`query_traffic` 返回公开或已授权公开的汇总指标和来源，可能访问上游。`compare_pageviews` 和 `monthly_pageviews` 使用随包的历史快照，请勿发送含敏感信息的网址。
+将支持 HTTP 的 MCP 客户端连接到 `POST /mcp`。服务提供四个只读工具。`query_traffic` 返回公开或已授权公开的汇总指标和来源，可能访问上游。`compare_pageviews`、`monthly_pageviews` 和 `estimate_from_structure` 使用随包的历史快照，请勿发送含敏感信息的网址。
 
 [公开演示](https://traffic-watch.verdantelm2048.chatgpt.site/)的网页和 [HTTP API v1](api.md) 可匿名访问。Sites 托管的 MCP 入口 `https://traffic-watch.verdantelm2048.chatgpt.site/mcp` 需要授权，直接匿名请求会返回 HTTP 401。连接后可以用 `query_traffic` 查询 `www.suzhou.gov.cn`，对照 2025 年报的 19,519,093 PV。下方命令使用本地服务。
 
 ## Offline desktop tools · 离线接入
 
-Download [traffic-watch-v36.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v36/traffic-watch-v36.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v36/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
+Download [traffic-watch-v40.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
 
-离线版包含两个只读工具。`monthly_pageviews` 输入 `{"url":"macin.org","month":"2026-11"}` 可核对 5,463 PV、日期和出处。省略 `month` 可查已收录的全部月份。`compare_pageviews` 接受 1 至 20 个公开首页，按输入顺序返回。只比较 `comparisons` 中可比的同组结果。在线的 `query_traffic` 依赖部署服务，未打包到离线版。
+离线版包含三个只读工具。`estimate_from_structure` 查询只用网页结构的估值。`monthly_pageviews` 输入 `{"url":"macin.org","month":"2026-11"}` 可核对 5,463 PV、日期和出处。省略 `month` 可查已收录的全部月份。`compare_pageviews` 接受 1 至 20 个公开首页，按输入顺序返回。只比较 `comparisons` 中可比的同组结果。在线的 `query_traffic` 依赖部署服务，未打包到离线版。
 
 可在仓库根目录用源码运行或自行生成文件。未安装依赖时，先运行 `npm --prefix live ci`。
 
@@ -68,6 +68,18 @@ mcp_request '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"que
 ```
 
 第一条通知返回 HTTP 202 和空正文。第二条在 `result.tools` 列出参数。第三条发起一次查询，唯一参数 `url` 是公网域名或标准端口的 HTTP(S) 地址。工具会去掉查询参数和片段，拒绝凭据、IP 地址及本地域名。
+
+## 按网页结构核对历史估值
+
+`estimate_from_structure` 同时支持 HTTP 与本地 stdio。用 `estimate` 核对原始预测。`experimental` 是 V38 对照，`activity` 是 V40 结构研究值。`homeLinks` 是 112 个候选站的[首页与公开引用实验](v40-homepage.md)记录。三项对照均可能缺失。MCP 只读归档，不实时搜索代码。初始化之后发送以下单行请求。
+
+~~~json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"estimate_from_structure","arguments":{"url":"ameow.xyz"}}}
+~~~
+
+应得到 2026 年 11 月的主值 2,477 PV、参考范围 402 至 15,721、实验值 2,121 以及来源链接。完整主机名精确匹配，保留 www。`catsmind.cn` 返回 `abstained`，`www.ameow.xyz` 返回 `unavailable`。二者均不可解释成零 PV。详细口径见 [结构估值 API](api.md#仅依据页面结构的估值)。
+
+The local tool reads the same archived records as `/api/v1/structure`. Keep the month, exact host, basis, caveats and source with the estimate. A pre-recorded estimate is still a model output, never a verified traffic total.
 
 ## 批量比较
 

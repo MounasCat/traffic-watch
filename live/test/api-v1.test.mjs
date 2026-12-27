@@ -44,7 +44,7 @@ async function failure(response, status, code) {
 test("OpenAPI, method negotiation and CORS are scoped to the public routes", async () => {
   const spec = await call("/openapi.json");
   assert.deepEqual(await spec.json(), document);
-  for (const resource of ["traffic", "estimates", "history"]) {
+  for (const resource of ["traffic", "estimates", "history", "structure"]) {
     for (const verb of ["get", "post"]) {
       const op = document.paths[path + "/" + resource][verb];
       assert.ok(op.operationId);
@@ -495,4 +495,101 @@ test("batch contracts reuse snapshots, return every item, and count only unique 
   assert.deepEqual(response.result.structuredContent, result.data);
   assert.deepEqual(JSON.parse(response.result.content[0].text), result.data);
   assert.equal(debits, 2);
+});
+
+test("published structure snapshots use exact hosts and no live requests", async (t) => {
+  const source = await import("../src/blind/snapshot.js");
+  const { mcp } = await import("../src/server/mcp.js");
+  const { default: catalog } = await import("../src/data/cold-catalog.json", {
+    with: { type: "json" },
+  });
+  const network = t.mock.method(globalThis, "fetch", () => {
+    throw Error("Unexpected outbound request");
+  });
+  let reservations = 0;
+  const env = {
+    DB: {
+      prepare() {
+        return {
+          bind(shared, limit, client, cap) {
+            assert.match(shared, /^api:query:/);
+            assert.equal(cap, 60);
+            assert.equal(limit, 600);
+            reservations++;
+            return {
+              all: async () => ({
+                results: [
+                  { bucket: shared, count: 2 },
+                  { bucket: client, count: 2 },
+                ],
+              }),
+            };
+          },
+        };
+      },
+    },
+  };
+  for (const host of Object.keys(catalog.sites)) {
+    checkSchema("StructureResponse", {
+      apiVersion: "v1",
+      data: source.structureSnapshot(host),
+    });
+  }
+  for (const [url, status] of [
+    ["https://AMEOW.xyz./", "estimated"],
+    ["b.ncii.cn", "estimated"],
+    ["dorck.cn", "estimated"],
+    ["foldcraftlauncher.cn", "estimated"],
+    ["uni-halo.925i.cn", "estimated"],
+    ["catsmind.cn", "abstained"],
+    ["www.ameow.xyz", "unavailable"],
+  ]) {
+    const data = source.structureSnapshot(url);
+    assert.equal(data.status, status);
+    if (url === "dorck.cn") {
+      assert.equal(data.provenance, "replay");
+      assert.match(data.sourceUrl, /\/small-snapshot\.json$/);
+    }
+    if (url === "b.ncii.cn") {
+      assert.equal(data.estimate.value, 1474);
+      assert.equal(data.homeLinks.value, 1606);
+      assert.match(data.homeLinks.sourceUrl, /cold-link-lock\.json$/);
+    }
+    const start = reservations;
+    for (const response of [
+      await call("/structure?" + new URLSearchParams({ url }), {}, env),
+      await call("/structure", post({ url }), env),
+    ]) {
+      assert.equal(response.status, 200);
+      const result = await response.json();
+      checkSchema("StructureResponse", result);
+      assert.deepEqual(result.data, data);
+    }
+    const request = {
+      jsonrpc: "2.0",
+      method: "tools/call",
+      params: { name: source.structureTool.name, arguments: { url } },
+      id: 7,
+    };
+    const remote = await mcp(new Request(origin + "/mcp", post(request)), env);
+    const { result } = await remote.json();
+    assert.deepEqual(result.structuredContent, data);
+    assert.deepEqual(JSON.parse(result.content[0].text), data);
+    assert.equal(reservations - start, 3);
+  }
+  const original = reservations;
+  for (const input of [
+    {},
+    { url: "example.org/report" },
+    { url: "user:secret@ameow.xyz" },
+    { url: "ameow.xyz", pv: 12 },
+    { url: "ameow.xyz?secret=1" },
+    { url: "ameow.xyz#" },
+    { url: "ameow.xyz/report/.." },
+  ]) {
+    const response = await call("/structure", post(input), env);
+    await failure(response, 400, "invalid_request");
+  }
+  assert.equal(reservations, original);
+  assert.equal(network.mock.callCount(), 0);
 });

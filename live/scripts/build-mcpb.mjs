@@ -21,7 +21,7 @@ const manifest = {
   display_name: title,
   version,
   description:
-    "Compare website pageviews and read monthly history offline with source links.",
+    "Check URL-only estimates and compare historical pageviews offline with source links.",
   long_description:
     "Look up public homepages in a fixed Traffic Watch snapshot. Review the reporting period, source, scope and uncertainty before comparing sites. Runs locally without accounts or API keys.",
   author: { name: "MounasCat", url: "https://github.com/MounasCat" },
@@ -44,7 +44,7 @@ function select(row, keys) {
   return Object.fromEntries(keys.map((key) => [key, row[key]]));
 }
 
-// Only retain data consumed by the two lookup paths. Never package quotes,
+// Only retain data consumed by the offline lookup paths. Never package quotes,
 // daily series, raw pages or browser-only presentation and benchmark data.
 function project(file, data) {
   const fields = [
@@ -129,6 +129,7 @@ function project(file, data) {
     case "cn-single-market":
     case "dap-calibration":
     case "market-model":
+    case "cold-catalog":
     case "monthly-history":
     case "publisher-series":
     case "publisher-months":
@@ -232,9 +233,11 @@ const guide = [
   "",
   "Run node server/index.mjs with Node.js 24 or later. The server reads and writes",
   "one UTF-8 JSON-RPC message per line over stdio. The input limit is 64 KiB per line.",
-  "The two read-only tools use a fixed offline snapshot. They send no requests,",
+  "The three read-only tools use a fixed offline snapshot. They send no requests,",
   "write no local history and require no account, credentials or package installation.",
   "",
+  "- estimate_from_structure accepts an exact public homepage such as ameow.xyz.",
+  "  Distinguish locked records, controls and replays. A gap is never zero.",
   "- compare_pageviews accepts a urls array of 1 to 20 public homepages.",
   "- monthly_pageviews accepts a url and optionally a month such as 2026-11.",
   "",
@@ -293,7 +296,7 @@ for (const file of [
 }
 
 const output = resolve(
-  process.argv[2] ?? join(root, "dist/v36/traffic-watch-v36.mcpb"),
+  process.argv[2] ?? join(root, "dist/v40/traffic-watch-v40.mcpb"),
 );
 if (!output.endsWith(".mcpb") || process.argv.length > 3)
   throw new Error("Expected an optional output.mcpb file");

@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { labPage } from "../src/lab/page.js";
 import { build } from "esbuild";
 import { packIndex } from "./pack-index.mjs";
+import { portableFile } from "./build-blind.mjs";
 
 const localSnapshot = {
   name: "offline-snapshot",
@@ -177,6 +178,7 @@ for (const [page, html] of [
   ["check", challenge],
   ["en", english],
   ["check-en", englishCheck],
+  ["check-v40", portableFile(await read("src/blind/portable.html"))],
 ]) {
   if (
     html.includes("/api/v1/estimates") ||

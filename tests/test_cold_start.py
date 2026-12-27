@@ -107,6 +107,23 @@ class CounterFreeTests(unittest.TestCase):
             self.assertIsNone(landing(self.host, script.format(url).encode()))
         self.assertIsNone(landing(self.host, self.docs[""] + b"<script>anything()</script>"))
 
+    def test_visible_gansu_filing_is_metadata_and_old_locks_stay_reproducible(self):
+        html = '<a href="https://beian.miit.gov.cn/">陇ICP备2023002645号</a>'
+        self.docs[""] = self.html.replace(b"</body>", html.encode() + b"</body>")
+        current = receipt(self.host, self.fetch)
+        self.assertTrue(current["site"]["icp"])
+        legacy = extract_site(
+            self.host, self.docs[""], {}, current["site"]["capturedAt"], legacy_filing=True
+        )
+        self.assertFalse(legacy["icp"])
+        self.docs[""] = self.html.replace(
+            b"</body>", "<script>陇ICP备2023002645号</script></body>".encode()
+        )
+        hidden = receipt(self.host, self.fetch)
+        self.assertFalse(hidden["site"]["icp"])
+        old_flag = dict(current["site"], icp=False)
+        self.assertEqual(current["prediction"], forecast(self.host, old_flag))
+
     def test_declined_paths_and_missing_map(self):
         self.docs["robots.txt"] = b"User-agent: *\nDisallow: /sitemap"
         record = receipt(self.host, self.fetch)

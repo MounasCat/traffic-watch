@@ -23,9 +23,16 @@ export function taggedArrival(request, url, db) {
   const headers = request.headers;
   if (
     request.method !== "GET" ||
-    !["/", "/en", "/quiz", "/en/quiz", "/benchmark", "/en/benchmark"].includes(
-      url.pathname,
-    ) ||
+    ![
+      "/",
+      "/en",
+      "/quiz",
+      "/en/quiz",
+      "/blind",
+      "/en/blind",
+      "/benchmark",
+      "/en/benchmark",
+    ].includes(url.pathname) ||
     !allowsMeasurement(headers) ||
     headers.get("Sec-Fetch-Mode") !== "navigate" ||
     headers.get("Sec-Fetch-Dest") !== "document" ||

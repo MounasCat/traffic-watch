@@ -15,7 +15,6 @@ from urllib.parse import urljoin, urlsplit
 from lxml import html
 
 from . import cold_reference, small_capacity, small_site, small_v36
-from .signal_sources import STUDIES
 from .small_public import peer_range
 
 _SKIP = {"noscript", "script", "style", "svg", "template"}
@@ -92,7 +91,7 @@ def inspect_home(raw: bytes, host: str, as_of: date = small_site.AS_OF) -> HomeC
     return HomeContext(len(domains - deep), len(deep), fsum(30 / (30 + d) for d in days))
 
 
-TABLE = STUDIES / "cold-cadence.json"
+TABLE = cold_reference.model_file("cold-cadence.json")
 DIGEST = "79d3aa8290b80db352ac5cd1115990f3ebd5262d7517af9caf24269bdff55837"
 
 
@@ -149,18 +148,19 @@ def adjust(landing, values, context):
     return x
 
 
-def forecast(host, home, snapshot, record, *, exclude=()):
+def forecast(host, home, snapshot, record, *, exclude=(), transform=adjust):
+    """Use one transformation for the target, all training peers and every fold."""
     # The held-out site uses its own snapshot, never its row in the archive.
     target = check(record, home)
     table = contexts()
     pool = cold_reference.peers(host, exclude=exclude)
     for name, peer in pool.items():
-        values = adjust(peer.landing, peer.features, check(table[name]))
+        values = transform(peer.landing, peer.features, check(table[name]))
         pool[name] = replace(peer, features=values)
 
     def rule(home, snapshot=None):
         sparse, x = small_capacity.features(home, snapshot)
-        return sparse, adjust(sparse, x, target)
+        return sparse, transform(sparse, x, target)
 
     sparse, x = rule(home, snapshot)
     model = small_v36.estimator(pool, sparse, exclude=host, rule=rule)
