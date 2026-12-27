@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 from . import cold_start
 from .sitemap_month import homepage
@@ -113,6 +114,12 @@ def main(argv=None):
         action="store_true",
         help="Compare the V40 activity model on the same documents",
     )
+    parser.add_argument(
+        "--save-json",
+        type=Path,
+        metavar="FILE",
+        help="Create a new local JSON file for the browser checker without overwriting a file",
+    )
     options = parser.parse_args(argv)
     try:
         point = estimate(
@@ -126,6 +133,17 @@ def main(argv=None):
         if options.en:
             parser.error("No estimate. Check the HTTPS homepage and its access rules.")
         parser.error(f"未能估算，请核对 HTTPS 首页、访问许可和页面结构（{type(exc).__name__}）。")
+    if options.save_json:
+        # Browser imports use UTF-8 on every OS, including Windows terminals
+        # where shell redirection may use a different default encoding.
+        try:
+            with options.save_json.open("x", encoding="utf-8") as output:
+                json.dump(point, output, ensure_ascii=False, allow_nan=False)
+                output.write("\n")
+        except OSError:
+            if options.en:
+                parser.error("Cannot create the JSON file. Choose a new writable path.")
+            parser.error("无法创建 JSON 文件。请选用可写入的新文件名。")
     if options.json:
         print(json.dumps(point, ensure_ascii=False, allow_nan=False))
     else:

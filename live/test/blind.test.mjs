@@ -70,6 +70,63 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(one("compare").hidden, true);
     assert.equal(one("source").hasAttribute("href"), false);
     assert.match(one("command").textContent, /unknown\.example\.org/);
+    assert.equal(one("localImport").hidden, false);
+    assert.match(one("command").textContent, /--save-json estimate\.json/);
+    const receipt = {
+      client: "40.0.0",
+      version: "v37",
+      model: "structure-only",
+      host: "unknown.example.org",
+      month: "2026-11",
+      basis: "homepage",
+      estimate: 500,
+      low: 200,
+      high: 1000,
+      source: "https://untrusted.example.org/",
+    };
+    const readFile = (text, size = 240) =>
+      one("localFile").onchange({ target: { files: [{ size, text }] } });
+    const importPoint = (data) => readFile(async () => JSON.stringify(data));
+    for (const invalid of [
+      { host: "different.example.org" },
+      { month: "2026-10" },
+      { model: "unknown" },
+      { high: 300 },
+      { low: -1 },
+      { estimate: 500.5 },
+      { basis: "<script>" },
+    ]) {
+      await importPoint({ ...receipt, ...invalid });
+      assert.ok(one("importStatus").textContent);
+      assert.equal(one("compare").hidden, true);
+    }
+    await readFile(async () => JSON.stringify(receipt), 16385);
+    assert.equal(one("compare").hidden, true);
+    await importPoint(receipt);
+    assert.equal(one("estimate").textContent, "500");
+    assert.match(one("status").textContent, /Local calculation|本机重算/);
+    assert.equal(one("source").hasAttribute("href"), false);
+    assert.equal(one("source").hidden, true);
+    assert.equal(one("compare").hidden, false);
+    one("pv").value = "900";
+    one("check").onsubmit(submit);
+    assert.equal(one("factor").textContent, "1.80×");
+    assert.equal(one("score").dataset.hit, "no");
+    one("lookup").onsubmit(submit);
+    let resolveReceipt;
+    const pending = readFile(
+      () => new Promise((resolve) => (resolveReceipt = resolve)),
+    );
+    one("publisher").onclick();
+    resolveReceipt(JSON.stringify(receipt));
+    await pending;
+    await importPoint({ ...receipt, host: "www.gcoulu.cn" });
+    assert.equal(one("estimate").textContent, "2,316");
+    assert.equal(one("source").hidden, false);
+    one("abstain").onclick();
+    await importPoint({ ...receipt, host: "catsmind.cn" });
+    assert.equal(one("localImport").hidden, true);
+    assert.equal(one("compare").hidden, true);
     assert.equal(runInNewContext("ratio(5,9).hit", runtime), false);
     assert.equal(runInNewContext("ratio(17999,10000).hit", runtime), true);
     assert.equal(runInNewContext("ratio(5,0).hit", runtime), null);

@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -106,6 +106,24 @@ class URLClientTests(unittest.TestCase):
         self.assertEqual(experiment["estimate"], 2513)
         self.assertEqual(locked[host]["primary"]["estimate"], 101)
         self.assertNotIn(host, frozen["sites"])
+
+    def test_export_creates_utf8_privately_and_refuses_overwrite(self):
+        example = url_only.estimate(self.host, fetch=self.fixtures.__getitem__)
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(url_only, "estimate", return_value=example),
+            redirect_stdout(io.StringIO()),
+            redirect_stderr(io.StringIO()),
+            patch("socket.getaddrinfo", side_effect=AssertionError),
+        ):
+            path = Path(folder) / "local.json"
+            args = [self.host, "--en", "--save-json", str(path)]
+            url_only.main(args)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), example)
+            path.write_text("preserve this file", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                url_only.main(args)
+            self.assertEqual(path.read_text(encoding="utf-8"), "preserve this file")
 
     def test_cli_never_echoes_pasted_credentials(self):
         stream = io.StringIO()

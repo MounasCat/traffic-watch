@@ -58,6 +58,9 @@ h2 {font-size:21px;letter-spacing:-.03em;overflow-wrap:anywhere;line-height:1.4}
 #score[data-hit=no] #factor {color:var(--miss)}
 #gap {padding:8px 25px 20px}
 #fresh {padding:0 25px 22px}
+#localImport {margin-top:16px}
+#localImport label {font-weight:650;color:var(--ink)}
+#importStatus {color:var(--miss);margin-top:6px}
 code {display:block;background:var(--wash);padding:12px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere}
 nav a {font-weight:600;text-decoration:none}
 nav strong a {color:var(--ink)}
@@ -151,6 +154,12 @@ footer .tools a:hover {text-decoration:underline}
 <p class="zh">另做一次估算可用 Python 3.12、NumPy 和 lxml 运行本地工具。运行时才会访问目标站公开页面。</p>
 <code id="command"></code>
 <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
+<div id="localImport" hidden>
+<label for="localFile"><span class="zh">选择本机生成的估值 JSON</span><span class="en">Choose your local estimate JSON</span></label>
+<p><span class="zh">只读取本域名的主估值和范围，文件留在本机。自测结果不计入盲测。</span><span class="en">Read just the primary estimate and range for this hostname. Your file stays local. Self-checks are excluded from the trial.</span></p>
+<input type="file" id="localFile" accept=".json,application/json">
+<p id="importStatus" role="alert"></p>
+</div>
 </div>
 <div id="ground" class="hint"><span id="context"></span> <a id="source" target="_blank" rel="noreferrer noopener"><span class="zh">查看来源</span><span class="en">Source</span></a></div>
 </section>
@@ -255,6 +264,10 @@ function clear() {
   byId("study").hidden = true;
   byId("result").hidden = true;
   byId("fresh").hidden = true;
+  byId("localImport").hidden = true;
+  byId("localFile").value = "";
+  byId("source").hidden = false;
+  put("importStatus", "");
   put("command", "");
   for (const key of ["notice", "status", "estimate", "range", "domain", "context",
                      "note", "alternate", "activity", "gap"]) put(key, "");
@@ -288,14 +301,29 @@ function personalInput() {
   if (showingExample) showRecord(selected);
   hideScore();
 }
-function lookup(input, demo = false) {
+function localEstimate(raw, host) {
+  const row = JSON.parse(raw.replace(/^\uFEFF/, ""));
+  const positive = (n) => Number.isSafeInteger(n) && n > 0;
+  if (!row || row.client !== "40.0.0" || row.model !== "structure-only" ||
+      !["v37", "v39-cms"].includes(row.version) ||
+      row.month !== archive.month || row.host !== host ||
+      !["homepage", "home-and-map", "peer-center"].includes(row.basis) ||
+      ![row.low, row.estimate, row.high].every(positive) ||
+      row.low > row.estimate || row.estimate > row.high) throw Error("invalid");
+  // Only copy validated primitives. Never display an imported URL, markup,
+  // label or purported source. A local file cannot authenticate a result.
+  return { batch: "local", basis: row.basis, estimate: row.estimate,
+    low: row.low, high: row.high, thin: row.group === "thin" };
+}
+function lookup(input, demo = false, local = null) {
   clear();
   const host = exactHost(input);
   if (!host) {
     put("notice", text("仅接受公开域名或无参数的首页。", "Use a public domain or homepage without parameters."));
     return;
   }
-  const item = Object.hasOwn(archive.sites, host) ? archive.sites[host] : null;
+  // An import can never overwrite an archived point or abstention.
+  const item = Object.hasOwn(archive.sites, host) ? archive.sites[host] : local;
   selected = item;
   put("domain", host);
   byId("result").hidden = false;
@@ -305,7 +333,9 @@ function lookup(input, demo = false) {
   if (!item?.estimate) {
     byId("fresh").hidden = false;
     // Only a validated public ASCII hostname enters this display-only command.
-    put("command", "python traffic-watch-url-v40.pyz " + host + (en ? " --en" : ""));
+    byId("localImport").hidden = !!item;
+    put("command", "python traffic-watch-url-v40.pyz " + host + (en ? " --en" : "")
+      + (item ? "" : " --save-json estimate.json"));
   }
   if (!item) {
     put("gap", text("未收录该主机。请核对是否带 www。缺少记录不代表流量为零。",
@@ -315,8 +345,15 @@ function lookup(input, demo = false) {
   const replay = item.batch === "replay";
   const control = ["03", "04", "control"].includes(item.batch);
   const tag = replay ? text("历史复算", "Replay") : control ? text("对照", "Control") : text("已预先锁定", "Pre-recorded");
-  put("status", tag + " · " + text("月 PV 估值", "Estimated monthly PV"));
-  showRecord(item);
+  if (item.batch === "local") {
+    put("status", text("本机重算 · 月 PV 估值", "Local calculation · Estimated monthly PV"));
+    put("context", text("来自你选择的文件。未核实来源，仅供自测，不计入盲测。",
+      "From your file. Unverified self-check, excluded from trial results."));
+    byId("source").hidden = true;
+  } else {
+    put("status", tag + " · " + text("月 PV 估值", "Estimated monthly PV"));
+    showRecord(item);
+  }
   if (!item.estimate) {
     put("gap", text("当时没有足够证据给出估值，保留拒估。", "No estimate was possible at capture time."));
     return;
@@ -387,10 +424,27 @@ if (!mode) byId("language").onclick = () => {
   en = !en;
   language();
   if (!host) { clear(); return; }
-  lookup(host, example);
+  lookup(host, example, selected?.batch === "local" ? selected : null);
   byId("pv").value = value;
   hideScore();
   if (worked) score(value);
+};
+byId("localFile").onchange = async (event) => {
+  const file = event.target.files?.[0];
+  const host = byId("domain").textContent;
+  if (!file || selected || exactHost(host) !== host) return;
+  const current = ++revision;
+  byId("localFile").value = "";
+  put("importStatus", "");
+  try {
+    if (file.size > 16384) throw Error("size");
+    const item = localEstimate(await file.text(), host);
+    if (current === revision) lookup(host, false, item);
+  } catch {
+    if (current === revision) put("importStatus", text(
+      "请选择同一主机的 V40 估值文件，限 16 KB 的 UTF-8 JSON。",
+      "Choose a V40 estimate for this exact host. Use UTF-8 JSON up to 16 KB."));
+  }
 };
 byId("csv").onchange = async (event) => {
   const file = event.target.files?.[0];
