@@ -17,3 +17,13 @@ Exclude incomplete or annual-only reports, site updates and article counts, visi
 ### 中文口径
 
 线索只有标题或公开导航入口。三站均按同样规则先冻结 2026 年 11 月单一主机的全站估值。博客年终总结可能只谈发文情况。两个机构站只作对照，门户资源下载量、更新检查和政务新媒体数据都不能代替全站月度 PV。备案标记是站方自述。公开年报和月报不会计入未公开统计的站主盲测。
+
+### A shared portal template
+
+After the [batch 12 lock](https://github.com/MounasCat/traffic-watch/commit/91d20a9dca0ae0faa67317cee89ba0c40cf555be), the [Inner Mongolia public data chart](https://data.nmg.gov.cn/oportal/statistic/) showed **110,209** for November 2026. The line is labeled 网站访问量, separate from API calls and downloads. No verified PV definition, daily reconciliation or time zone was available. It cannot be scored as PV. Source · 内蒙古自治区公共数据开放平台.
+
+[Batch 13](../data/studies/cold-lock-13.json) covers zwfwj.chifeng.gov.cn. Its root hosts a department site and [a subpath](https://zwfwj.chifeng.gov.cn/oportal/index) hosts the data portal. The [link](https://zwfwj.chifeng.gov.cn/oportal/statistic/) appeared twice in the portal navigation. The site-wide primary estimate is 2,636, with V38 at 2,949 and [experimental V40](../data/studies/cold-activity-13.json) at 2,671. We will not assume that the chart covers both applications.
+
+For an auxiliary comparison, use **one** cross-portal proxy for the ambiguous figure. The Inner Mongolia portal listed 38 departments, [Chifeng](https://zwfwj.chifeng.gov.cn/oportal/index) 32 (HTML SHA-256 `3686ac278d39f81cefd73f293c2719ae4102f180391c11ece580c81859fad78d`). At the same count per listed department the result would be round(110,209 × 32 / 38) = **92,808**. These two portals serve different jurisdictions and may share users or infrastructure. There is no claim that the ratio reflects actual government demand. Record whether the label and month match, even if the comparison fails. This proxy uses no count from Chifeng. It is not an estimate of whole-host PV.
+
+两站都显示已开放的部门数。只做一次同口径敏感性比较，用内蒙古站的 11 月“网站访问量”按部门数换算到赤峰。赤峰主机根路径还有部门网站。即使月报可用，也不能由子系统推断主机全站的 PV。两个站都不计入独立小站盲测。
