@@ -23,3 +23,11 @@ The collector retried a failed DNS resolution for blog.tsh520.cn using an exact-
 ## 中文
 
 在 V40 发布后，从站主公开代码中找到七条线索，先保留全部请求尝试、四个主估值和三次拒估。三套模型都只使用页面结构，备案声明不参与预测。后续只读站主明确公开的月度汇总和对应日汇总。公开对照与无公开报表的站主盲测分开列示，不替换发布时保存的任何结果。
+
+## Public candidate 08
+
+[Forecasts](../data/studies/cold-lock-08.json) · [Activity](../data/studies/cold-activity-08.json) · [Publisher's display code](https://github.com/jiakezhu/jiakezhu.github.io/blob/de550306a11214dfad4f9d89b55ae55640f9b425/assets/story-visits.js#L4-L21)
+
+The public display on jiakezhu.github.io advertises daily pageviews starting in November. No visible ICP filing. Locked from the homepage alone at 764 primary, 867 cadence and 929 activity, before retrieving the linked data. A running series from November onwards is admissible as a secondary comparison if it has all Shanghai dates for the exact host. It cannot enter the primary evaluation without an independent November total. Retain missing dates and zero dates as distinct outcomes.
+
+第二组为中文 GitHub Pages 公开展示站，未见备案。查看站主公布的统计文件前已锁定三版估值。日序列若缺少独立月总数，只作辅助对照。
