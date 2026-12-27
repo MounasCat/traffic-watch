@@ -1,8 +1,73 @@
-# V40 · Post-release validation
+# V40 · How long does one traffic estimate stay useful?
 
-[Rules in force before V37](https://github.com/MounasCat/traffic-watch/blob/v40/docs/v37-protocol.md) · [Released code](https://github.com/MounasCat/traffic-watch/releases/tag/v40)
+[中文结果](#跨月核对) · [Study rules](v37-protocol.md) · [V40 release](https://github.com/MounasCat/traffic-watch/releases/tag/v40) · [Submit a site without disclosing traffic](https://github.com/MounasCat/traffic-watch/issues/23)
 
-This branch records new observations separately. It does not change the shipped model, earlier benchmark scores or the 177 private-report invitations. The target remains November 2026. These opportunities were discovered in public source code for sites with apparent analytics links. Even a qualifying public count belongs in the public control group. Links in source do not establish a live share, tracker identity or a full month.
+**A fixed daily rate cannot explain all the months we saw.** Of the 38 historical sites with at least two complete months, 13 changed so much that even the best single daily rate, chosen separately for each site with hindsight, would miss the strict 1.8× target in at least one month. Across the 238 observed site-months it must miss at least 27. This bound only applies to estimates that change with month length alone.
+
+For instance, the website `teek.seasir.top` recorded 2,021 pageviews in October and 6,789 in November. Its daily rate rose 3.47×. The model sees one later snapshot of the site's layout. It has no way to date such a jump from month length.
+
+## Matched historical checks
+
+These are existing public observations of **45 hosts** spanning November 2025 through November 2026. Of the 585 possible host and month pairs, 238 have a verified whole month. All 7,247 daily counts are positive and reconcile to their respective monthly totals. We compared the archived digests and bodies of 238 monthly and 239 daily responses, including one split series. The other 347 pairs remain unavailable. The archive favors sites with continuous reporting. Script blocking and gaps within a day may still affect counts.
+
+For each host, use the published November 2026 integer multiplied by days in the month and divided by 30. Round once, with exact ties to even. A hit requires `5 × max(point, observed) < 9 × min(point, observed)`. A missing estimate counts as a miss when a report exists. A missing report gets no score.
+
+Each cell below gives **V37 primary / V38 cadence / V40 activity** hits over the same observations. The 36 development sites use domain exclusion. All nine transfer sites sit outside that training panel. Selection used these historical results. The pages were captured later than the months being scored.
+
+| Calendar | Development hits | Sites | Transfer hits | Sites |
+| --- | ---: | ---: | ---: | ---: |
+| 2025-11 | 1 / 2 / 2 | 4 | 0 / 0 / 0 | 1 |
+| 2025-12 | 0 / 0 / 0 | 3 | 0 / 0 / 0 | 1 |
+| 2026-01 | 2 / 2 / 1 | 4 | 0 / 0 / 0 | 2 |
+| 2026-02 | 1 / 2 / 2 | 4 | 0 / 0 / 0 | 2 |
+| 2026-03 | 4 / 3 / 3 | 8 | 0 / 0 / 0 | 1 |
+| 2026-04 | 6 / 5 / 6 | 9 | 0 / 0 / 0 | 2 |
+| 2026-05 | 6 / 7 / 6 | 10 | 0 / 0 / 0 | 2 |
+| 2026-06 | 12 / 14 / 12 | 21 | 0 / 0 / 0 | 3 |
+| 2026-07 | 11 / 11 / 12 | 22 | 0 / 0 / 0 | 5 |
+| 2026-08 | 11 / 12 / 11 | 23 | 0 / 0 / 0 | 5 |
+| 2026-09 | 13 / 14 / 15 | 23 | 3 / 3 / 3 | 5 |
+| 2026-10 | 19 / 20 / 20 | 26 | 4 / 3 / 4 | 7 |
+| 2026-11 | 23 / 24 / 24 | 36 | 4 / 4 / 6 | 9 |
+
+**Before November 2026**, the transfer group has just 36 observations on nine hosts. The primary and V40 each hit seven. One host contributes ten older observations. Giving each host equal weight by averaging its own hit rate yields 32.22% for both models. The ICP-marked transfer subset consists of just two sites, with five earlier observations from one and one from the other. The primary and V40 each hit one of those six observations. No official registry lookup is implied. Changing the model on these results alone would have little support.
+
+### Reproducing the bound
+
+For observed integer PV `A`, the lowest admissible prediction is `floor(5A/9) + 1` and the highest is `floor((9A−1)/5)`. Expand both ends by half a pageview and divide by calendar days. Counting the largest overlap of those closed intervals gives an upper bound on how many months any constant daily rate can hit. This permits either direction for rounding ties and can overstate the achievable number. It makes no claim about models that observe contemporaneous changes.
+
+From a checkout containing this supplement, run the following commands using the [development dependencies](../requirements-dev.txt). They need no browser, credentials or live counter.
+
+~~~sh
+python -m traffic_watch.cold_calendar --rows
+python -m traffic_watch.cold_followup
+~~~
+
+The [calendar replay](../traffic_watch/cold_calendar.py) checks fixed forecast digests and uses the [existing eight-source verifier](../traffic_watch/week_replay.py) for hostname, tracker, time boundaries and daily sums. The first command prints a JSON report with per-month coverage, median, P90, exclusions and paired observations. Remove `--rows` for a summary. The [follow-up check](../traffic_watch/cold_followup.py) reproduces the public estimates and checks every lead has an exclusion. The raw response cache remains local. Access notes describe checks on December 27, 2026.
+
+## 跨月核对
+
+2025 年 11 月至 2026 年 11 月，45 个旧站共有 585 个可能的站月，238 个站月的 7,247 条逐日记录与独立月总数相符，347 个站月缺少合格记录。只使用北京时间、同一跟踪器、单一主机全部已埋点路径的整月数字。每个自然日都有正值的要求会偏向持续活跃的网站。以上是已知历史数据的回放，无法推断无公开统计页的新站误差。
+
+- **跨月变化**　对每站分别选一个固定日均值，只按每月天数缩放。即使看过全部答案，有多月数据的 38 站中也有 13 站无法每月都严格低于 1.8 倍。全表至少漏掉 27 个站月。这个限制不适用于能观察同期变化的算法。
+- **同站重复**　表中按 V37 主估值、V38 更新节奏实验、V40 活跃度实验的顺序列出命中数。去掉基准月后，开发组 29 个站有 157 个站月，命中 86、92、90 次。迁移组 9 个站有 36 个站月，命中 7、6、7 次。只有两个迁移站有首页备案标记和更早月报，分别贡献 5 个月和 1 个月，两种主要比较方法都只命中 1 次。
+- **边界判定**　先把发布时的整数估值乘以天数再除以 30，四舍六入五取偶。用整数判断，正好 1.8 倍算未中。开发组 5 月的一例，未取整时误差 1.79987 倍，向用户显示的 1,843 与实测 3,318 相差 1.80033 倍，应算未中。
+
+## Sixteen public leads after release
+
+**No additional qualifying month.** The [screening log](../data/studies/cold-followup.json) retains 13 estimates and three abstentions. Five captured homepages displayed filing markers. These leads came from publisher code, documentation or publicly linked sites. They remain separate from the 177 owner invitations and the released 564-host checker.
+
+| Batch | Original commit | Leads | Points | Homepage ICP | Result |
+| --- | --- | ---: | ---: | ---: | --- |
+| 07 | [2d5f758](https://github.com/MounasCat/traffic-watch/commit/2d5f758136da4a55d8b81883427c81b5b545baf0) | 7 | 4 | 1 | A dashboard denied collection, a second named a different domain and the rest lacked verifiable access, tracker or live link. |
+| 08 | [c7848a9](https://github.com/MounasCat/traffic-watch/commit/c7848a9c63ca71dc8229da298d53517f74165182) | 1 | 1 | 0 | A daily sum, eight zeros and no independent monthly total. |
+| 09 | [6d386f7](https://github.com/MounasCat/traffic-watch/commit/6d386f7ffff8df52c6c29aec1fe90b8b20062dcd) | 2 | 2 | 0 | [First known implementation in December](https://github.com/Hiohk/Hiohk.github.io/commit/53385f6ed280ae13c245b7b0602ba40d7c9d5927) or only rolling windows. |
+| 10 | [a906152](https://github.com/MounasCat/traffic-watch/commit/a90615255d57038312ab2ad6d80a6330f5d385f4) | 3 | 3 | 2 | The stats host disallowed collection, a weekly chart loader returned HTTP 403 and the last site restricted AI collection. No chart data requested after those checks. |
+| 11 | [b68ffe4](https://github.com/MounasCat/traffic-watch/commit/b68ffe47c23c756ba4b25dc768a8ec40d16c22e2) | 3 | 3 | 2 | Content statistics, a feed reader or a mid-month installation. |
+
+[One publisher](https://github.com/jiakezhu/jiakezhu.github.io/blob/de550306a11214dfad4f9d89b55ae55640f9b425/README.md#L251-L262) shared a [Cloudflare Web Analytics snapshot](https://github.com/jiakezhu/jiakezhu.github.io/blob/5f6eda0aa7f2df70250cf5d46821f7dad0b73105/visits.json). The 30 Shanghai days sum to **175 PV**. The locked primary point of 764 overestimates that sum by **4.37×**. Cadence gives 867 and activity 929. The [publisher's calculation](https://github.com/jiakezhu/jiakezhu.github.io/blob/de550306a11214dfad4f9d89b55ae55640f9b425/scripts/site-visits.mjs) uses a rolling, partly complete day in its detail window. Treat the November daily sum as a secondary comparison. Pass `--snapshot visits.json` to the second command to check that exact file locally.
+
+发布后另查 16 条公开线索。13 个站有估值，3 个拒估，5 个采集首页能读到备案声明。一个中文个人站的逐日合计为 175 PV，主估值 764，高估 4.37 倍。这个站未见备案，8 天为零，缺少可独立核对的自然月总数。其他线索的缺测原因逐一保留，未把任何一项填进无公开统计页的站主盲测。以下保留公开锁定预测时的说明。
 
 ## Public candidates 07
 
@@ -20,7 +85,7 @@ This branch records new observations separately. It does not change the shipped 
 
 The collector retried a failed DNS resolution for blog.tsh520.cn using an exact-host public HTTPS request through the environment proxy. Its initial failure remains recorded. None of the seven target reports was requested in this pass before publishing these numbers. Do not convert refusals to zero. Require a publisher-authorized dashboard, a single exact host with all paths, the Shanghai calendar and an independently returned monthly total equal to 30 daily counts. Report missing or zero days separately.
 
-## 中文
+### 首批记录
 
 在 V40 发布后，从站主公开代码中找到七条线索，先保留全部请求尝试、四个主估值和三次拒估。三套模型都只使用页面结构，备案声明不参与预测。后续只读站主明确公开的月度汇总和对应日汇总。公开对照与无公开报表的站主盲测分开列示，不替换发布时保存的任何结果。
 
@@ -34,7 +99,7 @@ The public display on jiakezhu.github.io advertises daily pageviews starting in 
 
 ## Public candidates 09
 
-[All three pre-report primary attempts for two hosts](../data/studies/cold-lock-09.json) · [Activity](../data/studies/cold-activity-09.json)
+[Three capture attempts for two hosts](../data/studies/cold-lock-09.json) · [Activity](../data/studies/cold-activity-09.json)
 
 | Publisher documentation | Primary | Cadence | Activity | Scope to check |
 | --- | ---: | ---: | ---: | --- |
