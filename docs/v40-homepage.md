@@ -60,3 +60,9 @@ python -m unittest discover -s tests -p 'test_cold_links.py'
 **改善来自人为遮住地图的站。** 原本就没拿到地图的 6 站里，两个方法都命中 3 站，一得一失。9 个较晚收集的站中命中 4 站。已知答案后试过多种特征组合，引用检索也晚于统计月，结果不能推算到没有公开统计的国内小站。
 
 默认估算只联系目标站。愿意把主机名交给 GitHub 检索时，可先在自己的电脑安装并登录 GitHub CLI，再运行 `python traffic-watch-url-v40.pyz 域名 --github-links`。已有可用地图或只够给出同组中心值时不会检索。搜索失败不会当作零引用，也不会改写主估值或参考范围。引用数与实际点击量分开记录。
+
+## Locked invitations
+
+Of 112 preselected homepage points, the [new snapshot](../data/studies/cold-link-lock.json) has 98 sites with a qualifying owner before filtering directories, 82 after filtering, and 26 searches at the 100-file cap. Versus V37, 58 predictions differ by at least 1.8× and 11 by at least 5×. This compares estimates with each other. No traffic outcome or accuracy is implied. The local owner reviewer reports this fixed subset separately under `homepageSubgroup` when eligible data exist.
+
+112 个原有候选中，过滤前有 98 站找到符合条件的引用账号，过滤后还有 82 站。26 站的检索达到 100 个文件上限。与 V37 原始估值相比，58 站两次估算相差至少 1.8 倍，其中 11 站相差至少 5 倍。差异仅说明两种算法的判断不同。缺少真实月报时，无法判断哪一次更准。

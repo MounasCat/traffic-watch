@@ -101,6 +101,14 @@ class PublicLinkTests(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(len(a), 4)
 
+    def test_invitations_and_their_original_homepages_are_frozen(self):
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            estimates = cold_homepage_study.linked_estimates()
+        self.assertEqual(len(estimates), 112)
+        self.assertTrue(all(type(v) is int and v > 0 for v in estimates.values()))
+        with patch.object(cold_homepage_study, "LOCK_SHA", "0" * 64), self.assertRaises(ValueError):
+            cold_homepage_study.linked_estimates()
+
     def test_masked_opportunities_and_missing_map_cases_stay_distinct(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError):
             scores = cold_homepage_study.summarize(cold_homepage_study.replay())

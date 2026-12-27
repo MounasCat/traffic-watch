@@ -7,19 +7,67 @@ never from the training folds of the three structural comparators.
 
 import json
 from dataclasses import replace
+from hashlib import sha256
 
 from . import (
     cold_activity,
     cold_cadence,
     cold_citations,
+    cold_home,
     cold_links,
+    cold_owners,
     cold_reference,
     cold_replay,
     small_capacity,
     small_site,
 )
+from .signal_sources import STUDIES
+from .small_snapshot import load_snapshot
 
+LOCK = STUDIES / "cold-link-lock.json"
+LOCK_SHA = "9cc47ac9f730eccc91b978f9c7adca8b0a505fab57357963e27026ff6d34fe92"
 METHODS = ("v37", "v38", "v40", "links55", "links100")
+
+
+def linked_estimates():
+    """Check all 112 invitation estimates without fetching a single link."""
+    if sha256(LOCK.read_bytes()).hexdigest() != LOCK_SHA:
+        raise ValueError("Home-link prediction lock changed")
+    saved = load_snapshot(LOCK)
+    sites = saved.pop("sites")
+    if saved != dict(
+        month=small_site.MONTH,
+        model=cold_links.MODEL,
+        observed="2026-12-27",
+        limit=100,
+        reference=cold_links.DIGEST,
+    ):
+        raise ValueError("Unexpected home-link study")
+    source = cold_owners.sites()
+    inputs = load_snapshot(cold_owners.CONTEXT)
+    homes = {
+        h: (row["home"], inputs[h]["context"]) for h, row in source.items() if row["map"] is None
+    }
+    if sha256(cold_home.LOCK.read_bytes()).hexdigest() != cold_home.LOCK_SHA:
+        raise ValueError("Homepage cohort changed")
+    for host, row in load_snapshot(cold_home.LOCK)["sites"].items():
+        if host in source:
+            raise ValueError("Overlapping cohorts")
+        home = row["home"]
+        homes[host] = (home, dict(row["context"], homeSha256=home["homeSha256"]))
+
+    selected = {h for h, (home, _) in homes.items() if cold_links.eligible(home)}
+    if len(selected) != 112 or sites.keys() != selected:
+        raise ValueError("Different homepage invitations")
+    verified = {}
+    for host, row in sites.items():
+        home, ctx = homes[host]
+        count = cold_links.count(row["counts"])
+        point = cold_links.forecast(host, home, ctx, count)
+        if point != row["estimate"] or row["homeSha256"] != home["homeSha256"]:
+            raise ValueError("Different homepage or link forecast")
+        verified[host] = point
+    return verified
 
 
 def structural(host, home, context, contexts, omitted, transform=None):
@@ -103,4 +151,7 @@ def summarize(result):
 
 if __name__ == "__main__":
     scores = replay()
-    print(json.dumps(dict(summary=summarize(scores), rows=scores), indent=2, allow_nan=False))
+    report = dict(
+        lockedHomepagePoints=len(linked_estimates()), summary=summarize(scores), rows=scores
+    )
+    print(json.dumps(report, indent=2, allow_nan=False))

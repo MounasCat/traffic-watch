@@ -48,3 +48,31 @@ For non-sparse sites use the same five inputs, loss, calibration panel and avail
 The code exposes a separate `--activity-check`. Keep every original estimate or abstention on the 177 prior invitations. Record the new points separately before comparing any private reports. Do not select the nearest model per site or change thresholds after a report arrives. The earlier [acceptance rules](v37-protocol.md) still apply.
 
 本次在已见答案的旧站上比较过多种方案，最后的结构试验就有 72 种组合。V40 只增加单列的研究估值，所有原始主估值、拒估和验收条件不变。日期较少且导航有限的站点可能依旧出现数量级误差。
+
+## Additional comparison for homepage invitations
+
+[The original homepage trial](v40-homepage.md) compared the known 45 sites and was used to choose this method. For independent review, keep the V37 primary and earlier research points untouched. Freeze the [additional counts and predictions](../data/studies/cold-link-lock.json) for the 112 original invitations with site-specific homepage points. They comprise 37 in the initial batch and 75 from the root-only collection. Exclude the 55 with usable maps and two group-center estimates from this particular comparison. Eight abstentions remain in the full trial.
+
+Count public links as specified in the [homepage method](v40-homepage.md), using the first 100 public code results as of December 27. Zero qualifying accounts is allowed. Failures cannot be treated as zeros. Preserve every opportunity selected by the original evidence type. No private site report has been inspected. Require prior publication of this separate lock as well as the original estimates before admitting a reviewed report to this paired check. Site owners need not publish any sensitive reports.
+
+从两批站主候选里预先取出 112 个有独立首页估值的主机，固定检索汇总和实验值。两批分别 37 和 75 个。该对照只适用于此子集，原有 177 个候选和原始估值全部保留。这 112 个站并非全部实际缺少地图。只核对本次预测与原始估值均先于实测披露的站。
+
+## Additional public leads
+
+Record the original opportunities in [batch 05](../data/studies/cold-lock-05.json), including unavailable pages and abstentions. Freeze the [V40 activity points](../data/studies/cold-activity-05.json) on precisely those same captures. For discovery we inspected public source, site links and deployment records. No analytics report has been opened before this lock. The primary forecast is V37. The two research alternatives are V38 and V40. Do not select the closest of the three after reading the report.
+
+- [calvin-xia.cn](https://github.com/Calvin-Xia/Calvin-Xia.github.io/blob/4933c60b54fee6989a748dd85b27792c83824afb/src/components/Footer.astro#L18-L27) has a public sharing link and a filing declaration in the source footer. At the two month boundaries, all 12 Astro page templates reference the same layout with a tracker. The [October 31 deployment](https://github.com/Calvin-Xia/Calvin-Xia.github.io/actions/runs/41182707351) succeeded at 08:00 UTC, before November began in Shanghai. This cannot prove uninterrupted tracking.
+- [www.aiheadn.cn](https://github.com/2585570153/ad-start/blob/8ba2ded3f870f715c3c5b78a667ef476ff9fcb46/src/components/footer.astro#L40-L54) is related to a previously seen host under aiheadn.cn. Treat this as an alias check even if a report for the www host is available.
+- [onedayxyy.cn](https://github.com/huanle-chang-driscolls/chlfantasy.github.io/blob/a311e7ebc0d7f9702c01f91a5c0a35136a96bc73/index.html#L163-L168) appears in a copy of a page on GitHub. Require the live site to confirm the link before following it. Discard the lead if the page is no longer publicly linked.
+- [blog.stapxs.cn](https://github.com/Stapxs/Blog/blob/813d2e35e17603a3a372ac0f3de6c7821dacd645/src/components/Header.tsx#L88-L91) has a public entry under the statistics label. The [footer](https://github.com/Stapxs/Blog/blob/813d2e35e17603a3a372ac0f3de6c7821dacd645/src/components/Footer.tsx#L12) declares a filing. The available repository history starts on November 3. A [December build](https://github.com/Stapxs/Blog/blob/0b99af835dca7582f262c8100450b24b3eaddacf/index.html) includes the public link and filing. Verify installation and month coverage separately.
+- [wyz.sakura-v.cn](https://github.com/WYZ-62/wyz-logo/blob/64407e35ea7472b26feff08e1d2d1a421e2a8bf6/src/config.ts#L507-L514) has a filing declaration in the configuration. The [configured host](https://github.com/WYZ-62/wyz-logo/blob/64407e35ea7472b26feff08e1d2d1a421e2a8bf6/src/config.ts#L26-L31), enabled analytics and [tracking component](https://github.com/WYZ-62/wyz-logo/blob/64407e35ea7472b26feff08e1d2d1a421e2a8bf6/src/layouts/partials/AnalyticsScripts.astro#L470-L485) are present before November. Confirm the current live site and its public reporting setup. A widget alone cannot establish month or hostname coverage.
+
+Use only explicit public dashboard links and the aggregates available there. Check **November 2026 in Asia/Shanghai**, all paths, PV, the exact host, a monthly total and a matching 30-day series. Keep zeros, partial coverage, unknown time zones and unverified hostname scope distinct. Do not count any of these public leads as private owner confirmations. A filing string is a site declaration, not an independent government check.
+
+本批候选只作公开对照。按原样保留同源域名、失败记录和拒估。备案声明来自网站或其源码。先锁定三套估值，再查站方公开分享的统计。项目合计、主机范围不明、时区不明、漏记和零值日分开记录。
+
+### Secondary public citation check
+
+Record [two additional diagnostics](../data/studies/cold-citations-05.json) for all hosts in this batch before opening any analytics. Reuse the exact HTTPS hostname to look for references in public code, up to 100 file matches, with the same [eligibility and extraction rules](v40-citations.md) as in the historical screen. For the V38 point, take the higher of that point and its geometric mean with the citation-derived lower quartile estimate. No citations or insufficient reference hosts means unchanged. For supported homepage estimates with no usable sitemap, include a second result, `homeLinks`. Use the [V40 link experiment](v40-homepage.md) after removing owners associated with directory files. Never fill in an abstention. This optional signal needs an additional search. It does not enter the primary or the offline URL estimate.
+
+另在看报表前用公开代码引用量做两项补充对照。限前 100 条检索结果，在 V38 估值和引用参照之间按对数取中点，只上调，不填补拒估。若无可用地图且首页特征足够，另用剔除目录文件后的引用数做一次首页实验。主成绩仍按 V37 计算。

@@ -11,7 +11,15 @@ import re
 from hashlib import sha256
 from pathlib import Path
 
-from . import cold_activity_study, cold_home, cold_owners, cold_reference, cold_replay
+from . import (
+    cold_activity_study,
+    cold_citations,
+    cold_home,
+    cold_homepage_study,
+    cold_owners,
+    cold_reference,
+    cold_replay,
+)
 from .counter_51 import month_dates
 from .small_site import MONTH
 from .small_snapshot import load_snapshot
@@ -106,6 +114,20 @@ def approved(folder, candidates):
     return hosts
 
 
+def homepage_comparison(primary):
+    """Compare only the prespecified homepage subgroup, alongside the full test."""
+    if not primary:
+        return None
+    links = cold_homepage_study.linked_estimates()
+    paired = [dict(row, linked=links[row["host"]]) for row in primary if row["host"] in links]
+    if not paired:
+        return None
+    return dict(
+        v37=cold_citations.summary(paired, "estimate"),
+        homeLinks=cold_citations.summary(paired, "linked"),
+    )
+
+
 def audit(folder: Path):
     if folder.is_symlink() or not folder.is_dir():
         raise ValueError("Expected a private folder")
@@ -143,6 +165,7 @@ def audit(folder: Path):
         zeroDays=gaps,
         zeroTotal=zero,
         reviewedPositive=len(scores["v37"]),
+        homepageSubgroup=homepage_comparison(scores["v37"]),
         scoresByManualReview=(
             {k: cold_replay.summary(v) for k, v in scores.items()} if scores["v37"] else None
         ),

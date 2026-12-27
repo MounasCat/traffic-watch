@@ -35,6 +35,19 @@ class OwnerReviewTests(unittest.TestCase):
         self.assertEqual(result["missing"], 177)
         self.assertIsNone(result["scoresByManualReview"])
 
+    def test_homepage_scores_use_only_the_preselected_group(self):
+        kept = dict(host="one.example.org", actual=500, estimate=900)
+        skipped = dict(host="two.example.net", actual=600, estimate=600)
+        with patch.object(
+            audit.cold_homepage_study, "linked_estimates", return_value={kept["host"]: 899}
+        ):
+            self.assertIsNone(audit.homepage_comparison([skipped]))
+            scores = audit.homepage_comparison([kept, skipped])
+        self.assertEqual(scores["v37"]["eligible"], 1)
+        self.assertEqual(scores["v37"]["hits"], 0)
+        self.assertEqual(scores["homeLinks"]["hits"], 1)
+        self.assertNotIn("example", json.dumps(scores))
+
     def test_prior_estimates_cannot_be_replaced(self):
         with patch.object(audit, "OWNER_SHA", "0" * 64), self.assertRaises(ValueError):
             audit.audit(self.root)
