@@ -4,7 +4,7 @@ import unittest
 from math import log1p
 from unittest.mock import patch
 
-from traffic_watch import cold_activity, cold_activity_study, cold_cadence
+from traffic_watch import cold_activity, cold_activity_study, cold_cadence, cold_selection
 from traffic_watch.small_snapshot import load_snapshot
 
 
@@ -21,6 +21,31 @@ class ActivityTests(unittest.TestCase):
         updated = cold_activity.adjust(False, x, signals)
         self.assertAlmostEqual(updated[0], log1p(59))
         self.assertEqual(updated[4], x[4])
+
+    def test_selection_uses_inner_sources_and_keeps_outer_abstentions(self):
+        self.assertEqual(len(cold_selection.GRID), 72)
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            choices, rows = cold_selection.replay()
+        self.assertEqual(choices["transfer"], ("average", "original", "same"))
+        self.assertEqual(len(rows), len({r["host"] for r in rows}))
+        self.assertEqual(sum(r["estimate"] is not None for r in rows), 42)
+        hits = [
+            r
+            for r in rows
+            if (n := r["estimate"]) and 5 * max(n, r["actual"]) < 9 * min(n, r["actual"])
+        ]
+        self.assertEqual(len(hits), 24)
+        self.assertEqual(sum(r["source"] == "transfer" for r in hits), 3)
+
+    def test_grid_implements_the_named_rules(self):
+        x = [log1p(7), log1p(2), log1p(11), log1p(3), log1p(6)]
+        signals = cold_cadence.HomeContext(1, 3, 2.0)
+        for candidate, transform in (
+            (("sum", "original", "same"), cold_cadence.adjust),
+            (("max", "add", "same"), cold_activity.adjust),
+        ):
+            calculated = cold_selection.transform(x, signals, candidate)
+            self.assertEqual(calculated, transform(False, x, signals))
 
     def test_every_original_invitation_preserves_support_without_seeing_outcomes(self):
         with patch("socket.getaddrinfo", side_effect=AssertionError):
