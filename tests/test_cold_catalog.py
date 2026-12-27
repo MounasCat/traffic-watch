@@ -16,6 +16,8 @@ class CatalogTests(unittest.TestCase):
         page = cold_catalog.PORTABLE.read_text(encoding="utf-8")
         template = cold_catalog.TEMPLATE.read_text(encoding="utf-8")
         self.assertEqual(cold_catalog.portable(template, catalog), page)
+        notice = cold_catalog.PORTABLE.parents[1] / "LICENSE"
+        self.assertIn(notice.read_text(encoding="utf-8").strip(), page)
         self.assertNotIn("unsafe-inline", page)
         self.assertEqual(page.count("'sha256-"), 2)
         windows = template.replace("\n", "\r\n")

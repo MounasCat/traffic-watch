@@ -216,7 +216,25 @@ test("the checker is downloadable without hosted scripts or referrer tracking", 
     const directive = selector === "style" ? "style-src" : "script-src";
     assert.ok(policy.includes(directive + " 'sha256-" + hash + "'"));
   }
-  const catalog = JSON.parse(document.getElementById("archive").textContent);
+  const one = (id) => document.getElementById(id);
+  assert.match(one("license").textContent, /Copyright \(c\) 2026 MounasCat/);
+  const calls = [];
+  runInNewContext(
+    document.querySelector("script:not([type])").textContent,
+    {
+      document,
+      navigator: { language: "en" },
+      fetch: () => calls.push("unexpected request"),
+    },
+    { timeout: 3000 },
+  );
+  assert.equal(one("factor").textContent, "2,041.73×");
+  one("publisher").click();
+  assert.equal(one("factor").textContent, "1.15×");
+  one("language").click();
+  assert.equal(document.documentElement.lang, "zh-CN");
+  assert.deepEqual(calls, []);
+  const catalog = JSON.parse(one("archive").textContent);
   assert.equal(catalog.sites["foldcraftlauncher.cn"].estimate, 101);
   for (const page of ["/blind", "/en/blind"]) {
     const doc = parseHTML(await (await get(page)).text()).document;
