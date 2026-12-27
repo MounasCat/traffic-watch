@@ -18,6 +18,7 @@ from .small_snapshot import load_snapshot, validate_snapshot
 
 OUTPUT = PUBLIC / "cold-catalog.json"
 PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-v40.html"
+TEMPLATE = PUBLIC.parent / "blind" / "portable.html"
 OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
 SOURCES = {
     "owners": [OWNER_COMMIT, "cold-owner-lock.json"],
@@ -130,7 +131,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = build()
     original = PORTABLE.read_text(encoding="utf-8")
-    updated = embed(original, result)
+    updated = embed(TEMPLATE.read_text(encoding="utf-8"), result)
     if args.write:
         write_json(OUTPUT, result)
         with staged_file(PORTABLE) as target:

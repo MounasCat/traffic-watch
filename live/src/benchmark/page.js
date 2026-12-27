@@ -151,7 +151,8 @@ export function benchmarkPage(en) {
   <p>${t("On tagged links we count the first comparison and the first click through to a record, grouped by day, language and channel. We do not send your filters or the selected domain with those counts. GPC and Do Not Track disable these events.", "从推广链接进入时，首次比较和首次打开记录按日期、语言和渠道汇总。计数不附带筛选项或所选域名。开启 GPC 或“请勿跟踪”后跳过这些事件。")}</p>
   <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v36.md">${t("Methods, excluded cases and source data ↗", "查看方法、排除记录和原始数据 ↗")}</a>
  </section>
- <footer><a href="${base}/challenge">${t("Check your own estimate →", "核对自己网站的误差 →")}</a>
+ <footer><a href="${base}/blind">${t("URL-only test", "网址盲测")}</a>
+ <a href="${base}/challenge">${t("Check your own estimate →", "核对自己网站的误差 →")}</a>
  <a href="${home}">${t("Dashboard", "返回看板")}</a></footer>
 </main></body></html>`;
 }

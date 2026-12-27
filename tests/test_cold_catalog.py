@@ -14,7 +14,8 @@ class CatalogTests(unittest.TestCase):
             locked = cold_pairs.locks()
         self.assertEqual(catalog, load_snapshot(cold_catalog.OUTPUT))
         page = cold_catalog.PORTABLE.read_text(encoding="utf-8")
-        self.assertEqual(cold_catalog.embed(page, catalog), page)
+        template = cold_catalog.TEMPLATE.read_text(encoding="utf-8")
+        self.assertEqual(cold_catalog.embed(template, catalog), page)
         self.assertEqual(catalog["invitations"], 177)
         self.assertEqual(catalog["invitationPoints"], 169)
         rows = catalog["sites"]

@@ -57,6 +57,11 @@ h2 {font-size:21px;letter-spacing:-.03em;overflow-wrap:anywhere;line-height:1.4}
 #score[data-hit=yes] #factor {color:var(--hit)}
 #score[data-hit=no] #factor {color:var(--miss)}
 #gap {padding:8px 25px 20px}
+#fresh {padding:0 25px 22px}
+code {display:block;background:var(--wash);padding:12px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere}
+nav a {font-weight:600;text-decoration:none}
+nav strong a {color:var(--ink)}
+#attribution {margin-top:10px}
 #notice {line-height:1.5;color:var(--miss)}
 #note,#difference,#alternate,#fileStatus {margin-top:8px}
 #check {margin-top:12px}
@@ -136,13 +141,19 @@ footer p {margin-bottom:10px}
 </div>
 </div>
 <p id="gap" hidden></p>
+<div id="fresh" class="hint" hidden>
+<p class="en">To try a new estimate, run the Python app locally with NumPy and lxml. Only the app will request pages from the target.</p>
+<p class="zh">另做一次估算可用 Python 3.12、NumPy 和 lxml 运行本地工具。运行时才会访问目标站公开页面。</p>
+<code id="command"></code>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
+</div>
 <div id="ground" class="hint"><span id="context"></span> <a id="source" target="_blank" rel="noreferrer noopener"><span class="zh">查看来源</span><span class="en">Source</span></a></div>
 </section>
 <footer class="hint">
 <p class="zh">只按完整主机名查询，不自动合并 www。564 条存档含预先锁定的估值、对照、历史复算和拒估。两个公开案例的统计时区未核实，单独展示。</p>
 <p class="en">Exact hostnames only, including www. The 564 records include pre-recorded estimates, controls, replays and abstentions. The two public examples have unconfirmed time zones.</p>
-<p class="zh">自测请按北京时间核对同一主机全部页面。误差为较大值除以较小值，严格低于 1.8 倍才达标。只按主估值计算。页面不联网、不保存输入。下方外链和来源链接需要网络。</p>
-<p class="en">Use every page on the same host and Shanghai time. Divide the larger value by the smaller. Only the primary point is scored, strictly below 1.8×. The page makes no requests and saves no inputs. External links require internet access.</p>
+<p class="zh" id="privacy-zh">自测请按北京时间核对同一主机全部页面。误差为较大值除以较小值，严格低于 1.8 倍才达标。只按主估值计算。页面不联网、不保存输入。下方外链和来源链接需要网络。</p>
+<p class="en" id="privacy-en">Use every page on the same host and Shanghai time. Divide the larger value by the smaller. Only the primary point is scored, strictly below 1.8×. The page makes no requests and saves no inputs. External links require internet access.</p>
 <a href="https://github.com/MounasCat/traffic-watch" rel="noreferrer">GitHub</a> &nbsp;·&nbsp;
 <a href="https://github.com/MounasCat/traffic-watch/issues/23" rel="noreferrer"><span class="zh">只报域名参加盲测</span><span class="en">Volunteer a domain</span></a>
 </footer>
@@ -160,7 +171,8 @@ const days = Array.from({ length: 30 }, (_, i) =>
   archive.month + "-" + String(i + 1).padStart(2, "0"));
 const template = ["date,pv", ...days.map((day) => day + ","), archive.month + ",", ""];
 byId("template").href = "data:text/csv;charset=utf-8," + encodeURIComponent(template.join("\r\n"));
-let en = navigator.language.toLowerCase().startsWith("en");
+const mode = document.documentElement.dataset?.locale;
+let en = mode ? mode === "en" : navigator.language.toLowerCase().startsWith("en");
 let selected = null;
 let revision = 0;
 const text = (zh, english) => en ? english : zh;
@@ -231,6 +243,8 @@ function clear() {
   byId("daily").open = false;
   byId("source").removeAttribute("href");
   byId("result").hidden = true;
+  byId("fresh").hidden = true;
+  put("command", "");
   for (const key of ["notice", "status", "estimate", "range", "domain", "context",
                      "note", "alternate", "gap"]) put(key, "");
 }
@@ -265,6 +279,11 @@ function lookup(input, demo = false) {
   byId("compare").hidden = !item?.estimate;
   byId("gap").hidden = !!item?.estimate;
   byId("ground").hidden = !item;
+  if (!item?.estimate) {
+    byId("fresh").hidden = false;
+    // Only a validated public ASCII hostname enters this display-only command.
+    put("command", "python traffic-watch-url-v40.pyz " + host + (en ? " --en" : ""));
+  }
   if (!item) {
     put("gap", text("未收录该主机。请核对是否带 www。缺少记录不代表流量为零。",
       "Outside this snapshot. Check the exact hostname, including www. Missing data does not mean zero traffic."));
@@ -333,7 +352,7 @@ byId("reset").onclick = () => {
   byId("host").value = "";
   byId("host").focus();
 };
-byId("language").onclick = () => {
+if (!mode) byId("language").onclick = () => {
   const value = byId("pv").value;
   const worked = !byId("score").hidden;
   const host = byId("domain").textContent;

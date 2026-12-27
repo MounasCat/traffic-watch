@@ -236,6 +236,8 @@ const guide = [
   "The three read-only tools use a fixed offline snapshot. They send no requests,",
   "write no local history and require no account, credentials or package installation.",
   "",
+  "- estimate_from_structure accepts an exact public homepage such as ameow.xyz.",
+  "  Distinguish locked records, controls and replays. A gap is never zero.",
   "- compare_pageviews accepts a urls array of 1 to 20 public homepages.",
   "- monthly_pageviews accepts a url and optionally a month such as 2026-11.",
   "",

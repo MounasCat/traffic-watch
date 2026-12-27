@@ -130,6 +130,7 @@ function hero() {
  <div class="hero-show">
  <div class="stage"><canvas id="waves" aria-hidden="true"></canvas>${heroArt()}</div>
  <div class="hero-links"><button type="button" data-source="https://zh.wikipedia.org/">查看示例${icon("right")}</button>
+ <a class="text-link" href="/blind">网址盲测</a>
  <a class="text-link" href="/benchmark">估算有多准？</a>
  <a class="text-link" href="/challenge">站长实测</a>
  <a class="text-link" href="/lab">批量核验与预测</a>
@@ -213,6 +214,7 @@ function footer() {
      ["苏州大学", "/lookup/www.suda.edu.cn"],
      ["中文维基百科", "/lookup/zh.wikipedia.org"],
      ["小站估算误差", "/benchmark"],
+     ["网址盲测", "/blind"],
      ["猜网站月浏览量", "/quiz"],
      ["模型评测", "#models"],
      ["GitHub 开源仓库", "https://github.com/MounasCat/traffic-watch"],

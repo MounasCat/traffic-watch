@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { parseHTML } from "linkedom";
+import worker from "../dist/server/index.js";
+import { actionCounter } from "../src/quiz/metrics.js";
+
+const origin = "https://watch.example.org";
+const DB = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) };
+const get = (path) =>
+  worker.fetch(new Request(origin + path), { DB }, { waitUntil() {} });
+
+for (const lang of ["en", "zh-CN"]) {
+  test(lang + " checker uses no network or browser storage", async () => {
+    const path = lang === "en" ? "/en/blind" : "/blind";
+    const page = await get(path);
+    const csp = page.headers.get("content-security-policy");
+    assert.match(csp, /form-action 'none'/);
+    assert.doesNotMatch(csp, /unsafe-inline/);
+    const { document } = parseHTML(await page.text());
+    const code = await (await get("/blind.js")).text();
+    const one = (id) => document.getElementById(id);
+    const submit = { preventDefault() {} };
+    const calls = [];
+    // The hosted calculator runs the portable script, with no window storage
+    // and with a different browser language to catch accidental redirects.
+    const runtime = {
+      document,
+      navigator: { language: lang === "en" ? "zh" : "en" },
+      fetch: (...args) => calls.push(args),
+    };
+    runInNewContext(code, runtime, { timeout: 3000 });
+    assert.equal(document.documentElement.lang, lang);
+    assert.equal(one("domain").textContent, "foldcraftlauncher.cn");
+    assert.equal(one("estimate").textContent, "101");
+    assert.equal(one("factor").textContent, "2,041.73×");
+    one("publisher").onclick();
+    assert.equal(one("factor").textContent, "1.15×");
+    one("abstain").onclick();
+    assert.equal(one("compare").hidden, true);
+    assert.equal(one("pv").value, "");
+    one("host").value = "https://AMEOW.XYZ./";
+    one("lookup").onsubmit(submit);
+    assert.equal(one("estimate").textContent, "2,477");
+    assert.equal(one("pv").value, "");
+    one("pv").value = "2,477";
+    one("check").onsubmit(submit);
+    assert.equal(one("factor").textContent, "1.00×");
+    one("pv").value = "0";
+    one("check").onsubmit(submit);
+    assert.equal(one("factor").textContent, "—");
+    one("host").value = "https://secret@host.example.org/";
+    one("lookup").onsubmit(submit);
+    assert.equal(one("result").hidden, true);
+    assert.equal(one("pv").value, "");
+    assert.equal(one("command").textContent, "");
+    one("host").value = "unknown.example.org";
+    one("lookup").onsubmit(submit);
+    assert.equal(one("compare").hidden, true);
+    assert.equal(one("source").hasAttribute("href"), false);
+    assert.match(one("command").textContent, /unknown\.example\.org/);
+    assert.equal(runInNewContext("ratio(5,9).hit", runtime), false);
+    assert.equal(runInNewContext("ratio(17999,10000).hit", runtime), true);
+    assert.equal(runInNewContext("ratio(5,0).hit", runtime), null);
+
+    one("publisher").onclick();
+    const csv = decodeURIComponent(one("template").href.split(",").at(-1))
+      .replaceAll(/-11-\d\d,/g, (line) => line + "12")
+      .replace("2026-11,", "2026-11,360");
+    const upload = (text) =>
+      one("csv").onchange({ target: { files: [{ size: 512, text }] } });
+    await upload(async () => csv);
+    assert.equal(one("pv").value, "360");
+    for (const invalid of [
+      csv.replace("360", "361"),
+      csv.replace("-11-10", "-11-09"),
+      csv.replace(",12", ",=7"),
+    ]) {
+      await upload(async () => invalid);
+      assert.equal(one("pv").value, "");
+      assert.equal(one("score").hidden, true);
+    }
+    let done;
+    const delayed = upload(() => new Promise((r) => (done = r)));
+    one("download").onclick();
+    done(csv);
+    await delayed;
+    assert.equal(one("pv").value, "206,215");
+    one("host").oninput();
+    assert.equal(one("domain").textContent, "");
+    assert.equal(one("pv").value, "");
+    assert.equal(one("factor").textContent, "");
+    assert.deepEqual(calls, []);
+  });
+}
+
+test("tagged actions exclude identifiers, repeated clicks and GPC", () => {
+  for (const [search, navigator, expected] of [
+    ["?via=github", {}, 3],
+    ["", {}, 0],
+    ["?via=github", { globalPrivacyControl: true }, 0],
+    ["?via=github", { doNotTrack: "1" }, 0],
+  ]) {
+    const calls = [];
+    const win = {
+      location: { search },
+      navigator,
+      fetch: async (url, options) => {
+        assert.equal(url, "/events/quiz");
+        calls.push(JSON.parse(options.body));
+      },
+    };
+    const count = actionCounter(win, true);
+    const actions = ["blind", "example", "repo"];
+    for (const isTrusted of [false, true, true])
+      for (const action of actions) count({ isTrusted }, action);
+    assert.equal(calls.length, expected);
+    if (expected)
+      assert.deepEqual(
+        calls,
+        actions.map((action) => ({ via: "github", action, lang: "en" })),
+      );
+  }
+});

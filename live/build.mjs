@@ -1,5 +1,6 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { buildBlind } from "./scripts/build-blind.mjs";
 import { buildDashboards } from "./scripts/dashboard-pages.mjs";
 import { packIndex } from "./scripts/pack-index.mjs";
 
@@ -15,6 +16,7 @@ try {
 await cp("drizzle", "dist/drizzle", { recursive: true });
 await mkdir("dist/web", { recursive: true });
 await buildDashboards();
+await buildBlind();
 for (const [name, entry] of [
   ["traffic", "traffic-client"],
   ["language", "language"],
@@ -23,6 +25,7 @@ for (const [name, entry] of [
   ["lab", "lab/client"],
   ["quiz", "quiz/client"],
   ["benchmark", "benchmark/client"],
+  ["blind-metrics", "blind/metrics"],
   ["dashboard", "dashboard/client"],
 ]) {
   const web = await build({

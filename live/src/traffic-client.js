@@ -677,7 +677,7 @@ if (notice && via !== "other") {
   // Preserve just the closed channel on a voluntary benchmark visit, even
   // when a directory strips the original path. Never forward query data.
   for (const link of document.querySelectorAll(
-    'a[href="/benchmark"],a[href="/en/benchmark"]',
+    'a[href="/benchmark"],a[href="/en/benchmark"],a[href="/blind"],a[href="/en/blind"]',
   ))
     link.href = link.getAttribute("href") + "?via=" + via;
   notice.textContent = ui(

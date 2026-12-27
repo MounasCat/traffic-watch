@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic Watch · 网址盲测 / Check a forecast</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#12253a, #ebf2fc);
+  --muted: light-dark(#465b72, #a1bad2);
+  --surface: light-dark(#fff, #162336);
+  --bg: light-dark(#f2f6fb, #0c1625);
+  --border: light-dark(#d7e1ed, #354860);
+  --blue: light-dark(#005bc8, #8ec1ff);
+  --wash: light-dark(#ebf4ff, #243d5c);
+  --hit: light-dark(#007459,#67e2bd);
+  --miss: light-dark(#aa401f,#ffb495);
+  font: 16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,p {margin:0}
+header {background:var(--surface);border-bottom:1px solid var(--border)}
+.width {width:min(92%,930px);margin:auto}
+.row,nav {display:flex;align-items:center;gap:10px}
+nav {height:68px;font-weight:670}
+nav strong {flex:1;font-size:19px;letter-spacing:-.03em}
+nav svg {width:30px;height:30px}
+input,button {font:inherit;border-radius:12px;min-height:46px;padding:10px 13px;color:inherit}
+input {flex:1;min-width:0;background:var(--surface);border:1px solid var(--border)}
+button {border:0;cursor:pointer;color:var(--blue);font-weight:620;background:var(--wash)}
+button.submit {background:#0668d9;color:white;padding-inline:23px}
+button:hover {filter:brightness(.94)}
+:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+a {color:var(--blue);text-underline-offset:4px}
+small,.hint {color:var(--muted);font-size:.92rem;line-height:1.6}
+.eyebrow {color:var(--blue);font-size:13px;font-weight:720;letter-spacing:.14em}
+.intro {text-align:center;padding:46px 0 24px}
+h1 {font-size:clamp(28px,5vw,50px);line-height:1.18;letter-spacing:-.04em;margin:11px 0}
+h2 {font-size:21px;letter-spacing:-.03em;overflow-wrap:anywhere;line-height:1.4}
+#lookup {max-width:612px;margin:23px auto 10px;padding:5px;border-radius:18px;background:var(--surface);border:1px solid var(--border)}
+#lookup input {border:0}
+#examples {flex-wrap:wrap;gap:5px;justify-content:center}
+#examples button,#reset {font-size:14px;min-height:36px;background:none;padding:4px 8px}
+.panel {border:1px solid var(--border);border-radius:22px;background:var(--surface);overflow:hidden}
+.strip {justify-content:space-between;padding:18px 25px}
+.strip h2 {flex:1;min-width:0}
+.grid {display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.grid>div {min-width:0;padding:24px}
+.grid>div+div {border-left:1px solid var(--border)}
+.point {font-size:clamp(32px,6vw,55px);font-weight:720;letter-spacing:-.05em;line-height:1.3}
+#score {margin:17px 0 6px;padding:14px;border-radius:12px;background:var(--wash)}
+#factor {display:block;font-weight:730;font-size:28px;line-height:1.3;overflow-wrap:anywhere}
+#score[data-hit=yes] #factor {color:var(--hit)}
+#score[data-hit=no] #factor {color:var(--miss)}
+#gap {padding:8px 25px 20px}
+#fresh {padding:0 25px 22px}
+code {display:block;background:var(--wash);padding:12px;margin:10px 0;border-radius:12px;overflow-wrap:anywhere}
+nav a {font-weight:600;text-decoration:none}
+nav strong a {color:var(--ink)}
+#attribution {margin-top:10px}
+#notice {line-height:1.5;color:var(--miss)}
+#note,#difference,#alternate,#fileStatus {margin-top:8px}
+#check {margin-top:12px}
+#ground {border-top:1px solid var(--border);padding:15px 25px}
+#ground a {white-space:nowrap}
+details {margin-top:18px}
+summary {color:var(--blue);cursor:pointer;font-weight:610}
+details p {margin:8px 0}
+input[type=file] {max-width:100%;width:100%;font-size:.88rem}
+footer {margin:20px 0 50px;line-height:1.8}
+footer p {margin-bottom:10px}
+[hidden],html[lang=en] .zh,html[lang=zh-CN] .en {display:none!important}
+@media(max-width:680px){
+  .grid {grid-template-columns:1fr}
+  .grid>div+div {border:0;border-top:1px solid var(--border)}
+  .grid>div,.strip,#ground {padding:18px}
+  .intro {padding:33px 0 15px}
+  .row {gap:6px}
+  .strip {flex-wrap:wrap}
+  button.submit {padding-inline:14px}
+  #examples {gap:3px}
+  nav strong {font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><nav class="width">
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#086cdd"/><path d="M7 23v-6m6 6V11m6 12V6m6 17V13" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+<strong>Traffic Watch</strong>
+<button id="language" type="button" lang="en">English</button>
+</nav></header>
+<main class="width">
+<section class="intro">
+<p class="eyebrow">OFFLINE &nbsp; / &nbsp; 2026.11</p>
+<h1><span class="zh">一个网址，能估多准？</span><span class="en">How close can a URL get?</span></h1>
+<p class="hint"><span class="zh">下载后断网可用。查已存估值，拿自己的全站月 PV 核对。</span><span class="en">Find a saved estimate. Check it against your monthly pageviews offline.</span></p>
+<form id="lookup" class="row" autocomplete="off">
+<input id="host" type="text" maxlength="512" spellcheck="false" autocapitalize="none" inputmode="url" required placeholder="域名或 HTTPS 首页" aria-label="域名或 HTTPS 首页">
+<button class="submit"><span class="zh">查估值</span><span class="en">Look up</span></button>
+</form>
+<div class="row" id="examples">
+<small><span class="zh">公开案例</span><span class="en">Public cases</span></small>
+<button type="button" id="publisher"><span class="zh">个人站</span><span class="en">Publisher</span></button>
+<button type="button" id="download"><span class="zh">下载站</span><span class="en">Software site</span></button>
+<button type="button" id="abstain"><span class="zh">拒估示例</span><span class="en">No estimate</span></button>
+</div>
+<p id="notice" role="alert"></p>
+<noscript>请在浏览器中启用 JavaScript。Enable JavaScript to run this offline checker.</noscript>
+</section>
+<section id="result" class="panel" hidden>
+<div class="row strip">
+<h2 id="domain" aria-live="polite"></h2>
+<button id="reset" type="button"><span class="zh">清空</span><span class="en">Clear</span></button>
+</div>
+<div class="grid" id="compare">
+<div>
+<small id="status"></small>
+<div><strong class="point" id="estimate"></strong> PV</div>
+<div id="range"></div>
+<p class="hint" id="alternate"></p>
+<p class="hint" id="note"></p>
+</div>
+<div>
+<label for="pv"><span class="zh">2026 年 11 月实测 PV</span><span class="en">Actual PV in November 2026</span></label>
+<form id="check" class="row" autocomplete="off">
+<input id="pv" type="text" inputmode="numeric" maxlength="25" spellcheck="false" placeholder="全站合计" required>
+<button class="submit"><span class="zh">核对</span><span class="en">Compare</span></button>
+</form>
+<section id="score" hidden aria-live="polite"><strong id="factor"></strong><div id="difference"></div></section>
+<p id="fileStatus" class="hint" role="status"></p>
+<details id="daily">
+<summary><span class="zh">用 CSV 核对 30 天之和</span><span class="en">Check daily CSV totals</span></summary>
+<p class="hint"><span class="zh">按模板填写每天 PV 和后台单独导出的月总数。只用整数，不含访客数据，最多 8 KB。</span><span class="en">Enter 30 daily counts and a separate monthly total. Whole numbers only, no visitor data, up to 8 KB.</span></p>
+<p><a id="template" download="traffic-watch-2026-11.csv"><span class="zh">下载模板</span><span class="en">Save template</span></a></p>
+<input type="file" id="csv" accept=".csv,text/csv" aria-label="CSV">
+</details>
+</div>
+</div>
+<p id="gap" hidden></p>
+<div id="fresh" class="hint" hidden>
+<p class="en">To try a new estimate, run the Python app locally with NumPy and lxml. Only the app will request pages from the target.</p>
+<p class="zh">另做一次估算可用 Python 3.12、NumPy 和 lxml 运行本地工具。运行时才会访问目标站公开页面。</p>
+<code id="command"></code>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
+</div>
+<div id="ground" class="hint"><span id="context"></span> <a id="source" target="_blank" rel="noreferrer noopener"><span class="zh">查看来源</span><span class="en">Source</span></a></div>
+</section>
+<footer class="hint">
+<p class="zh">只按完整主机名查询，不自动合并 www。564 条存档含预先锁定的估值、对照、历史复算和拒估。两个公开案例的统计时区未核实，单独展示。</p>
+<p class="en">Exact hostnames only, including www. The 564 records include pre-recorded estimates, controls, replays and abstentions. The two public examples have unconfirmed time zones.</p>
+<p class="zh" id="privacy-zh">自测请按北京时间核对同一主机全部页面。误差为较大值除以较小值，严格低于 1.8 倍才达标。只按主估值计算。页面不联网、不保存输入。下方外链和来源链接需要网络。</p>
+<p class="en" id="privacy-en">Use every page on the same host and Shanghai time. Divide the larger value by the smaller. Only the primary point is scored, strictly below 1.8×. The page makes no requests and saves no inputs. External links require internet access.</p>
+<a href="https://github.com/MounasCat/traffic-watch" rel="noreferrer">GitHub</a> &nbsp;·&nbsp;
+<a href="https://github.com/MounasCat/traffic-watch/issues/23" rel="noreferrer"><span class="zh">只报域名参加盲测</span><span class="en">Volunteer a domain</span></a>
+</footer>
+</main>
+<script id="archive" type="application/json">{}</script>
+<script>
+"use strict";
+// The script is self-contained so the same downloaded file works under file://.
+// Only records in this local copy can ever be returned.
+const byId = (id) => document.getElementById(id);
+const put = (id, value) => { byId(id).textContent = value; };
+const archive = JSON.parse(byId("archive").textContent);
+const repo = "https://github.com/MounasCat/traffic-watch";
+const days = Array.from({ length: 30 }, (_, i) =>
+  archive.month + "-" + String(i + 1).padStart(2, "0"));
+const template = ["date,pv", ...days.map((day) => day + ","), archive.month + ",", ""];
+byId("template").href = "data:text/csv;charset=utf-8," + encodeURIComponent(template.join("\r\n"));
+const mode = document.documentElement.dataset?.locale;
+let en = mode ? mode === "en" : navigator.language.toLowerCase().startsWith("en");
+let selected = null;
+let revision = 0;
+const text = (zh, english) => en ? english : zh;
+const number = (n) => n.toLocaleString("en-US");
+const publicCases = {
+  "www.gcoulu.cn": { total: 2018, kind: "project", path: "data/studies/cold-publisher-01.json" },
+  "foldcraftlauncher.cn": { total: 206215, kind: "host", path: "docs/v40-portal.md" }
+};
+
+function exactHost(input) {
+  const raw = input.trim();
+  if (!/^(?:https?:\/\/)?[a-z0-9.-]+\/?$/i.test(raw) || raw.length > 512) return null;
+  const host = raw.toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "").replace(/\.$/, "");
+  const parts = host.split(".");
+  if (host.length > 253 || parts.length < 2 || !/^[a-z]{2,63}$/.test(parts.at(-1))) return null;
+  if (/^(?:local|localhost|test|internal|example|invalid|lan|home|onion|arpa)$/.test(parts.at(-1))) return null;
+  return parts.every((p) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(p)) ? host : null;
+}
+
+function readCount(input) {
+  const value = input.trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value)) return null;
+  const count = Number(value.replaceAll(",", ""));
+  return Number.isSafeInteger(count) ? count : null;
+}
+
+function ratio(point, actual) {
+  if (!actual) return { hit: null, label: "—" };
+  const low = Math.min(point, actual);
+  const high = Math.max(point, actual);
+  // Compare in integers. 1.79996 and 1.80000 can both display as 1.80.
+  const hit = 5n * BigInt(high) < 9n * BigInt(low);
+  const label = (high / low).toLocaleString("en-US", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  return { hit, label: (hit && label === "1.80" ? "<" : "") + label + "×" };
+}
+
+function daily(text) {
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  if (lines.shift() !== "date,pv" || lines.length !== 31) throw Error("format");
+  const entries = new Map();
+  for (const line of lines) {
+    const columns = line.split(",").map((s) => s.trim());
+    const [date, value] = columns;
+    if (columns.length !== 2 || entries.has(date) ||
+        (!days.includes(date) && date !== archive.month) ||
+        !/^\d+$/.test(value) || readCount(value) === null) throw Error("format");
+    entries.set(date, Number(value));
+  }
+  const sum = days.reduce((v, day) => v + BigInt(entries.get(day)), 0n);
+  const total = entries.get(archive.month);
+  if (sum !== BigInt(total)) throw Error("mismatch");
+  return { total, zeros: days.filter((d) => !entries.get(d)).length };
+}
+
+function hideScore() {
+  // A read may finish after a site, language or count changes.
+  revision++;
+  byId("score").hidden = true;
+  byId("csv").value = "";
+  for (const key of ["factor", "difference", "fileStatus"]) put(key, "");
+}
+function clear() {
+  selected = null;
+  hideScore();
+  byId("pv").value = "";
+  byId("daily").open = false;
+  byId("source").removeAttribute("href");
+  byId("result").hidden = true;
+  byId("fresh").hidden = true;
+  put("command", "");
+  for (const key of ["notice", "status", "estimate", "range", "domain", "context",
+                     "note", "alternate", "gap"]) put(key, "");
+}
+function score(value) {
+  if (!selected?.estimate) return;
+  const actual = readCount(value);
+  if (actual === null) {
+    put("fileStatus", text("请填写非负整数。", "Enter a non-negative whole number."));
+    return;
+  }
+  const result = ratio(selected.estimate, actual);
+  byId("score").hidden = false;
+  byId("score").dataset.hit = result.hit === null ? "none" : result.hit ? "yes" : "no";
+  put("factor", result.label);
+  const direction = selected.estimate === actual ? text("相符", "Exact match")
+    : selected.estimate > actual ? text("高估", "Overestimate") : text("低估", "Underestimate");
+  put("difference", actual === 0 ? text("实测为零，无法计算有限倍数。", "Zero has no finite ratio.")
+    : direction + (result.hit ? text(" · 小于 1.8 倍", " · Below 1.8×")
+      : text(" · 未低于 1.8 倍", " · 1.8× or more")));
+}
+function lookup(input, demo = false) {
+  clear();
+  const host = exactHost(input);
+  if (!host) {
+    put("notice", text("仅接受公开域名或无参数的首页。", "Use a public domain or homepage without parameters."));
+    return;
+  }
+  const item = Object.hasOwn(archive.sites, host) ? archive.sites[host] : null;
+  selected = item;
+  put("domain", host);
+  byId("result").hidden = false;
+  byId("compare").hidden = !item?.estimate;
+  byId("gap").hidden = !!item?.estimate;
+  byId("ground").hidden = !item;
+  if (!item?.estimate) {
+    byId("fresh").hidden = false;
+    // Only a validated public ASCII hostname enters this display-only command.
+    put("command", "python traffic-watch-url-v40.pyz " + host + (en ? " --en" : ""));
+  }
+  if (!item) {
+    put("gap", text("未收录该主机。请核对是否带 www。缺少记录不代表流量为零。",
+      "Outside this snapshot. Check the exact hostname, including www. Missing data does not mean zero traffic."));
+    return;
+  }
+  const source = archive.sources[item.batch];
+  const replay = item.batch === "replay";
+  const control = ["03", "04", "control"].includes(item.batch);
+  const tag = replay ? text("历史复算", "Replay") : control ? text("对照", "Control") : text("已预先锁定", "Pre-recorded");
+  put("status", tag + " · " + text("月 PV 估值", "Estimated monthly PV"));
+  put("context", text("记录日期 ", "Recorded ") + item.day + " UTC.");
+  byId("source").href = source ? repo + "/blob/" + source[0] + "/data/studies/" + source[1]
+    : repo + "/blob/main/docs/v37.md";
+  if (!item.estimate) {
+    put("gap", text("当时没有足够证据给出估值，保留拒估。", "No estimate was possible at capture time."));
+    return;
+  }
+  put("estimate", number(item.estimate));
+  put("range", text("参考范围 ", "Reference range ") + number(item.low) + " – " + number(item.high));
+  if (item.experimental) put("alternate", text("实验估值 ", "Experimental point ") + number(item.experimental) + " PV");
+  const note = item.thin ? text("静态链接很少，下载站可能被严重低估。", "Sparse HTML. Download sites can be severely underestimated.")
+    : item.basis === "peer-center" ? text("只显示同组参考站的稳健中心。", "A shared estimate for a small group of peers.")
+    : item.basis === "homepage" ? text("仅用首页", "Homepage only") : text("首页与站点地图", "Homepage and sitemap");
+  put("note", note);
+  const example = demo && Object.hasOwn(publicCases, host) && publicCases[host];
+  if (example) {
+    byId("pv").value = number(example.total);
+    score(String(example.total));
+    const isHost = example.kind === "host";
+    put("context", isHost ? text("公开案例 · 单一主机，30 天之和与月报相符，统计时区未核实。",
+      "Public example · One host. All 30 daily values reconcile. Time zone unconfirmed.")
+      : text("公开案例 · 站点项目合计，未核实精确主机或统计时区。",
+        "Public example · Publisher project. Exact host and time zone unconfirmed."));
+    byId("source").href = repo + "/blob/main/" + example.path;
+  }
+}
+
+function language() {
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  put("language", en ? "中文" : "English");
+  byId("language").lang = en ? "zh-CN" : "en";
+  byId("host").placeholder = text("域名或 HTTPS 首页", "Domain or homepage");
+  byId("host").setAttribute("aria-label", byId("host").placeholder);
+  byId("pv").placeholder = text("全站合计", "Monthly PV");
+}
+function demo(host) {
+  byId("host").value = host;
+  lookup(host, true);
+}
+byId("host").oninput = clear;
+byId("pv").oninput = hideScore;
+byId("lookup").onsubmit = (event) => {
+  event.preventDefault();
+  lookup(byId("host").value);
+};
+byId("check").onsubmit = (event) => {
+  event.preventDefault();
+  hideScore();
+  score(byId("pv").value);
+};
+byId("publisher").onclick = () => demo("www.gcoulu.cn");
+byId("download").onclick = () => demo("foldcraftlauncher.cn");
+byId("abstain").onclick = () => demo("catsmind.cn");
+byId("reset").onclick = () => {
+  clear();
+  byId("host").value = "";
+  byId("host").focus();
+};
+if (!mode) byId("language").onclick = () => {
+  const value = byId("pv").value;
+  const worked = !byId("score").hidden;
+  const host = byId("domain").textContent;
+  const example = byId("source").href?.endsWith(publicCases[host]?.path || "no-example");
+  en = !en;
+  language();
+  if (!host) { clear(); return; }
+  lookup(host, example);
+  byId("pv").value = value;
+  hideScore();
+  if (worked) score(value);
+};
+byId("csv").onchange = async (event) => {
+  const file = event.target.files?.[0];
+  if (!file || !selected?.estimate) return;
+  hideScore();
+  const current = revision;
+  byId("pv").value = "";
+  try {
+    if (file.size > 8192) throw Error("format");
+    const summary = daily(await file.text());
+    if (current !== revision) return;
+    byId("pv").value = number(summary.total);
+    score(String(summary.total));
+    put("fileStatus", summary.zeros ? text("合计相符，需复查零值日期。", "Totals agree. Check days with zero PV.")
+      : text("30 天合计相符，仍需确认时区和范围。", "All 30 days match. Check time zone and scope."));
+  } catch (error) {
+    if (current !== revision) return;
+    put("fileStatus", error.message === "mismatch"
+      ? text("逐日求和与后台月报不一致。", "The daily and monthly totals differ.")
+      : text("请使用 8 KB 以内的两列表格模板。", "Use the two-column template within 8 KB."));
+  }
+};
+language();
+demo("foldcraftlauncher.cn");
+</script>
+</body>
+</html>

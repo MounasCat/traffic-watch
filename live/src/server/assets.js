@@ -2,6 +2,11 @@ import { crawlerAsset, metadata } from "./discovery.js";
 import { trafficResponse } from "./reports.js";
 import { wikiMonth } from "../wiki-month.js";
 import panel from "../data/wiki-month.json" with { type: "json" };
+import blind from "../../dist/web/blind.html";
+import enBlind from "../../dist/web/blind.en.html";
+import blindCss from "../../dist/web/blind.style.txt";
+import blindJs from "../../dist/web/blind.script.txt";
+import blindMetrics from "../../dist/web/blind-metrics.bundle.txt";
 import { benchmarkPage } from "../benchmark/page.js";
 import benchmarkCss from "../benchmark.css";
 import benchmarkJs from "../../dist/web/benchmark.bundle.txt";
@@ -82,6 +87,8 @@ const dashboardPage = dashboard.replace("{{DashboardExample}}", () =>
 );
 const documents = new Map([
   ["/", html],
+  ["/blind", blind],
+  ["/en/blind", enBlind],
   ["/benchmark", benchmarkPage(false)],
   ["/en/benchmark", benchmarkPage(true)],
   ["/quiz", quizPage(false)],
@@ -98,6 +105,9 @@ const documents = new Map([
   ["/guide", guide],
 ]);
 const assets = new Map([
+  ["/blind.js", [blindJs, "text/javascript"]],
+  ["/blind.css", [blindCss, "text/css"]],
+  ["/blind-metrics.js", [blindMetrics, "text/javascript"]],
   ["/benchmark.js", [benchmarkJs, "text/javascript"]],
   ["/benchmark.css", [benchmarkCss, "text/css"]],
   ["/quiz.js", [quizJs, "text/javascript"]],
@@ -131,7 +141,7 @@ export function servePage(url, method) {
       ? null
       : page.replace("<!-- metadata -->", () => metadata(url));
   const reply = response(body, "text/html; charset=utf-8");
-  if (url.pathname.endsWith("/lab")) {
+  if (url.pathname.endsWith("/lab") || url.pathname.endsWith("/blind")) {
     // These forms are local. A native submission must never transmit data
     // even if JavaScript fails to load or a field later gains a name.
     reply.headers.set(
