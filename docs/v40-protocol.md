@@ -1,0 +1,14 @@
+# V40 · Public inputs before inspecting traffic
+
+Continue the [V37 scoring rules](v37-protocol.md) and [V38 paired comparison](v38-protocol.md). Each new batch freezes primary and experimental estimates before inspecting any report. Preserve the original candidate records, time zone, failed requests and abstentions. A project-wide property does not establish exact-host PV.
+
+## Two public source leads
+
+The [second paired lock](../data/studies/cold-lock-02.json) uses only the **live** HTTPS replies for the target hosts, after discovering the sites in public source repositories. The target is November 2026, all paths on one exact hostname, Asia/Shanghai, with a reconciled positive daily series. These two reports were discovered through public links and do not belong in a private-report cohort.
+
+- For foldcraftlauncher.cn, the first attempt to get robots.txt failed. After recovery the homepage and robots file matched the [public source](https://github.com/XiaoluoFoxington/FCL.downsite.NEW/tree/283e258231b11b6ac393a789fc6299ad0ff53e3b). A live sitemap contains 11 URLs. A linked menu template contains a filing declaration. The original homepage HTML has no visible filing text. Retain the distinction.
+- For linji1.github.io, the [repository](https://github.com/linji1/linji1.github.io/tree/eb48fe8667dcde3f7cb0d5e5463ac649384a2a00) also refers to other domains. Use only the live host. Keep any shared counters or ambiguous filings separate from exact-host evidence. Never transfer results from the associated .cn domain.
+
+## 中文口径
+
+记录原始尝试和成功读取的页面。公开源码只提供发现线索，按在线首页与可用地图锁定两组估值。抽屉菜单里的备案声明、其他域名复用的备案信息和首页可见编号分别记录。只有主机、统计周期、全站覆盖和逐日合计均能核实，才进入对应成果组。
