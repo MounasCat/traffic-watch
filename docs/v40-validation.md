@@ -44,3 +44,17 @@ The public display on jiakezhu.github.io advertises daily pageviews starting in 
 No visible homepage filing for either host. Every outcome in this section stays outside the owner trial.
 
 第三组两个站的预测均已锁定。公开页面能选“全部”也要核实日期和汇总范围。滚动 30 天不等同于上一个自然月。
+
+## Public candidates 10
+
+[Inputs and primary estimates](../data/studies/cold-lock-10.json) · [Activity estimates](../data/studies/cold-activity-10.json)
+
+| Website and discovery link | Primary | Cadence | Activity | Checks after publication |
+| --- | ---: | ---: | ---: | --- |
+| [puregxl.site](https://github.com/gaoxiaolei-s59/puregxl.site/blob/fff4fb481dd6a92bb78d207b56b32acaf77ac551/README.md#L7) | 295 | 317 | 321 | Homepage filing and self-hosted GoatCounter. Only use a public display. Check the host, dates, path coverage and timezone. |
+| [www.xhhao.com](https://github.com/acanyo/plugin-data-statistics/blob/7b075bfdd6dfaf99be81145339a219cd3ee0f281/README.md#L96) | 1,492 | 1,892 | 1,589 | Homepage filing and two /chart links. Check whether the annual chart reports a November PV point and the daily chart reconciles. |
+| [blog.timxs.com](https://github.com/acanyo/plugin-data-statistics/blob/7b075bfdd6dfaf99be81145339a219cd3ee0f281/README.md#L97) | 941 | 1,093 | 1,041 | A second demo link. No homepage filing in the capture. The first request failed with 522 before a successful HTTPS retry. Require a visible reporting link. |
+
+These are public leads. Preserve a project total as a separate case if the host filter or day boundary is unknown. Exclude admin-only pages, visits and cumulative totals. Registration indicators describe publisher statements only.
+
+两家网站首页可见备案声明。预测阶段只取访问规则、首页和站点地图，查看统计页前锁定数值。若月图和日图相符，但无法核实所在时区或主机筛选，单列为项目级对照。
