@@ -22,6 +22,7 @@ from .signal_sources import STUDIES
 from .small_site import MONTH
 from .small_snapshot import load_snapshot
 
+PUBLICATIONS = "b9d100665bcd8ba2cd1a86397f3ecaa34a5dc0718c9360fdb873325696527f07"
 MANIFEST = "6c76bce151b320128b513ca662224ee2b1dad22b73c2ea9880ea7ae978fccf21"
 
 
@@ -126,13 +127,89 @@ def review(cache=None, source=None):
     )
 
 
+def verify_record(record, previous, cache):
+    """Check the audit trail, optionally against locally held original bytes."""
+    time = datetime.fromisoformat(record["checked"])
+    if time <= previous:
+        raise ValueError("Report observed before its freeze or source page")
+    if cache is not None:
+        digest = record["sha256"]
+        if sha256((cache / digest).read_bytes()).hexdigest() != digest:
+            raise ValueError("Changed publication snapshot")
+    return time
+
+
+def compare_chart(chart, response):
+    """Check calendar labels before reading a value. Never shift the year."""
+    months = [
+        datetime.strptime(label, "%Y年%m月").strftime("%Y-%m")
+        for label in response["yearMonthList"]
+    ]
+    if months != chart["months"] or len(months) != len(set(months)):
+        raise ValueError("Different or repeated chart month")
+    if MONTH in months:
+        values = response["visitCountByMonthList"]
+        if (
+            len(values) != len(months)
+            or values[months.index(MONTH)] != chart["november2026"]["value"]
+        ):
+            raise ValueError("Visit count does not match calendar")
+
+
+def publications(cache=None):
+    """Replay batches 12–13 separately from the owner study and earlier cases."""
+    data = pinned("publications", PUBLICATIONS)
+    records = data["records"]
+    seen = {}
+    for batch, info in data["batches"].items():
+        sites = replay_batch(batch, info, cache)
+        if seen.keys() & sites.keys():
+            raise ValueError("Repeated host")
+        seen.update(sites)
+        for host in sites:
+            entry = records[host]
+            if not entry["url"].startswith(f"https://{host}/"):
+                raise ValueError("Different publisher")
+            checked = verify_record(entry, datetime.fromisoformat(info["published"]), cache)
+            if "chart" not in entry:
+                continue
+            script_time = verify_record(entry["script"], checked, cache)
+            chart = entry["chart"]
+            verify_record(chart, script_time, cache)
+            # A website visit count is not a pageview count. Retain its label
+            # and calendar for audit without turning it into a target value.
+            if chart["metric"] != "网站访问量" or (MONTH in chart["months"]) != (
+                "november2026" in chart
+            ):
+                raise ValueError("Incorrect label or calendar")
+            if cache is not None:
+                compare_chart(chart, load_snapshot(cache / chart["sha256"]))
+    if seen.keys() != records.keys():
+        raise ValueError("Unexpected publication")
+    return dict(
+        publicLeads=len(seen),
+        estimates=sum(r["primary"] is not None for r in seen.values()),
+        homepageFilings=sum(bool(r["site"] and r["site"]["icp"]) for r in seen.values()),
+        charts=sum("chart" in r for r in records.values()),
+        targetMonthCharts=sum(
+            MONTH in r.get("chart", {}).get("months", ()) for r in records.values()
+        ),
+        eligible=0,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--cache", type=Path, help="Check the original captured site files by SHA-256"
     )
-    parser.add_argument(
-        "--snapshot", type=Path, help="Check a saved copy of the linked visits.json"
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--publications",
+        action="store_true",
+        help="Replay publisher posts and portal charts (batches 12 and 13)",
     )
+    group.add_argument("--snapshot", type=Path, help="Check a saved copy of the linked visits.json")
     args = parser.parse_args()
-    print(json.dumps(review(args.cache, args.snapshot)))
+    result = publications(args.cache) if args.publications else review(args.cache, args.snapshot)
+    print(json.dumps(result))
