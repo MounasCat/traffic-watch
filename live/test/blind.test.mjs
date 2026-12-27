@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import worker from "../dist/server/index.js";
 import { actionCounter } from "../src/quiz/metrics.js";
+import { installCaseSharing } from "../src/blind/sharing.js";
 
 const origin = "https://watch.example.org";
 const DB = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) };
@@ -163,5 +164,41 @@ test("tagged actions exclude identifiers, repeated clicks and GPC", () => {
         calls,
         actions.map((action) => ({ via: "github", action, lang: "en" })),
       );
+  }
+});
+
+test("share links use only a fixed language route and a public case", async () => {
+  for (const en of [false, true]) {
+    const path = en ? "/en/blind" : "/blind";
+    const raw = await (await get(path)).text();
+    const { document, window } = parseHTML(raw);
+    const one = (id) => document.getElementById(id);
+    const copied = [];
+    const win = {
+      location: { origin, hash: "#publisher", search: "?secret=hidden" },
+      navigator: { clipboard: { writeText: async (url) => copied.push(url) } },
+    };
+    let clicked = 0;
+    one("publisher").addEventListener("click", () => clicked++);
+    installCaseSharing(document, win);
+    assert.equal(clicked, 1);
+    one("shareCase").click();
+    await setImmediate();
+    const base = origin + path + "?via=friend#";
+    assert.deepEqual(copied, [base + "publisher"]);
+    one("abstain").click();
+    one("shareCase").click();
+    await setImmediate();
+    assert.equal(copied[1], base + "abstain");
+    one("host").value = "private.example.org";
+    one("pv").value = "943219";
+    one("pv").dispatchEvent(new window.Event("input"));
+    one("shareCase").click();
+    await setImmediate();
+    assert.equal(copied[2], base + "download");
+    delete win.navigator.clipboard;
+    one("shareCase").click();
+    await setImmediate();
+    assert.equal(one("shareFeedback").textContent, base + "download");
   }
 });

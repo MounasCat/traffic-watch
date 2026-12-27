@@ -1,6 +1,9 @@
 // Only the hosted page loads this module. The offline file contains no
 // transport or campaign code. Never read the address, count or CSV here.
 import { actionCounter, channel } from "../quiz/metrics.js";
+import { installCaseSharing } from "./sharing.js";
+
+installCaseSharing(document, window);
 
 const via = channel(window.location.search);
 if (via !== "other") {

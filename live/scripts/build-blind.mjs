@@ -16,7 +16,10 @@ function page(source, en) {
   one("meta[http-equiv]").remove();
   one("title").replaceWith(doc.createComment(" metadata "));
   const style = one("style");
-  const css = style.textContent;
+  const css =
+    style.textContent +
+    "\n#shareCase {min-height:41px;padding:8px 14px}" +
+    "\n#shareFeedback {overflow-wrap:anywhere}";
   const link = doc.createElement("link");
   link.rel = "stylesheet";
   link.href = "/blind.css";
@@ -61,15 +64,27 @@ function page(source, en) {
   share.id = "attribution";
   share.hidden = true;
   share.textContent = en
-    ? "Tagged links count arrivals and the first lookup, example and GitHub click by day, source and language. No domain, file or pageview total is included."
-    : "带来源的链接按日、渠道和语言汇总主动打开、首次查询、案例和仓库点击。不含输入的域名、文件或实测数。";
+    ? "Tagged links can count page opens and the first lookup, example and GitHub click by day, source and language. No domain, file or pageview total is included."
+    : "带来源的链接可按日、渠道和语言汇总页面打开、首次查询、案例和仓库点击。不含输入的域名、文件或实测数。";
   footer.append(share);
   const offline = doc.createElement("a");
   offline.id = "offline";
   offline.href = "/traffic-watch-check-v40.html";
   offline.setAttribute("download", "traffic-watch-check-v40.html");
   offline.textContent = en ? "Download offline checker" : "下载离线核对页";
-  one("footer .tools").prepend(offline);
+  const tools = one("footer .tools");
+  tools.querySelector("a").textContent = en
+    ? "Star on GitHub"
+    : "在 GitHub 上点 Star";
+  const copy = doc.createElement("button");
+  copy.id = "shareCase";
+  copy.type = "button";
+  copy.textContent = en ? "Copy public example link" : "复制公开案例链接";
+  const status = doc.createElement("p");
+  status.id = "shareFeedback";
+  status.setAttribute("role", "status");
+  tools.prepend(offline, copy);
+  tools.after(status);
   // This page loads first-party assets and can send tagged interactions.
   // Keep the no-network statement specific to the downloadable HTML.
   one("#privacy-zh").textContent =
