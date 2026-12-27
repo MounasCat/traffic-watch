@@ -24,6 +24,7 @@ for (const [name, entry] of [
   ["english", "english"],
   ["lab", "lab/client"],
   ["quiz", "quiz/client"],
+  ["stability", "stability/client"],
   ["benchmark", "benchmark/client"],
   ["blind-metrics", "blind/metrics"],
   ["dashboard", "dashboard/client"],

@@ -237,6 +237,10 @@ test("entry counts require a tagged, user-activated cross-site navigation", asyn
   }
   await view(via);
   await view("/quiz?via=github");
+  await view("/stability?via=community");
+  await view("/en/stability?via=friend");
+  await view("/stability?via=friend", { "Sec-GPC": "1" });
+  await view("/en/stability?via=directory", { DNT: "1" });
   for (const patch of [
     { "Sec-Fetch-Mode": "cors" },
     { "Sec-Fetch-Dest": "iframe" },
@@ -261,6 +265,8 @@ test("entry counts require a tagged, user-activated cross-site navigation", asyn
     [
       ["directory", "en", "arrival"],
       ["github", "zh", "arrival"],
+      ["community", "zh", "arrival"],
+      ["friend", "en", "arrival"],
     ],
   );
 });

@@ -8,6 +8,11 @@ import enBlind from "../../dist/web/blind.en.html";
 import blindCss from "../../dist/web/blind.style.txt";
 import blindJs from "../../dist/web/blind.script.txt";
 import blindMetrics from "../../dist/web/blind-metrics.bundle.txt";
+import { stabilityPage } from "../stability/page.js";
+import stabilityCss from "../stability/stability.css";
+import stabilityJs from "../../dist/web/stability.bundle.txt";
+import stabilityCover from "../stability.jpg";
+import englishStabilityCover from "../stability-en.jpg";
 import { benchmarkPage } from "../benchmark/page.js";
 import benchmarkCss from "../benchmark.css";
 import benchmarkJs from "../../dist/web/benchmark.bundle.txt";
@@ -92,6 +97,8 @@ const documents = new Map([
   ["/", html],
   ["/blind", blind],
   ["/en/blind", enBlind],
+  ["/stability", stabilityPage(false)],
+  ["/en/stability", stabilityPage(true)],
   ["/benchmark", benchmarkPage(false)],
   ["/en/benchmark", benchmarkPage(true)],
   ["/quiz", quizPage(false)],
@@ -111,6 +118,8 @@ const assets = new Map([
   ["/blind.js", [blindJs, "text/javascript"]],
   ["/blind.css", [blindCss, "text/css"]],
   ["/blind-metrics.js", [blindMetrics, "text/javascript"]],
+  ["/stability.js", [stabilityJs, "text/javascript"]],
+  ["/stability.css", [stabilityCss, "text/css"]],
   ["/benchmark.js", [benchmarkJs, "text/javascript"]],
   ["/benchmark.css", [benchmarkCss, "text/css"]],
   ["/quiz.js", [quizJs, "text/javascript"]],
@@ -144,7 +153,11 @@ export function servePage(url, method) {
       ? null
       : page.replace("<!-- metadata -->", () => metadata(url));
   const reply = response(body, "text/html; charset=utf-8");
-  if (url.pathname.endsWith("/lab") || url.pathname.endsWith("/blind")) {
+  if (
+    url.pathname.endsWith("/lab") ||
+    url.pathname.endsWith("/blind") ||
+    url.pathname.endsWith("/stability")
+  ) {
     // These forms are local. A native submission must never transmit data
     // even if JavaScript fails to load or a field later gains a name.
     reply.headers.set(
@@ -160,6 +173,8 @@ const covers = new Map([
   ["/social-en.jpg", englishCover],
   ["/blind.jpg", blindCover],
   ["/blind-en.jpg", englishBlindCover],
+  ["/stability.jpg", stabilityCover],
+  ["/stability-en.jpg", englishStabilityCover],
   ["/quiz.jpg", quizCover],
   ["/quiz-en.jpg", englishQuizCover],
 ]);

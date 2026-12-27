@@ -30,7 +30,9 @@ export function taggedArrival(request, url, db) {
       "/en/quiz",
       "/blind",
       "/en/blind",
+      "/stability",
       "/benchmark",
+      "/en/stability",
       "/en/benchmark",
     ].includes(url.pathname) ||
     !allowsMeasurement(headers) ||

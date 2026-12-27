@@ -13,7 +13,8 @@ from hashlib import sha256
 from statistics import mean
 
 from . import cn_verified, cold_activity_study, cold_pairs, cold_reference, cold_replay, week_replay
-from .signal_sources import load
+from .io import write_json
+from .signal_sources import PUBLIC, load
 
 BASE = "2026-11"
 MONTHS = ("2025-11", "2025-12", *(f"2026-{i:02d}" for i in range(1, 12)))
@@ -192,11 +193,43 @@ def report(rows):
     return result
 
 
+def web_sample(rows):
+    """Return only repeated public hosts and aggregate PV, without dashboard identifiers."""
+    if len({(r["host"], r["month"]) for r in rows}) != len(rows):
+        raise ValueError("Duplicate host month")
+    grouped = {}
+    for row in rows:
+        grouped.setdefault(row["host"], {})[row["month"]] = row
+    repeated = []
+    for host, records in sorted(grouped.items()):
+        if len(records) < 2:
+            continue
+        anchor = records[BASE]
+        if any(anchor[key] is None for key in ("V37", "V40")):
+            raise ValueError("A repeated host lacks a forecast")
+        repeated.append(
+            dict(
+                host=host,
+                filing=anchor["filing"],
+                transfer=anchor["group"] == "transfer",
+                primary=anchor["V37"],
+                activity=anchor["V40"],
+                months=[records[m]["actual"] if m in records else None for m in MONTHS],
+            )
+        )
+    return dict(months=list(MONTHS), sites=repeated)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", action="store_true", help="Include exact host-month observations")
+    parser.add_argument("--web", action="store_true", help="Refresh the public month comparison")
     args = parser.parse_args()
     rows = observed_rows()
+    if args.web:
+        write_json(PUBLIC / "cold-calendar.json", web_sample(rows))
+        if not args.rows:
+            return
     result = report(rows)
     if args.rows:
         result["observations"] = rows

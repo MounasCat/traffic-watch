@@ -60,6 +60,12 @@ function page(source, en) {
     ? "Try two public cases. Check a saved estimate against your own pageviews in this browser."
     : "看两个公开案例，也能用自己的全站月 PV 在浏览器里核对。";
 
+  const calendar = doc.createElement("a");
+  calendar.href = en ? "/en/stability" : "/stability";
+  calendar.textContent = en
+    ? "Does one estimate work every month? Explore 38 sites →"
+    : "同一个估值，能用几个月？逐月核对 38 个站 →";
+  one(".intro p.hint").after(calendar);
   const footer = one("footer");
   const share = doc.createElement("p");
   share.id = "attribution";

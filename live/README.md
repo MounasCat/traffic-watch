@@ -12,6 +12,8 @@
 
 [V40 核对页](../docs/v40.md)位于 `/blind` 与 `/en/blind`。它们共用 `src/blind/portable.html` 和结构估值快照，构建脚本将托管页的脚本和样式分开。`/traffic-watch-check-v40.html` 返回可单独保存的离线文件。下载版不包含统计脚本。输入域名、实测 PV 和逐日 CSV 的比较都在浏览器内完成。未收录的主机可选择 V40 命令行工具生成的 JSON 仅作自测。存档内的预测或拒估不能被导入文件覆盖。展开 45 站回放后，可按备案标记、实测规模、迁移组和留出方式切换。回放误差门槛只影响图表。核对页的查询不会向 API 发送输入。要在服务端查询同一份结构存档，请用 `GET /api/v1/structure?url=ameow.xyz` 或对应 POST 接口。
 
+V40 逐月核对页位于 `/stability` 与 `/en/stability`。用 38 个站的 231 份历史月报比较主估值、实验值和事后最优值。换算按每月天数进行，整数取整时遇到正好一半则取偶数。在仓库根目录运行 `python -m traffic_watch.cold_calendar --web` 可复核并生成 `src/data/cold-calendar.json`。分享图由 `node live/scripts/stability-cover.mjs` 从同一份数据绘制。详见[跨月核对](../docs/v40-validation.md#跨月核对)。
+
 [中英文小站回测](../docs/v36.md#中文说明)分别位于 `/benchmark` 与 `/en/benchmark`，共享同一组公开计数。`?method=latest&limit=15&scope=icp&paired=1` 只看五种方法都有记录、首页带备案号的站点，阈值为 1.5 倍。`limit` 可选 15、18、20、30、50。`method` 可选 `structure`、`revised`、`automatic`、`latest`、`replay`。仅最后一项包含揭晓以后的修复。
 
 ### 发布前验收
