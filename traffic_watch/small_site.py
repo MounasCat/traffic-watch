@@ -159,6 +159,9 @@ class Fit:
         return exp(self.beta[0] + x @ self.beta[1:])
 
 
+MIN_FEATURE_PEERS = 8
+
+
 def fit(rows: list[Peer]) -> Fit:
     """Huber ridge on log PV, with an unpenalized intercept and a fixed log(1.8) cutoff."""
     if len(rows) < 3:
@@ -167,7 +170,7 @@ def fit(rows: list[Peer]) -> Fit:
     x = np.array([p.features for p in rows], dtype=float)
     # Fewer than eight observations only support a group center. A sparse column
     # with fewer than three observations cannot reliably supply a median.
-    supported = (np.isfinite(x).sum(axis=0) >= 3) & (len(rows) >= 8)
+    supported = (np.isfinite(x).sum(axis=0) >= 3) & (len(rows) >= MIN_FEATURE_PEERS)
     x = x[:, supported]
     center = np.nanmedian(x, axis=0)
     x = np.nan_to_num(x - center)

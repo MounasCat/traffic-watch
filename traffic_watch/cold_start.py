@@ -15,8 +15,9 @@ from lxml import etree
 from . import cold_reference
 from .public_information import allowed
 from .sitemap_month import fetch_public, homepage, probe, structure
+from .sitemap_scope import Scope
 from .small_public import display
-from .small_site import MONTH, home_signals
+from .small_site import MIN_FEATURE_PEERS, MONTH, home_signals
 from .small_snapshot import _filing, validate_site
 
 ERRORS = (OSError, ValueError, HTTPException, etree.LxmlError)
@@ -60,7 +61,7 @@ def fetch_document(url):
     return fetch_public(url, {"Accept": media, "Accept-Language": "zh-CN,zh;q=0.8,en;q=0.5"})
 
 
-def collect(name, fetch=fetch_document, *, compare=False):
+def collect(name, fetch=fetch_document, *, compare=False, scope=Scope.STANDARD):
     """Read a robots file, homepage and optional same-host sitemap tree once."""
     host = homepage(name)
     root = f"https://{host}/"
@@ -85,7 +86,7 @@ def collect(name, fetch=fetch_document, *, compare=False):
         raw = permitted(entry)
     home = home_signals(raw, host)
     try:
-        sitemap = probe(host, raw, permitted)
+        sitemap = probe(host, raw, permitted, scope=scope, robots=rules)
         structure(sitemap)
     except ERRORS:
         sitemap = None
@@ -96,7 +97,7 @@ def collect(name, fetch=fetch_document, *, compare=False):
         home=home,
         map=sitemap,
     )
-    validate_site(host, site)
+    validate_site(host, site, scope=scope)
     captured = dict(site=site, via=via)
     if compare:
         from .cold_cadence import evidence
@@ -105,20 +106,21 @@ def collect(name, fetch=fetch_document, *, compare=False):
     return captured
 
 
-def forecast(host, site, *, exclude=()):
+def forecast(host, site, *, exclude=(), scope=Scope.STANDARD):
     """The filing and capture time document the sample. Neither is a feature."""
-    validate_site(host, site)
+    validate_site(host, site, scope=scope)
     home, snapshot = site["home"], site["map"]
     if not snapshot and not (home["links"] and (home["datedDays"] or home["archive"])):
         return None
     return display(host, home, snapshot, cold_reference.peers(host, exclude=exclude))
 
 
-def receipt(name, fetch=fetch_document, *, compare=False):
+def receipt(name, fetch=fetch_document, *, compare=False, cms_maps=False):
     host = homepage(name)
-    capture = collect(host, fetch, compare=compare)
+    scope = Scope.CMS if cms_maps else Scope.STANDARD
+    capture = collect(host, fetch, compare=compare, scope=scope)
     site = capture["site"]
-    prediction = forecast(host, site)
+    prediction = forecast(host, site, scope=scope)
     if compare:
         from .cold_cadence import forecast as alternate
 
@@ -127,7 +129,7 @@ def receipt(name, fetch=fetch_document, *, compare=False):
         )
     return dict(
         method="structure-only",
-        version=VERSION,
+        version="v39-cms" if cms_maps else VERSION,
         month=MONTH,
         host=host,
         **capture,
@@ -136,18 +138,59 @@ def receipt(name, fetch=fetch_document, *, compare=False):
     )
 
 
-def lookup(name, fetch=fetch_document):
-    record = receipt(name, fetch, compare=True)
+def basis(prediction):
+    """Describe the fitted point without changing previous locked forecasts."""
+    if prediction is None:
+        return "abstained"
+    if prediction["sites"] < MIN_FEATURE_PEERS:
+        return "peer-center"
+    return "home-and-map" if prediction["pages"] is not None else "homepage"
+
+
+def map_sensitivity(host, site, prediction, *, exclude=()):
+    """Remove a map using the same peers and no further network access.
+
+    A disagreement is a property of the model. It does not identify which
+    estimate is closer, so the diagnostic never replaces a frozen point.
+    """
+    if site["map"] is None or prediction is None:
+        return None
+    reduced = forecast(host, {**site, "map": None}, exclude=exclude)
+    if reduced is None:
+        return {"homepageEstimate": None, "largeShift": None}
+    points = (prediction["estimate"], reduced["estimate"])
+    return {
+        "homepageEstimate": reduced["estimate"],
+        "largeShift": 5 * max(points) >= 9 * min(points),
+    }
+
+
+def lookup(name, fetch=fetch_document, *, cms_maps=False):
+    record = receipt(name, fetch, compare=True, cms_maps=cms_maps)
     result = record["prediction"]
     if result is None:
         raise ValueError("首页缺少足够的日期或导航信息，也没有可用的站点地图")
     result.update(
         model=record["method"],
+        basis=basis(result),
         version=record["version"],
         capturedAt=record["site"]["capturedAt"],
         homeSha256=record["site"]["home"]["homeSha256"],
     )
     label = "2026 年 11 月小站 PV 试算，只用页面结构。可能严重高估低流量站，参考范围不保证覆盖。"
+    if result["basis"] == "peer-center":
+        label += (
+            f"仅有 {result['sites']} 个同组参考站，估值取自同组稳健中心，样本不足以按本站结构细分。"
+        )
+    elif result["basis"] == "homepage":
+        label += "未取得可用站点地图，估值只依据首页。"
+    sensitivity = map_sensitivity(record["host"], record["site"], result)
+    if sensitivity is not None:
+        result["mapSensitivity"] = sensitivity
+        if sensitivity["largeShift"]:
+            label += "移除地图后，两次估值相差至少 1.8 倍。这个差值不能判断哪一组更准。"
+        elif sensitivity["homepageEstimate"] is None:
+            label += "移除站点地图后，首页信息不足以单独估算。"
     # Never select the nearer of two predictions after seeing the answer.
     # Show an explicit experiment only when the point actually differs.
     other = record["challenger"]
