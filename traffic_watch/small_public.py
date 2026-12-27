@@ -24,6 +24,11 @@ def display(host, home, snapshot, pool, *, models=None):
     else:
         model = models[landing]
     result = small_capacity.predict(host, home, snapshot, pool, models=models)
+    return peer_range(result, model, values)
+
+
+def peer_range(result, model, values):
+    """Apply the same empirical interval rule to any fitted structural model."""
     if result["group"] != "feed" or result["caution"] or len(model.folds) < 20:
         return result
     # Each endpoint is the prediction from the other n-1 peers, expanded

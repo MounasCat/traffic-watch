@@ -25,10 +25,8 @@ _DAY = re.compile(r"(?<!\d)(20\d{2})\s*(?:[-./]|年)\s*(\d{1,2})\s*(?:[-./]|月)
 _ARCHIVE = re.compile(r"/(?:archives?|timeline)(?:[./]|$)", re.IGNORECASE)
 
 
-def home_signals(raw: bytes, host: str, as_of: date = AS_OF) -> dict:
-    """Return only aggregate metadata. Script text and future dates are ignored."""
-    base = home_links(raw, host)
-    tree = html.document_fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
+def publication_dates(tree, as_of: date) -> set[date]:
+    """Extract distinct calendar dates under the fixed retrospective cutoff."""
     # Script, style and embedded JSON often contain build dates. Keep only
     # visible labels plus <time datetime>, which may use relative display text.
     text = tree.xpath(
@@ -44,6 +42,14 @@ def home_signals(raw: bytes, host: str, as_of: date = AS_OF) -> dict:
             continue
         if day <= as_of:
             observed.add(day)
+    return observed
+
+
+def home_signals(raw: bytes, host: str, as_of: date = AS_OF) -> dict:
+    """Return only aggregate metadata. Script text and future dates are ignored."""
+    base = home_links(raw, host)
+    tree = html.document_fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
+    observed = publication_dates(tree, as_of)
 
     external = set()
     archive = False
