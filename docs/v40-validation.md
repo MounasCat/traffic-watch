@@ -2,6 +2,8 @@
 
 [中文结果](#跨月核对) · [Study rules](v37-protocol.md) · [V40 release](https://github.com/MounasCat/traffic-watch/releases/tag/v40) · [Submit a site without disclosing traffic](https://github.com/MounasCat/traffic-watch/issues/23)
 
+[Try an estimate over 13 months](https://traffic-watch.verdantelm2048.chatgpt.site/en/stability?via=github) · [逐月核对中文页](https://traffic-watch.verdantelm2048.chatgpt.site/stability?via=github)
+
 **A fixed daily rate cannot explain all the months we saw.** Of the 38 historical sites with at least two complete months, 13 changed so much that even the best single daily rate, chosen separately for each site with hindsight, would miss the strict 1.8× target in at least one month. Across the 238 observed site-months it must miss at least 27. This bound only applies to estimates that change with month length alone.
 
 For instance, the website `teek.seasir.top` recorded 2,021 pageviews in October and 6,789 in November. Its daily rate rose 3.47×. The model sees one later snapshot of the site's layout. It has no way to date such a jump from month length.
@@ -40,15 +42,17 @@ From a checkout containing this supplement, run the following commands using the
 
 ~~~sh
 python -m traffic_watch.cold_calendar --rows
+python -m traffic_watch.cold_calendar --web
 python -m traffic_watch.cold_followup
 ~~~
 
-The [calendar replay](../traffic_watch/cold_calendar.py) checks fixed forecast digests and uses the [existing eight-source verifier](../traffic_watch/week_replay.py) for hostname, tracker, time boundaries and daily sums. The first command prints a JSON report with per-month coverage, median, P90, exclusions and paired observations. Remove `--rows` for a summary. The [follow-up check](../traffic_watch/cold_followup.py) reproduces the public estimates and checks every lead has an exclusion. The raw response cache remains local. Access notes describe checks on December 27, 2026.
+The [calendar replay](../traffic_watch/cold_calendar.py) checks fixed forecast digests and uses the [existing eight-source verifier](../traffic_watch/week_replay.py) for hostname, tracker, time boundaries and daily sums. The first command prints a JSON report with per-month coverage, median, P90, exclusions and paired observations. Remove `--rows` for a summary. The `--web` flag rebuilds the [interactive subset](../live/src/data/cold-calendar.json). It drops seven hosts with just one calendar. In this subset V37 hits 115 of 231 months and V40 hits 122. Even choosing an integer 30-day point for each of the 38 sites with hindsight reaches only 204. The [interactive test](../live/test/stability.test.mjs) checks this by enumerating the admissible range. Repeated observations count individually here. The [follow-up check](../traffic_watch/cold_followup.py) reproduces the public estimates and checks every lead has an exclusion. The raw response cache remains local. Access notes describe checks on December 27, 2026.
 
 ## 跨月核对
 
 2025 年 11 月至 2026 年 11 月，45 个旧站共有 585 个可能的站月，238 个站月的 7,247 条逐日记录与独立月总数相符，347 个站月缺少合格记录。只使用北京时间、同一跟踪器、单一主机全部已埋点路径的整月数字。每个自然日都有正值的要求会偏向持续活跃的网站。以上是已知历史数据的回放，无法推断无公开统计页的新站误差。
 
+- **网页试算**　去掉只有一个月记录的 7 个站，留下 38 个站的 231 份月报。其中主估值达标 115 份，实验值达标 122 份。把每站可选的整数估值穷举一遍，事后最多达标 204 份。站月数不等于独立网站数。
 - **跨月变化**　对每站分别选一个固定日均值，只按每月天数缩放。即使看过全部答案，有多月数据的 38 站中也有 13 站无法每月都严格低于 1.8 倍。全表至少漏掉 27 个站月。这个限制不适用于能观察同期变化的算法。
 - **同站重复**　表中按 V37 主估值、V38 更新节奏实验、V40 活跃度实验的顺序列出命中数。去掉基准月后，开发组 29 个站有 157 个站月，命中 86、92、90 次。迁移组 9 个站有 36 个站月，命中 7、6、7 次。只有两个迁移站有首页备案标记和更早月报，分别贡献 5 个月和 1 个月，两种主要比较方法都只命中 1 次。
 - **边界判定**　先把发布时的整数估值乘以天数再除以 30，四舍六入五取偶。用整数判断，正好 1.8 倍算未中。开发组 5 月的一例，未取整时误差 1.79987 倍，向用户显示的 1,843 与实测 3,318 相差 1.80033 倍，应算未中。

@@ -6,7 +6,7 @@
 
 The same model missed by 1.15× on a publisher and 2,041.73× on a download site. Read [the source audit](docs/v40-portal.md) and [how holding out a whole collection source affected model selection](docs/v40-activity.md). The smaller errors on historical data do not establish performance on sites with private traffic reports.
 
-[Check 238 historical site-months and 16 follow-up leads](docs/v40-validation.md). The historical replay covers 45 hosts and counts repeated months separately.
+[Check 238 historical site-months and 16 follow-up leads](docs/v40-validation.md). The historical replay covers 45 hosts and counts repeated months separately. [Try one estimate across 13 months](https://traffic-watch.verdantelm2048.chatgpt.site/en/stability?via=github).
 
 [Download the offline MCP package](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb) · [Use the HTTP API](docs/api.md) · [Verify the downloads](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS)
 

@@ -22,6 +22,10 @@ const pages = {
     "一个网址，月浏览量能估多准？ · 流量观察",
     "核对两份真实月报，看看同一个估算模型为什么相差 1.15 倍和 2,042 倍。也可在浏览器内私下核验自己的 11 月全站 PV，支持逐日 CSV。",
   ],
+  "/stability": [
+    "同一个流量估值，能用几个月？｜流量观察",
+    "拖动估值，逐月核对 38 个网站的 231 份公开月报。看看为什么有 13 个站连事后选值也无法让所有月份的误差都低于 1.8 倍。",
+  ],
   "/benchmark": [
     "只给网址，月浏览量能估多准？ · 流量观察",
     "按网站核对真实月浏览量与预先保存的估值。比较结构模型、自动查找上月计数和修复后复测，查看备案样本与统计范围。",
@@ -53,6 +57,10 @@ const pages = {
   "/en/blind": [
     "Check a small website’s pageview estimate · Traffic Watch",
     "Compare two published cases with errors of 1.15× and 2,042×. Check your own November pageviews and daily CSV in your browser.",
+  ],
+  "/en/stability": [
+    "How long does a traffic estimate last? · Traffic Watch",
+    "Try a fixed estimate against 231 monthly reports from 38 websites. See why 13 sites miss the 1.8× target in at least one month even with hindsight.",
   ],
   "/en/benchmark": [
     "Website traffic estimation accuracy for small sites · Traffic Watch",
@@ -97,7 +105,14 @@ export function metadata(url) {
   const indexable = known && !url.searchParams.has("url");
   const quiz = path.endsWith("/quiz");
   const blind = path.endsWith("/blind");
-  const artwork = blind ? "blind" : quiz ? "quiz" : "social";
+  const stability = path.endsWith("/stability");
+  const artwork = stability
+    ? "stability"
+    : blind
+      ? "blind"
+      : quiz
+        ? "quiz"
+        : "social";
   const image = url.origin + "/" + artwork + (en ? "-en" : "") + ".jpg";
   const locales = Object.entries(alternates(path))
     .map(
@@ -105,17 +120,21 @@ export function metadata(url) {
         `<link rel="alternate" hreflang="${lang}" href="${escape(url.origin + route)}" />`,
     )
     .join("\n  ");
-  const alt = blind
+  const alt = stability
     ? en
-      ? "Two November 2026 public reports compared with the same estimator. A publisher missed by 1.15× and a software site by 2,041.73×."
-      : "同一算法估算 2026 年 11 月浏览量，与两份公开月报相比，个人站相差 1.15 倍，下载站相差 2,041.73 倍。"
-    : quiz
+      ? "For teek.seasir.top a fixed estimate hits one of eleven months. Even the best fit in hindsight only hits eight."
+      : "teek.seasir.top 的主估值在 11 个月里仅 1 个月达标，即使看过答案再选固定日均值，最多也只中 8 个月。"
+    : blind
       ? en
-        ? "Guess which site got more views, a tool with 10 URLs or a blog with 334."
-        : "猜猜哪个网站浏览量更高，10 个网址的工具站，还是 334 个网址的博客？"
-      : en
-        ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
-        : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
+        ? "Two November 2026 public reports compared with the same estimator. A publisher missed by 1.15× and a software site by 2,041.73×."
+        : "同一算法估算 2026 年 11 月浏览量，与两份公开月报相比，个人站相差 1.15 倍，下载站相差 2,041.73 倍。"
+      : quiz
+        ? en
+          ? "Guess which site got more views, a tool with 10 URLs or a blog with 334."
+          : "猜猜哪个网站浏览量更高，10 个网址的工具站，还是 334 个网址的博客？"
+        : en
+          ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
+          : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
   const schema = {
     "@context": "https://schema.org",
     "@type": guide ? "Article" : "WebApplication",
@@ -182,6 +201,8 @@ Sitemap: ${url.origin}/sitemap.xml
 - [Check a website against your analytics](${url.origin}/en/challenge)
 - [Check a saved estimate locally](${url.origin}/en/blind)
 - [用实测月报核对网址估算](${url.origin}/blind)
+- [How long does an estimate last? Explore 231 monthly reports](${url.origin}/en/stability)
+- [同一估值能用几个月？逐月核对 231 份月报](${url.origin}/stability)
 - [Small-site traffic accuracy and blind tests](${url.origin}/en/benchmark)
 - [中文小站月浏览量估算误差](${url.origin}/benchmark)
 - [Guess the monthly pageviews](${url.origin}/en/quiz)

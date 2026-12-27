@@ -59,6 +59,8 @@ Each public counter covers one hostname across all paths. Daily totals match the
 
 ## V40 核对页
 
+`/stability` 与 `/en/stability` 延用同一组来源。用户主动切换站点、方案、月份或调节估值时，首次有效操作计为 `compare`，点击仓库入口计为 `repo`。没有来源标记或启用 GPC、DNT 时不计这些动作。复制的分享地址只保留公开样本站和预设方案。自填的数字不写入链接，手动试算时分享的是主估值。
+
 站点的 `/blind` 与 `/en/blind` 共用一份内容和本地计算逻辑。有来源标记时，`blind` 代表主动提交查询，`example` 代表主动选择公开案例，`repo` 代表点击仓库入口。每个动作在同一文档中最多计一次，默认加载的案例不计。计数请求只发送动作、语言和预定义渠道。域名、文件、实际 PV、误差和来源网址均不进入计数。GPC 和 DNT 会关闭这些动作计数。
 
 下载的单文件 HTML 没有计数脚本。在线动作次数无法识别独立真人，也无法证明用户给项目加星。

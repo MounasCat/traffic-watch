@@ -110,7 +110,7 @@ printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch
 
 **[V40 research results](docs/v40-activity.md).** We tried multiple formulas on the same 45 historical sites. The selected formula came within 1.8× on 30. Holding out an entire source before choosing a formula brought this to 24/45. Five estimates in the first check missed by at least 5×. The V37 point remains primary. [Change the cutoff and compare models](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github#replay).
 
-[Does the same point work in other months?](docs/v40-validation.md) In 38 sites with repeated measurements, 13 changed too much for a single daily rate to stay below 1.8× every month. We also checked 16 public leads. None supplied a new eligible calendar.
+[Does the same estimate work in other months?](https://traffic-watch.verdantelm2048.chatgpt.site/en/stability?via=github) In 38 sites with repeated measurements, 13 changed too much for a single daily rate to stay below 1.8× every month. We also checked 16 public leads. None supplied a new eligible calendar. [Reproduce the study](docs/v40-validation.md).
 
 **V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
 

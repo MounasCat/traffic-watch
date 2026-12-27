@@ -82,6 +82,8 @@ export async function checkDeployment(input, request = fetch) {
     "/en/compare",
     "/blind",
     "/en/blind",
+    "/stability",
+    "/en/stability",
     "/lab",
     "/en/lab",
     "/challenge",
@@ -92,7 +94,11 @@ export async function checkDeployment(input, request = fetch) {
     const page = origin + path;
     const image =
       origin +
-      (path.endsWith("/blind") ? "/blind" : "/social") +
+      (path.endsWith("/stability")
+        ? "/stability"
+        : path.endsWith("/blind")
+          ? "/blind"
+          : "/social") +
       (path.startsWith("/en") ? "-en.jpg" : ".jpg");
     assert.ok(
       map.includes("<loc>" + page + "</loc>"),
@@ -131,6 +137,29 @@ export async function checkDeployment(input, request = fetch) {
       assert.ok(html.includes('src="/blind.js"'));
       assert.ok(html.includes('href="/blind.css"'));
     }
+    if (path.endsWith("/stability")) {
+      assert.ok(
+        html.includes(
+          'lang="' + (path.startsWith("/en") ? "en" : "zh-CN") + '"',
+        ),
+      );
+      for (const id of [
+        "sample",
+        "point",
+        "slider",
+        "plot",
+        "hits",
+        "measurements",
+        "download",
+        "copy",
+      ])
+        assert.ok(html.includes('id="' + id + '"'));
+      assert.equal(html.match(/data-month="/g)?.length, 13);
+      assert.equal(html.match(/<option /g)?.length, 38);
+      assert.ok(html.includes('src="/stability.js"'));
+      assert.ok(html.includes('href="/stability.css"'));
+      assert.ok(html.includes('id="hits">1</span>'));
+    }
     if (path.endsWith("/lab")) {
       for (const id of ["audit-text", "forecast-text", "forecast-month"])
         assert.ok(html.includes('id="' + id + '"'));
@@ -165,6 +194,8 @@ export async function checkDeployment(input, request = fetch) {
   await (await read("/blind.css", "text/css")).text();
   await (await read("/blind.js", "text/javascript")).text();
   await (await read("/blind-metrics.js", "text/javascript")).text();
+  await (await read("/stability.css", "text/css")).text();
+  await (await read("/stability.js", "text/javascript")).text();
   const path = api + "/structure?url=ameow.xyz";
   const lookup = await read(path, "application/json");
   const saved = (await lookup.json()).data;
@@ -194,6 +225,8 @@ export async function checkDeployment(input, request = fetch) {
     "/social-en.jpg",
     "/blind.jpg",
     "/blind-en.jpg",
+    "/stability.jpg",
+    "/stability-en.jpg",
   ]) {
     const cover = await (await read(path, "image/jpeg")).bytes();
     assert.ok(cover[0] === 0xff && cover[1] === 0xd8, "Invalid JPEG header");
@@ -268,7 +301,7 @@ if (import.meta.main) {
   try {
     await checkDeployment(process.argv[2]);
     console.log(
-      "Verified OpenAPI, sitemap, twelve pages, shared dashboards and owner tools, four social images and the offline checker, two monthly archives, two PV examples and a batch comparison.",
+      "Verified OpenAPI, sitemap, fourteen pages, shared dashboards and owner tools, six social images and the offline checker, two monthly archives, two PV examples and a batch comparison.",
     );
   } catch (error) {
     console.error("Deployment check failed:", error.message);

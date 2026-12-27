@@ -13,6 +13,29 @@ class CalendarTests(unittest.TestCase):
         cls.rows = cal.observed_rows()
         cls.summary = cal.report(cls.rows)
 
+    def test_public_calendar_contains_only_repeated_sites_and_exact_counts(self):
+        sample = cal.web_sample(self.rows)
+        self.assertEqual(sample, cal.load(cal.PUBLIC / "cold-calendar.json"))
+        self.assertEqual(sample["months"], list(cal.MONTHS))
+        self.assertEqual(len(sample["sites"]), 38)
+        self.assertEqual(sum(s["filing"] for s in sample["sites"]), 8)
+        distinct = {s["host"] for s in sample["sites"]}
+        self.assertEqual(len(distinct), 38)
+        actual = {(r["host"], r["month"]): r["actual"] for r in self.rows}
+        checked = 0
+        for site in sample["sites"]:
+            self.assertEqual(
+                set(site), {"host", "filing", "transfer", "primary", "activity", "months"}
+            )
+            observed = [actual.get((site["host"], m)) for m in sample["months"]]
+            self.assertEqual(site["months"], observed)
+            count = sum(n is not None for n in observed)
+            self.assertGreaterEqual(count, 2)
+            checked += count
+        self.assertEqual(checked, 231)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            cal.web_sample([*self.rows, self.rows[0]])
+
     def test_reconciled_observations(self):
         self.assertEqual(len({r["host"] for r in self.rows}), 45)
         self.assertEqual(len(self.rows), 238)
