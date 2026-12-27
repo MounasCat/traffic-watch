@@ -69,7 +69,7 @@ def describe(point, en):
             f"针对已知低估提出的实验，稀疏站样本仅 {product['sparseMaps']} 个。未经独立验证。",
         )
         if product["capped"]:
-            yield t("Sitemap size capped at the training boundary.", "地图超出训练范围，按边界计算。")
+            yield t("Sitemap capped at training limit.", "地图超出训练范围，按边界计算。")
 
 
 def main(argv=None):
@@ -103,7 +103,7 @@ def main(argv=None):
     else:
         print("\n".join(describe(point, options.en)))
         if options.product_check and "productCheck" not in point:
-            print("Product check not applicable." if options.en else "当前页面不符合产品站实验条件。")
+            print("Product check not applicable." if options.en else "不适用产品站实验。")
 
 
 if __name__ == "__main__":
