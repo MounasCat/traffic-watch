@@ -1,0 +1,105 @@
+{
+  "batches": {
+    "10": {
+      "commit": "a90615255d57038312ab2ad6d80a6330f5d385f4",
+      "published": "2026-12-27T22:26:20Z",
+      "capture": "e3359999888e92d01aeb15980f5519ea383ea3cb238ffb00cc5c0949df700975",
+      "activity": "852dece8c75c94be2ecd8a390d5108837eeeb3164a93959042340f37c6cc14a8",
+      "exclusions": {
+        "blog.timxs.com": "Publisher restricts AI collection",
+        "puregxl.site": "Analytics host disallows collection",
+        "www.xhhao.com": "Weekly chart markup, widget unavailable with HTTP 403"
+      }
+    },
+    "11": {
+      "commit": "b68ffe47c23c756ba4b25dc768a8ec40d16c22e2",
+      "published": "2026-12-27T22:28:12Z",
+      "capture": "dc04a8729f3f3dbb0b085f4978935ebc068164a7d819b9aa65c6b13b20472173",
+      "activity": "bdfe16d83eb82fa42aa8a2ad896e9733f52e29f68f47a307904a87eadc5de469",
+      "exclusions": {
+        "amateur-debug.github.io": "Tracker added during November",
+        "blog.iooioio.com": "Public link targets a feed reader",
+        "blog.muyin.site": "Chart displays content and comment counts"
+      }
+    },
+    "07": {
+      "commit": "2d5f758136da4a55d8b81883427c81b5b545baf0",
+      "published": "2026-12-27T22:16:29Z",
+      "capture": "955a5c0e4499f6ec1da170fce68c6a38158a7caf82aa192eba8422dffa2dd7e4",
+      "activity": "7c2b63386944051b3e7bc1534260f95f8331ea7c701e4b5e30cf9872d350929b",
+      "exclusions": {
+        "blog.tsh520.cn": "Dashboard disallows access",
+        "carlosme.fun": "Tracker and public link use different origins",
+        "meisijiya.site": "Published dashboard identifies a different hostname",
+        "wty-yy.github.io": "Access rules redirect",
+        "www.eksnotebook.com": "Access rules returned 503",
+        "yaoxi.wiki": "No active tracker established outside a template",
+        "zyt0002.github.io": "No public panel link on captured homepage"
+      }
+    },
+    "08": {
+      "commit": "c7848a9c63ca71dc8229da298d53517f74165182",
+      "published": "2026-12-27T22:20:07Z",
+      "capture": "7bb8ea1ab982a39fff7b2c0646ee31f72f9780cca285554a694233d82d2603b6",
+      "activity": "109dc440d04cc3c0b3a447f3d0c9b8e472daa4efc8c5eb71e4d58952b79d3ee9",
+      "exclusions": {
+        "jiakezhu.github.io": "Eight zero days and no independent monthly total"
+      }
+    },
+    "09": {
+      "commit": "6d386f7ffff8df52c6c29aec1fe90b8b20062dcd",
+      "published": "2026-12-27T22:24:16Z",
+      "capture": "b3834ecef8d062bb3dcd37272a2e84c1d4427c5d916a6175cb1ca1a8dc90f37d",
+      "activity": "19e3088966fe0c8baac2e7729b551367bdf0f416376eb884e92108b1b9412247",
+      "exclusions": {
+        "hiohk.github.io": "First known installation after November",
+        "www.hustzhy.cn": "Rolling windows only"
+      }
+    }
+  },
+  "secondary": {
+    "host": "jiakezhu.github.io",
+    "provider": "Cloudflare Web Analytics",
+    "commit": "5f6eda0aa7f2df70250cf5d46821f7dad0b73105",
+    "path": "visits.json",
+    "publishedThrough": "2026-12-27T19:36:24.883Z",
+    "checked": "2026-12-27T22:20:44Z",
+    "month": "2026-11",
+    "timezone": "Asia/Shanghai",
+    "daily": [
+      10,
+      29,
+      31,
+      13,
+      0,
+      7,
+      0,
+      2,
+      0,
+      6,
+      5,
+      0,
+      0,
+      11,
+      7,
+      5,
+      0,
+      2,
+      2,
+      0,
+      1,
+      10,
+      7,
+      1,
+      17,
+      0,
+      5,
+      2,
+      1,
+      1
+    ],
+    "sum": 175,
+    "zeroDays": 8,
+    "independentMonthlyTotal": null
+  }
+}

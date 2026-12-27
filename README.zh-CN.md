@@ -109,6 +109,8 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 **[V40 研究结果](docs/v40-activity.md#中文结果)**。在看过答案的 45 个旧站上试过多种公式，选出的公式有 30 站误差严格低于 1.8 倍，5 站误差至少 5 倍。把整批来源先留出，再从其余来源中选择公式，命中为 24/45。新公式单列为研究值，继续用 V37 主估值核对。[调整门槛，逐组比较](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github#replay)。
 
+[换一个月份还准吗？](docs/v40-validation.md#跨月核对) 38 个站有多月实测，其中 13 个站的流量变化使固定日均值无法在每个月都达到 1.8 倍以内的目标。另查 16 条公开线索，未取得符合规则的新月报。
+
 **V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
 
 [低活跃小站补测](docs/v36-validation.md#中文补测结果)记录了 19 个缺日站的偏差和一个中文校园 Wiki 的 42 个月历史。命令行将缺日记录单列，原四站盲测成绩保持不变。另见[某一周流量突增会怎样影响估算](docs/v36-weeks.md#中文说明)。
