@@ -125,6 +125,16 @@ def summarize(evidence):
     host = evidence["host"]
     month = evidence["month"]
     require(host in PUBLIC and month in months_for(host), "Unrecognized site or period")
+    return reconcile(evidence)
+
+
+def reconcile(evidence):
+    """Check one exact-host table against its calendar, independently of project totals.
+
+    The caller must establish the identity of the host and reporting period.
+    This check needs no network access or dashboard link.
+    """
+    host, month = evidence["host"], evidence["month"]
     fields = (
         "domainPv",
         "listedDomainsPv",

@@ -11,8 +11,6 @@ from math import exp, log, log1p, sqrt
 from statistics import median
 
 from . import small_v36 as initial
-from .cn_followup import AUXILIARY, INPUT, forecasts
-from .cn_history import metrics
 from .io import json_bytes, write_json
 from .signal_sources import STUDIES, load
 from .small_site import MONTH, training, validate_home
@@ -59,6 +57,8 @@ def fit_peers(homes, sites):
 
 
 def panel():
+    from .cn_followup import AUXILIARY, INPUT, forecasts
+
     homes, sites, old = initial.panel()
     fixed = forecasts()
     observed = load(INPUT)["sites"]
@@ -96,6 +96,8 @@ def predict(host, home, snapshot, pool, *, models=None):
 
 def replay():
     """Both rules see identical sites and months in every comparison."""
+    from .cn_history import metrics
+
     homes, sites, pool = panel()
     control = training(homes, sites, features=initial.features)
     _, _, old = initial.panel()

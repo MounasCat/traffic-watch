@@ -17,6 +17,8 @@ English · [简体中文](README.zh-CN.md)
 
 Enter a domain to see how many pages people viewed, which hosts the count includes and who published it. When public counts are missing, Traffic Watch shows an estimated range or explains why the evidence is too limited. You can check your own site without uploading private analytics.
 
+[**Test a small site without reading its counters**](docs/v37.md) · The new `--structure-only` CLI uses the homepage and sitemap. [Volunteer a site before revealing its traffic](https://github.com/MounasCat/traffic-watch/issues/23).
+
 [**Can a URL tell you how many pageviews a site gets?**](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github) Compare five methods, change the error limit and open the source for each count. You can also [guess which site gets more traffic](https://traffic-watch.verdantelm2048.chatgpt.site/en/quiz?via=github) in three quick rounds.
 
 [![Compare URL-only estimates with real November counts for 16 small Chinese-language sites](docs/images/benchmark-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github)
