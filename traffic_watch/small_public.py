@@ -7,7 +7,7 @@ experiments and prediction locks retain the full envelope, including both tails.
 import argparse
 from math import ceil
 
-from . import cn_followup, cn_second_lock, small_capacity
+from . import small_capacity
 from .io import write_json
 from .signal_sources import STUDIES, load
 from .small_site import MONTH
@@ -43,6 +43,8 @@ def display(host, home, snapshot, pool, *, models=None):
 
 def replay():
     """Assess intervals after model selection. Never replace an older locked interval."""
+    from . import cn_followup, cn_second_lock
+
     fixed = cn_followup.forecasts(cn_second_lock.LOCKS)
     _, _, pool = small_capacity.panel()
     out = []

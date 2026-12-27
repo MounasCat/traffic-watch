@@ -8,11 +8,8 @@ import argparse
 from hashlib import sha256
 from math import expm1, log, log1p, sqrt
 
-from .cn_history import metrics
-from .cn_verified import INPUT, LOCK, LOCK_SHA, SUPPLEMENT
 from .io import write_json
 from .signal_sources import STUDIES, load
-from .small_replay import calibration as original
 from .small_site import MONTH, Forecast, design, training, validate_home
 
 RESULTS = STUDIES / "small-v36.json"
@@ -39,6 +36,9 @@ def features(home, sitemap=None):
 
 def panel():
     """Fixed development set. Later observations cannot enter this pool."""
+    from .cn_verified import INPUT, LOCK, LOCK_SHA, SUPPLEMENT
+    from .small_replay import calibration as original
+
     homes, sites, old = original()
     if sha256(LOCK.read_bytes()).hexdigest() != LOCK_SHA:
         raise ValueError("Changed first-round feature manifest")
@@ -92,6 +92,8 @@ def predict(host, home, snapshot, pool, *, models=None, rule=features):
 
 
 def summarize(rows):
+    from .cn_history import metrics
+
     return dict(
         november=metrics(rows),
         singleHost=metrics([r for r in rows if len(r["hosts"]) == 1]),
@@ -105,6 +107,9 @@ def summarize(rows):
 
 
 def replay():
+    from .cn_history import metrics
+    from .small_replay import calibration as original
+
     homes, sites, pool = panel()
     old_homes, _, _ = original()
     legacy = training(old_homes, sites, features=features)

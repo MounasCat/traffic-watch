@@ -8,7 +8,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from traffic_watch import cold_reference as reference
-from traffic_watch.cold_start import collect, forecast, landing, lookup, receipt
+from traffic_watch.cold_start import collect, fetch_document, forecast, landing, lookup, receipt
 from traffic_watch.small_snapshot import extract_site
 
 
@@ -145,6 +145,17 @@ class CounterFreeTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             lookup(self.host, self.fetch)
+
+    def test_each_document_requests_its_own_media_type_only_once(self):
+        with patch("traffic_watch.cold_start.fetch_public", return_value=b"home") as fetch:
+            for path, kind in [
+                ("", "text/html"),
+                ("robots.txt", "text/plain"),
+                ("sitemap.xml", "application/xml"),
+            ]:
+                self.assertEqual(fetch_document(self.root + path), b"home")
+                self.assertTrue(fetch.call_args.args[1]["Accept"].startswith(kind))
+            self.assertEqual(fetch.call_count, 3)
 
     def test_invalid_input_makes_no_request(self):
         for name in (

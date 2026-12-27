@@ -48,7 +48,19 @@ def landing(host, raw):
     return origin + path if _LANDING.fullmatch(path) else None
 
 
-def collect(name, fetch=fetch_public):
+def fetch_document(url):
+    # Some sites return HTTP 200 with an empty body for an unspecified media
+    # type. Ask for the documented format from the start, without retry loops.
+    if url.endswith(".txt"):
+        media = "text/plain,*/*;q=0.1"
+    elif url.endswith(".xml"):
+        media = "application/xml,text/xml;q=0.9,*/*;q=0.1"
+    else:
+        media = "text/html,application/xhtml+xml"
+    return fetch_public(url, {"Accept": media, "Accept-Language": "zh-CN,zh;q=0.8,en;q=0.5"})
+
+
+def collect(name, fetch=fetch_document):
     """Read a robots file, homepage and optional same-host sitemap tree once."""
     host = homepage(name)
     root = f"https://{host}/"
@@ -97,7 +109,7 @@ def forecast(host, site, *, exclude=()):
     return display(host, home, snapshot, cold_reference.peers(host, exclude=exclude))
 
 
-def receipt(name, fetch=fetch_public):
+def receipt(name, fetch=fetch_document):
     host = homepage(name)
     capture = collect(host, fetch)
     prediction = forecast(host, capture["site"])
@@ -112,7 +124,7 @@ def receipt(name, fetch=fetch_public):
     )
 
 
-def lookup(name, fetch=fetch_public):
+def lookup(name, fetch=fetch_document):
     record = receipt(name, fetch)
     result = record["prediction"]
     if result is None:
