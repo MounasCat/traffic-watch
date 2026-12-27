@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { parseHTML } from "linkedom";
 import worker from "../dist/server/index.js";
@@ -67,16 +68,20 @@ for (const lang of ["en", "zh-CN"]) {
     const csv = decodeURIComponent(one("template").href.split(",").at(-1))
       .replaceAll(/-11-\d\d,/g, (line) => line + "12")
       .replace("2026-11,", "2026-11,360");
+    runtime.csv = csv;
+    assert.equal(runInNewContext("daily(csv).total", runtime), 360);
     const upload = (text) =>
       one("csv").onchange({ target: { files: [{ size: 512, text }] } });
     await upload(async () => csv);
-    assert.equal(one("pv").value, "360");
+    await setImmediate();
+    assert.equal(one("pv").value, "360", one("fileStatus").textContent);
     for (const invalid of [
       csv.replace("360", "361"),
       csv.replace("-11-10", "-11-09"),
       csv.replace(",12", ",=7"),
     ]) {
       await upload(async () => invalid);
+      await setImmediate();
       assert.equal(one("pv").value, "");
       assert.equal(one("score").hidden, true);
     }
@@ -85,6 +90,7 @@ for (const lang of ["en", "zh-CN"]) {
     one("download").onclick();
     done(csv);
     await delayed;
+    await setImmediate();
     assert.equal(one("pv").value, "206,215");
     one("host").oninput();
     assert.equal(one("domain").textContent, "");
