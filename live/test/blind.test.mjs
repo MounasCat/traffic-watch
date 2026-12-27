@@ -38,6 +38,26 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(one("factor").textContent, "2,041.73×");
     one("publisher").onclick();
     assert.equal(one("factor").textContent, "1.15×");
+    assert.equal(one("researchHits").textContent, "27/45");
+    assert.equal(one("nestedHits").textContent, "24/45");
+    one("holdSites").onclick();
+    assert.equal(one("nested").hidden, true);
+    assert.equal(one("researchHits").textContent, "30/45");
+    one("filedSites").onclick();
+    assert.equal(one("baseHits").textContent, "5/9");
+    assert.equal(one("researchHits").textContent, "6/9");
+    one("smallSites").onclick();
+    assert.equal(one("researchHits").textContent, "16/21");
+    one("laterSites").onclick();
+    one("cutoff").value = "179";
+    one("cutoff").oninput();
+    assert.equal(one("cutoffLabel").textContent, "1.79×");
+    assert.equal(one("researchHits").textContent, "4/9");
+    one("holdSources").onclick();
+    assert.equal(one("nestedHits").textContent, "3/9");
+    one("resetCutoff").onclick();
+    assert.equal(one("researchHits").textContent, "6/9");
+    assert.equal(one("factor").textContent, "1.15×");
     const publicSource = one("source").getAttribute("href");
     one("pv").oninput();
     assert.equal(one("score").hidden, true);
@@ -257,5 +277,10 @@ test("share links use only a fixed language route and a public case", async () =
     one("shareCase").click();
     await setImmediate();
     assert.equal(one("shareFeedback").textContent, base + "download");
+    one("replay").open = true;
+    one("replay").dispatchEvent(new window.Event("toggle"));
+    one("shareCase").click();
+    await setImmediate();
+    assert.equal(one("shareFeedback").textContent, base + "replay");
   }
 });

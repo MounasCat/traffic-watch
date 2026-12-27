@@ -1,5 +1,5 @@
 // A shared link must be reproducible without copying any form or URL data.
-// Use a fixed route and one of three public case names, even for private checks.
+// Share only a public case or the initial chart, never a private result.
 const examples = ["publisher", "download", "abstain"];
 
 export function installCaseSharing(doc, win) {
@@ -11,12 +11,20 @@ export function installCaseSharing(doc, win) {
   let version = 0;
 
   // Do this before installing metrics. Opening a link is not a case click.
-  if (current !== "download") byId(current).click();
+  if (first === "replay") {
+    byId("replay").open = true;
+    current = "replay";
+  } else if (current !== "download") {
+    byId(current).click();
+  }
   function select(name) {
     version++;
     current = name;
     feedback.textContent = "";
   }
+  byId("replay").addEventListener("toggle", () =>
+    select(byId("replay").open ? "replay" : "download"),
+  );
   for (const name of examples)
     byId(name).addEventListener("click", () => select(name));
   for (const [id, event] of [
@@ -25,6 +33,7 @@ export function installCaseSharing(doc, win) {
     ["reset", "click"],
     ["pv", "input"],
     ["csv", "change"],
+    ["localFile", "change"],
   ])
     byId(id).addEventListener(event, () => select("download"));
 

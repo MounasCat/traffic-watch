@@ -74,6 +74,26 @@ details {margin-top:18px}
 summary {color:var(--blue);cursor:pointer;font-weight:610}
 details p {margin:8px 0}
 input[type=file] {max-width:100%;width:100%;font-size:.88rem}
+#replay {padding:16px clamp(15px,3vw,28px)}
+#replay summary {font-weight:680;line-height:1.5}
+#replay h2 {margin:18px 0 6px;font-size:19px}
+#replay .picker {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#replay button {font-size:.9rem;min-height:38px;padding:6px 12px}
+#replay [aria-pressed=true] {background:#0668d9;color:white}
+#replay .threshold {display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+#replay .threshold label {font-weight:650}
+#replay output {color:var(--blue)}
+#cutoff {background:transparent;border:none;padding:0;min-height:36px;flex:1 1 140px;accent-color:var(--blue);cursor:pointer}
+#replay .meter {display:grid;grid-template-columns:clamp(74px,14vw,124px) minmax(48px,1fr) 60px;gap:10px;align-items:center;padding:6px 0}
+#replay .meter span {font-size:.93rem;font-weight:620}
+#replay .meter b {text-align:right}
+#replay progress {appearance:none;height:13px;width:100%;border:0;border-radius:10px;background:var(--bg);overflow:hidden;accent-color:var(--blue)}
+#replay progress::-webkit-progress-bar {background:var(--bg)}
+#replay progress::-webkit-progress-value {border-radius:10px;background:var(--blue)}
+#replay progress::-moz-progress-bar {border-radius:10px;background:var(--blue)}
+#nested progress::-webkit-progress-value {background:var(--hit)}
+#nested progress::-moz-progress-bar {background:var(--hit)}
+#replay .line {border-top:1px solid var(--border);padding-top:12px;margin-top:10px}
 footer {margin:20px 0 50px;line-height:1.8}
 footer p {margin-bottom:10px}
 footer .tools {display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:16px}
@@ -163,6 +183,36 @@ footer .tools a:hover {text-decoration:underline}
 </div>
 <div id="ground" class="hint"><span id="context"></span> <a id="source" target="_blank" rel="noreferrer noopener"><span class="zh">查看来源</span><span class="en">Source</span></a></div>
 </section>
+<details class="panel" id="replay">
+<summary><span class="zh">回放 45 个旧站，换个误差门槛会怎样？</span><span class="en">How does the error cutoff change the results on 45 sites?</span></summary>
+<p class="hint"><span class="zh">仅回放已知数据。下方选项不会改变上方核对结果或正式的 1.8 倍门槛。</span><span class="en">Historical replay only. These controls leave your result above and the official 1.8× cutoff unchanged.</span></p>
+<div class="picker">
+<button type="button" id="allSites"><span class="zh">全部</span><span class="en">All</span></button>
+<button type="button" id="filedSites"><span class="zh">备案标记</span><span class="en">ICP indicator</span></button>
+<button type="button" id="smallSites"><span class="zh">实测不足 1,000 PV</span><span class="en">Under 1,000 PV</span></button>
+<button type="button" id="laterSites"><span class="zh">迁移站</span><span class="en">Transfer sites</span></button>
+</div>
+<div class="picker">
+<button type="button" id="holdSites"><span class="zh">逐站留出</span><span class="en">Hold out sites</span></button>
+<button type="button" id="holdSources"><span class="zh">整批来源留出</span><span class="en">Hold out sources</span></button>
+</div>
+<div class="threshold">
+<label for="cutoff"><span class="zh">误差严格低于</span><span class="en">Error below</span> <output id="cutoffLabel" for="cutoff"></output></label>
+<input type="range" id="cutoff" min="110" max="500" step="1" value="180">
+<button type="button" id="resetCutoff"><span class="zh">恢复 1.80 倍</span><span class="en">Reset to 1.80×</span></button>
+</div>
+<h2><span class="zh">达标站数 / 全部入选站数</span><span class="en">Below the cutoff / all selected sites</span></h2>
+<div id="bars" aria-live="polite" aria-atomic="true">
+<div class="meter" id="base"><span>V37</span><progress aria-hidden="true" id="baseBar"></progress><b id="baseHits"></b></div>
+<div class="meter" id="cadence"><span>V38</span><progress aria-hidden="true" id="cadenceBar"></progress><b id="cadenceHits"></b></div>
+<div class="meter" id="research"><span>V40</span><progress aria-hidden="true" id="researchBar"></progress><b id="researchHits"></b></div>
+<div class="meter" id="nested"><span><span class="zh">重新选模</span><span class="en">Reselected</span></span><progress aria-hidden="true" id="nestedBar"></progress><b id="nestedHits"></b></div>
+<p class="hint" id="availability"></p>
+</div>
+<p class="hint line" id="splitNote"></p>
+<p class="hint"><span class="zh">迁移站始终不参与拟合。分组存在重叠。设计 V40 公式时已看过这些结果。重新选模时先留出整个来源，再用其余站点选择公式。</span><span class="en">Transfer sites never enter training. Groups overlap. We chose the V40 formula after seeing these outcomes. Reselection holds out an entire source before choosing a formula on the remaining sites.</span>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40-activity.md" target="_blank" rel="noreferrer noopener"><span class="zh">查看回放方法</span><span class="en">Review the method</span></a></p>
+</details>
 <footer class="hint">
 <div class="tools">
 <a href="https://github.com/MounasCat/traffic-watch" rel="noreferrer">GitHub</a>
@@ -385,7 +435,56 @@ function lookup(input, demo = false, local = null) {
   }
 }
 
+// The replay contains group flags and integer error bins only. It never
+// consults the domain, CSV or point selected in a personal comparison.
+const groups = { allSites: 0, filedSites: 1, smallSites: 2, laterSites: 4 };
+let cohort = 0;
+let sourceHoldout = true;
+function redrawReplay() {
+  const cutoff = Number(byId("cutoff").value);
+  const label = (cutoff / 100).toFixed(2) + "×";
+  put("cutoffLabel", label);
+  byId("cutoff").setAttribute("aria-valuetext", label);
+  const cases = archive.comparison.filter((row) => !cohort || (row[0] & cohort));
+  for (const [id, mask] of Object.entries(groups))
+    byId(id).setAttribute("aria-pressed", String(cohort === mask));
+  byId("holdSites").setAttribute("aria-pressed", String(!sourceHoldout));
+  byId("holdSources").setAttribute("aria-pressed", String(sourceHoldout));
+  byId("nested").hidden = !sourceHoldout;
+  const first = sourceHoldout ? 4 : 1;
+  const models = ["base", "cadence", "research"];
+  if (sourceHoldout) models.push("nested");
+  for (const [i, id] of models.entries()) {
+    // A missing point (-1) stays in the denominator. Each integer is the
+    // floor of 100 times the full ratio, so strict comparisons stay exact.
+    const hits = cases.filter((r) => r[first+i] >= 0 && r[first+i] < cutoff).length;
+    const meter = byId(id + "Bar");
+    meter.setAttribute("max", String(cases.length));
+    meter.setAttribute("value", String(hits));
+    put(id + "Hits", hits + "/" + cases.length);
+  }
+  const available = cases.filter((r) => r[first] >= 0).length;
+  put("availability", text(
+    "可估 " + available + " 站，拒估 " + (cases.length - available) + " 站。拒估计入分母。",
+    available + " estimates, " + (cases.length - available) + " abstentions. All are counted."));
+  put("splitNote", sourceHoldout
+    ? text("按每批数据的来源整体留出，检查模型换到新来源时的表现。",
+        "Each evaluation excludes a whole source, testing how well the model transfers.")
+    : text("每次拿掉一个站，再用其余参考站拟合。来自相同来源的其他站仍可参与。",
+        "Leave one site out at a time. Other sites from its source may still enter training."));
+}
+for (const [id, mask] of Object.entries(groups)) {
+  byId(id).onclick = () => { cohort = mask; redrawReplay(); };
+}
+byId("holdSites").onclick = () => { sourceHoldout = false; redrawReplay(); };
+byId("holdSources").onclick = () => { sourceHoldout = true; redrawReplay(); };
+byId("cutoff").oninput = redrawReplay;
+byId("resetCutoff").onclick = () => {
+  byId("cutoff").value = "180";
+  redrawReplay();
+};
 function language() {
+  redrawReplay();
   document.documentElement.lang = en ? "en" : "zh-CN";
   put("language", en ? "中文" : "English");
   byId("language").lang = en ? "zh-CN" : "en";

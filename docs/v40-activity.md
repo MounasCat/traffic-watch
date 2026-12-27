@@ -2,6 +2,8 @@
 
 [中文结果](#中文结果) · [Historical rows](../data/studies/cold-activity-replay.json) · [Predictions before private reports](https://github.com/MounasCat/traffic-watch/commit/3e7b01978bb75d3fd6d11afafcb4a97a7fa1d9b4)
 
+[Explore thresholds in the browser](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github#replay) · [交互回放](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github#replay)
+
 **Two successes had just one pageview to spare.** V40's research comparison put 30 of 45 known sites below a factor of 1.8. Repeating model selection with a whole collection source withheld reduced the number to 24. These answer different questions. The first evaluates one chosen formula. The second asks how well choosing a formula on other sources can work. We have no verified outcome yet for the private-report invitations.
 
 ## What the new formula sees

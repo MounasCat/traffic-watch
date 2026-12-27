@@ -18,6 +18,17 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(cold_catalog.embed(template, catalog), page)
         self.assertEqual(catalog["invitations"], 177)
         self.assertEqual(catalog["invitationPoints"], 169)
+        history = catalog["comparison"]
+        self.assertEqual(len(history), 45)
+        self.assertTrue(all(len(item) == 8 for item in history))
+        self.assertEqual(
+            [sum(0 <= row[col] < 180 for row in history) for col in range(1, 8)],
+            [27, 28, 30, 26, 26, 27, 24],
+        )
+        self.assertEqual(
+            [sum(row[col] >= 0 for row in history) for col in range(1, 8)],
+            [44, 44, 44, 42, 42, 42, 42],
+        )
         rows = catalog["sites"]
         self.assertEqual(len(rows), 564)
         self.assertEqual(sum("estimate" in r for r in rows.values()), 555)

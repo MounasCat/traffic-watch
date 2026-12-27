@@ -71,6 +71,43 @@ def review():
     return two
 
 
+def comparison_bands():
+    """Return historical threshold bins, without names or pageview totals.
+
+    Columns are a group mask, three host-held-out models, three source-held-out
+    models, and the source-held-out test that selects its rule inside each fold.
+    """
+    from . import cold_activity_study, cold_replay, cold_selection
+
+    baseline = load_snapshot(cold_replay.RESULTS)["rows"]
+    compare = load_snapshot(cold_pairs.RESULTS)["challengerRows"]
+    activity = load_snapshot(cold_activity_study.REPLAY)["rows"]
+    _, nested = cold_selection.replay()
+    columns = [
+        model[split] + model["transfer"]
+        for split in ("site", "source")
+        for model in (baseline, compare, activity)
+    ]
+
+    def band(item):
+        p, a = item["estimate"], item["actual"]
+        # For a strict cutoff in hundredths, flooring the ratio times 100
+        # preserves membership at every slider position. Never round it.
+        return -1 if p is None else 100 * max(p, a) // min(p, a)
+
+    rows = []
+    for first, *rest in zip(*columns, nested, strict=True):
+        if any(r["host"] != first["host"] or r["actual"] != first["actual"] for r in rest):
+            raise ValueError("Historical comparison order or outcomes differ")
+        flags = int(bool(first["filing"]))
+        if first["actual"] < 1000:
+            flags |= 2
+        if first["source"] == "transfer":
+            flags |= 4
+        rows.append([flags, band(first), *map(band, rest)])
+    return sorted(rows)
+
+
 def build():
     cold_home.verify()
     review()
@@ -149,6 +186,7 @@ def build():
         invitations=len(selected),
         invitationPoints=sum("estimate" in r for r in selected.values()),
         sites=dict(sorted(sites.items())),
+        comparison=comparison_bands(),
     )
 
 
