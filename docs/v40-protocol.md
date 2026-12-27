@@ -28,3 +28,13 @@ The [additional points](../data/studies/cold-product-04.json) were recorded befo
 Score using the same rules. Keep missing values, host subsets, provider-local time and unreconciled totals separate. This product diagnostic cannot replace the primary model based on these two cases. Include earlier software cases only as retrospective checks.
 
 另锁定两个无可见备案号的产品站对照。针对无日期、无归档入口、明确提供下载或文档的页面，实验使用站点地图内容量，不用首页链接数作为上限。两个站进入试验前已看到页面结构，未查看流量报表。该方案在得知之前软件下载站严重低估后提出，原例不再作为新模型的盲测。
+
+## Additional public control for a municipal department
+
+The [department lock](../data/studies/cold-civic-01.json) covers yjgl.sz.gov.cn. The discovery step used the province's search results by title. The homepage shows an ICP declaration. We have not read the articles. The latest identified monthly title is for **October 2026**. Check that announcement first, distinguishing pageviews from unique visitors, publisher data from article views, and single-month totals from cumulative counts. The 11 earlier titles serve only to check period definitions and continuity. They cannot add independent sites. If a November release is found, use the November points separately.
+
+The first DNS lookup failed. A second public collection through the Cloud HTTP proxy retrieved the root and an XML response. The standard parser did not accept the map. No redirects, subdomains or article pages contributed. The model was calibrated for November 2026 using a December snapshot. Scale the fixed point by 31 / 30 for this supplementary October comparison, without changing the published November value. Both V37 and V38 give 7,678. This assumes a stable daily rate. It cannot establish forward accuracy.
+
+For a separate field check, take all three outside agencies in the archived [government website reports](../live/src/cn-reports.js) with a 2025 annual total and a hostname starting with `yjgl.` or `yjglj.` under `gov.cn`. Use the median annual count multiplied by the number of days in the target month and divided by 365. This predicts 145,042 in October. The peer totals vary by nearly three orders of magnitude. Treat this as a rough diagnostic. No annual rate is a measured month. Neither the site nor the estimate belongs to the private small-site trial.
+
+深圳这家部门网站的月报只作跨领域对照。先锁定 10 月与 11 月两组估值，再核对官方发布的浏览次数、范围和时间。10 月按原估值乘以 31 / 30，11 月保留原值。早期月份仅复核连续性，不增加独立站点数。另以三家同类外地部门的年报中位数按天折算，单列为估值。锁定前仅查看标题、首页和站点地图。
