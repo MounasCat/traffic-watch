@@ -1,0 +1,334 @@
+{
+  "report": {
+    "host": "www.gcoulu.cn",
+    "sourceId": "a004",
+    "icp": "浙ICP备2024129417号-2",
+    "reference": "https://www.gcoulu.cn/zhan-dian-shu-ju",
+    "month": "2026-11",
+    "provider": "Site-published self-hosted Umami trend via Halo",
+    "predictionCommit": "f37fd619987d847744d688c20d984cd859bff44b",
+    "calendarInterpretation": "Literal calendar labels without an explicit time zone",
+    "providerTimeZone": null,
+    "pageviews": 2018,
+    "daily": {
+      "2026-11-01": 39,
+      "2026-11-02": 44,
+      "2026-11-03": 65,
+      "2026-11-04": 29,
+      "2026-11-05": 220,
+      "2026-11-06": 135,
+      "2026-11-07": 61,
+      "2026-11-08": 77,
+      "2026-11-09": 1,
+      "2026-11-10": 4,
+      "2026-11-11": 43,
+      "2026-11-12": 48,
+      "2026-11-13": 46,
+      "2026-11-14": 27,
+      "2026-11-15": 73,
+      "2026-11-16": 87,
+      "2026-11-17": 84,
+      "2026-11-18": 77,
+      "2026-11-19": 73,
+      "2026-11-20": 70,
+      "2026-11-21": 74,
+      "2026-11-22": 54,
+      "2026-11-23": 82,
+      "2026-11-24": 116,
+      "2026-11-25": 69,
+      "2026-11-26": 53,
+      "2026-11-27": 63,
+      "2026-11-28": 85,
+      "2026-11-29": 73,
+      "2026-11-30": 46
+    },
+    "zeroDays": [],
+    "annualStamp": "2026-11-01 00:00:00",
+    "quarterStamps": [
+      "2026-11-01 00:00:00",
+      "2026-11-02 00:00:00",
+      "2026-11-03 00:00:00",
+      "2026-11-04 00:00:00",
+      "2026-11-05 00:00:00",
+      "2026-11-06 00:00:00",
+      "2026-11-07 00:00:00",
+      "2026-11-08 00:00:00",
+      "2026-11-09 00:00:00",
+      "2026-11-10 00:00:00",
+      "2026-11-11 00:00:00",
+      "2026-11-12 00:00:00",
+      "2026-11-13 00:00:00",
+      "2026-11-14 00:00:00",
+      "2026-11-15 00:00:00",
+      "2026-11-16 00:00:00",
+      "2026-11-17 00:00:00",
+      "2026-11-18 00:00:00",
+      "2026-11-19 00:00:00",
+      "2026-11-20 00:00:00",
+      "2026-11-21 00:00:00",
+      "2026-11-22 00:00:00",
+      "2026-11-23 00:00:00",
+      "2026-11-24 00:00:00",
+      "2026-11-25 00:00:00",
+      "2026-11-26 00:00:00",
+      "2026-11-27 00:00:00",
+      "2026-11-28 00:00:00",
+      "2026-11-29 00:00:00",
+      "2026-11-30 00:00:00"
+    ],
+    "sourceResponses": {
+      "yearly": {
+        "sha256": "a9f74090901bcd64510cfe51374650af1c8cda936798bf9b1a49844ad75b8217",
+        "retrievedUTC": "2026-12-27T18:04:41+00:00"
+      },
+      "quarterly": {
+        "sha256": "07de604adcfb7ed2234e42a75f847acc89e269837685daa801d3de1e18d1873b",
+        "retrievedUTC": "2026-12-27T18:04:45+00:00"
+      }
+    },
+    "dailyProjectionSha256": "45ae891b4b5e1ff5b094ef746bcf95128d7b833079550be643a24b4acffdfa37",
+    "templates": [
+      {
+        "path": "/zhan-dian-shu-ju",
+        "sha256": "d639638486344720268a32861f658df6e0c86e7dfad642c35b06c99a5b1a63c4"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/loader.js",
+        "sha256": "afb1ece2e20a275c14e680db241018f036503600f4209a4382cc63c45f8e0c00"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/traffic-statistics-DH_2wlV-.js",
+        "sha256": "0c7409e6595b90f7bd5b69a1a863f114a2e4195c01305337040aec4af80cea69"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/utils-DiE0_EyB.js",
+        "sha256": "2a07f60b5a308d8adf1420c5ad857ab4a382e6c5fa8616232599ef5b5910aab1"
+      },
+      {
+        "path": "/plugins/data-statistics/assets/static/esm/chunks/tokens-Dvt0CGho.js",
+        "sha256": "4a26427f14f78a09aa28042004badde2fde873fa6c4423fb9d9fc4cdddc4ebed"
+      }
+    ]
+  },
+  "coverage": {
+    "sourceId": "a004",
+    "host": "www.gcoulu.cn",
+    "publisher": "菰城鸥鹭的大学之道",
+    "icp": "浙ICP备2024129417号-2",
+    "sitemaps": [
+      {
+        "url": "https://www.gcoulu.cn/sitemap.xml",
+        "checkedUTC": "2026-12-27T18:05:12+00:00",
+        "sha256": "5f0fdbc93436981b2b89b0808006ac63c60d0ee1e3c0be845ee8c5b6ab0a7b0f",
+        "bytes": 702,
+        "element": "sitemapindex",
+        "entries": 6,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/categories-1.xml",
+        "checkedUTC": "2026-12-27T18:06:10+00:00",
+        "sha256": "4069b454ad2aa878b2e81862556119b978af0ef5b647e93e39592501efaf1672",
+        "bytes": 3456,
+        "element": "urlset",
+        "entries": 40,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/docsme-1.xml",
+        "checkedUTC": "2026-12-27T18:06:13+00:00",
+        "sha256": "4d909b8711793abc5217d109be4ecb0af4de50bb48ff55653ed4eeaea4c04fab",
+        "bytes": 3497,
+        "element": "urlset",
+        "entries": 25,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/list-pages-1.xml",
+        "checkedUTC": "2026-12-27T18:06:18+00:00",
+        "sha256": "1e77a186d401bce3b9c2646308f63cb84bbed137f0f9550cd10fce400e6a612c",
+        "bytes": 788,
+        "element": "urlset",
+        "entries": 4,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/pages-1.xml",
+        "checkedUTC": "2026-12-27T18:06:22+00:00",
+        "sha256": "1c34c8586fcf6e3ba8eeae83bd2343c61e024e3659769de9b9a7d5c2cf24085a",
+        "bytes": 1756,
+        "element": "urlset",
+        "entries": 11,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/posts-1.xml",
+        "checkedUTC": "2026-12-27T18:06:25+00:00",
+        "sha256": "31499776699638b767d65f81c1441e6ec4b51297537ab498edb376a872b38dfc",
+        "bytes": 16042,
+        "element": "urlset",
+        "entries": 107,
+        "sameHost": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/sitemaps/tags-1.xml",
+        "checkedUTC": "2026-12-27T18:06:37+00:00",
+        "sha256": "74055f48e4a63b0a564d5d13f50abb86e4767d447241042059d625b0491986db",
+        "bytes": 3644,
+        "element": "urlset",
+        "entries": 49,
+        "sameHost": true
+      }
+    ],
+    "sitemapEntries": 236,
+    "uniqueUrls": 236,
+    "sampledPages": [
+      {
+        "url": "https://www.gcoulu.cn/",
+        "checkedUTC": "2026-12-27T17:53:57+00:00",
+        "sha256": "e704924ad02f7e9aaf39df0ba7e0c5459263e2f6c6940da6e493ee781ec11d1b",
+        "bytes": 190118,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/zhan-dian-shu-ju",
+        "checkedUTC": "2026-12-27T17:55:39+00:00",
+        "sha256": "d639638486344720268a32861f658df6e0c86e7dfad642c35b06c99a5b1a63c4",
+        "bytes": 119477,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/links",
+        "checkedUTC": "2026-12-27T18:04:54+00:00",
+        "sha256": "bf04c43da0cdd2dc2144fcb7b88ea3d864cd243f2737e893d216ca77a41b7fbf",
+        "bytes": 153963,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/about",
+        "checkedUTC": "2026-12-27T18:05:41+00:00",
+        "sha256": "93f03d2653a292476a949e2825cf60b5a125b97b4726fac4d9319721fbfbdb96",
+        "bytes": 119598,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives",
+        "checkedUTC": "2026-12-27T18:05:46+00:00",
+        "sha256": "7ae702f3427715b77af44424fda129886b98641e8eb2b00fdd7778442e1764a5",
+        "bytes": 504216,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/categories",
+        "checkedUTC": "2026-12-27T18:05:50+00:00",
+        "sha256": "92a76fa82ab5f90c9b534e5bb6ec9d72f446955c5a0505512358a8cecb4e0888",
+        "bytes": 266948,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/tags",
+        "checkedUTC": "2026-12-27T18:05:53+00:00",
+        "sha256": "c2f4bb97cdf4d5d886ab99873e4e4bbffab62061c619ebee76dbba8cfced19af",
+        "bytes": 155970,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/moments",
+        "checkedUTC": "2026-12-27T18:05:58+00:00",
+        "sha256": "7271339e966372425a6c5520f2d43511890c6c7b5bb3084b6b16cb43bae252b2",
+        "bytes": 140252,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives/chuang-xin-chuang-ye-ji-chu-mu-lu",
+        "checkedUTC": "2026-12-27T18:06:02+00:00",
+        "sha256": "3937b6127bd658341fd8cc7326030fd918e4e5a7144cd9894f7eb163261b3a97",
+        "bytes": 174886,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/categories/dian-gong-dian-zi-ji-shu-ji-ying-yong",
+        "checkedUTC": "2026-12-27T18:06:05+00:00",
+        "sha256": "d6d17c1b5e9fb003f56f8e4f90eab18c941402c83be0e894039ef3afa58a7295",
+        "bytes": 121747,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives/guan-yu-dai-er-0wcjnt-wellsburg",
+        "checkedUTC": "2026-12-27T18:06:29+00:00",
+        "sha256": "05d8b87b8cc65fcd999742f646cab37210e2d73f296c2e19c73369dbd314ad4e",
+        "bytes": 166456,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives/shu-chu-zhou-gong-yi-guo-cheng-xia",
+        "checkedUTC": "2026-12-27T18:06:34+00:00",
+        "sha256": "bc283b4caa348a4f2d5173ca506c8ec13cec913b8cf6ef91b390c755662570dd",
+        "bytes": 202217,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/docs/mc/mc-hj",
+        "checkedUTC": "2026-12-27T18:07:36+00:00",
+        "sha256": "1e43d6097db433f77d060f7d957e1a82a5eb8a74b95e192a821f2a24cb200c2c",
+        "bytes": 20653,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/tags/dian-gong-dian-zi-ji-shu-ji-ying-yong",
+        "checkedUTC": "2026-12-27T18:07:39+00:00",
+        "sha256": "c281b7e3164935177125eebeedf24ba682d85c4b952e5417be8bcfa54eddb23e",
+        "bytes": 120875,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives/hello",
+        "checkedUTC": "2026-12-27T18:07:43+00:00",
+        "sha256": "857c34f5d8764783b57d819d98d8bc29ce3010a013c480336a0cda200d3d6b88",
+        "bytes": 157598,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      },
+      {
+        "url": "https://www.gcoulu.cn/archives/shu-kong-jia-gong-shi-xun-guan-yu-caxa-camde-si-kao",
+        "checkedUTC": "2026-12-27T18:07:48+00:00",
+        "sha256": "b55173d637aaf3a9e59b4d09a24159b86aca68be7d629410a5621f0839345ef1",
+        "bytes": 162280,
+        "sameCollector": true,
+        "html": true,
+        "isCanonical": true
+      }
+    ],
+    "matchedTemplates": 16,
+    "checkedTemplates": 16
+  }
+}
