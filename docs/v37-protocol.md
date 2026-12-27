@@ -31,3 +31,9 @@ Report **separately**:
 优先找有备案证据、未找到公开流量报告且站长愿意给出整月汇总的独立小站。官方查询、页脚自报、中文内容分别记录。隐藏公开计数器的试验单列。没有合格样本就写零，不将其他组填入。站点的访问人数、访问次数、文章阅读量、年度数字或过去 30 天都不能代替整月全站 PV。
 
 核对主机、安装、日期、时区和逐日合计。零日、缺日、混合主机、其他月份与时区分开列示。要求每日为正会偏向活跃网站。每站只算一次，严格小于 1.8 倍才达标。无法给值的合格站计入未命中。只有缺少可核对真值的站不进误差分母，仍保留采集结果。比较命中、覆盖、中位、P90 和最差误差。开发集和历史复测成绩均不当成新站成绩。
+
+## Journal pilot · 01
+
+[Three exact hosts](../data/studies/cold-journals-01.json) display different suffixes of the same ICP number. Each uses a different site-linked 51.LA property. Analyze the three as one publisher in a separate public-counter pilot, even if they have complete months. The estimator was allowed one tightly constrained, literal, same-origin language landing page from a tiny script-only homepage. No script was executed. No other page, tracker or ranking informed the point. All three lacked a usable sitemap. The rank flag is for eligibility only.
+
+Verify November first. If a report offers a different whole month, preserve the period and record that result separately. Do not convert a partially visible calendar, rolling window, visit or visitor metric to a November pageview count. With only one publisher these sites cannot authorize a change to the default estimator.

@@ -506,7 +506,13 @@ def estimate_unknown(name, fetch, *, forecast_only):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url")
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--structure-only",
+        action="store_true",
+        help="只读目标站公开首页与同站地图，不读计数器、历史流量或排名",
+    )
+    mode.add_argument(
         "--forecast-only",
         action="store_true",
         help="只用上月公开计数或网站结构估算 11 月，跳过目标月查表和请求",
@@ -517,9 +523,14 @@ if __name__ == "__main__":
     try:
         name = homepage(args.url)
         if args.visits is None and args.seconds is None:
-            label, result = lookup(name, forecast_only=args.forecast_only)
+            if args.structure_only:
+                from .cold_start import lookup as structural_lookup
+
+                label, result = structural_lookup(name)
+            else:
+                label, result = lookup(name, forecast_only=args.forecast_only)
         else:
-            if args.forecast_only:
+            if args.forecast_only or args.structure_only:
                 parser.error("预测模式不能传入访问次数或时长")
             from .cn_months import INPUT, dwell_estimate, dwell_training
 
