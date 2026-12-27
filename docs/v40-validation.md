@@ -58,3 +58,15 @@ No visible homepage filing for either host. Every outcome in this section stays 
 These are public leads. Preserve a project total as a separate case if the host filter or day boundary is unknown. Exclude admin-only pages, visits and cumulative totals. Registration indicators describe publisher statements only.
 
 两家网站首页可见备案声明。预测阶段只取访问规则、首页和站点地图，查看统计页前锁定数值。若月图和日图相符，但无法核实所在时区或主机筛选，单列为项目级对照。
+
+## Public candidates 11
+
+[Recorded forecasts](../data/studies/cold-lock-11.json) · [Activity](../data/studies/cold-activity-11.json)
+
+| Discovery | Primary | Cadence | Activity | Evidence before inspecting the report |
+| --- | ---: | ---: | ---: | --- |
+| [blog.muyin.site](https://blog.muyin.site/sitemap.xml) | 664 | 644 | 647 | Homepage filing and a public /analysis path listed in a linked page sitemap. Verify chart type, coverage and monthly reconciliation. |
+| [blog.iooioio.com](https://www.xhhao.com/links) | 1,939 | 2,594 | 2,139 | Homepage filing. The apparent public share points to a feed reader. Do not treat this as a traffic panel. |
+| [amateur-debug.github.io](https://github.com/Amateur-debug/Amateur-debug.github.io/commit/c9e7353503948b111e835421da9e59224b2211d7) | 7,430 | 7,430 | 7,430 | No homepage filing. Installation evidence dated 17 November cannot establish a full November. Do not seek a partial month. |
+
+新增两条首页带备案文字的线索和一个月中接入的对照站。站点地图只用于定位站主公开的报表页面，单凭网页路径或安装插件不能证明网站公布了月浏览量。
