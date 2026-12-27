@@ -1,0 +1,142 @@
+"""Build the public archive and embed it in the standalone HTML checker.
+
+The checker only needs estimates and provenance. Publisher reports and
+visitor data do not belong in this table. Replays from the earlier snapshot
+are always identified separately from pre-recorded predictions.
+"""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+
+from . import cold_home, cold_owners, cold_pairs, cold_reference, cold_start, small_capacity
+from .io import json_bytes, staged_file, write_json
+from .signal_sources import PUBLIC, STUDIES
+from .small_public import display
+from .small_site import MONTH
+from .small_snapshot import load_snapshot, validate_snapshot
+
+OUTPUT = PUBLIC / "cold-catalog.json"
+PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-v40.html"
+OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
+SOURCES = {
+    "owners": [OWNER_COMMIT, "cold-owner-lock.json"],
+    "homes": ["4119240dbc0abb0d15d8c4b430e9c51c0b53b167", "cold-cn-home-01.json"],
+    "control": [OWNER_COMMIT, "cold-owner-controls.json"],
+    "01": ["f37fd619987d847744d688c20d984cd859bff44b", "cold-lock-01.json"],
+    "02": ["745621c0dc8e0edeb3448f3e7ecd2e33cae91647", "cold-lock-02.json"],
+    "03": ["f13c0046982040e300d43e7443abfd4fdfe2329e", "cold-lock-03.json"],
+    "04": ["606d15ef0b938c78a2557062833686fc60c4e49f", "cold-lock-04.json"],
+}
+
+
+def item(batch, captured, primary, challenger=None):
+    """Export a small whitelist so the public page cannot display raw inputs."""
+    record = dict(batch=batch, day=captured[:10], basis=cold_start.basis(primary))
+    if primary:
+        record.update(
+            estimate=primary["estimate"],
+            low=primary["low"],
+            high=primary["high"],
+            peers=primary["sites"],
+        )
+        if primary["group"] == "thin":
+            record["thin"] = True
+        if challenger:
+            record["experimental"] = challenger["estimate"]
+    return record
+
+
+def build():
+    cold_home.verify()
+    homes = load_snapshot(cold_home.LOCK)["sites"]
+    snapshot = load_snapshot(cold_owners.INPUT)
+    validate_snapshot(snapshot)
+    archived = snapshot["sites"]
+    invitations = cold_owners.freeze(load_snapshot(cold_owners.CONTEXT))
+    if invitations != load_snapshot(cold_owners.OUTPUT):
+        raise ValueError("Changed owner estimates")
+    controls = cold_owners.controls()
+    sites = {}
+
+    # Reuse one fit only after proving that every archived feed has support
+    # and none shares a calibration boundary with an excluded target.
+    peers = cold_reference.peers("unseen.example")
+    models = {False: small_capacity.estimator(peers, False)}
+    for host, site in archived.items():
+        if cold_reference.peers(host).keys() != peers.keys():
+            raise ValueError("Related site in the public snapshot")
+        if not site["map"] and not site["home"]["links"]:
+            raise ValueError("Insufficient structural input")
+        primary = display(host, site["home"], site["map"], peers, models=models)
+        if host in invitations["sites"]:
+            batch, lock = "owners", invitations["sites"][host]
+        elif host in controls:
+            batch, lock = "control", controls[host]
+        else:
+            batch, lock = "replay", {}
+        if lock and cold_owners.limits(primary) != lock["primary"]:
+            raise ValueError("Catalog differs from a pre-registered point")
+        sites[host] = item(batch, site["capturedAt"], primary, lock.get("challenger"))
+
+    if sites.keys() & homes.keys():
+        raise ValueError("The new invitations must be disjoint")
+    for host, row in homes.items():
+        site = dict(
+            home=row["home"],
+            map=None,
+            icp=False,
+            url=f"https://{host}/",
+            capturedAt=row["capturedAt"],
+        )
+        primary = cold_start.forecast(host, site)
+        sites[host] = item("homes", row["capturedAt"], primary, row["challenger"])
+
+    locked = cold_pairs.locks()
+    if sites.keys() & locked.keys():
+        raise ValueError("A public report cannot overwrite an owner invitation")
+    for batch in cold_pairs.BATCHES:
+        for host in load_snapshot(STUDIES / SOURCES[batch][1])["sites"]:
+            capture = locked[host]
+            day = capture["history"][-1]["at"]
+            sites[host] = item(batch, day, capture["primary"], capture["challenger"])
+
+    selected = [r for r in sites.values() if r["batch"] in ("homes", "owners")]
+    return dict(
+        month=MONTH,
+        sources=SOURCES,
+        invitations=len(selected),
+        invitationPoints=sum("estimate" in r for r in selected),
+        sites=dict(sorted(sites.items())),
+    )
+
+
+def embed(page, data):
+    """Refresh the JSON data island without duplicating HTML, CSS or scripts."""
+    marker = '<script id="archive" type="application/json">'
+    if page.count(marker) != 1:
+        raise ValueError("Missing or ambiguous archive placeholder")
+    before, rest = page.split(marker)
+    _, end, after = rest.partition("</script>")
+    if not end:
+        raise ValueError("Unterminated archive")
+    payload = json_bytes(data).decode().rstrip().replace("<", "\\u003c")
+    return before + marker + payload + end + after
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    result = build()
+    original = PORTABLE.read_text(encoding="utf-8")
+    updated = embed(original, result)
+    if args.write:
+        write_json(OUTPUT, result)
+        with staged_file(PORTABLE) as target:
+            target.write_text(updated, encoding="utf-8")
+    elif load_snapshot(OUTPUT) != result or updated != original:
+        raise SystemExit("Refresh the browser catalog")
+    print(result["invitations"], "invitations", result["invitationPoints"], "returned points")
+    for group in ("batch", "basis"):
+        print(group, Counter(r[group] for r in result["sites"].values()))

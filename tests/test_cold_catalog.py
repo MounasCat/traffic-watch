@@ -1,0 +1,49 @@
+"""Rebuild the URL-only checker without private evidence or network access."""
+
+import unittest
+from unittest.mock import patch
+
+from traffic_watch import cold_catalog, cold_pairs
+from traffic_watch.small_snapshot import load_snapshot
+
+
+class CatalogTests(unittest.TestCase):
+    def test_catalog_matches_both_readers_and_published_points(self):
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            catalog = cold_catalog.build()
+            locked = cold_pairs.locks()
+        self.assertEqual(catalog, load_snapshot(cold_catalog.OUTPUT))
+        page = cold_catalog.PORTABLE.read_text(encoding="utf-8")
+        self.assertEqual(cold_catalog.embed(page, catalog), page)
+        self.assertEqual(catalog["invitations"], 177)
+        self.assertEqual(catalog["invitationPoints"], 169)
+        rows = catalog["sites"]
+        self.assertEqual(len(rows), 564)
+        self.assertEqual(sum("estimate" in r for r in rows.values()), 555)
+        allowed = {
+            "batch",
+            "day",
+            "basis",
+            "estimate",
+            "experimental",
+            "low",
+            "high",
+            "peers",
+            "thin",
+        }
+        for host, row in rows.items():
+            self.assertLessEqual(set(row), allowed)
+            if host in locked:
+                point = locked[host]["primary"]
+                self.assertEqual(row.get("estimate"), point["estimate"] if point else None)
+        self.assertEqual(rows["blog.ybyq.wang"]["basis"], "abstained")
+        self.assertTrue(rows["foldcraftlauncher.cn"]["thin"])
+
+    def test_inline_json_is_inert(self):
+        page = '<script id="archive" type="application/json">{}</script>'
+        injected = cold_catalog.embed(page, {"data": "</script><b>sample</b>"})
+        self.assertEqual(injected.count("</script>"), 1)
+        self.assertNotIn("<b>", injected)
+        for invalid in ("", page + page, page.removesuffix("</script>")):
+            with self.assertRaises(ValueError):
+                cold_catalog.embed(invalid, {})

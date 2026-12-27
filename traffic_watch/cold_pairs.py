@@ -16,6 +16,9 @@ from .small_snapshot import load_snapshot, validate_site
 RESULTS = STUDIES / "cold-pairs.json"
 BATCHES = {
     "01": "3565b455e11d790c2eaf477949602b864be011eb309bdcb68849b5b428e1fb3e",
+    "02": "81d37b495427c3e6d0a133c64554f678e2ce90f0564500ffdf9a39d52a430e7c",
+    "03": "2cc028750bda4fae33d268b8c66bd249a08f9a02534b7349ad883ddc34924fee",
+    "04": "72bcfd41a8a895fd29847c282ce7e9deaafbfd9c8b967a07da3970d3fa291462",
 }
 
 
