@@ -23,6 +23,8 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 
 [**在浏览器里核对这两个案例**](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github) · [查看锁定记录和原始依据](docs/v40.md#中文说明) · [逐站复核早期 16 站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?via=github)
 
+[![同一套算法，一家个人站和一家下载站的月浏览量误差](live/src/blind.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github)
+
 | 你手上有 | 可以做什么 |
 | --- | --- |
 | 一个网址 | [查公开记录和估算范围](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github)，按来源、日期与主机核对。 |
@@ -64,7 +66,7 @@ npm run dev
 
 等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/?lang=zh)、[查询指南](http://127.0.0.1:3000/guide)或[英文看板](http://127.0.0.1:3000/en)。查询结果中可用「分享图片」保存带来源和日期的 PNG。另开终端可运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
 
-从当前源码运行 `npm --prefix live run build:check` 后，`dist/` 中的 `traffic-watch-check-en.html` 也能用英文离线核对实测值。请将它与 `traffic-watch-check.html` 和 `traffic-watch-en.html` 放在同一目录，便于互相跳转。
+从当前源码运行 `npm --prefix live run build:check` 可生成六份离线网页。`dist/traffic-watch-check-v40.html` 单独打开就能核对全站月报、调整回放门槛。`dist/traffic-watch-check-en.html` 是较早的英文站长自测页。请将它与 `traffic-watch-check.html` 和 `traffic-watch-en.html` 放在同一目录，便于互相跳转。
 
 ## 站长实测
 
@@ -105,7 +107,7 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 
 ## 估算有多准
 
-**[V40 研究结果](docs/v40-activity.md#中文结果)**。在看过答案的 45 个旧站上试过多种公式，选出的公式有 30 站误差严格低于 1.8 倍，5 站误差至少 5 倍。把整批来源先留出，再从其余来源中选择公式，命中为 24/45。新公式单列为研究值，继续用 V37 主估值核对。
+**[V40 研究结果](docs/v40-activity.md#中文结果)**。在看过答案的 45 个旧站上试过多种公式，选出的公式有 30 站误差严格低于 1.8 倍，5 站误差至少 5 倍。把整批来源先留出，再从其余来源中选择公式，命中为 24/45。新公式单列为研究值，继续用 V37 主估值核对。[调整门槛，逐组比较](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github#replay)。
 
 **V36 回测**用初版网页结构模型估算 16 个新站，5 个误差低于 1.8 倍。另有 4 个站提前锁定了完整的网址识别流程，允许自动查找公开上月计数。其中 3 个达标，剩下 1 个偏差达 12.28 倍。[对比同一批四站](https://traffic-watch.verdantelm2048.chatgpt.site/benchmark?method=automatic&paired=1&via=github) · [查看样本、修复记录和局限](docs/v36.md#中文说明)
 

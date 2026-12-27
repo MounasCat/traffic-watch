@@ -164,6 +164,8 @@ SOURCE_GLOBS = (
     "live/src/brand.svg",
     "live/src/social.jpg",
     "live/src/social-en.jpg",
+    "live/src/blind.jpg",
+    "live/src/blind-en.jpg",
     "live/src/quiz.jpg",
     "live/src/quiz-en.jpg",
     "live/scripts/*.py",

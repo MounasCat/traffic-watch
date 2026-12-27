@@ -537,6 +537,7 @@ test("published structure snapshots use exact hosts and no live requests", async
   }
   for (const [url, status] of [
     ["https://AMEOW.xyz./", "estimated"],
+    ["b.ncii.cn", "estimated"],
     ["foldcraftlauncher.cn", "estimated"],
     ["uni-halo.925i.cn", "estimated"],
     ["catsmind.cn", "abstained"],
@@ -544,6 +545,11 @@ test("published structure snapshots use exact hosts and no live requests", async
   ]) {
     const data = source.structureSnapshot(url);
     assert.equal(data.status, status);
+    if (url === "b.ncii.cn") {
+      assert.equal(data.estimate.value, 1474);
+      assert.equal(data.homeLinks.value, 1606);
+      assert.match(data.homeLinks.sourceUrl, /cold-link-lock\.json$/);
+    }
     const start = reservations;
     for (const response of [
       await call("/structure?" + new URLSearchParams({ url }), {}, env),

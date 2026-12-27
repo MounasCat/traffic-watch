@@ -17,11 +17,13 @@ English · [简体中文](README.zh-CN.md)
 
 Enter a domain to see how many pages people viewed, which hosts the count includes and who published it. When public counts are missing, Traffic Watch shows an estimated range or explains why the evidence is too limited. You can check your own site without uploading private analytics.
 
-## One URL, two very different errors
+## One model, two very different errors
 
 A publisher reported 2,018 pageviews for November 2026. The model estimated 2,316. A software site with just 11 URLs in its sitemap reported 206,215 pageviews. The same model estimated 101.
 
 [**Check both cases in your browser**](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github) · [See the original predictions and reports](docs/v40.md) · [Compare 16 earlier sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?via=github)
+
+[![The two reported counts compared to URL-only estimates for November 2026](live/src/blind-en.jpg)](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github)
 
 | What you have | Where to start |
 | --- | --- |
@@ -69,7 +71,7 @@ Wait for `Ready at`, then open the [English dashboard](http://127.0.0.1:3000/en)
 
 **Check your own site.** Open the [English self-check](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge), look up your domain and select the same dates and hosts in your analytics. The hosted service receives the domain. Your actual pageview count stays in your browser. Review the redacted summary before [sharing feedback](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check-en.yml).
 
-**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` for a single search, `traffic-watch-check-en.html` for a self-check or `traffic-watch-batch-en.html` for batch checks and forecasts. Both the domain and your count stay on your device.
+**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` for a single search, `traffic-watch-check-en.html` for a self-check or `traffic-watch-batch-en.html` for batch checks and forecasts. Open `traffic-watch-check-v40.html` to reconcile November 2026 reports and explore how the cutoff changes the historical score. Your domain and counts stay on your device.
 
 ## Query the API
 
@@ -106,7 +108,7 @@ printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch
 
 ## How accurate are URL-only estimates?
 
-**[V40 research results](docs/v40-activity.md).** We tried multiple formulas on the same 45 historical sites. The selected formula came within 1.8× on 30. Holding out an entire source before choosing a formula brought this to 24/45. Five estimates in the first check missed by at least 5×. The V37 point remains primary.
+**[V40 research results](docs/v40-activity.md).** We tried multiple formulas on the same 45 historical sites. The selected formula came within 1.8× on 30. Holding out an entire source before choosing a formula brought this to 24/45. Five estimates in the first check missed by at least 5×. The V37 point remains primary. [Change the cutoff and compare models](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github#replay).
 
 **V36 results.** Page structure alone came within a factor of 1.8 on 5 of 16 new sites. A separate test of the full URL workflow could use a public counter for the previous month. It hit the target on 3 of 4 sites and missed the fourth by 12.28×. [Read the evaluation](docs/v36.md) or [compare the same four sites](https://traffic-watch.verdantelm2048.chatgpt.site/en/benchmark?method=automatic&paired=1&via=github).
 

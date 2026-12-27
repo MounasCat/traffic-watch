@@ -71,7 +71,7 @@ mcp_request '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"que
 
 ## 按网页结构核对历史估值
 
-`estimate_from_structure` 同时支持 HTTP 与本地 stdio。用 `estimate` 核对原始预测。`experimental` 是 V38 对照，`activity` 是 V40 研究值，可能缺失。初始化之后发送以下单行请求。
+`estimate_from_structure` 同时支持 HTTP 与本地 stdio。用 `estimate` 核对原始预测。`experimental` 是 V38 对照，`activity` 是 V40 结构研究值。`homeLinks` 是 112 个候选站的[首页与公开引用实验](v40-homepage.md)记录。三项对照均可能缺失。MCP 只读归档，不实时搜索代码。初始化之后发送以下单行请求。
 
 ~~~json
 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"estimate_from_structure","arguments":{"url":"ameow.xyz"}}}

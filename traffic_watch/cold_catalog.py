@@ -11,7 +11,15 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
-from . import cold_home, cold_owners, cold_pairs, cold_reference, cold_start, small_capacity
+from . import (
+    cold_home,
+    cold_homepage_study,
+    cold_owners,
+    cold_pairs,
+    cold_reference,
+    cold_start,
+    small_capacity,
+)
 from .io import json_bytes, staged_file, write_json
 from .signal_sources import PUBLIC, STUDIES
 from .small_public import display
@@ -24,6 +32,7 @@ TEMPLATE = PUBLIC.parent / "blind" / "portable.html"
 OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
 SOURCES = {
     "activity": ["3e7b01978bb75d3fd6d11afafcb4a97a7fa1d9b4", "cold-activity-lock.json"],
+    "homeLinks": ["9b0d8ba0742702d8c7692bf88445afdff373ffe2", "cold-link-lock.json"],
     "owners": [OWNER_COMMIT, "cold-owner-lock.json"],
     "homes": ["4119240dbc0abb0d15d8c4b430e9c51c0b53b167", "cold-cn-home-01.json"],
     "control": [OWNER_COMMIT, "cold-owner-controls.json"],
@@ -181,6 +190,11 @@ def build():
             raise ValueError("Changed availability or cohort")
         if point:
             record["activity"] = point["estimate"]
+    linked = cold_homepage_study.linked_estimates()
+    if linked.keys() != {h for h, r in selected.items() if r["basis"] == "homepage"}:
+        raise ValueError("Link study must cover the original homepage group only")
+    for host, value in linked.items():
+        selected[host]["homeLinks"] = value
     return dict(
         month=MONTH,
         sources=SOURCES,

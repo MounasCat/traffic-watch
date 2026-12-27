@@ -151,6 +151,12 @@ footer .tools a:hover {text-decoration:underline}
 <div id="range"></div>
 <p class="hint" id="alternate"></p>
 <p class="hint" id="study" hidden><a id="activity" target="_blank" rel="noreferrer noopener"></a></p>
+<details id="linkStudy" class="hint" hidden>
+<summary><span class="zh">只用首页时，站外引用有帮助吗？</span><span class="en">Can public links help without a sitemap?</span></summary>
+<p><a id="homeLinks" target="_blank" rel="noreferrer noopener"></a></p>
+<p class="zh">这项实验另用公开代码里对本站的引用。引用数与访问量不同，核对时只比较主估值。</p>
+<p class="en">This separate experiment uses links in public code. They cannot establish visits. Only the primary point is scored.</p>
+</details>
 <p class="hint" id="note"></p>
 </div>
 <div>
@@ -339,6 +345,9 @@ function clear() {
   byId("source").removeAttribute("href");
   byId("activity").removeAttribute("href");
   byId("study").hidden = true;
+  byId("homeLinks").removeAttribute("href");
+  byId("linkStudy").open = false;
+  byId("linkStudy").hidden = true;
   byId("result").hidden = true;
   byId("fresh").hidden = true;
   byId("localImport").hidden = true;
@@ -347,7 +356,7 @@ function clear() {
   put("importStatus", "");
   put("command", "");
   for (const key of ["notice", "status", "estimate", "range", "domain", "context",
-                     "note", "alternate", "activity", "gap"]) put(key, "");
+                     "note", "alternate", "activity", "homeLinks", "gap"]) put(key, "");
 }
 function score(value) {
   if (!selected?.estimate) return;
@@ -443,6 +452,12 @@ function lookup(input, demo = false, local = null) {
     byId("study").hidden = false;
     byId("activity").href = repo + "/blob/" + commit + "/data/studies/" + file;
     put("activity", text("V40 研究估值 ", "V40 research estimate ") + number(item.activity) + " PV");
+  }
+  if (item.homeLinks) {
+    const [commit, file] = archive.sources.homeLinks;
+    byId("linkStudy").hidden = false;
+    byId("homeLinks").href = repo + "/blob/" + commit + "/data/studies/" + file;
+    put("homeLinks", text("引用实验估值 ", "Public link estimate ") + number(item.homeLinks) + " PV");
   }
   const note = item.thin ? text("静态链接很少，下载站可能被严重低估。", "Sparse HTML. Download sites can be severely underestimated.")
     : item.basis === "peer-center" ? text("只显示同组参考站的稳健中心。", "A shared estimate for a small group of peers.")

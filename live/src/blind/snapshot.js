@@ -7,7 +7,7 @@ const repo = "https://github.com/MounasCat/traffic-watch";
 export const structureTool = {
   name: "estimate_from_structure",
   description:
-    "Read the saved November 2026 estimate for one exact hostname. Uses homepage and sitemap structure without a target traffic counter. Distinguish controls and replays from pre-recorded trials. Use estimate for scoring. The optional activity value is exploratory. Missing data never means zero.",
+    "Read the saved November 2026 estimate for one exact hostname. Uses homepage and sitemap structure without a target traffic counter. Distinguish controls and replays from pre-recorded trials. Use estimate for scoring. Optional activity and public link values are exploratory. Missing data never means zero.",
   inputSchema: {
     type: "object",
     additionalProperties: false,
@@ -97,6 +97,14 @@ export function structureSnapshot(input) {
     result.activity = {
       model: "v40-activity",
       value: record.activity,
+      sourceUrl: repo + "/blob/" + revision + "/data/studies/" + name,
+    };
+  }
+  if (record.homeLinks) {
+    const [revision, name] = catalog.sources.homeLinks;
+    result.homeLinks = {
+      model: "v40-home-links",
+      value: record.homeLinks,
       sourceUrl: repo + "/blob/" + revision + "/data/studies/" + name,
     };
   }

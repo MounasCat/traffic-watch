@@ -72,7 +72,11 @@ test("all and only the public documents appear in an origin-relative sitemap", a
     assert.equal(
       one('meta[property="og:image"]').content,
       origin +
-        (path.endsWith("/quiz") ? "/quiz" : "/social") +
+        (path.endsWith("/blind")
+          ? "/blind"
+          : path.endsWith("/quiz")
+            ? "/quiz"
+            : "/social") +
         (path.startsWith("/en") ? "-en.jpg" : ".jpg"),
     );
     const supplemental = path === "/en/check" || path === "/en/compare";
@@ -150,6 +154,8 @@ test("submitted hosts and parameters cannot enter a preview or crawler index", a
     );
   }
   for (const path of [
+    "/blind.jpg",
+    "/blind-en.jpg",
     "/social.jpg",
     "/social-en.jpg",
     "/en/guide",

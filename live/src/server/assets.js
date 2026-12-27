@@ -32,6 +32,8 @@ import englishJs from "../../dist/web/english.bundle.txt";
 import guide from "../guide.html";
 import learn from "../learn.css";
 import logo from "../brand.svg";
+import blindCover from "../blind.jpg";
+import englishBlindCover from "../blind-en.jpg";
 import englishCover from "../social-en.jpg";
 import quizCover from "../quiz.jpg";
 import englishQuizCover from "../quiz-en.jpg";
@@ -156,6 +158,8 @@ export function servePage(url, method) {
 const covers = new Map([
   ["/social.jpg", cover],
   ["/social-en.jpg", englishCover],
+  ["/blind.jpg", blindCover],
+  ["/blind-en.jpg", englishBlindCover],
   ["/quiz.jpg", quizCover],
   ["/quiz-en.jpg", englishQuizCover],
 ]);

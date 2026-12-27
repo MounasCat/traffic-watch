@@ -96,21 +96,26 @@ export function metadata(url) {
   const canonical = escape(url.origin + path);
   const indexable = known && !url.searchParams.has("url");
   const quiz = path.endsWith("/quiz");
-  const image =
-    url.origin + (quiz ? "/quiz" : "/social") + (en ? "-en" : "") + ".jpg";
+  const blind = path.endsWith("/blind");
+  const artwork = blind ? "blind" : quiz ? "quiz" : "social";
+  const image = url.origin + "/" + artwork + (en ? "-en" : "") + ".jpg";
   const locales = Object.entries(alternates(path))
     .map(
       ([lang, route]) =>
         `<link rel="alternate" hreflang="${lang}" href="${escape(url.origin + route)}" />`,
     )
     .join("\n  ");
-  const alt = quiz
+  const alt = blind
     ? en
-      ? "Guess which site got more views, a tool with 10 URLs or a blog with 334."
-      : "猜猜哪个网站浏览量更高，10 个网址的工具站，还是 334 个网址的博客？"
-    : en
-      ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
-      : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
+      ? "Two November 2026 public reports compared with the same estimator. A publisher missed by 1.15× and a software site by 2,041.73×."
+      : "同一算法估算 2026 年 11 月浏览量，与两份公开月报相比，个人站相差 1.15 倍，下载站相差 2,041.73 倍。"
+    : quiz
+      ? en
+        ? "Guess which site got more views, a tool with 10 URLs or a blog with 334."
+        : "猜猜哪个网站浏览量更高，10 个网址的工具站，还是 334 个网址的博客？"
+      : en
+        ? "Traffic Watch · November 2026 pageview estimate for blog.diqigan.cn, with a range of 524 to 11,862"
+        : "流量观察 · 2026 年 12 月 11 日中文维基百科逐小时浏览量";
   const schema = {
     "@context": "https://schema.org",
     "@type": guide ? "Article" : "WebApplication",

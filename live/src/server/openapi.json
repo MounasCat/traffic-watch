@@ -1956,6 +1956,29 @@
                     "pattern": "^https://github\\.com/MounasCat/traffic-watch/blob/"
                   }
                 }
+              },
+              "homeLinks": {
+                "type": "object",
+                "description": "Separate V40 homepage and public code link estimate for 112 preselected hosts. Only the primary is scored.",
+                "additionalProperties": false,
+                "required": [
+                  "model",
+                  "value",
+                  "sourceUrl"
+                ],
+                "properties": {
+                  "model": {
+                    "const": "v40-home-links"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sourceUrl": {
+                    "type": "string",
+                    "pattern": "^https://github\\.com/MounasCat/traffic-watch/blob/"
+                  }
+                }
               }
             }
           }
