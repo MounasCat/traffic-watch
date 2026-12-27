@@ -2,6 +2,7 @@ import { crawlerAsset, metadata } from "./discovery.js";
 import { trafficResponse } from "./reports.js";
 import { wikiMonth } from "../wiki-month.js";
 import panel from "../data/wiki-month.json" with { type: "json" };
+import portable from "../../dist/web/portable.html";
 import blind from "../../dist/web/blind.html";
 import enBlind from "../../dist/web/blind.en.html";
 import blindCss from "../../dist/web/blind.style.txt";
@@ -162,6 +163,18 @@ const covers = new Map([
 export function serveAsset(url, method) {
   const path = url.pathname;
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
+  if (path === "/traffic-watch-check-v40.html") {
+    const file = response(
+      method === "HEAD" ? null : portable,
+      "text/html; charset=utf-8",
+    );
+    file.headers.set(
+      "Content-Disposition",
+      'attachment; filename="traffic-watch-check-v40.html"',
+    );
+    file.headers.set("X-Robots-Tag", "noindex");
+    return file;
+  }
   const card = covers.get(path);
   if (card) {
     const res = response(method === "HEAD" ? null : card, "image/jpeg");

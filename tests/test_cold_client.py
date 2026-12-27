@@ -7,13 +7,14 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts.build_url_app import MODULES, build
-from traffic_watch import cold_pairs, cold_product, url_only
+from traffic_watch import cold_checks, cold_pairs, cold_product, url_only
 from traffic_watch.signal_sources import STUDIES
 from traffic_watch.small_snapshot import load_snapshot
 
@@ -140,3 +141,42 @@ print(json.dumps(estimate("product.example.org",fetch=docs.__getitem__,product_c
             for record in (found, expected):
                 record.pop("capturedAt")
             self.assertEqual(found, expected)
+
+
+class CheckTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.locked = cold_pairs.locks()
+        cls.reports = load_snapshot(cold_checks.PUBLIC)
+
+    def test_public_cases_are_not_eligible_private_trials(self):
+        with patch("socket.getaddrinfo", side_effect=AssertionError):
+            result = cold_checks.verify()
+        portal = result["publicHost"]["primary"]
+        self.assertEqual((portal["actual"], portal["estimate"]), (206215, 101))
+        self.assertEqual(result["publicHost"]["challenger"]["estimate"], 80)
+        self.assertEqual(result["plugin"]["pluginTotal"], 14761)
+        self.assertIsNone(result["plugin"]["estimate"])
+        self.assertEqual(len(result["unscored"]), 2)
+        # One product point improved in hindsight, the other worsened.
+        changes = {r["host"]: (r["original"], r["product"]) for r in result["retrospective"]}
+        self.assertEqual(
+            changes, {"foldcraftlauncher.cn": (101, 2513), "lilith.xtower.site": (6414, 1426)}
+        )
+
+    def test_host_scope_and_chronology_are_immutable(self):
+        for change in (
+            lambda r: r.update(domainPv=r["wholePropertyPv"]),
+            lambda r: r.update(timeZone="Asia/Shanghai"),
+            lambda r: r["daily"].pop("2026-11-30"),
+            lambda r: r["observations"][0].update(receivedAt="2026-12-27T18:34:00Z"),
+            lambda r: r["receipt"]["templates"][0].update(scriptSeen=10),
+        ):
+            report = deepcopy(self.reports["portal"])
+            change(report)
+            with self.assertRaises(ValueError):
+                cold_checks.portal(report, self.locked)
+        report = deepcopy(self.reports["publisher"])
+        report["intervals"][1]["pv"] += 1
+        with self.assertRaises(ValueError):
+            cold_checks.publisher(report, self.locked)

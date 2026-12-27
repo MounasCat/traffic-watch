@@ -73,6 +73,10 @@ details p {margin:8px 0}
 input[type=file] {max-width:100%;width:100%;font-size:.88rem}
 footer {margin:20px 0 50px;line-height:1.8}
 footer p {margin-bottom:10px}
+footer .tools {display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:16px}
+footer .tools a {font-weight:620;text-decoration:none}
+footer .tools a:hover {text-decoration:underline}
+#offline {padding:8px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border)}
 [hidden],html[lang=en] .zh,html[lang=zh-CN] .en {display:none!important}
 @media(max-width:680px){
   .grid {grid-template-columns:1fr}
@@ -150,12 +154,14 @@ footer p {margin-bottom:10px}
 <div id="ground" class="hint"><span id="context"></span> <a id="source" target="_blank" rel="noreferrer noopener"><span class="zh">查看来源</span><span class="en">Source</span></a></div>
 </section>
 <footer class="hint">
+<div class="tools">
+<a href="https://github.com/MounasCat/traffic-watch" rel="noreferrer">GitHub</a>
+<a href="https://github.com/MounasCat/traffic-watch/issues/23" rel="noreferrer"><span class="zh">只报域名参加盲测</span><span class="en">Volunteer a domain</span></a>
+</div>
 <p class="zh">只按完整主机名查询，不自动合并 www。564 条存档含预先锁定的估值、对照、历史复算和拒估。两个公开案例的统计时区未核实，单独展示。</p>
 <p class="en">Exact hostnames only, including www. The 564 records include pre-recorded estimates, controls, replays and abstentions. The two public examples have unconfirmed time zones.</p>
-<p class="zh" id="privacy-zh">自测请按北京时间核对同一主机全部页面。误差为较大值除以较小值，严格低于 1.8 倍才达标。只按主估值计算。页面不联网、不保存输入。下方外链和来源链接需要网络。</p>
+<p class="zh" id="privacy-zh">自测请按北京时间核对同一主机全部页面。误差为较大值除以较小值，严格低于 1.8 倍才达标。只按主估值计算。页面不联网、不保存输入。点击外链或查看来源时需要网络。</p>
 <p class="en" id="privacy-en">Use every page on the same host and Shanghai time. Divide the larger value by the smaller. Only the primary point is scored, strictly below 1.8×. The page makes no requests and saves no inputs. External links require internet access.</p>
-<a href="https://github.com/MounasCat/traffic-watch" rel="noreferrer">GitHub</a> &nbsp;·&nbsp;
-<a href="https://github.com/MounasCat/traffic-watch/issues/23" rel="noreferrer"><span class="zh">只报域名参加盲测</span><span class="en">Volunteer a domain</span></a>
 </footer>
 </main>
 <script id="archive" type="application/json">{}</script>
@@ -170,10 +176,11 @@ const repo = "https://github.com/MounasCat/traffic-watch";
 const days = Array.from({ length: 30 }, (_, i) =>
   archive.month + "-" + String(i + 1).padStart(2, "0"));
 const template = ["date,pv", ...days.map((day) => day + ","), archive.month + ",", ""];
-byId("template").href = "data:text/csv;charset=utf-8," + encodeURIComponent(template.join("\r\n"));
+byId("template").setAttribute("href", "data:text/csv;charset=utf-8," + encodeURIComponent(template.join("\r\n")));
 const mode = document.documentElement.dataset?.locale;
 let en = mode ? mode === "en" : navigator.language.toLowerCase().startsWith("en");
 let selected = null;
+let showingExample = false;
 let revision = 0;
 const text = (zh, english) => en ? english : zh;
 const number = (n) => n.toLocaleString("en-US");
@@ -238,6 +245,7 @@ function hideScore() {
 }
 function clear() {
   selected = null;
+  showingExample = false;
   hideScore();
   byId("pv").value = "";
   byId("daily").open = false;
@@ -265,6 +273,18 @@ function score(value) {
     : direction + (result.hit ? text(" · 小于 1.8 倍", " · Below 1.8×")
       : text(" · 未低于 1.8 倍", " · 1.8× or more")));
 }
+function showRecord(item) {
+  showingExample = false;
+  const source = archive.sources[item.batch];
+  put("context", text("存档日期 ", "Recorded ") + item.day + " UTC.");
+  byId("source").href = source ? repo + "/blob/" + source[0] + "/data/studies/" + source[1]
+    : repo + "/blob/main/docs/v37.md";
+}
+function personalInput() {
+  // A modified count must never appear to be attested by the public report.
+  if (showingExample) showRecord(selected);
+  hideScore();
+}
 function lookup(input, demo = false) {
   clear();
   const host = exactHost(input);
@@ -289,14 +309,11 @@ function lookup(input, demo = false) {
       "Outside this snapshot. Check the exact hostname, including www. Missing data does not mean zero traffic."));
     return;
   }
-  const source = archive.sources[item.batch];
   const replay = item.batch === "replay";
   const control = ["03", "04", "control"].includes(item.batch);
   const tag = replay ? text("历史复算", "Replay") : control ? text("对照", "Control") : text("已预先锁定", "Pre-recorded");
   put("status", tag + " · " + text("月 PV 估值", "Estimated monthly PV"));
-  put("context", text("记录日期 ", "Recorded ") + item.day + " UTC.");
-  byId("source").href = source ? repo + "/blob/" + source[0] + "/data/studies/" + source[1]
-    : repo + "/blob/main/docs/v37.md";
+  showRecord(item);
   if (!item.estimate) {
     put("gap", text("当时没有足够证据给出估值，保留拒估。", "No estimate was possible at capture time."));
     return;
@@ -310,6 +327,7 @@ function lookup(input, demo = false) {
   put("note", note);
   const example = demo && Object.hasOwn(publicCases, host) && publicCases[host];
   if (example) {
+    showingExample = true;
     byId("pv").value = number(example.total);
     score(String(example.total));
     const isHost = example.kind === "host";
@@ -334,7 +352,7 @@ function demo(host) {
   lookup(host, true);
 }
 byId("host").oninput = clear;
-byId("pv").oninput = hideScore;
+byId("pv").oninput = personalInput;
 byId("lookup").onsubmit = (event) => {
   event.preventDefault();
   lookup(byId("host").value);
@@ -356,7 +374,7 @@ if (!mode) byId("language").onclick = () => {
   const value = byId("pv").value;
   const worked = !byId("score").hidden;
   const host = byId("domain").textContent;
-  const example = byId("source").href?.endsWith(publicCases[host]?.path || "no-example");
+  const example = showingExample;
   en = !en;
   language();
   if (!host) { clear(); return; }
@@ -368,7 +386,7 @@ if (!mode) byId("language").onclick = () => {
 byId("csv").onchange = async (event) => {
   const file = event.target.files?.[0];
   if (!file || !selected?.estimate) return;
-  hideScore();
+  personalInput();
   const current = revision;
   byId("pv").value = "";
   try {

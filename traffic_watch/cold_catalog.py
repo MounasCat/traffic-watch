@@ -7,6 +7,7 @@ are always identified separately from pre-recorded predictions.
 
 import argparse
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 
 from . import cold_home, cold_owners, cold_pairs, cold_reference, cold_start, small_capacity
@@ -48,8 +49,30 @@ def item(batch, captured, primary, challenger=None):
     return record
 
 
+def review():
+    """After network recovery, one more public share disallowed access."""
+    first = STUDIES / "cold-cn-review-01.json"
+    later = STUDIES / "cold-cn-review-02.json"
+    one, two = load_snapshot(first), load_snapshot(later)
+    if (
+        sha256(later.read_bytes()).hexdigest()
+        != "7334dd34af49713e5155e86bb4b3e182c39399c7696046c0e89788df31ff01d6"
+        or two["firstPassSha256"] != sha256(first.read_bytes()).hexdigest()
+        or two["lastReviewUTC"] <= one["lastReviewUTC"]
+        or two["verifiedReports"] != 0
+        or sum(two["counts"].values()) != 85
+        or any(
+            one[k] != two[k]
+            for k in ("predictionCommit", "lockSha256", "hosts", "month", "homepageHints")
+        )
+    ):
+        raise ValueError("Changed follow-up population")
+    return two
+
+
 def build():
     cold_home.verify()
+    review()
     homes = load_snapshot(cold_home.LOCK)["sites"]
     snapshot = load_snapshot(cold_owners.INPUT)
     validate_snapshot(snapshot)

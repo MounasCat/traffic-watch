@@ -37,6 +37,11 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(one("factor").textContent, "2,041.73×");
     one("publisher").onclick();
     assert.equal(one("factor").textContent, "1.15×");
+    const publicSource = one("source").getAttribute("href");
+    one("pv").oninput();
+    assert.equal(one("score").hidden, true);
+    assert.notEqual(one("source").getAttribute("href"), publicSource);
+    assert.doesNotMatch(one("context").textContent, /公开案例|Public example/);
     one("abstain").onclick();
     assert.equal(one("compare").hidden, true);
     assert.equal(one("pv").value, "");
@@ -65,7 +70,9 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(runInNewContext("ratio(5,0).hit", runtime), null);
 
     one("publisher").onclick();
-    const csv = decodeURIComponent(one("template").href.split(",").at(-1))
+    const csv = decodeURIComponent(
+      one("template").getAttribute("href").split(",").at(-1),
+    )
       .replaceAll(/-11-\d\d,/g, (line) => line + "12")
       .replace("2026-11,", "2026-11,360");
     runtime.csv = csv;
@@ -75,6 +82,7 @@ for (const lang of ["en", "zh-CN"]) {
     await upload(async () => csv);
     await setImmediate();
     assert.equal(one("pv").value, "360", one("fileStatus").textContent);
+    assert.notEqual(one("source").getAttribute("href"), publicSource);
     for (const invalid of [
       csv.replace("360", "361"),
       csv.replace("-11-10", "-11-09"),
@@ -99,6 +107,31 @@ for (const lang of ["en", "zh-CN"]) {
     assert.deepEqual(calls, []);
   });
 }
+
+test("the checker is downloadable without hosted scripts or referrer tracking", async () => {
+  const path = "/traffic-watch-check-v40.html";
+  const asset = await get(path);
+  assert.match(
+    asset.headers.get("content-disposition"),
+    /attachment; filename="traffic-watch-check-v40.html"/,
+  );
+  assert.equal(asset.headers.get("x-robots-tag"), "noindex");
+  const raw = await asset.text();
+  assert.match(raw, /connect-src 'none'/);
+  assert.doesNotMatch(raw, /<script[^>]+src=|blind-metrics|<link /);
+  assert.equal(
+    (await worker.fetch(new Request(origin + path, { method: "HEAD" }), { DB }))
+      .body,
+    null,
+  );
+  const { document } = parseHTML(raw);
+  const catalog = JSON.parse(document.getElementById("archive").textContent);
+  assert.equal(catalog.sites["foldcraftlauncher.cn"].estimate, 101);
+  for (const page of ["/blind", "/en/blind"]) {
+    const doc = parseHTML(await (await get(page)).text()).document;
+    assert.equal(doc.getElementById("offline").getAttribute("href"), path);
+  }
+});
 
 test("tagged actions exclude identifiers, repeated clicks and GPC", () => {
   for (const [search, navigator, expected] of [

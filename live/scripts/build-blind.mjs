@@ -65,9 +65,11 @@ function page(source, en) {
     : "带来源的链接按日、渠道和语言汇总主动打开、首次查询、案例和仓库点击。不含输入的域名、文件或实测数。";
   footer.append(share);
   const offline = doc.createElement("a");
-  offline.href = repo + "/blob/main/docs/traffic-watch-check-v40.html";
-  offline.textContent = en ? "Get the offline file" : "下载离线版";
-  footer.prepend(offline, " · ");
+  offline.id = "offline";
+  offline.href = "/traffic-watch-check-v40.html";
+  offline.setAttribute("download", "traffic-watch-check-v40.html");
+  offline.textContent = en ? "Download offline checker" : "下载离线核对页";
+  one("footer .tools").prepend(offline);
   // This page loads first-party assets and can send tagged interactions.
   // Keep the no-network statement specific to the downloadable HTML.
   one("#privacy-zh").textContent =
@@ -79,6 +81,15 @@ function page(source, en) {
 
 export async function buildBlind() {
   const source = await readFile("src/blind/portable.html", "utf8");
+  // Keep the download identical to the Python-generated file. A callback
+  // avoids replacement-string expansion inside arbitrary JSON text.
+  const marker = '<script id="archive" type="application/json">{}</script>';
+  if (source.split(marker).length !== 2) throw Error("Missing catalog marker");
+  const data = JSON.stringify(catalog).replaceAll("<", "\\u003c");
+  const offline = source.replace(marker, () =>
+    marker.replace("{}", () => data),
+  );
+  await writeFile("dist/web/portable.html", offline);
   const zh = page(source, false);
   const en = page(source, true);
   if (zh.js !== en.js || zh.css !== en.css)
