@@ -1,0 +1,167 @@
+{
+  "month": "2026-11",
+  "batches": {
+    "14": {
+      "commit": "17e1a6dc3614e1872fe8eac73bfad254fb17dde8",
+      "published": "2026-12-28T00:19:06Z",
+      "capture": "823d192636db40a058c23de9a9c6100e466b008d9f7d2e7a882f25573e4a0639",
+      "activity": "cd93e67a99f0783ee0453449210eb91a12512010b56e92a7b6f8812884a6cff7",
+      "exclusions": {
+        "loneapex.cn": "dashboard-robots-503",
+        "www.gnix807.cn": "weekly-chart-only"
+      }
+    },
+    "15": {
+      "commit": "bf36766957a9f2f6029acebe71291811dea5927d",
+      "published": "2026-12-28T00:22:57Z",
+      "capture": "52969119e65c06ce65953da1e2ab7ee7ddeef53a5c8a8276b63ad2bfc91d05f9",
+      "activity": "e7aba2cd485053fcd6337fd435b479803c61adec42dc7ae82161cdefe9947e9d",
+      "exclusions": {
+        "underestimated.cn": "rolling-window"
+      }
+    },
+    "16": {
+      "commit": "40109a689c2dc7bca96fefc18599110ca3d52627",
+      "published": "2026-12-28T00:24:26Z",
+      "capture": "500b963618f9c6dc0f6f3efd9ee5a27eb0e9bd8758ca22f6e4c3fdcc37abe818",
+      "activity": "3648790f9d8014752e79b036f93b02cf15b5199f8ce26dafebd291fc3cef1f31",
+      "exclusions": {
+        "underestimated.cn": "rolling-window",
+        "www.gnix807.cn": "weekly-chart-only"
+      }
+    },
+    "17": {
+      "commit": "061ab8b2d3e5c1807874f3d2a39729f85fb586f3",
+      "published": "2026-12-28T00:24:45Z",
+      "capture": "27104921aab850061b98f37d1bb73683d80bf16b02f1a0dcb1994bef84506b04",
+      "activity": "ae959dc4237a2e4a0704f1124d892eb9c861ef4ce96c92317a913c7b09497080",
+      "exclusions": {
+        "www.fuuuy.cn": "cumulative-and-articles"
+      }
+    },
+    "18": {
+      "commit": "abe3580e99b8955de69f75ebc2e41a7ebbc9b08b",
+      "published": "2026-12-28T00:28:44Z",
+      "capture": "e6d8ce1e700a305f1c515dfc1ce11fc3cd9457c87751b74614e53b2d6c1740e0",
+      "activity": "d20531d85a0bef5264373239cc3e2ca0eb5a87a43afef747c4ec06f9554d274b",
+      "exclusions": {
+        "bearstaryellowbear.cn": "no-calendar",
+        "www.lanzlz.cn": "no-calendar"
+      }
+    },
+    "19": {
+      "commit": "c66e6414194ab1867b5ce278a6293f5440a1775c",
+      "published": "2026-12-28T00:31:52Z",
+      "capture": "9db6e1ae261a35e2db4b338426cebca954d3bd2d6a0f0c00d96d3ca7a870265b",
+      "activity": "bbf06b618788f95f4f115506ee1e01c1a317b1fa33b6954a4c6be99af7799aa4",
+      "exclusions": {
+        "congyu.de": "missing-dates"
+      }
+    },
+    "20": {
+      "commit": "9b094aacb579862d04b10ae3b24bdb3e5e3dbc0a",
+      "published": "2026-12-28T00:35:41Z",
+      "capture": "13c772382e6335dbd4adbabef1f7bb84620906cb7ff9121bc515b834bc0336af",
+      "activity": "4a6dbda29939e3b78392a4a34798a0187549435b993766ac65956618483a9fb8",
+      "exclusions": {
+        "zrblog.top": "related-host-missing-dates"
+      }
+    }
+  },
+  "firstReview": {
+    "loneapex.cn": "2026-12-28T00:19:35+00:00",
+    "www.gnix807.cn": "2026-12-28T00:20:18+00:00",
+    "underestimated.cn": "2026-12-28T00:25:02+00:00",
+    "www.fuuuy.cn": "2026-12-28T00:25:03+00:00",
+    "bearstaryellowbear.cn": "2026-12-28T00:29:08+00:00",
+    "www.lanzlz.cn": "2026-12-28T00:29:12+00:00",
+    "congyu.de": "2026-12-28T00:32:32+00:00",
+    "zrblog.top": "2026-12-28T00:36:11+00:00"
+  },
+  "relatedProperty": "congyu.de",
+  "reports": {
+    "congyu.de": {
+      "batch": "19",
+      "homeSha256": "582939d0b58bed96506687248b31f06e1462d7816162c4a30a19106305435629",
+      "monthly": {
+        "at": "2026-12-28T00:32:43+00:00",
+        "sha256": "a87348c30d9e6125d7d21d1dbc37737daf2bd4dfa81c0f392f2412bb33da852d",
+        "query": {
+          "hostname": "congyu.de",
+          "startAt": "1793462400000",
+          "endAt": "1796054399999"
+        }
+      },
+      "daily": {
+        "at": "2026-12-28T00:32:47+00:00",
+        "sha256": "424dafafcc4db3d66c84222fcfb88ee88f3c2b92b59bdd1537fb2c6d97323016",
+        "query": {
+          "hostname": "congyu.de",
+          "startAt": "1793462400000",
+          "endAt": "1796054399999",
+          "unit": "day",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "pageviews": 12,
+      "days": {
+        "2026-11-05": 1,
+        "2026-11-07": 2,
+        "2026-11-09": 1,
+        "2026-11-10": 1,
+        "2026-11-11": 1,
+        "2026-11-15": 1,
+        "2026-11-18": 1,
+        "2026-11-22": 2,
+        "2026-11-26": 1,
+        "2026-11-28": 1
+      }
+    },
+    "zrblog.top": {
+      "batch": "20",
+      "homeSha256": "a50eefc0343b2732708c7780bc721f4d2f8cdf9e55fa41bc3d079a9ae3ac3108",
+      "monthly": {
+        "at": "2026-12-28T00:36:22+00:00",
+        "sha256": "e6fc14740d3c8467b7255eb35e145bd0a05f759455cfc0032e3164c344a91425",
+        "query": {
+          "hostname": "zrblog.top",
+          "startAt": "1793462400000",
+          "endAt": "1796054399999"
+        }
+      },
+      "daily": {
+        "at": "2026-12-28T00:36:26+00:00",
+        "sha256": "ce3feb14ccaadff58c0031d710b85fd32481e0e82eb4cf29d4e3ca6388c0f8fe",
+        "query": {
+          "hostname": "zrblog.top",
+          "startAt": "1793462400000",
+          "endAt": "1796054399999",
+          "unit": "day",
+          "timezone": "Asia/Shanghai"
+        }
+      },
+      "pageviews": 33,
+      "days": {
+        "2026-11-02": 1,
+        "2026-11-03": 1,
+        "2026-11-05": 1,
+        "2026-11-06": 3,
+        "2026-11-09": 1,
+        "2026-11-10": 2,
+        "2026-11-11": 2,
+        "2026-11-13": 1,
+        "2026-11-14": 2,
+        "2026-11-15": 2,
+        "2026-11-16": 1,
+        "2026-11-22": 1,
+        "2026-11-23": 3,
+        "2026-11-25": 1,
+        "2026-11-26": 2,
+        "2026-11-27": 1,
+        "2026-11-28": 3,
+        "2026-11-29": 4,
+        "2026-11-30": 1
+      }
+    }
+  }
+}

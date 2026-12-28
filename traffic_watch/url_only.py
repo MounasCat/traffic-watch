@@ -51,6 +51,12 @@ def describe(point, en):
         yield t("Homepage only. No usable sitemap.", "没有可用的站点地图，仅使用首页。")
     else:
         yield t("Sitemap URLs", "地图收录网址") + f"   {point['pages']:,}"
+    if point.get("canonicalHostMismatch"):
+        yield t(
+            "The canonical homepage uses another host. Traffic may be split. "
+            "Compare only counts for the host you entered.",
+            "首页的规范网址指向另一主机，访问量可能分散。请只核对输入主机的计数。",
+        )
     if point.get("warning") == "journal-template":
         yield t(
             "Journal template. All three previously checked sites exceeded the upper endpoint.",

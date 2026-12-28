@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 from traffic_watch.cn_months import period
-from traffic_watch.public_information import candidate, mapped_links
+from traffic_watch.public_information import allowed, candidate, mapped_links
 from traffic_watch.public_month import discover
 from traffic_watch.sitemap_month import lookup, read_maps
 
@@ -27,6 +27,54 @@ MAP = (
 
 
 class PublicInformationTest(unittest.TestCase):
+    def test_query_rule_needs_a_literal_question_mark(self):
+        rule = b"User-agent: *\nDisallow: /*?*  # parameters\n"
+        for suffix in ("", "sitemap.xml", "zh/stats/", "foo/index-2.xml"):
+            with self.subTest(suffix=suffix):
+                self.assertTrue(allowed(HOST, ROOT + suffix, lambda _: rule))
+
+        for suffix in (
+            "?",
+            "?p=1",
+            "sitemap.xml?after=1",
+            "%3F",
+            "x%253fa",
+            "x#section",
+            "a/../x",
+            "./x",
+            "/x",
+            "a//x",
+            "x\r",
+            "\\\\x",
+        ):
+            with self.subTest(suffix=suffix):
+                self.assertFalse(allowed(HOST, ROOT + suffix, lambda _: rule))
+        for address in (
+            "https://other.example/",
+            "https://other.example",
+            ROOT[:-1] + "?q=1",
+            "?q=1",
+        ):
+            with self.subTest(address=address):
+                self.assertFalse(allowed(HOST, address, lambda _: rule))
+
+    def test_query_rule_does_not_override_other_exclusions(self):
+        rule = b"User-agent: *\nAllow: /\nDisallow: /*?*\n"
+        for block in (
+            b"Disallow: /",
+            b"Disallow: /*",
+            b"Disallow: /*stats",
+            b"Disallow: /%73tats",
+            b"User-agent: TrafficWatch\nDisallow: /stats",
+            b"User-agent: Bot\nAllow: /\nUser-agent: *\nDisallow: /stats",
+            b"Content-Signal: search=no",
+            b"Content-Signal: ai-input=no",
+            b"Crawl-delay: 1",
+            b"Request-rate: 1/10",
+        ):
+            with self.subTest(block=block):
+                self.assertFalse(allowed(HOST, ROOT + "stats", lambda _, data=rule + block: data))
+
     def test_only_an_explicit_same_host_location_is_eligible(self):
         urls = [
             ROOT + path

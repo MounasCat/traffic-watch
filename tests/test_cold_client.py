@@ -14,7 +14,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts.build_url_app import MODULES, build
-from traffic_watch import cold_checks, cold_pairs, cold_product, url_only
+from traffic_watch import cold_checks, cold_pairs, cold_product, cold_start, url_only
 from traffic_watch.signal_sources import STUDIES
 from traffic_watch.small_snapshot import load_snapshot
 
@@ -36,6 +36,64 @@ class URLClientTests(unittest.TestCase):
                 b"<urlset><url><loc>https://product.example.org/install</loc></url></urlset>"
             ),
         }
+
+    def test_canonical_hint_never_changes_forecast_or_fetches_another_host(self):
+        baseline = url_only.estimate(
+            self.host, fetch=self.fixtures.__getitem__, activity_check=True
+        )
+        target = "www.product.example.org"
+        tag = f"<link REL='alternate Canonical' HREF='https://{target}/'>"
+        self.fixtures[self.base] = self.fixtures[self.base].replace(
+            b"</head>", tag.encode() + b"</head>"
+        )
+        trace = []
+
+        def fetch(url):
+            trace.append(url)
+            return self.fixtures[url]
+
+        label, _ = cold_start.lookup(self.host, self.fixtures.__getitem__)
+        self.assertIn("规范网址", label)
+        candidate = url_only.estimate(self.host, fetch=fetch, activity_check=True)
+        self.assertEqual(trace, list(self.fixtures))
+        self.assertIn("规范网址", "\n".join(url_only.describe(candidate, False)))
+        self.assertIn("canonical homepage", "\n".join(url_only.describe(candidate, True)))
+        self.assertNotIn(target, json.dumps(candidate))
+        self.assertIs(candidate.pop("canonicalHostMismatch"), True)
+        self.assertEqual(candidate["warning"], "limited-navigation")
+        for point in (baseline, candidate):
+            point.pop("capturedAt")
+            point.pop("homeSha256")
+        self.assertEqual(candidate, baseline)
+
+    def test_ambiguous_or_unsafe_canonical_links_do_not_set_a_flag(self):
+        link = "<link rel='canonical' href='https://other.example.org/'>"
+        for href in (
+            "/",
+            "//other.example.org",
+            "other.example.org",
+            "http://other.example.org",
+            "https://product.EXAMPLE.ORG",
+            "https://other.example.org/?token=x",
+            "https://other.example.org/post",
+            "https://user:secret@other.example.org/",
+            "https://private.local",
+            "https://127.0.0.1",
+            "https://other.example.org/#",
+        ):
+            raw = f"<head><link rel='canonical' href='{href}'></head>".encode()
+            with self.subTest(href=href):
+                self.assertFalse(cold_start.canonical_mismatch(raw, self.host))
+        for raw in (
+            f"<body>{link}</body>",
+            f"<head>{link}{link}</head>",
+            f"<head><template>{link}</template></head>",
+            f"<head><!-- {link} --></head>",
+            f"<head>{link}<link rel='canonical'></head>",
+            f"<head>{link.replace('canonical', 'noncanonical')}</head>",
+        ):
+            with self.subTest(raw=raw):
+                self.assertFalse(cold_start.canonical_mismatch(raw.encode(), self.host))
 
     def test_product_experiment_uses_the_same_documents_and_keeps_the_primary(self):
         trace = []

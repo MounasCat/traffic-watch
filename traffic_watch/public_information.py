@@ -55,6 +55,21 @@ def candidate(host, locations):
     return min(choices)[-1] if choices else None
 
 
+def _plain_public_path(host, address):
+    """Recognize the literal, unescaped HTTPS paths the collector can request."""
+    root = f"https://{homepage(host)}/"
+    if not address.startswith(root):
+        return False
+    path = address[len(root) :]
+    # Check the original text. A URL parser drops an empty query delimiter
+    # and may normalize control characters before the policy is evaluated.
+    if path.startswith("/") or "//" in path:
+        return False
+    return bool(re.fullmatch(r"[a-zA-Z0-9_./-]*", path)) and not any(
+        part in (".", "..") for part in path.split("/")
+    )
+
+
 def allowed(host, address, fetch):
     """Missing rules (404) are fine. Skip this optional fetch on ambiguous rules."""
     robots = f"https://{homepage(host)}/robots.txt"
@@ -93,6 +108,14 @@ def allowed(host, address, fetch):
             ):
                 return False
             if field == "disallow":
+                # In robots.txt only * and the final $ have special meaning.
+                # /*?* requires a literal question mark. Splitting at the first
+                # star would block every homepage and sitemap on these blogs.
+                # Continue scanning all groups for other exclusions.
+                if value == "/*?*":
+                    if not _plain_public_path(host, address):
+                        return False
+                    continue
                 prefix = unquote(value.split("*", 1)[0].removesuffix("$"))
                 if path.startswith(prefix):
                     return False
