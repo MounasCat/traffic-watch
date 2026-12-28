@@ -52,6 +52,8 @@ SOURCE_GLOBS = (
     "data/studies/cold-citations.json",
     "data/studies/cold-citations-05.json",
     "data/studies/cold-control-06.json",
+    "data/studies/cold-controls.json",
+    "data/studies/cold-issue-calendar.json",
     "data/studies/cold-issue-links.json",
     "data/studies/cold-link-lock.json",
     "data/studies/cold-link-reference.json",
