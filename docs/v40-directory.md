@@ -68,3 +68,48 @@ After observing 12 recorded pageviews on just 10 dates for congyu.de, we followe
 Before any report filtered to this second host, the [primary estimate](../data/studies/cold-lock-20.json) for zrblog.top is **652 PV**, cadence is 564 and [activity](../data/studies/cold-activity-20.json) is 631. The discovery used a related outcome, so no independent blind-test credit is possible. Check only aggregate figures publicly shared by the publisher. If the single registered domain differs, describe the exact-host filter as a supplementary breakdown of that public property. Require explicit links and a matching installation on both homepages. Use a fresh dashboard session. Never use a project-wide total, pool the two hostnames or convert a missing date to zero.
 
 发现第一个主机的首选网址指向另一个主机，两个首页明确关联同一公开计数器。另开一次网址采集，单独锁定第二个主机的估值。按主机分别查公开汇总，两个结果没有独立性，不能算作两个新的盲测站。
+
+## Findings after the seven locks
+
+[Offline evidence and request scopes](../data/studies/cold-directory.json) · [Verification code](../traffic_watch/cold_directory.py)
+
+Across the six directory leads and two additional hostnames, six of eight initial locks contain estimates. Those six homepages displayed ICP-style text. No filing was verified against the registry. Two earlier abstentions later yielded estimates after the query-rule change. Both remain abstentions in the initial count. **No site qualified for the private owner trial.**
+
+| First lock | Host | What the public pages established |
+| --- | --- | --- |
+| [14](https://github.com/MounasCat/traffic-watch/commit/17e1a6dc3614e1872fe8eac73bfad254fb17dde8) | loneapex.cn | The dashboard's robots policy returned HTTP 503 on three occasions. We stopped before reading a report. |
+| 14 | www.gnix807.cn | Weekly chart only. The [16 retry](https://github.com/MounasCat/traffic-watch/commit/40109a689c2dc7bca96fefc18599110ca3d52627) followed this review. |
+| [15](https://github.com/MounasCat/traffic-watch/commit/bf36766957a9f2f6029acebe71291811dea5927d) | underestimated.cn | The linked page showed a rolling 30-day label and publication counts. No November PV series. |
+| [17](https://github.com/MounasCat/traffic-watch/commit/061ab8b2d3e5c1807874f3d2a39729f85fb586f3) | www.fuuuy.cn | Cumulative counters, visitor labels and article inventory. No exact November PV total. |
+| [18](https://github.com/MounasCat/traffic-watch/commit/abe3580e99b8955de69f75ebc2e41a7ebbc9b08b) | bearstaryellowbear.cn and www.lanzlz.cn | The navigation and accepted HTML showed no usable calendar-month PV report. |
+| [19](https://github.com/MounasCat/traffic-watch/commit/c66e6414194ab1867b5ce278a6293f5440a1775c) | congyu.de | Sparse public property. The visible canonical URL names the next host. |
+| [20](https://github.com/MounasCat/traffic-watch/commit/9b094aacb579862d04b10ae3b24bdb3e5e3dbc0a) | zrblog.top | Related hostname selected after seeing the first report. |
+
+We screened 227 public addresses. After removing overlaps with previous screens and the released catalog, 222 remained, 112 yielded a readable homepage and 74 of these showed an initial filing hint. This was a targeted search for public reports. It does not expand the original candidate pool. A changed filing hint on a later homepage is kept separately.
+
+### One property, two host filters
+
+Each row below uses one independent request for aggregate pageviews and a different request for daily observations. Both requests filter only on the exact host across tracked paths from November 1 through 30, 2026 in Asia/Shanghai. The publisher's Umami property lists congyu.de. It records both hostnames. We did not pool them, reconstruct absent dates, or use the results to calibrate the model.
+
+| Host | Primary PV | Recorded monthly PV | Sum of returned days | Dates present | Dates absent | Overestimate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| congyu.de | 947 | 12 | 12 | 10 | 20 | 78.92× |
+| zrblog.top | 652 | 33 | 33 | 19 | 11 | 19.76× |
+
+Both observed totals fell below all three lower endpoints. Agreement between the sums does not establish that tracking ran on missing dates. These are tracked counts, with no independent confirmation of complete coverage. Both controls are excluded from the 45-site benchmark and the 177 owner candidates.
+
+Run `python -m traffic_watch.cold_directory` to check the archived forecasts, timing, per-host query bounds and day sums. The optional `--cache` replays homepage and map evidence against locally retained files named by SHA-256. The manifest contains request fingerprints and aggregate observations. It omits share URLs, tracker identifiers, authorization material and raw replies. Offline checks cannot independently authenticate a publisher's service.
+
+### What changed in the source client
+
+For the literal `Disallow: /*?*` pattern only, plain paths on the same HTTPS origin can proceed when every other rule permits them. An offline check of 604 earlier robots files with HTTP 200 receipts and content hashes changed root decisions from 304 to 305 allowed among 323 auditable catalog hosts, and from 246 to 247 among 281 other hosts. The two targeted retries are separate. These are historical access decisions. They measure neither prediction accuracy nor current permission.
+
+The updated command-line client flags a single explicit canonical HTTPS homepage on a different host with `canonicalHostMismatch`. It does not contact or export that destination. The estimate and the submission's exact-host scope stay unchanged. A canonical URL alone cannot establish shared readership. Both client changes are available on `main` after V40. The original release files and online checker remain frozen.
+
+## 中文结果
+
+本轮先查中文博客目录，去掉既有名单和先前筛选记录后剩余 222 个网址，112 个可读首页中有 74 个初筛备案标记。选出 6 个有公开报表线索的站，另查 2 个共用统计服务的主机。8 个主机首次锁定 6 个估值、2 个拒估。后续复查取回两个估值，其中一例已经看过图表。首次结果保留不变。**没有新增合格的非公开站长盲测样本。** 站点页脚声明尚未向工信部核实。
+
+- `loneapex.cn` 的报表服务三次无法提供抓取规则，停止访问。另五站只有周图、滚动 30 天、累计量、发文量，或缺少可核对的日历月报。
+- 同一个计数器按主机分别查 2026 年 11 月公开汇总。`congyu.de` 记录 12 PV，返回 10 个日期，主估值 947，高估 78.92 倍。`zrblog.top` 记录 33 PV，返回 19 个日期，主估值 652，高估 19.76 倍。两次日表求和均与各自月表相符。另有 20 天、11 天没有返回，无法区分无人访问和统计中断。第二个主机由第一个结果引出，不能独立计分。
+- 新命令行工具会提示首页规范网址指向另一个主机。它只读取原页面，不访问或输出对方地址，估值不变。查询参数规则的修正另在 604 份旧规则上复核，根路径可访问判定从 550 个升至 552 个。此项只说明可读范围变化。两项改动已加入 V40 后续源码，原发布包和线上离线核对页保持原样。

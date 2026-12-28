@@ -59,6 +59,8 @@ The [calendar replay](../traffic_watch/cold_calendar.py) checks fixed forecast d
 
 ## Further checks
 
+[Two host filters on one counter](v40-directory.md#one-property-two-host-filters) · [八个地址的追踪结果](v40-directory.md#中文结果)
+
 [Issue references across 13 months](v40-controls.md) · [九站的 43 份补充月报](v40-controls.md#中文结论)
 
 [What happens when some dates have no pageviews?](v40-inclusion.md) · [小站为什么会漏掉](v40-inclusion.md#小站为什么会漏掉)

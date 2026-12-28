@@ -10,7 +10,7 @@ from hashlib import sha256
 from http.client import HTTPException
 from urllib.error import HTTPError
 
-from lxml import etree
+from lxml import etree, html
 
 from . import cold_reference
 from .public_information import allowed
@@ -47,6 +47,29 @@ def landing(host, raw):
     origin = "https://" + host
     path = match[2].removeprefix(origin)
     return origin + path if _LANDING.fullmatch(path) else None
+
+
+def canonical_mismatch(raw: bytes, host: str) -> bool:
+    """Flag one explicit, different canonical homepage without following it.
+
+    A canonical link is publisher metadata, not a redirect or proof of shared
+    analytics. Never export the destination or use it to change the forecast.
+    """
+    if b"canonical" not in raw.lower():
+        return False
+    page = html.document_fromstring(raw, parser=html.HTMLParser(encoding="utf-8", no_network=True))
+    targets = [
+        link.get("href", "")
+        for link in page.xpath("/html/head/link[@rel]")
+        if "canonical" in link.get("rel").lower().split()
+    ]
+    if len(targets) != 1 or not targets[0].lower().startswith("https://"):
+        return False
+    try:
+        return homepage(targets[0]) != host
+    except ValueError:
+        # Paths, query strings, credentials and malformed hosts are ambiguous.
+        return False
 
 
 def fetch_document(url):
@@ -105,6 +128,8 @@ def collect(
         from .cold_cadence import evidence
 
         captured["context"] = evidence(raw, host)
+        if canonical_mismatch(raw, host):
+            captured["canonicalHostMismatch"] = True
     if product_check:
         # Use exactly the same HTML as the primary model. No script execution
         # or extra requests for analytics, downloads or linked pages.
@@ -201,6 +226,9 @@ def lookup(
         )
     elif result["basis"] == "homepage":
         label += "未取得可用站点地图，估值只依据首页。"
+    if record.get("canonicalHostMismatch"):
+        result["canonicalHostMismatch"] = True
+        label += "首页的规范网址指向另一主机，访问量可能分散。请只核对输入主机的计数。"
     if result["group"] == "thin":
         result["warning"] = "limited-navigation"
         label += "首页导航和日期很少，下载或交互型网站可能被低估几个数量级。"
