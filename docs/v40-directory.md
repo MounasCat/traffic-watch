@@ -20,3 +20,9 @@ We will accept November 2026 pageviews on the exact host, all tracked paths, Asi
 ## 中文口径
 
 从中文博客目录的公开链接查找站主主动展示的月报。先公开记录 2026 年 11 月的估值和拒估，再打开报表。首批一个网站首页有备案声明，主估值 1,569。另一个网站的采集器因保守解释通配规则而拒估。未向工信部核实登记。即使月表和日表相符，也只能计入公开来源对照。
+
+## Batch 15 before reading the summary page
+
+A third Chinese blog, underestimated.cn, links to a statistics summary and displays a filing declaration. The [unchanged collector abstained](../data/studies/cold-lock-15.json). Its [activity comparison](../data/studies/cold-activity-15.json) is also empty. We have not viewed the linked page.
+
+Both this site and www.gnix807.cn have a `Disallow: /*?*` rule. The first collector stopped at the initial slash. This overestimates the scope of a rule requiring a literal question mark. The former site explicitly allows `/` and describes the rule as excluding URLs with parameters. Keep both original abstentions. Test a narrow correction separately on these same two hosts, using plain query-free HTTPS paths only. Keep every other exclusion and all scoring rules. Treat the www.gnix807.cn retry as unblinded because its public chart was already inspected. Record any new estimates before opening the third site's summary. Never count a retry as an additional site.
