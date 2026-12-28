@@ -26,3 +26,14 @@ We will accept November 2026 pageviews on the exact host, all tracked paths, Asi
 A third Chinese blog, underestimated.cn, links to a statistics summary and displays a filing declaration. The [unchanged collector abstained](../data/studies/cold-lock-15.json). Its [activity comparison](../data/studies/cold-activity-15.json) is also empty. We have not viewed the linked page.
 
 Both this site and www.gnix807.cn have a `Disallow: /*?*` rule. The first collector stopped at the initial slash. This overestimates the scope of a rule requiring a literal question mark. The former site explicitly allows `/` and describes the rule as excluding URLs with parameters. Keep both original abstentions. Test a narrow correction separately on these same two hosts, using plain query-free HTTPS paths only. Keep every other exclusion and all scoring rules. Treat the www.gnix807.cn retry as unblinded because its public chart was already inspected. Record any new estimates before opening the third site's summary. Never count a retry as an additional site.
+
+## Query-free comparison
+
+The [narrow correction](https://github.com/MounasCat/traffic-watch/commit/cb351341ea7675e76684eccee584ee96801b9d8f) preserves every other exclusion. It recognizes the single query-only pattern above for literal same-origin paths. An address with a query, encoded delimiter, dot segment or foreign origin does not qualify. The archived homepage hashes match the discovery pages. Both maps are plain `/sitemap.xml` files. The forecast formula is unchanged.
+
+| Repeated host | V37 formula | V38 cadence | V40 activity | Timing |
+| --- | ---: | ---: | ---: | --- |
+| underestimated.cn | 3,814 | 2,957 | 2,677 | Before viewing the linked summary |
+| www.gnix807.cn | 926 | 1,006 | 1,166 | After finding a weekly chart, unscored |
+
+[New captures](../data/studies/cold-lock-16.json) · [Activity points](../data/studies/cold-activity-16.json). This comparison tests coverage only. Neither point replaces its original abstention.
