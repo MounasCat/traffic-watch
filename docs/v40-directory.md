@@ -54,3 +54,9 @@ Two other blogs have public page widgets from a system that sometimes offers an 
 [Locked inputs](../data/studies/cold-lock-18.json) · [Activity comparison](../data/studies/cold-activity-18.json)
 
 Both estimation snapshots contain visible filing text. The earlier navigation screen did not flag the second site. Keep the original screening count and the two later observations separate.
+
+## A separate public-cloud lead
+
+An independent search of [Chinese navigation settings](https://github.com/kmh1145/Firefly/blob/1bd9fa19b29be1354d46348ab03f96222c09517d/src/config/navBarConfig.ts#L107-L113) identified congyu.de. The live homepage has two identical public Umami links and a tracker on the same service. The footer displays a Guangdong filing string linked to the ministry. We have not verified the filing or whether it applies to this domain. This is a Chinese-language control with a `.de` suffix. Do not assume a mainland registration from the footer.
+
+Before opening any report, the [primary point](../data/studies/cold-lock-19.json) is **947 PV** for November 2026, cadence is 841 and [activity](../data/studies/cold-activity-19.json) is 919. Require the same public-link authorization, exact hostname, matched tracker, Asia/Shanghai dates, monthly PV and independent daily reconciliation as the other sites. This observation is for reference only. Do not use it as training data, fold it into the old 45 sites, or treat it as an owner report.
