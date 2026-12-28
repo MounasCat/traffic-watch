@@ -63,6 +63,8 @@ def _plain_public_path(host, address):
     path = address[len(root) :]
     # Check the original text. A URL parser drops an empty query delimiter
     # and may normalize control characters before the policy is evaluated.
+    if path.startswith("/") or "//" in path:
+        return False
     return bool(re.fullmatch(r"[a-zA-Z0-9_./-]*", path)) and not any(
         part in (".", "..") for part in path.split("/")
     )
@@ -110,7 +112,9 @@ def allowed(host, address, fetch):
                 # /*?* requires a literal question mark. Splitting at the first
                 # star would block every homepage and sitemap on these blogs.
                 # Continue scanning all groups for other exclusions.
-                if value == "/*?*" and _plain_public_path(host, address):
+                if value == "/*?*":
+                    if not _plain_public_path(host, address):
+                        return False
                     continue
                 prefix = unquote(value.split("*", 1)[0].removesuffix("$"))
                 if path.startswith(prefix):

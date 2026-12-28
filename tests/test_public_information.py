@@ -42,12 +42,21 @@ class PublicInformationTest(unittest.TestCase):
             "x#section",
             "a/../x",
             "./x",
+            "/x",
+            "a//x",
             "x\r",
             "\\\\x",
         ):
             with self.subTest(suffix=suffix):
                 self.assertFalse(allowed(HOST, ROOT + suffix, lambda _: rule))
-        self.assertFalse(allowed(HOST, "https://other.example/", lambda _: rule))
+        for address in (
+            "https://other.example/",
+            "https://other.example",
+            ROOT[:-1] + "?q=1",
+            "?q=1",
+        ):
+            with self.subTest(address=address):
+                self.assertFalse(allowed(HOST, address, lambda _: rule))
 
     def test_query_rule_does_not_override_other_exclusions(self):
         rule = b"User-agent: *\nAllow: /\nDisallow: /*?*\n"
