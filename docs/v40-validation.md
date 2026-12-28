@@ -57,7 +57,9 @@ The [calendar replay](../traffic_watch/cold_calendar.py) checks fixed forecast d
 - **同站重复**　表中按 V37 主估值、V38 更新节奏实验、V40 活跃度实验的顺序列出命中数。去掉基准月后，开发组 29 个站有 157 个站月，命中 86、92、90 次。迁移组 9 个站有 36 个站月，命中 7、6、7 次。只有两个迁移站有首页备案标记和更早月报，分别贡献 5 个月和 1 个月，两种主要比较方法都只命中 1 次。
 - **边界判定**　先把发布时的整数估值乘以天数再除以 30，四舍六入五取偶。用整数判断，正好 1.8 倍算未中。开发组 5 月的一例，未取整时误差 1.79987 倍，向用户显示的 1,843 与实测 3,318 相差 1.80033 倍，应算未中。
 
-## Two further checks
+## Further checks
+
+[Issue references across 13 months](v40-controls.md) · [九站的 43 份补充月报](v40-controls.md#中文结论)
 
 [What happens when some dates have no pageviews?](v40-inclusion.md) · [小站为什么会漏掉](v40-inclusion.md#小站为什么会漏掉)
 

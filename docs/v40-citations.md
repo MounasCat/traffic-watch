@@ -41,6 +41,8 @@ We already knew these outcomes while comparing alternatives. We tried 18 additio
 
 ## Does a link from before November help?
 
+[Earlier-month follow-up and nine additional controls](v40-controls.md) · [逐月复核与另外九个站的对照](v40-controls.md#中文结论)
+
 We ran a second check using issue authors, separately from code. On December 27 we searched for `"https://HOST/" updated:<2026-10-31 is:issue is:public in:body -repo:MounasCat/traffic-watch`. The cutoff leaves a day before the target month even in Shanghai. We took up to 100 issues per host, newest creation first. Both creation and update had to precede the cutoff. This uses the current search index. It will miss deleted or subsequently updated threads.
 
 Require the literal HTTPS prefix including the slash in the lowercased body. Exclude authors ending in `[bot]` or `-bot`, the exact login `github-actions` and cases where the author or repository owner matches a hostname label. Exclude repositories with the exact names `rss`, `feed`, `mirror`, `github-actions`, `bot`, `rsshub`, `daily` and `awesome-list`. This cannot remove every mirror or self-link. Count each remaining author once per hostname. [The snapshot](../data/studies/cold-issue-links.json) contains only the number returned and the number of qualifying authors. Sixteen domains had results, one reached the cap, and just **nine** had qualifying authors.
