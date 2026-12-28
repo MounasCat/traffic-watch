@@ -37,3 +37,7 @@ The [narrow correction](https://github.com/MounasCat/traffic-watch/commit/cb3513
 | www.gnix807.cn | 926 | 1,006 | 1,166 | After finding a weekly chart, unscored |
 
 [New captures](../data/studies/cold-lock-16.json) · [Activity points](../data/studies/cold-activity-16.json). This comparison tests coverage only. Neither point replaces its original abstention.
+
+## Batch 17 before reading the site statistics page
+
+The homepage of www.fuuuy.cn includes a filing declaration and links to a page titled 网站统计, or site statistics. Its HTML changed between discovery and estimation. The [locked snapshot](../data/studies/cold-lock-17.json) retains that link and gives a primary estimate of 2,916 and a cadence estimate of 3,879. The [activity estimate](../data/studies/cold-activity-17.json) is 3,601. Require a separate monthly PV count. A post calendar, article count or lifetime counter is insufficient.
