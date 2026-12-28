@@ -40,6 +40,24 @@ class CounterFreeTests(unittest.TestCase):
             raise HTTPError(url, 404, "", {}, None)
         return self.docs[path]
 
+    def test_query_only_exclusion_keeps_plain_homepage_and_map(self):
+        self.docs["robots.txt"] += b"\nDisallow: /admin/\nDisallow: /*?*\n"
+        site = collect(self.host, self.fetch)["site"]
+        self.assertEqual(self.calls, ["robots.txt", "", "sitemap.xml"])
+        self.assertEqual(site["map"]["content"], 1)
+
+        self.calls.clear()
+        self.docs["robots.txt"] += b"Disallow: /sitemap\n"
+        site = collect(self.host, self.fetch)["site"]
+        self.assertEqual(self.calls, ["robots.txt", ""])
+        self.assertIsNone(site["map"])
+
+        self.calls.clear()
+        self.docs["robots.txt"] += b"User-agent: *\nDisallow: /\n"
+        with self.assertRaises(ValueError):
+            collect(self.host, self.fetch)
+        self.assertEqual(self.calls, ["robots.txt"])
+
     def test_no_archive_counter_ranking_or_extra_origin(self):
         with (
             patch("traffic_watch.small_capacity.panel", side_effect=AssertionError),
