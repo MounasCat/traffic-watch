@@ -41,3 +41,16 @@ The [narrow correction](https://github.com/MounasCat/traffic-watch/commit/cb3513
 ## Batch 17 before reading the site statistics page
 
 The homepage of www.fuuuy.cn includes a filing declaration and links to a page titled 网站统计, or site statistics. Its HTML changed between discovery and estimation. The [locked snapshot](../data/studies/cold-lock-17.json) retains that link and gives a primary estimate of 2,916 and a cadence estimate of 3,879. The [activity estimate](../data/studies/cold-activity-17.json) is 3,601. Require a separate monthly PV count. A post calendar, article count or lifetime counter is insufficient.
+
+## Batch 18 before reading statistics widgets
+
+Two other blogs have public page widgets from a system that sometimes offers an annual figure and daily series. Neither captured homepage supplied an eligible monthly report. Use only navigation and page indexes provided by those publishers. No private dashboards, guessed report paths, user logs, or comment details.
+
+| Host | V37 primary | V38 cadence | V40 activity | Public navigation |
+| --- | ---: | ---: | ---: | --- |
+| bearstaryellowbear.cn | 622 | 750 | 669 | About page. The publisher's sitemap also lists `/pulse`. |
+| www.lanzlz.cn | 1,206 | 973 | 1,103 | About page. |
+
+[Locked inputs](../data/studies/cold-lock-18.json) · [Activity comparison](../data/studies/cold-activity-18.json)
+
+Both estimation snapshots contain visible filing text. The earlier navigation screen did not flag the second site. Keep the original screening count and the two later observations separate.
