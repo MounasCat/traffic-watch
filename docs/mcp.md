@@ -6,7 +6,7 @@
 
 ## Offline desktop tools · 离线接入
 
-Download [traffic-watch-v41.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
+Download [traffic-watch-v42.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v42/traffic-watch-v42.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v42/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
 
 离线版包含三个只读工具。`estimate_from_structure` 查询只用网页结构的估值。`monthly_pageviews` 输入 `{"url":"macin.org","month":"2026-11"}` 可核对 5,463 PV、日期和出处。省略 `month` 可查已收录的全部月份。`compare_pageviews` 接受 1 至 20 个公开首页，按输入顺序返回。只比较 `comparisons` 中可比的同组结果。在线的 `query_traffic` 依赖部署服务，未打包到离线版。
 

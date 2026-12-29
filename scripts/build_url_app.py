@@ -13,6 +13,7 @@ MODULES = (
     "cn_reports",
     "cold_activity",
     "cold_cadence",
+    "cold_combined",
     "cold_inventory",
     "cold_links",
     "cold_product",

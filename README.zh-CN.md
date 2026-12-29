@@ -29,12 +29,12 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 | --- | --- |
 | 一个网址 | [查公开记录和估算范围](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github)，按来源、日期与主机核对。 |
 | 自己的月报 | [下载离线核对页](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html)。对照 564 条存档，在本地输入整月 PV 或导入 30 天 CSV，未收录和拒估分开显示。 |
-| 未收录的小站 | [下载 Python 工具](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-url-v41.pyz)，[按说明安装依赖](docs/v40.md#中文说明)，从本机读取允许访问的公开页面和站点地图。 |
-| 支持 MCP 的客户端 | [安装离线包](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb)，查询历史月份、批量比较和核对网址估值。[接入说明](docs/mcp.md)列出了 Node.js 24 及以上版本的用法。 |
+| 未收录的小站 | [下载 Python 工具](https://github.com/MounasCat/traffic-watch/releases/download/v42/traffic-watch-url-v42.pyz)，[按说明安装依赖](docs/v40.md#中文说明)，从本机读取允许访问的公开页面和站点地图。 |
+| 支持 MCP 的客户端 | [安装离线包](https://github.com/MounasCat/traffic-watch/releases/download/v42/traffic-watch-v42.mcpb)，查询历史月份、批量比较和核对网址估值。[接入说明](docs/mcp.md)列出了 Node.js 24 及以上版本的用法。 |
 
 **欢迎站长参与独立测试。** 177 个国内候选主机中，169 个已锁定估值，8 个拒估。尚未取得合格私有报表。请[先只报公开首页和类型](https://github.com/MounasCat/traffic-watch/issues/23)，等估值留档后再核对，不要公开后台、访客数据或凭据。
 
-[查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [站点地图实验](docs/v39.md#中文说明) · [文件校验值](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS)
+[查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [站点地图实验](docs/v39.md#中文说明) · [文件校验值](https://github.com/MounasCat/traffic-watch/releases/download/v42/SHA256SUMS)
 
 
 | 你想做什么 | 从这里开始 |
@@ -106,6 +106,8 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 [接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度，批量按主机去重后扣费。私有清单可以用[本地命令](docs/v29.md#中文用法)离线处理，最多 1,000 行，支持 JSON 和 CSV。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
 
 ## 估算有多准
+
+**[V42 配对回测](docs/v42.md#中文)**。在核对页展开 45 站回放，选择“隐藏目标地图”，再选择“原本无地图”。可以逐项比较首页、文章数、公开引用和组合估值，查看哪些改善能在真实缺地图的站点上复现。
 
 **[V41 无地图小站实验](docs/v41.md#中文)**。在本地加 `--inventory-check`，只读取同一份首页里的文章规模。人为隐藏地图时，45 站中误差低于 1.8 倍的从 14 个增加到 16 个。原本没有可用地图的 6 站，两种方法都命中 3 个。
 

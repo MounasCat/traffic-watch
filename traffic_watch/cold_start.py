@@ -319,7 +319,15 @@ def lookup(
     if github_links:
         from . import cold_links
 
-        result["linkCheck"] = cold_links.compare(record["host"], record["site"], record["context"])
+        links = cold_links.compare(record["host"], record["site"], record["context"])
+        result["linkCheck"] = links
+        if "inventoryCheck" in result and links["status"] == "estimated":
+            from . import cold_combined
+
+            # Both switches are explicit. Reuse the two points without
+            # consulting the target or GitHub a second time.
+            pair = cold_combined.point(result["inventoryCheck"]["estimate"], links["estimate"])
+            result["combinedCheck"] = dict(model=cold_combined.MODEL, estimate=pair)
     if product := record.get("product"):
         result["productCheck"] = dict(model="v40-product", **product)
         label += "另列产品站实验估值。该方案由既往低估启发，尚无独立准确率证据。"

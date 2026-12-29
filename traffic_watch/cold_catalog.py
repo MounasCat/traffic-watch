@@ -85,6 +85,11 @@ def review():
     return two
 
 
+def error_band(p, a):
+    """An integer floor preserves strict membership at every hundredth."""
+    return -1 if p is None else 100 * max(p, a) // min(p, a)
+
+
 def comparison_bands():
     """Return historical threshold bins, without names or pageview totals.
 
@@ -104,10 +109,7 @@ def comparison_bands():
     ]
 
     def band(item):
-        p, a = item["estimate"], item["actual"]
-        # For a strict cutoff in hundredths, flooring the ratio times 100
-        # preserves membership at every slider position. Never round it.
-        return -1 if p is None else 100 * max(p, a) // min(p, a)
+        return error_band(item["estimate"], item["actual"])
 
     rows = []
     for first, *rest in zip(*columns, nested, strict=True):
@@ -120,6 +122,31 @@ def comparison_bands():
             flags |= 4
         rows.append([flags, band(first), *map(band, rest)])
     return sorted(rows)
+
+
+def homepage_bands():
+    """Anonymous V42 replay. Fields after the flags are two four-model folds."""
+    from .cold_combined_study import replay
+
+    rows = replay()
+    source = {r["host"]: r for r in rows["source"]}
+    models = ("homepage", "posts", "citations", "combined")
+    groups = []
+    for item in rows["site"]:
+        held = source[item["host"]]
+        if any(item[k] != held[k] for k in ("filing", "mapped", "source", "actual")):
+            raise ValueError("Mismatched homepage checks")
+        flags = int(item["filing"]) | (2 if item["actual"] < 1000 else 0)
+        flags |= 4 if item["source"] == "transfer" else 0
+        flags |= 8 if not item["mapped"] else 0
+        group = [flags]
+        for row in (item, held):
+            if any((row[k] is None) != (row["homepage"] is None) for k in models):
+                raise ValueError("A comparison changed coverage")
+            for k in models:
+                group.append(error_band(row[k], item["actual"]))
+        groups.append(group)
+    return sorted(groups)
 
 
 def build():
@@ -212,6 +239,7 @@ def build():
         invitationPoints=sum("estimate" in r for r in selected.values()),
         sites=dict(sorted(sites.items())),
         comparison=comparison_bands(),
+        homepageComparison=homepage_bands(),
     )
 
 

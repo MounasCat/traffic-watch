@@ -84,7 +84,7 @@ test("stdio negotiation supports discovery, older clients and standalone input s
       hello.result.protocolVersion,
       version === "future" ? "2025-11-25" : version,
     );
-    assert.equal(hello.result.serverInfo.version, "41.0.0");
+    assert.equal(hello.result.serverInfo.version, "42.0.0");
     assert.deepEqual(hello.result.capabilities, { tools: {} });
     const { result } = dispatch(
       call("monthly_pageviews", { url: "example.org" }),
