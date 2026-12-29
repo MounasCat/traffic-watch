@@ -1,0 +1,1 @@
+{"month":"2026-11","model":"v41-inventory","captureSha256":"018d940ad9a3c16d067fec44b48fd89ce397fb58852bacdb2ee064a406a101c4","sites":{"blog.lusyoe.com":{"source":{"homeSha256":"e384557ca84b2746043a5e0b907c0610505fd409d89597a06d2fa63f1edda1a4","inventory":{"method":"archive","articles":363}},"check":{"model":"v41-inventory","method":"archive","articles":363,"estimate":3654}}}}
