@@ -85,7 +85,14 @@ def fetch_document(url):
 
 
 def collect(
-    name, fetch=fetch_document, *, compare=False, scope=Scope.STANDARD, product_check=False
+    name,
+    fetch=fetch_document,
+    *,
+    compare=False,
+    scope=Scope.STANDARD,
+    product_check=False,
+    no_sitemap=False,
+    inventory_check=False,
 ):
     """Read a robots file, homepage and optional same-host sitemap tree once."""
     host = homepage(name)
@@ -110,11 +117,13 @@ def collect(
         via = dict(url=entry, rootSha256=sha256(raw).hexdigest())
         raw = permitted(entry)
     home = home_signals(raw, host)
-    try:
-        sitemap = probe(host, raw, permitted, scope=scope, robots=rules)
-        structure(sitemap)
-    except ERRORS:
-        sitemap = None
+    sitemap = None
+    if not no_sitemap:
+        try:
+            sitemap = probe(host, raw, permitted, scope=scope, robots=rules)
+            structure(sitemap)
+        except ERRORS:
+            sitemap = None
     site = dict(
         url=root,
         capturedAt=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -130,6 +139,10 @@ def collect(
         captured["context"] = evidence(raw, host)
         if canonical_mismatch(raw, host):
             captured["canonicalHostMismatch"] = True
+    if inventory_check and sitemap is None:
+        from . import cold_inventory
+
+        captured["inventory"] = cold_inventory.evidence(raw, host)
     if product_check:
         # Use exactly the same HTML as the primary model. No script execution
         # or extra requests for analytics, downloads or linked pages.
@@ -149,10 +162,31 @@ def forecast(host, site, *, exclude=(), scope=Scope.STANDARD):
     return display(host, home, snapshot, cold_reference.peers(host, exclude=exclude))
 
 
-def receipt(name, fetch=fetch_document, *, compare=False, cms_maps=False, product_check=False):
+def receipt(
+    name,
+    fetch=fetch_document,
+    *,
+    compare=False,
+    cms_maps=False,
+    product_check=False,
+    no_sitemap=False,
+    inventory_check=False,
+):
+    if no_sitemap and cms_maps:
+        raise ValueError("Choose either CMS discovery or no sitemap")
     host = homepage(name)
     scope = Scope.CMS if cms_maps else Scope.STANDARD
-    capture = collect(host, fetch, compare=compare, scope=scope, product_check=product_check)
+    capture = collect(
+        host,
+        fetch,
+        compare=compare,
+        scope=scope,
+        product_check=product_check,
+        no_sitemap=no_sitemap,
+        inventory_check=inventory_check,
+    )
+    if no_sitemap:
+        capture["sitemapSkipped"] = True
     site = capture["site"]
     prediction = forecast(host, site, scope=scope)
     if compare:
@@ -207,8 +241,18 @@ def lookup(
     product_check=False,
     activity_check=False,
     github_links=False,
+    no_sitemap=False,
+    inventory_check=False,
 ):
-    record = receipt(name, fetch, compare=True, cms_maps=cms_maps, product_check=product_check)
+    record = receipt(
+        name,
+        fetch,
+        compare=True,
+        cms_maps=cms_maps,
+        product_check=product_check,
+        no_sitemap=no_sitemap,
+        inventory_check=inventory_check,
+    )
     result = record["prediction"]
     if result is None:
         raise ValueError("首页缺少足够的日期或导航信息，也没有可用的站点地图")
@@ -220,11 +264,14 @@ def lookup(
         homeSha256=record["site"]["home"]["homeSha256"],
     )
     label = "2026 年 11 月小站 PV 试算，只用页面结构。可能严重高估低流量站，参考范围不保证覆盖。"
+    if no_sitemap:
+        result["sitemapSkipped"] = True
+        label += "已按要求跳过站点地图。"
     if result["basis"] == "peer-center":
         label += (
             f"仅有 {result['sites']} 个同组参考站，估值取自同组稳健中心，样本不足以按本站结构细分。"
         )
-    elif result["basis"] == "homepage":
+    elif result["basis"] == "homepage" and not no_sitemap:
         label += "未取得可用站点地图，估值只依据首页。"
     if record.get("canonicalHostMismatch"):
         result["canonicalHostMismatch"] = True
@@ -250,6 +297,13 @@ def lookup(
     if record["via"] and re.search(r"/[0-9]{4}-[0-9]{3}[0-9xX]/", record["via"]["url"]):
         label += "该站使用期刊模板。同类机构的三份实测均超过区间上限。"
         result["warning"] = "journal-template"
+    if evidence := record.get("inventory"):
+        from . import cold_inventory
+
+        check = cold_inventory.forecast(record["host"], record["site"]["home"], evidence)
+        if check:
+            result["inventoryCheck"] = check
+            label += "另列首页文章数实验估值。文章数只能反映内容规模。"
     if activity_check:
         from . import cold_activity
 

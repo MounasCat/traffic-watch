@@ -178,7 +178,7 @@ for (const [page, html] of [
   ["check", challenge],
   ["en", english],
   ["check-en", englishCheck],
-  ["check-v40", portableFile(await read("src/blind/portable.html"))],
+  ["check-url", portableFile(await read("src/blind/portable.html"))],
 ]) {
   if (
     html.includes("/api/v1/estimates") ||

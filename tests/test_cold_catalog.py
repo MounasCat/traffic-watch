@@ -47,6 +47,7 @@ class CatalogTests(unittest.TestCase):
             "experimental",
             "activity",
             "homeLinks",
+            "inventory",
             "low",
             "high",
             "peers",
@@ -71,6 +72,11 @@ class CatalogTests(unittest.TestCase):
                 "homeLinks" in row,
                 row["batch"] in {"homes", "owners"} and row["basis"] == "homepage",
             )
+            if item := row.get("inventory"):
+                self.assertEqual(row["basis"], "homepage")
+                self.assertEqual(evidence["inventory"][host]["check"]["estimate"], item["estimate"])
+                self.assertEqual(evidence["inventory"][host]["check"]["articles"], item["articles"])
+        self.assertEqual(sum("inventory" in r for r in rows.values()), 23)
         self.assertEqual(sum("homeLinks" in r for r in rows.values()), 112)
         self.assertEqual(rows["b.ncii.cn"]["homeLinks"], 1606)
         self.assertEqual(rows["ameow.xyz"]["activity"], 2437)

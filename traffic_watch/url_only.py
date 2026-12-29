@@ -7,7 +7,7 @@ from pathlib import Path
 from . import cold_start
 from .sitemap_month import homepage
 
-VERSION = "40.0.0"
+VERSION = "41.0.0"
 
 
 def estimate(
@@ -17,6 +17,8 @@ def estimate(
     product_check=False,
     activity_check=False,
     github_links=False,
+    no_sitemap=False,
+    inventory_check=False,
     fetch=cold_start.fetch_document,
 ):
     """Emit model evidence only. Exclude markup and private counts."""
@@ -28,6 +30,8 @@ def estimate(
         product_check=product_check,
         activity_check=activity_check,
         github_links=github_links,
+        no_sitemap=no_sitemap,
+        inventory_check=inventory_check,
     )
     return {"host": host, "client": VERSION, **point}
 
@@ -42,13 +46,16 @@ def describe(point, en):
         "The primary uses page structure alone. Its reference range can miss badly.",
         "主估值仅按网页结构估算，未读取流量报表或排名。实际流量可能远在范围之外。",
     )
+    if point.get("sitemapSkipped"):
+        yield t("Sitemaps skipped by request.", "已按要求跳过站点地图。")
     if point["basis"] == "peer-center":
         yield t(
             f"Only {point['sites']} comparable sites. The point is a shared group estimate.",
             f"仅有 {point['sites']} 个同类样本，展示同组稳健中心。",
         )
     elif point["pages"] is None:
-        yield t("Homepage only. No usable sitemap.", "没有可用的站点地图，仅使用首页。")
+        if not point.get("sitemapSkipped"):
+            yield t("Homepage only. No usable sitemap.", "没有可用的站点地图，仅使用首页。")
     else:
         yield t("Sitemap URLs", "地图收录网址") + f"   {point['pages']:,}"
     if point.get("canonicalHostMismatch"):
@@ -103,6 +110,22 @@ def describe(point, en):
                 "Link experiment only applies to supported homepages without a usable sitemap.",
                 "仅在没有可用地图且首页特征足够时尝试引用实验。",
             )
+    if inventory := point.get("inventoryCheck"):
+        count = inventory["articles"]
+        if inventory["method"] == "archive":
+            yield t(f"Archive link lists {count:,} posts.", f"归档链接标出 {count:,} 篇文章。")
+        else:
+            yield t(
+                f"Pagination suggests about {count:,} posts.",
+                f"根据分页推算约有 {count:,} 篇文章。",
+            )
+        yield (
+            t("V41 inventory estimate", "V41 内容规模实验估值") + f"   {inventory['estimate']:,} PV"
+        )
+        yield t(
+            "Post counts do not measure traffic. Use the primary for scoring.",
+            "文章数不能衡量浏览量，核对时仍以主估值为准。",
+        )
     if activity := point.get("activityCheck"):
         label = t("V40 research comparison", "V40 结构实验估值")
         yield label + f"   {activity['estimate']:,} PV"
@@ -131,9 +154,14 @@ def main(argv=None):
     parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("--en", action="store_true", help="English output")
     parser.add_argument("--json", action="store_true", help="Machine-readable output")
+    maps = parser.add_mutually_exclusive_group()
+    maps.add_argument("--no-sitemap", action="store_true", help="Skip all sitemap requests")
     parser.add_argument(
-        "--cms-maps", action="store_true", help="Allow bounded same-host CMS indexes"
+        "--inventory-check",
+        action="store_true",
+        help="Compare a V41 post count proxy when there is no usable map. No extra requests.",
     )
+    maps.add_argument("--cms-maps", action="store_true", help="Allow bounded same-host CMS indexes")
     parser.add_argument(
         "--product-check",
         action="store_true",
@@ -163,6 +191,8 @@ def main(argv=None):
             product_check=options.product_check,
             activity_check=options.activity_check,
             github_links=options.github_links,
+            no_sitemap=options.no_sitemap,
+            inventory_check=options.inventory_check,
         )
     except cold_start.ERRORS as exc:
         # Do not echo credentials, pasted URLs or private response bodies.
@@ -184,6 +214,19 @@ def main(argv=None):
         print(json.dumps(point, ensure_ascii=False, allow_nan=False))
     else:
         print("\n".join(describe(point, options.en)))
+        if options.inventory_check and "inventoryCheck" not in point:
+            if point["pages"] is not None:
+                print(
+                    "A map is available. Inventory comparison skipped."
+                    if options.en
+                    else "已有站点地图，跳过文章数实验。"
+                )
+            else:
+                print(
+                    "No reliable archive total or last page."
+                    if options.en
+                    else "没有可用于本次估算的归档或末页信息。"
+                )
         if options.product_check and "productCheck" not in point:
             print("Product check not applicable." if options.en else "不适用产品站实验。")
 

@@ -74,6 +74,17 @@ for (const lang of ["en", "zh-CN"]) {
     one("lookup").onsubmit(submit);
     assert.equal(one("linkStudy").hidden, false);
     assert.match(one("homeLinks").textContent, /1,606/);
+    one("host").value = "blog.aiheadn.cn";
+    one("lookup").onsubmit(submit);
+    assert.equal(one("inventoryStudy").hidden, false);
+    assert.match(one("inventoryNote").textContent, /26/);
+    assert.match(one("inventory").textContent, /1,199/);
+    assert.match(one("inventory").href, /cold-inventory-owners[.]json$/);
+    one("host").value = "b.ncii.cn";
+    one("lookup").onsubmit(submit);
+    assert.equal(one("inventoryStudy").hidden, true);
+    assert.equal(one("inventory").hasAttribute("href"), false);
+    assert.equal(one("inventoryNote").textContent, "");
     one("linkStudy").open = true;
     one("pv").value = "1474";
     one("check").onsubmit(submit);
@@ -125,6 +136,7 @@ for (const lang of ["en", "zh-CN"]) {
     const importPoint = (data) => readFile(async () => JSON.stringify(data));
     for (const invalid of [
       { host: "different.example.org" },
+      { client: "untrusted" },
       { month: "2026-10" },
       { model: "unknown" },
       { high: 300 },
@@ -138,6 +150,15 @@ for (const lang of ["en", "zh-CN"]) {
     }
     await readFile(async () => JSON.stringify(receipt), 16385);
     assert.equal(one("compare").hidden, true);
+    await importPoint({
+      ...receipt,
+      client: "41.0.0",
+      canonicalHostMismatch: true,
+      inventoryCheck: { estimate: 1 },
+    });
+    assert.match(one("note").textContent, /canonical URL|规范网址/);
+    assert.equal(one("inventoryStudy").hidden, true);
+    one("lookup").onsubmit(submit);
     await importPoint(receipt);
     assert.equal(one("estimate").textContent, "500");
     assert.match(one("status").textContent, /Local calculation|本机重算/);
@@ -215,6 +236,12 @@ test("the checker is downloadable without hosted scripts or referrer tracking", 
   );
   assert.equal(asset.headers.get("x-robots-tag"), "noindex");
   const raw = await asset.text();
+  const current = await get("/traffic-watch-check-url.html");
+  assert.equal(
+    current.headers.get("content-disposition"),
+    'attachment; filename="traffic-watch-check-url.html"',
+  );
+  assert.equal(await current.text(), raw);
   assert.match(raw, /connect-src 'none'/);
   assert.doesNotMatch(raw, /unsafe-inline|\{\{(?:style|script)Hash\}\}/);
   assert.doesNotMatch(raw, /<script[^>]+src=|blind-metrics|<link /);
@@ -253,7 +280,10 @@ test("the checker is downloadable without hosted scripts or referrer tracking", 
   assert.equal(catalog.sites["foldcraftlauncher.cn"].estimate, 101);
   for (const page of ["/blind", "/en/blind"]) {
     const doc = parseHTML(await (await get(page)).text()).document;
-    assert.equal(doc.getElementById("offline").getAttribute("href"), path);
+    assert.equal(
+      doc.getElementById("offline").getAttribute("href"),
+      "/traffic-watch-check-url.html",
+    );
   }
 });
 

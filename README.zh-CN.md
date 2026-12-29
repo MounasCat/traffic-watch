@@ -29,12 +29,12 @@ Traffic Watch 是可自托管的网站流量分析工具。它把站主授权统
 | --- | --- |
 | 一个网址 | [查公开记录和估算范围](https://traffic-watch.verdantelm2048.chatgpt.site/?lang=zh&via=github)，按来源、日期与主机核对。 |
 | 自己的月报 | [下载离线核对页](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html)。对照 564 条存档，在本地输入整月 PV 或导入 30 天 CSV，未收录和拒估分开显示。 |
-| 未收录的小站 | [下载 Python 工具](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-url-v40.pyz)，[按说明安装依赖](docs/v40.md#中文说明)，从本机读取允许访问的公开页面和站点地图。 |
-| 支持 MCP 的客户端 | [安装离线包](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb)，查询历史月份、批量比较和核对网址估值。[接入说明](docs/mcp.md)列出了 Node.js 24 及以上版本的用法。 |
+| 未收录的小站 | [下载 Python 工具](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-url-v41.pyz)，[按说明安装依赖](docs/v40.md#中文说明)，从本机读取允许访问的公开页面和站点地图。 |
+| 支持 MCP 的客户端 | [安装离线包](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb)，查询历史月份、批量比较和核对网址估值。[接入说明](docs/mcp.md)列出了 Node.js 24 及以上版本的用法。 |
 
 **欢迎站长参与独立测试。** 177 个国内候选主机中，169 个已锁定估值，8 个拒估。尚未取得合格私有报表。请[先只报公开首页和类型](https://github.com/MounasCat/traffic-watch/issues/23)，等估值留档后再核对，不要公开后台、访客数据或凭据。
 
-[查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [站点地图实验](docs/v39.md#中文说明) · [文件校验值](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS)
+[查询指南](https://traffic-watch.verdantelm2048.chatgpt.site/guide) · [批量核验](https://traffic-watch.verdantelm2048.chatgpt.site/lab) · [站点地图实验](docs/v39.md#中文说明) · [文件校验值](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS)
 
 
 | 你想做什么 | 从这里开始 |
@@ -66,7 +66,7 @@ npm run dev
 
 等终端显示 `Ready at` 后，打开[本地看板](http://127.0.0.1:3000/?lang=zh)、[查询指南](http://127.0.0.1:3000/guide)或[英文看板](http://127.0.0.1:3000/en)。查询结果中可用「分享图片」保存带来源和日期的 PNG。另开终端可运行下列示例。线上演示与 GitHub 发布包可能早于当前源码，请以目标服务提供的规范为准。
 
-从当前源码运行 `npm --prefix live run build:check` 可生成六份离线网页。`dist/traffic-watch-check-v40.html` 单独打开就能核对全站月报、调整回放门槛。`dist/traffic-watch-check-en.html` 是较早的英文站长自测页。请将它与 `traffic-watch-check.html` 和 `traffic-watch-en.html` 放在同一目录，便于互相跳转。
+从当前源码运行 `npm --prefix live run build:check` 可生成六份离线网页。`dist/traffic-watch-check-url.html` 单独打开就能核对全站月报、调整回放门槛。`dist/traffic-watch-check-en.html` 是较早的英文站长自测页。请将它与 `traffic-watch-check.html` 和 `traffic-watch-en.html` 放在同一目录，便于互相跳转。
 
 ## 站长实测
 
@@ -106,6 +106,8 @@ curl -fsS 'http://127.0.0.1:3000/api/v1/traffic' \
 [接口文档](docs/api.md)说明了输入限制、错误码和重试。网页、v1 和 MCP 共享查询额度，批量按主机去重后扣费。私有清单可以用[本地命令](docs/v29.md#中文用法)离线处理，最多 1,000 行，支持 JSON 和 CSV。旧版 `/api/traffic` 仍可使用。需要定时检查数据时用 `npm start`，它与 `npm run dev` 使用独立的本地数据库。
 
 ## 估算有多准
+
+**[V41 无地图小站实验](docs/v41.md#中文)**。在本地加 `--inventory-check`，只读取同一份首页里的文章规模。人为隐藏地图时，45 站中误差低于 1.8 倍的从 14 个增加到 16 个。原本没有可用地图的 6 站，两种方法都命中 3 个。
 
 **[V40 研究结果](docs/v40-activity.md#中文结果)**。在看过答案的 45 个旧站上试过多种公式，选出的公式有 30 站误差严格低于 1.8 倍，5 站误差至少 5 倍。把整批来源先留出，再从其余来源中选择公式，命中为 24/45。新公式单列为研究值，继续用 V37 主估值核对。[调整门槛，逐组比较](https://traffic-watch.verdantelm2048.chatgpt.site/blind?via=github#replay)。
 

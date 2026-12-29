@@ -538,6 +538,7 @@ test("published structure snapshots use exact hosts and no live requests", async
   for (const [url, status] of [
     ["https://AMEOW.xyz./", "estimated"],
     ["b.ncii.cn", "estimated"],
+    ["blog.aiheadn.cn", "estimated"],
     ["dorck.cn", "estimated"],
     ["foldcraftlauncher.cn", "estimated"],
     ["uni-halo.925i.cn", "estimated"],
@@ -549,6 +550,13 @@ test("published structure snapshots use exact hosts and no live requests", async
     if (url === "dorck.cn") {
       assert.equal(data.provenance, "replay");
       assert.match(data.sourceUrl, /\/small-snapshot\.json$/);
+    }
+    if (url === "blog.aiheadn.cn") {
+      assert.equal(data.inventory.model, "v41-inventory");
+      assert.equal(data.inventory.value, 1199);
+      assert.equal(data.inventory.method, "archive");
+      assert.equal(data.inventory.articles, 26);
+      assert.match(data.inventory.sourceUrl, /cold-inventory-owners[.]json$/);
     }
     if (url === "b.ncii.cn") {
       assert.equal(data.estimate.value, 1474);

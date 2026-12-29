@@ -98,6 +98,8 @@ curl -H 'Content-Type: application/json' -d '{"url":"ameow.xyz"}' \
 
 均返回 HTTP 200。缺失与拒估不带估值字段。月份固定为 2026-11，指标为 pageviews。数据来自项目保存的公开页面结构，不包含目标站后台实测。可用记录的 `provenance` 区分 `locked` 预先记录、`control` 对照和 `replay` 事后复算。对应证据为 `sourceUrl`，采集日或最后一次尝试日见 `capturedDayUTC`。
 
+OpenAPI 1.6.0 增加可选的 `data.inventory` 字段。`articles` 是首页标注的文章总数（`archive`）或按末页估出的文章数（`pagination`）。`value` 是实验月 PV，`sourceUrl` 指向结果锁定文件。该字段缺失表示没有可用对照，不能补零。可用 `blog.aiheadn.cn` 检查这条返回路径。详见 [V41 回测](v41.md)。
+
 `basis` 为 `homepage` 时只使用首页，为 `home-and-map` 时另有同站地图，为 `peer-center` 时只有相近类别的小样本稳健中心。`caution=limited-navigation` 提示脚本型或下载站可能严重低估。`experimental` 对应 V38。可选的 `activity` 对应 V40 研究值，并单列 `sourceUrl`。只有 177 个候选主机中此前成功估算的 169 个有此字段。对另行锁定的 112 个仅用首页估算的主机，可选字段 `homeLinks` 返回[首页加公开代码引用的实验值](v40-homepage.md)及独立来源。查询时不会向 GitHub 发送域名。以上实验均不参与主估值评分。可对新站运行 [Python 工具](v40.md)。
 
 ## 批量查询

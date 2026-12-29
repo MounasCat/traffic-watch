@@ -6,7 +6,7 @@
 
 ## Offline desktop tools · 离线接入
 
-Download [traffic-watch-v40.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
+Download [traffic-watch-v41.mcpb](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb) and compare its SHA-256 with [the published checksums](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS) or [server.json](../server.json). Install in an MCPB-compatible client with Node.js 24 or newer. The package runs locally over stdio. It reads a bundled snapshot and needs no account, API key, database or network connection. Third-party data retains its [source terms](data-sources.md).
 
 离线版包含三个只读工具。`estimate_from_structure` 查询只用网页结构的估值。`monthly_pageviews` 输入 `{"url":"macin.org","month":"2026-11"}` 可核对 5,463 PV、日期和出处。省略 `month` 可查已收录的全部月份。`compare_pageviews` 接受 1 至 20 个公开首页，按输入顺序返回。只比较 `comparisons` 中可比的同组结果。在线的 `query_traffic` 依赖部署服务，未打包到离线版。
 
@@ -71,7 +71,7 @@ mcp_request '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"que
 
 ## 按网页结构核对历史估值
 
-`estimate_from_structure` 同时支持 HTTP 与本地 stdio。用 `estimate` 核对原始预测。`experimental` 是 V38 对照，`activity` 是 V40 结构研究值。`homeLinks` 是 112 个候选站的[首页与公开引用实验](v40-homepage.md)记录。三项对照均可能缺失。MCP 只读归档，不实时搜索代码。初始化之后发送以下单行请求。
+`estimate_from_structure` 同时支持 HTTP 与本地 stdio。用 `estimate` 核对原始预测。`experimental` 是 V38 对照，`activity` 是 V40 结构研究值。`homeLinks` 是 112 个候选站的[首页与公开引用实验](v40-homepage.md)记录。`inventory` 是 [V41 首页文章数实验](v41.md)，包含 `articles`、`method`、`value` 和锁定文件链接。只有 `value` 代表实验 PV，文章数没有浏览量单位。各项对照均可能缺失。MCP 只读归档，不实时搜索代码。初始化之后发送以下单行请求。
 
 ~~~json
 {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"estimate_from_structure","arguments":{"url":"ameow.xyz"}}}

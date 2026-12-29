@@ -76,8 +76,8 @@ function page(source, en) {
   footer.append(share);
   const offline = doc.createElement("a");
   offline.id = "offline";
-  offline.href = "/traffic-watch-check-v40.html";
-  offline.setAttribute("download", "traffic-watch-check-v40.html");
+  offline.href = "/traffic-watch-check-url.html";
+  offline.setAttribute("download", "traffic-watch-check-url.html");
   offline.textContent = en ? "Download offline checker" : "下载离线核对页";
   const tools = one("footer .tools");
   tools.querySelector("a").textContent = en

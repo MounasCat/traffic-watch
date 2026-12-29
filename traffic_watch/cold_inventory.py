@@ -23,6 +23,10 @@ _TOTAL = re.compile(
 )
 _PAGE = re.compile(r"/(page|pages|p)/([1-9][0-9]{0,3})(?:/|\.html)?", re.I)
 _IGNORE = {"script", "template", "noscript", "style", "svg", "footer"}
+_HIDDEN = re.compile(
+    r"(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse))\s*(?:!important\s*)?(?:;|$)",
+    re.I,
+)
 _COUNTER = re.compile(
     r"(?:^|[^a-z])(?:pv|uv|views?|pageviews?|visitors?|traffic|hits?|analytics|umami)(?:[^a-z]|$)",
     re.I,
@@ -33,7 +37,8 @@ def _ignored(node):
     return any(
         el.tag in _IGNORE
         or "hidden" in el.attrib
-        or el.get("aria-hidden", "").lower() == "true"
+        or el.get("aria-hidden", "").strip().lower() == "true"
+        or _HIDDEN.search(el.get("style", ""))
         or _COUNTER.search(el.get("class", "") + " " + el.get("id", ""))
         for el in (node, *node.iterancestors())
     )

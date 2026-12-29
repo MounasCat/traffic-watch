@@ -10,7 +10,7 @@ import spec from "./server/openapi.json" with { type: "json" };
 export const serverInfo = {
   name: "traffic-watch",
   title: "Traffic Watch",
-  version: "40.0.0",
+  version: "41.0.0",
   websiteUrl: "https://traffic-watch.verdantelm2048.chatgpt.site/en",
 };
 
