@@ -41,6 +41,29 @@ for (const lang of ["en", "zh-CN"]) {
     assert.equal(one("factor").textContent, "1.15×");
     assert.equal(one("researchHits").textContent, "27/45");
     assert.equal(one("nestedHits").textContent, "24/45");
+    one("homeOnly").onclick();
+    assert.equal(one("baseHits").textContent, "15/45");
+    assert.equal(one("cadenceHits").textContent, "17/45");
+    assert.equal(one("researchHits").textContent, "19/45");
+    assert.equal(one("nestedHits").textContent, "19/45");
+    assert.equal(
+      one("nestedLabel").textContent,
+      lang === "en" ? "Both" : "组合",
+    );
+    one("holdSites").onclick();
+    assert.equal(one("nested").hidden, false);
+    assert.equal(one("baseHits").textContent, "14/45");
+    assert.equal(one("nestedHits").textContent, "20/45");
+    one("filedSites").onclick();
+    assert.equal(one("researchHits").textContent, "7/9");
+    assert.equal(one("nestedHits").textContent, "6/9");
+    one("unmappedSites").onclick();
+    assert.equal(one("nestedHits").textContent, "3/6");
+    one("asCollected").onclick();
+    assert.equal(one("allSites").getAttribute("aria-pressed"), "true");
+    assert.equal(one("unmappedSites").hidden, true);
+    assert.equal(one("researchHits").textContent, "30/45");
+    assert.equal(one("factor").textContent, "1.15×");
     one("holdSites").onclick();
     assert.equal(one("nested").hidden, true);
     assert.equal(one("researchHits").textContent, "30/45");

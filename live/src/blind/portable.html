@@ -185,7 +185,7 @@ footer .tools a:hover {text-decoration:underline}
 <p class="en">To try a new estimate, run the Python app locally with NumPy and lxml. Only the app will request pages from the target.</p>
 <p class="zh">另做一次估算可用 Python 3.12、NumPy 和 lxml 运行本地工具。运行时才会访问目标站公开页面。</p>
 <code id="command"></code>
-<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v41.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v42.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
 <div id="localImport" hidden>
 <label for="localFile"><span class="zh">选择本机生成的估值 JSON</span><span class="en">Choose your local estimate JSON</span></label>
 <p><span class="zh">读取同一主机的主估值、范围与提示，文件留在本机。自测结果不计入盲测。</span><span class="en">Read the primary estimate, range and warnings for this hostname. Your file stays local. Self-checks are excluded from the trial.</span></p>
@@ -199,9 +199,14 @@ footer .tools a:hover {text-decoration:underline}
 <summary><span class="zh">回放 45 个旧站，换个误差门槛会怎样？</span><span class="en">How does the error cutoff change the results on 45 sites?</span></summary>
 <p class="hint"><span class="zh">仅回放已知数据。下方选项不会改变上方核对结果或正式的 1.8 倍门槛。</span><span class="en">Historical replay only. These controls leave your result above and the official 1.8× cutoff unchanged.</span></p>
 <div class="picker">
+<button type="button" id="asCollected"><span class="zh">保留原有地图</span><span class="en">As collected</span></button>
+<button type="button" id="homeOnly"><span class="zh">隐藏目标地图</span><span class="en">Hide target sitemaps</span></button>
+</div>
+<div class="picker">
 <button type="button" id="allSites"><span class="zh">全部</span><span class="en">All</span></button>
 <button type="button" id="filedSites"><span class="zh">备案标记</span><span class="en">ICP indicator</span></button>
 <button type="button" id="smallSites"><span class="zh">实测不足 1,000 PV</span><span class="en">Under 1,000 PV</span></button>
+<button type="button" hidden id="unmappedSites"><span class="zh">原本无地图</span><span class="en">Already missing a map</span></button>
 <button type="button" id="laterSites"><span class="zh">迁移站</span><span class="en">Transfer sites</span></button>
 </div>
 <div class="picker">
@@ -215,14 +220,19 @@ footer .tools a:hover {text-decoration:underline}
 </div>
 <h2><span class="zh">达标站数 / 全部入选站数</span><span class="en">Below the cutoff / all selected sites</span></h2>
 <div id="bars" aria-live="polite" aria-atomic="true">
-<div class="meter" id="base"><span>V37</span><progress aria-hidden="true" id="baseBar"></progress><b id="baseHits"></b></div>
-<div class="meter" id="cadence"><span>V38</span><progress aria-hidden="true" id="cadenceBar"></progress><b id="cadenceHits"></b></div>
-<div class="meter" id="research"><span>V40</span><progress aria-hidden="true" id="researchBar"></progress><b id="researchHits"></b></div>
-<div class="meter" id="nested"><span><span class="zh">重新选模</span><span class="en">Reselected</span></span><progress aria-hidden="true" id="nestedBar"></progress><b id="nestedHits"></b></div>
+<div class="meter" id="base"><span id="baseLabel">V37</span><progress aria-hidden="true" id="baseBar"></progress><b id="baseHits"></b></div>
+<div class="meter" id="cadence"><span id="cadenceLabel">V38</span><progress aria-hidden="true" id="cadenceBar"></progress><b id="cadenceHits"></b></div>
+<div class="meter" id="research"><span id="researchLabel">V40</span><progress aria-hidden="true" id="researchBar"></progress><b id="researchHits"></b></div>
+<div class="meter" id="nested"><span id="nestedLabel"></span><progress aria-hidden="true" id="nestedBar"></progress><b id="nestedHits"></b></div>
 <p class="hint" id="availability"></p>
 </div>
 <p class="hint line" id="splitNote"></p>
-<p class="hint"><span class="zh">迁移站始终不参与拟合。分组存在重叠。设计 V40 公式时已看过这些结果。重新选模时先留出整个来源，再用其余站点选择公式。</span><span class="en">Transfer sites never enter training. Groups overlap. We chose the V40 formula after seeing these outcomes. Reselection holds out an entire source before choosing a formula on the remaining sites.</span>
+<p class="hint" id="homeNote" hidden>
+<span class="zh">只隐藏被测站的地图。对照组分别尝试文章数量、GitHub 公开引用和两者的几何平均，缺少其中一项时沿用可用结果。分组会重叠，历史结果已知。调整设置不会发起检索。</span>
+<span class="en">Only the test site's sitemap is hidden. Compare post counts, public GitHub citations and their geometric mean. A missing comparison falls back to the available point. Groups overlap and the outcomes were already known. Changing these controls runs no searches.</span>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v42.md" target="_blank" rel="noreferrer noopener"><span class="zh">查看 V42 对照</span><span class="en">V42 comparison</span></a>
+</p>
+<p class="hint" id="mapNote"><span class="zh">迁移站始终不参与拟合。分组存在重叠。设计 V40 公式时已看过这些结果。重新选模时先留出整个来源，再用其余站点选择公式。</span><span class="en">Transfer sites never enter training. Groups overlap. We chose the V40 formula after seeing these outcomes. Reselection holds out an entire source before choosing a formula on the remaining sites.</span>
 <a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40-activity.md" target="_blank" rel="noreferrer noopener"><span class="zh">查看回放方法</span><span class="en">Review the method</span></a></p>
 </details>
 <footer class="hint">
@@ -399,7 +409,7 @@ function personalInput() {
 function localEstimate(raw, host) {
   const row = JSON.parse(raw.replace(/^\uFEFF/, ""));
   const positive = (n) => Number.isSafeInteger(n) && n > 0;
-  if (!row || !["40.0.0", "41.0.0"].includes(row.client) || row.model !== "structure-only" ||
+  if (!row || !["40.0.0", "41.0.0", "42.0.0"].includes(row.client) || row.model !== "structure-only" ||
       !["v37", "v39-cms"].includes(row.version) ||
       row.month !== archive.month || row.host !== host ||
       !["homepage", "home-and-map", "peer-center"].includes(row.basis) ||
@@ -430,7 +440,7 @@ function lookup(input, demo = false, local = null) {
     byId("fresh").hidden = false;
     // Only a validated public ASCII hostname enters this display-only command.
     byId("localImport").hidden = !!item;
-    put("command", "python traffic-watch-url-v41.pyz " + host + (en ? " --en" : "")
+    put("command", "python traffic-watch-url-v42.pyz " + host + (en ? " --en" : "")
       + (item ? "" : " --save-json estimate.json"));
   }
   if (!item) {
@@ -502,7 +512,8 @@ function lookup(input, demo = false, local = null) {
 
 // The replay contains group flags and integer error bins only. It never
 // consults the domain, CSV or point selected in a personal comparison.
-const groups = { allSites: 0, filedSites: 1, smallSites: 2, laterSites: 4 };
+const groups = { allSites: 0, filedSites: 1, smallSites: 2, laterSites: 4, unmappedSites: 8 };
+let hideMaps = false;
 let cohort = 0;
 let sourceHoldout = true;
 function redrawReplay() {
@@ -510,16 +521,29 @@ function redrawReplay() {
   const label = (cutoff / 100).toFixed(2) + "×";
   put("cutoffLabel", label);
   byId("cutoff").setAttribute("aria-valuetext", label);
-  const cases = archive.comparison.filter((row) => !cohort || (row[0] & cohort));
+  const records = hideMaps ? archive.homepageComparison : archive.comparison;
+  const cases = records.filter((row) => !cohort || (row[0] & cohort));
+  byId("asCollected").setAttribute("aria-pressed",String(!hideMaps));
+  byId("homeOnly").setAttribute("aria-pressed",String(hideMaps));
+  byId("unmappedSites").hidden = !hideMaps;
+  byId("homeNote").hidden = !hideMaps;
+  byId("mapNote").hidden = hideMaps;
   for (const [id, mask] of Object.entries(groups))
     byId(id).setAttribute("aria-pressed", String(cohort === mask));
   byId("holdSites").setAttribute("aria-pressed", String(!sourceHoldout));
   byId("holdSources").setAttribute("aria-pressed", String(sourceHoldout));
-  byId("nested").hidden = !sourceHoldout;
-  const first = sourceHoldout ? 4 : 1;
+  // In the original table only the source fold has a fourth model.
+  // The homepage table has four models in both folds.
+  const names = hideMaps
+    ? [text("首页","Homepage"),text("文章数","Posts"),text("公开引用","Citations"),text("组合","Both")]
+    : ["V37","V38","V40",text("重新选模","Reselected")];
+  const fourth = hideMaps || sourceHoldout;
+  byId("nested").hidden = !fourth;
+  const first = sourceHoldout ? (hideMaps ? 5 : 4) : 1;
   const models = ["base", "cadence", "research"];
-  if (sourceHoldout) models.push("nested");
+  if (fourth) models.push("nested");
   for (const [i, id] of models.entries()) {
+    put(id+"Label",names[i]);
     // A missing point (-1) stays in the denominator. Each integer is the
     // floor of 100 times the full ratio, so strict comparisons stay exact.
     const hits = cases.filter((r) => r[first+i] >= 0 && r[first+i] < cutoff).length;
@@ -541,6 +565,12 @@ function redrawReplay() {
 for (const [id, mask] of Object.entries(groups)) {
   byId(id).onclick = () => { cohort = mask; redrawReplay(); };
 }
+byId("asCollected").onclick = () => {
+  hideMaps = false;
+  if (cohort === groups.unmappedSites) cohort = 0;
+  redrawReplay();
+};
+byId("homeOnly").onclick = () => { hideMaps = true; redrawReplay(); };
 byId("holdSites").onclick = () => { sourceHoldout = false; redrawReplay(); };
 byId("holdSources").onclick = () => { sourceHoldout = true; redrawReplay(); };
 byId("cutoff").oninput = redrawReplay;
@@ -606,8 +636,8 @@ byId("localFile").onchange = async (event) => {
     if (current === revision) lookup(host, false, item);
   } catch {
     if (current === revision) put("importStatus", text(
-      "请选择同一主机的 V40 至 V41 估值文件，限 16 KB 的 UTF-8 JSON。",
-      "Choose a V40 or V41 estimate for this exact host. Use UTF-8 JSON up to 16 KB."));
+      "请选择同一主机的 V40 至 V42 估值文件，限 16 KB 的 UTF-8 JSON。",
+      "Choose a V40 through V42 estimate for this exact host. Use UTF-8 JSON up to 16 KB."));
   }
 };
 byId("csv").onchange = async (event) => {

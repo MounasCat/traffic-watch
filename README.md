@@ -29,12 +29,12 @@ A publisher reported 2,018 pageviews for November 2026. The model estimated 2,31
 | --- | --- |
 | A domain | [Search the dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) for public records, estimates and source links. |
 | Your own monthly PV | [Download the offline checker](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html) and compare a total or 30 days of CSV locally. It includes 564 host records, including abstentions. |
-| A site outside the snapshot | [Get the Python app](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-url-v41.pyz) and [check its dependencies and usage](docs/v40.md#how-to-check-your-own-site). The app reads permitted public HTML and sitemaps from your machine. |
-| An MCP client | [Install the offline package](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb) to check, compare and trace historical numbers. [Setup](docs/mcp.md) requires Node.js 24 or later. |
+| A site outside the snapshot | [Get the Python app](https://github.com/MounasCat/traffic-watch/releases/download/v42/traffic-watch-url-v42.pyz) and [check its dependencies and usage](docs/v40.md#how-to-check-your-own-site). The app reads permitted public HTML and sitemaps from your machine. |
+| An MCP client | [Install the offline package](https://github.com/MounasCat/traffic-watch/releases/download/v42/traffic-watch-v42.mcpb) to check, compare and trace historical numbers. [Setup](docs/mcp.md) requires Node.js 24 or later. |
 
 **Help measure the error.** We saved 169 estimates and eight abstentions for 177 mainland candidates. No eligible private reports have been matched yet. [Volunteer a public homepage](https://github.com/MounasCat/traffic-watch/issues/23) before disclosing any counts. Keep private data and credentials out of the issue.
 
-[Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Sitemap experiment](docs/v39.md) · [Release checksums](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS)
+[Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Sitemap experiment](docs/v39.md) · [Release checksums](https://github.com/MounasCat/traffic-watch/releases/download/v42/SHA256SUMS)
 
 ## How to read a report
 
@@ -107,6 +107,8 @@ printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch
 ```
 
 ## How accurate are URL-only estimates?
+
+**[V42 paired test](docs/v42.md)** compares four ways to estimate an unfamiliar homepage. In the checker open the 45-site replay, choose **Hide target sitemaps**, then **Already missing a map**. See how much of the apparent gain survives on those six hosts.
 
 **[V41 for sites without a sitemap](docs/v41.md)** uses archive links on the same homepage. Try `--inventory-check` locally. With maps hidden, 16 of 45 estimates came within 1.8×, up from 14. On the six sites originally missing a map both methods scored 3/6.
 

@@ -296,7 +296,7 @@ for (const file of [
 }
 
 const output = resolve(
-  process.argv[2] ?? join(root, "dist/v41/traffic-watch-v41.mcpb"),
+  process.argv[2] ?? join(root, "dist/v42/traffic-watch-v42.mcpb"),
 );
 if (!output.endsWith(".mcpb") || process.argv.length > 3)
   throw new Error("Expected an optional output.mcpb file");

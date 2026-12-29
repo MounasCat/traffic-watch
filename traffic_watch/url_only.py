@@ -7,7 +7,7 @@ from pathlib import Path
 from . import cold_start
 from .sitemap_month import homepage
 
-VERSION = "41.0.0"
+VERSION = "42.0.0"
 
 
 def estimate(
@@ -125,6 +125,13 @@ def describe(point, en):
         yield t(
             "Post counts do not measure traffic. Use the primary for scoring.",
             "文章数不能衡量浏览量，核对时仍以主估值为准。",
+        )
+    if combined := point.get("combinedCheck"):
+        label = t("V42 posts and links", "V42 文章数与引用组合实验")
+        yield label + f"   {combined['estimate']:,} PV"
+        yield t(
+            "The combination did not improve the overall hit rate on historical sites.",
+            "与只用公开引用相比，组合未提高旧站总体命中率。",
         )
     if activity := point.get("activityCheck"):
         label = t("V40 research comparison", "V40 结构实验估值")
