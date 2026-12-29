@@ -13,6 +13,7 @@ MODULES = (
     "cn_reports",
     "cold_activity",
     "cold_cadence",
+    "cold_inventory",
     "cold_links",
     "cold_product",
     "cold_reference",
@@ -59,6 +60,7 @@ def build(path):
         "docs/v39-protocol.md",
         "docs/v40-protocol.md",
         "docs/v40-homepage.md",
+        "docs/v41-protocol.md",
     ):
         inputs[name] = ROOT / name
     if any(source.is_symlink() or not source.is_file() for source in inputs.values()):
@@ -74,7 +76,7 @@ def build(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "output", type=Path, nargs="?", default=ROOT / "dist/traffic-watch-url-v40.pyz"
+        "output", type=Path, nargs="?", default=ROOT / "dist/traffic-watch-url-v41.pyz"
     )
     target = parser.parse_args().output
     build(target)

@@ -182,14 +182,19 @@ const covers = new Map([
 export function serveAsset(url, method) {
   const path = url.pathname;
   if (path === "/favicon.ico") return new Response(null, { status: 204 });
-  if (path === "/traffic-watch-check-v40.html") {
+  // The original hosted URL remains a compatibility alias. Release archives
+  // retain the exact V40 file, independent of this maintained download.
+  if (
+    path === "/traffic-watch-check-v40.html" ||
+    path === "/traffic-watch-check-url.html"
+  ) {
     const file = response(
       method === "HEAD" ? null : portable,
       "text/html; charset=utf-8",
     );
     file.headers.set(
       "Content-Disposition",
-      'attachment; filename="traffic-watch-check-v40.html"',
+      `attachment; filename="${path.slice(1)}"`,
     );
     file.headers.set("X-Robots-Tag", "noindex");
     return file;

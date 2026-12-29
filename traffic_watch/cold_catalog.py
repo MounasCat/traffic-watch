@@ -14,6 +14,7 @@ from pathlib import Path
 from . import (
     cold_home,
     cold_homepage_study,
+    cold_inventory_study,
     cold_owners,
     cold_pairs,
     cold_reference,
@@ -27,7 +28,7 @@ from .small_site import MONTH
 from .small_snapshot import load_snapshot, validate_snapshot
 
 OUTPUT = PUBLIC / "cold-catalog.json"
-PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-v40.html"
+PORTABLE = Path(__file__).resolve().parents[1] / "docs/traffic-watch-check-url.html"
 TEMPLATE = PUBLIC.parent / "blind" / "portable.html"
 OWNER_COMMIT = "468c099d496398b0eec316bca0b6298ad2f5143c"
 SOURCES = {
@@ -35,6 +36,7 @@ SOURCES = {
     "replay": ["e21777feee0251675aa4558ba8a826e09b020e98", "small-snapshot.json"],
     "activity": ["3e7b01978bb75d3fd6d11afafcb4a97a7fa1d9b4", "cold-activity-lock.json"],
     "homeLinks": ["9b0d8ba0742702d8c7692bf88445afdff373ffe2", "cold-link-lock.json"],
+    "inventory": ["22e28e595d21c42a12b49fca02dcfa72b78abf68", "cold-inventory-owners.json"],
     "owners": [OWNER_COMMIT, "cold-owner-lock.json"],
     "homes": ["4119240dbc0abb0d15d8c4b430e9c51c0b53b167", "cold-cn-home-01.json"],
     "control": [OWNER_COMMIT, "cold-owner-controls.json"],
@@ -197,6 +199,12 @@ def build():
         raise ValueError("Link study must cover the original homepage group only")
     for host, value in linked.items():
         selected[host]["homeLinks"] = value
+    sizes = cold_inventory_study.invitation_points()
+    if sizes.keys() != linked.keys():
+        raise ValueError("Changed homepage comparison group")
+    for host, check in sizes.items():
+        if check is not None:
+            selected[host]["inventory"] = {k: check[k] for k in ("method", "articles", "estimate")}
     return dict(
         month=MONTH,
         sources=SOURCES,

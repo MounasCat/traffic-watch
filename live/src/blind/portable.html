@@ -151,6 +151,11 @@ footer .tools a:hover {text-decoration:underline}
 <div id="range"></div>
 <p class="hint" id="alternate"></p>
 <p class="hint" id="study" hidden><a id="activity" target="_blank" rel="noreferrer noopener"></a></p>
+<details id="inventoryStudy" class="hint" hidden>
+<summary><span class="zh">首页文章数能说明多少？</span><span class="en">What can a post count tell us?</span></summary>
+<p id="inventoryNote"></p>
+<p><a id="inventory" target="_blank" rel="noreferrer noopener"></a></p>
+</details>
 <details id="linkStudy" class="hint" hidden>
 <summary><span class="zh">只用首页时，站外引用有帮助吗？</span><span class="en">Can public links help without a sitemap?</span></summary>
 <p><a id="homeLinks" target="_blank" rel="noreferrer noopener"></a></p>
@@ -180,10 +185,10 @@ footer .tools a:hover {text-decoration:underline}
 <p class="en">To try a new estimate, run the Python app locally with NumPy and lxml. Only the app will request pages from the target.</p>
 <p class="zh">另做一次估算可用 Python 3.12、NumPy 和 lxml 运行本地工具。运行时才会访问目标站公开页面。</p>
 <code id="command"></code>
-<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v40.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
+<a href="https://github.com/MounasCat/traffic-watch/blob/main/docs/v41.md" rel="noreferrer"><span class="zh">获取工具和用法</span><span class="en">Get the app and instructions</span></a>
 <div id="localImport" hidden>
 <label for="localFile"><span class="zh">选择本机生成的估值 JSON</span><span class="en">Choose your local estimate JSON</span></label>
-<p><span class="zh">只读取本域名的主估值和范围，文件留在本机。自测结果不计入盲测。</span><span class="en">Read just the primary estimate and range for this hostname. Your file stays local. Self-checks are excluded from the trial.</span></p>
+<p><span class="zh">读取同一主机的主估值、范围与提示，文件留在本机。自测结果不计入盲测。</span><span class="en">Read the primary estimate, range and warnings for this hostname. Your file stays local. Self-checks are excluded from the trial.</span></p>
 <input type="file" id="localFile" accept=".json,application/json">
 <p id="importStatus" role="alert"></p>
 </div>
@@ -345,6 +350,11 @@ function clear() {
   byId("source").removeAttribute("href");
   byId("activity").removeAttribute("href");
   byId("study").hidden = true;
+  byId("inventory").removeAttribute("href");
+  byId("inventoryStudy").open = false;
+  byId("inventoryStudy").hidden = true;
+  put("inventoryNote", "");
+  put("inventory", "");
   byId("homeLinks").removeAttribute("href");
   byId("linkStudy").open = false;
   byId("linkStudy").hidden = true;
@@ -389,7 +399,7 @@ function personalInput() {
 function localEstimate(raw, host) {
   const row = JSON.parse(raw.replace(/^\uFEFF/, ""));
   const positive = (n) => Number.isSafeInteger(n) && n > 0;
-  if (!row || row.client !== "40.0.0" || row.model !== "structure-only" ||
+  if (!row || !["40.0.0", "41.0.0"].includes(row.client) || row.model !== "structure-only" ||
       !["v37", "v39-cms"].includes(row.version) ||
       row.month !== archive.month || row.host !== host ||
       !["homepage", "home-and-map", "peer-center"].includes(row.basis) ||
@@ -398,7 +408,8 @@ function localEstimate(raw, host) {
   // Only copy validated primitives. Never display an imported URL, markup,
   // label or purported source. A local file cannot authenticate a result.
   return { batch: "local", basis: row.basis, estimate: row.estimate,
-    low: row.low, high: row.high, thin: row.group === "thin" };
+    low: row.low, high: row.high, thin: row.group === "thin",
+    mismatch: row.canonicalHostMismatch === true };
 }
 function lookup(input, demo = false, local = null) {
   clear();
@@ -419,7 +430,7 @@ function lookup(input, demo = false, local = null) {
     byId("fresh").hidden = false;
     // Only a validated public ASCII hostname enters this display-only command.
     byId("localImport").hidden = !!item;
-    put("command", "python traffic-watch-url-v40.pyz " + host + (en ? " --en" : "")
+    put("command", "python traffic-watch-url-v41.pyz " + host + (en ? " --en" : "")
       + (item ? "" : " --save-json estimate.json"));
   }
   if (!item) {
@@ -452,6 +463,18 @@ function lookup(input, demo = false, local = null) {
     byId("activity").href = repo + "/blob/" + commit + "/data/studies/" + file;
     put("activity", text("V40 研究估值 ", "V40 research estimate ") + number(item.activity) + " PV");
   }
+  if (item.inventory) {
+    const [commit, file] = archive.sources.inventory;
+    byId("inventoryStudy").hidden = false;
+    byId("inventory").href = repo + "/blob/" + commit + "/data/studies/" + file;
+    const count = number(item.inventory.articles);
+    const hint = item.inventory.method === "archive"
+      ? text("归档链接标出 " + count + " 篇文章。", "The archive link lists " + count + " posts. ")
+      : text("根据分页推算约有 " + count + " 篇文章。", "Pagination suggests about " + count + " posts. ");
+    put("inventoryNote", hint + text("没有可用的站点地图。文章数不能证明浏览量，核对时只比较主估值。",
+      "No sitemap was used. Post counts do not measure traffic. Only the primary estimate is scored."));
+    put("inventory", text("V41 内容规模实验估值 ", "V41 inventory estimate ") + number(item.inventory.estimate) + " PV");
+  }
   if (item.homeLinks) {
     const [commit, file] = archive.sources.homeLinks;
     byId("linkStudy").hidden = false;
@@ -461,7 +484,8 @@ function lookup(input, demo = false, local = null) {
   const note = item.thin ? text("静态链接很少，下载站可能被严重低估。", "Sparse HTML. Download sites can be severely underestimated.")
     : item.basis === "peer-center" ? text("只显示同组参考站的稳健中心。", "A shared estimate for a small group of peers.")
     : item.basis === "homepage" ? text("仅用首页", "Homepage only") : text("首页与站点地图", "Homepage and sitemap");
-  put("note", note);
+  put("note", !item.mismatch ? note : note + text(" · 首页规范网址指向另一主机。请只核对输入主机的计数。",
+    " · The canonical URL points elsewhere. Compare counts for this host only."));
   const example = demo && Object.hasOwn(publicCases, host) && publicCases[host];
   if (example) {
     showingExample = true;
@@ -582,8 +606,8 @@ byId("localFile").onchange = async (event) => {
     if (current === revision) lookup(host, false, item);
   } catch {
     if (current === revision) put("importStatus", text(
-      "请选择同一主机的 V40 估值文件，限 16 KB 的 UTF-8 JSON。",
-      "Choose a V40 estimate for this exact host. Use UTF-8 JSON up to 16 KB."));
+      "请选择同一主机的 V40 至 V41 估值文件，限 16 KB 的 UTF-8 JSON。",
+      "Choose a V40 or V41 estimate for this exact host. Use UTF-8 JSON up to 16 KB."));
   }
 };
 byId("csv").onchange = async (event) => {

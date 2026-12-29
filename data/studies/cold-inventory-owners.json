@@ -1,0 +1,1006 @@
+{
+  "month": "2026-11",
+  "model": "v41-inventory",
+  "sites": {
+    "b.ncii.cn": {
+      "source": {
+        "homeSha256": "0261df35f130afd8c4794e5f523d0003b968b8b150b243a069591b6930278034",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.3mua.cn": {
+      "source": {
+        "homeSha256": "bb0dd67408a19b48bcb7bde6048ded802ae375648fd320f4581bcec5abeddc19",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.6yfz.cn": {
+      "source": {
+        "homeSha256": "b4ba1b2fe5faa601d1e08c54618f3e6d13c6202a7878ae8ee65091482c2cc9dc",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.aiheadn.cn": {
+      "source": {
+        "homeSha256": "db4c79bc42e411a5542913ec7e317e49995fe43b196290dff5417fa76fc3e84f",
+        "inventory": {
+          "articles": 26,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 26,
+        "method": "archive",
+        "estimate": 1199
+      }
+    },
+    "blog.alayedong.cn": {
+      "source": {
+        "homeSha256": "9fe1a54b11fc5dcbb1fc5110a93d97a8c15edd72d89423355e7f1e846ebd73b6",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.antio2.cn": {
+      "source": {
+        "homeSha256": "8f202b4f9d79e96386e3c3afcd1f2c24883a7f3176c643196d7059bedc56960f",
+        "inventory": {
+          "articles": 55,
+          "lastPage": 6,
+          "method": "pagination",
+          "pageSize": 10
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 55,
+        "lastPage": 6,
+        "method": "pagination",
+        "pageSize": 10,
+        "estimate": 1413
+      }
+    },
+    "blog.azite.cn": {
+      "source": {
+        "homeSha256": "ce0959e7d95e838116c8198d148c1f65d9b00ba2e0f89bb30d20658f2aa1c076",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.bsgun.cn": {
+      "source": {
+        "homeSha256": "a99ab930c4060819b917cff6a71d814900ef03d416cc4e96b8d08c11e180426d",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.crrashh.com": {
+      "source": {
+        "homeSha256": "23e9e971308780828023f373ddb78a4fa94d72f597d1de881e6de856e334c71c",
+        "inventory": {
+          "articles": 21,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 21,
+        "method": "archive",
+        "estimate": 404
+      }
+    },
+    "blog.cugxuan.cn": {
+      "source": {
+        "homeSha256": "35e2c3a366acd3e6b4952004f4af8f23d5d524de5fd8cfe9f30f7d2a54d61f3a",
+        "inventory": {
+          "articles": 102,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 102,
+        "method": "archive",
+        "estimate": 2416
+      }
+    },
+    "blog.cuteleaf.cn": {
+      "source": {
+        "homeSha256": "66a4004f50eee6cfad93b458724fa964e92854818489e426818d0685c00bebd1",
+        "inventory": {
+          "articles": 63,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 63,
+        "method": "archive",
+        "estimate": 823
+      }
+    },
+    "blog.hjz0713.cn": {
+      "source": {
+        "homeSha256": "6e693b26d3baabcc36067cae47e2259e624dd2bfaf7bcfee21a2471e621d1762",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.hongsw.cn": {
+      "source": {
+        "homeSha256": "16b3bc758ca7527fb5aff591eab90400ca1173de1b34913d184eaa589e8df3a7",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.imxizhen.cn": {
+      "source": {
+        "homeSha256": "d855b10afd399bff067fa579fd46dd0ff6fb83b5f68db8e012f3e1abb186f9c9",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.leihub.cn": {
+      "source": {
+        "homeSha256": "c3b1f0fd149646398b0fbceef237a40771e4540a845aeb5e4aa271cb5e02cb5a",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.ljhboard.cn": {
+      "source": {
+        "homeSha256": "90951fd8628fdd21fcf425c8910e91e2505117ae90168d7ee540bf9d7481e748",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.lxythan2lxy.cn": {
+      "source": {
+        "homeSha256": "a0abeb0ac5cca6c7b86406db24d1123ea250cb44f451dd5b25b99fab3f6c1c55",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.mariozzj.cn": {
+      "source": {
+        "homeSha256": "cc9cf10d7ea95dc952edc59de55d55d70c090c58690a4ed4b97348abee5aa804",
+        "inventory": {
+          "articles": 22,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 22,
+        "method": "archive",
+        "estimate": 589
+      }
+    },
+    "blog.rayvv.cn": {
+      "source": {
+        "homeSha256": "1393129db752577b83b1d2b993b262206c7ca35689452f5798186e05f6390ea9",
+        "inventory": {
+          "articles": 21,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 21,
+        "method": "archive",
+        "estimate": 1158
+      }
+    },
+    "blog.sky390.cn": {
+      "source": {
+        "homeSha256": "c0f1c92ee48042f1b20530159d0f26cbeaff7eb597e6a6c493ee626bdad67aa7",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.xcnya.cn": {
+      "source": {
+        "homeSha256": "652750225aaac9ba1234f78b3fb523518fa87daa25c14a8b00f6e546474eb944",
+        "inventory": null
+      },
+      "check": null
+    },
+    "blog.zr0.cn": {
+      "source": {
+        "homeSha256": "b291befd715db4da6618ff5f0eabce0225ad9741ff303e4707c9cd63d758f12f",
+        "inventory": null
+      },
+      "check": null
+    },
+    "chegva.com": {
+      "source": {
+        "homeSha256": "d3fa6a1660a6597d13116047052944b1b5b1d2e4bf616bf25f5004716947907d",
+        "inventory": {
+          "articles": 1503,
+          "lastPage": 251,
+          "method": "pagination",
+          "pageSize": 6
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 1503,
+        "lastPage": 251,
+        "method": "pagination",
+        "pageSize": 6,
+        "estimate": 3857
+      }
+    },
+    "chrisfu.cn": {
+      "source": {
+        "homeSha256": "99a16af8568ec914666be77f323aacba7a0dee2d722be059a0e4d4229ee28b5a",
+        "inventory": null
+      },
+      "check": null
+    },
+    "citydatum.cn": {
+      "source": {
+        "homeSha256": "3fe640e85e35d157ef56a884133faf69c95b40cbb6449aa9ea9ddb3af6c21eac",
+        "inventory": null
+      },
+      "check": null
+    },
+    "colsrch.cn": {
+      "source": {
+        "homeSha256": "e0f6410009354e7b7f56dcbec58271d2382d893ff68289718cffa506b23a6bce",
+        "inventory": null
+      },
+      "check": null
+    },
+    "cookiesky.cn": {
+      "source": {
+        "homeSha256": "96a6a5d4267adc92ca160a13375515bf617bb4a940a9ac4f9f737c4236d1122f",
+        "inventory": {
+          "articles": 41,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 41,
+        "method": "archive",
+        "estimate": 1191
+      }
+    },
+    "cuixinxin.cn": {
+      "source": {
+        "homeSha256": "705b6baf7583cfd62e8a61f93f31b550e7e1492d4b5c60b781f70fe51ded2d05",
+        "inventory": null
+      },
+      "check": null
+    },
+    "daimajia.com": {
+      "source": {
+        "homeSha256": "a39549b5914666a1d6c910c6030b0383ae694d6e6c62724ff0b6b7c46e574915",
+        "inventory": null
+      },
+      "check": null
+    },
+    "dogeas.club": {
+      "source": {
+        "homeSha256": "b76cba9db3907f9f421b660c8c0b3dd78387da2b13593070635c81ec060f040b",
+        "inventory": null
+      },
+      "check": null
+    },
+    "echeverra.cn": {
+      "source": {
+        "homeSha256": "8493bddff745a9c2fb769cc7cad8a13ad05f7c5d8495590e5684f93242771fb0",
+        "inventory": null
+      },
+      "check": null
+    },
+    "emohe.cn": {
+      "source": {
+        "homeSha256": "6e8cbe2604ed059b2d1a348d160a03fc54c023e24f595549f32b96ed25c53a38",
+        "inventory": null
+      },
+      "check": null
+    },
+    "fancyflow.cn": {
+      "source": {
+        "homeSha256": "0465a338159036fdd861dd20e4646c224577527e7be496650e8d283ad516a12a",
+        "inventory": null
+      },
+      "check": null
+    },
+    "flashj.cn": {
+      "source": {
+        "homeSha256": "cd131396bfb250e256e9aa2f2431b3311285270c1dc3c808a6a757fa8aa57282",
+        "inventory": null
+      },
+      "check": null
+    },
+    "hin.cool": {
+      "source": {
+        "homeSha256": "7f07a46ec6a1470300cb8bbbd2865219b02d7e287eef43fd86ddbda187943a74",
+        "inventory": {
+          "articles": 238,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 238,
+        "method": "archive",
+        "estimate": 2683
+      }
+    },
+    "hiwannz.com": {
+      "source": {
+        "homeSha256": "5942fba14ac05f69cb24827dc4f081f783176884fc010836e1d2d1ce6835a96d",
+        "inventory": null
+      },
+      "check": null
+    },
+    "ihaihe.cn": {
+      "source": {
+        "homeSha256": "61bda308437ab393608e9e42c442bde9f951d70f2147f0b9a7fcd9f0afae764d",
+        "inventory": {
+          "articles": 138,
+          "lastPage": 12,
+          "method": "pagination",
+          "pageSize": 12
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 138,
+        "lastPage": 12,
+        "method": "pagination",
+        "pageSize": 12,
+        "estimate": 1175
+      }
+    },
+    "ii74.com": {
+      "source": {
+        "homeSha256": "47350eb1800c2b248b95c82f3866e8bb5d66086e4a2775d9f2e023865a476532",
+        "inventory": null
+      },
+      "check": null
+    },
+    "indude.cn": {
+      "source": {
+        "homeSha256": "5521d1f88d9c42c25949a31b896f4b779603961474e47a32026d23c8c19ff08e",
+        "inventory": null
+      },
+      "check": null
+    },
+    "jellypro.cn": {
+      "source": {
+        "homeSha256": "a1c36d980afa398408c040791c2e4704ac7fa203a4ccf471ddb9a2c17224846d",
+        "inventory": null
+      },
+      "check": null
+    },
+    "jhacker.cn": {
+      "source": {
+        "homeSha256": "7108ca476ba03280858195b696a67605723da76dd662c20350669d0f8b11dfb5",
+        "inventory": {
+          "articles": 104,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 104,
+        "method": "archive",
+        "estimate": 1076
+      }
+    },
+    "kanokano.cn": {
+      "source": {
+        "homeSha256": "3ba348e43806a857b138d22a32f32b08d3309c0fb87e20c9ddafb836d600cf1a",
+        "inventory": null
+      },
+      "check": null
+    },
+    "kissbaofish.cn": {
+      "source": {
+        "homeSha256": "e9720f30bd10b0fe2f0e8102fa8327c014dfe75833d7f8d3300d7543e4d17679",
+        "inventory": null
+      },
+      "check": null
+    },
+    "kn007.net": {
+      "source": {
+        "homeSha256": "34a707e72e4899b6891b3ecf15c61087c9cc87acb2d65db8c403ffdeb39c027e",
+        "inventory": null
+      },
+      "check": null
+    },
+    "laogongshuo.com": {
+      "source": {
+        "homeSha256": "63856b3bf0af553480db52c344f8f6dfe5c3c28d9db062f4bc5d7ffb197727dd",
+        "inventory": null
+      },
+      "check": null
+    },
+    "lesofn.com": {
+      "source": {
+        "homeSha256": "e98fae6a27755dd36d766aca481a578f85e5f4951eab6f423ed36546c756b4cd",
+        "inventory": null
+      },
+      "check": null
+    },
+    "lewky.cn": {
+      "source": {
+        "homeSha256": "747984be60f3d12322f3409a4df870b58e004de8f83e10e6038e54ad732fa477",
+        "inventory": {
+          "articles": 155,
+          "lastPage": 16,
+          "method": "pagination",
+          "pageSize": 10
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 155,
+        "lastPage": 16,
+        "method": "pagination",
+        "pageSize": 10,
+        "estimate": 1427
+      }
+    },
+    "lookpx.com": {
+      "source": {
+        "homeSha256": "bbde51ae5d42b7a9cbaadd0a5f740e4d236bd6723ebf5bc64dddded1372a0469",
+        "inventory": null
+      },
+      "check": null
+    },
+    "lznauy.cn": {
+      "source": {
+        "homeSha256": "5e8dc8d3b61987256d1ca87f1adb428cf05d7d0d7a4f085aa5ba9a38e0d62f13",
+        "inventory": null
+      },
+      "check": null
+    },
+    "m.senlinm.cn": {
+      "source": {
+        "homeSha256": "8f8ab09526a24c572cf8a2593fbeeec2d34d03e48bb33fc764fd056de912cfc9",
+        "inventory": null
+      },
+      "check": null
+    },
+    "mnchen.cn": {
+      "source": {
+        "homeSha256": "8a7ea03d9afb50c451906349b7fcaa1fcf2bcbf4ec8bbb073471e26ba5ec2782",
+        "inventory": {
+          "articles": 29,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 29,
+        "method": "archive",
+        "estimate": 1054
+      }
+    },
+    "msmsj.cn": {
+      "source": {
+        "homeSha256": "d524e8c27571d853782cf1452e2c2ee2fb5cb6b1cd218c7dd5eedb3c7e2430dc",
+        "inventory": {
+          "articles": 89,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 89,
+        "method": "archive",
+        "estimate": 2090
+      }
+    },
+    "nicejf.cn": {
+      "source": {
+        "homeSha256": "3ac796cadafc1ceb62fd539fadb437737537f063a2f053055e5cfda1cff224e0",
+        "inventory": null
+      },
+      "check": null
+    },
+    "nickx.cn": {
+      "source": {
+        "homeSha256": "629b48c8d3c4ffd3da60856cd90c45a94aa43bfa8de6bca4f9b332f0bc4f214b",
+        "inventory": null
+      },
+      "check": null
+    },
+    "nxysj.top": {
+      "source": {
+        "homeSha256": "d2a2162f91d082074e42168c4f7fbc123acd92a58836f0ee0bdac13bd05e611b",
+        "inventory": null
+      },
+      "check": null
+    },
+    "owent.net": {
+      "source": {
+        "homeSha256": "d5da2625cae26191eb844a1361f8b95c5d84e658a5eb1f4c2a1b6cfef83b0321",
+        "inventory": null
+      },
+      "check": null
+    },
+    "pocs.cn": {
+      "source": {
+        "homeSha256": "cb4a8c3536a7f4ffcd1b2c2d7d9d52b0d570450e9f3a731730a25af21b1a0e9f",
+        "inventory": null
+      },
+      "check": null
+    },
+    "quant67.com": {
+      "source": {
+        "homeSha256": "9b0bce28474f5cdd648e174925ad55c7211b71500711d7d4c5f0e1cd32b39787",
+        "inventory": null
+      },
+      "check": null
+    },
+    "runzhliu.cn": {
+      "source": {
+        "homeSha256": "c0b20603baace505488038761b33227716f61e18926d7fcfde004fe66f984584",
+        "inventory": {
+          "articles": 477,
+          "lastPage": 80,
+          "method": "pagination",
+          "pageSize": 6
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 477,
+        "lastPage": 80,
+        "method": "pagination",
+        "pageSize": 6,
+        "estimate": 1326
+      }
+    },
+    "songhaozhi.com": {
+      "source": {
+        "homeSha256": "3995089f3b9f7c11c9b8d5e66853b22d641a7ab58ce486034b0d3c03a4583973",
+        "inventory": null
+      },
+      "check": null
+    },
+    "styunlen.cn": {
+      "source": {
+        "homeSha256": "35dda829dc263838a290017043cdeaa097cb9e8e46551c3943f582f3599fd5ac",
+        "inventory": null
+      },
+      "check": null
+    },
+    "vichain.cn": {
+      "source": {
+        "homeSha256": "2cb97a53bff9e6ac318a85fead62bb16a69c6af3370f327595d2bd26124e6e06",
+        "inventory": null
+      },
+      "check": null
+    },
+    "vrast.cn": {
+      "source": {
+        "homeSha256": "e47b1e34f554d00569b7a0ca9d1f841d5b8562f028603fa56b1296f44b1eccd2",
+        "inventory": null
+      },
+      "check": null
+    },
+    "webview.tech": {
+      "source": {
+        "homeSha256": "63ce80485b53c237504510c03e7ab75c018a918507bdb43097e6e616fbbc91d3",
+        "inventory": null
+      },
+      "check": null
+    },
+    "wumanho.cn": {
+      "source": {
+        "homeSha256": "74325e47ebf3d73c151819838144e813b174cb8bd894a95babcdb18693dfb00f",
+        "inventory": {
+          "articles": 55,
+          "lastPage": 6,
+          "method": "pagination",
+          "pageSize": 10
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 55,
+        "lastPage": 6,
+        "method": "pagination",
+        "pageSize": 10,
+        "estimate": 550
+      }
+    },
+    "www.amazingk.cn": {
+      "source": {
+        "homeSha256": "f334da06fc8c1d524f830af031b82ede818b115f771e77c612b8fc71261a9e81",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.arbays.com": {
+      "source": {
+        "homeSha256": "30752531ed464d58992faf9292487fb8fd14d8122a1284a0dca1a9417ff0d37c",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.boysec.cn": {
+      "source": {
+        "homeSha256": "6c1534fe75df5c7038f7c8fcb275ff11e63ed9b8ecad4f2c91abbd637527b094",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.cheshirex.com": {
+      "source": {
+        "homeSha256": "0803a2bbd6b390d977f7913520c2e0e6e85ddb56415d8196b14356213aaaf6a9",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.dongwm.com": {
+      "source": {
+        "homeSha256": "7e215d9d7a31c1370b081f947f654c2a12b38ebc4464c99e5172f61ff98c6166",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.dongyao.ren": {
+      "source": {
+        "homeSha256": "9b69009e9b7787009415701b0af250d3543ef1e096f22ccdc806c3c2103e2231",
+        "inventory": {
+          "articles": 165,
+          "lastPage": 17,
+          "method": "pagination",
+          "pageSize": 10
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 165,
+        "lastPage": 17,
+        "method": "pagination",
+        "pageSize": 10,
+        "estimate": 1245
+      }
+    },
+    "www.fengcan.net": {
+      "source": {
+        "homeSha256": "539b47eaffd2c7601ae45f46e7fec44023429459807106a12907ce04b281a0ff",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.fish9.cn": {
+      "source": {
+        "homeSha256": "9bfd7fc03fba0a56672b91c171fdf56fc9333bcfe601577fdd65ab455ff933c5",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.grbj.cn": {
+      "source": {
+        "homeSha256": "8ac12e4525a94267f9a1aa667c6713c700b7ea347347033d0bf9c481335de5ff",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.guofei.site": {
+      "source": {
+        "homeSha256": "523fa19711268af495b2873457f19a65130085d36ecfa15579a343d8461996e1",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.hhao.wang": {
+      "source": {
+        "homeSha256": "f70a06f65a971b9edbe071eb777dc3bfe76806c6fe9de2289394baeb9c1a6c32",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.iamdt.cn": {
+      "source": {
+        "homeSha256": "b7f78c66565f97c7ad41f2d58afb7a48613277229af8f91d942121c559ce9bc8",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.ikxin.com": {
+      "source": {
+        "homeSha256": "0b8221bbd4f293ffbf9851b001c85d6f85a9a0b75111f1341e55cf646b08089b",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.itbob.cn": {
+      "source": {
+        "homeSha256": "14ebe4843245dd9b88767ebf1e5eea311d71c207ffeb88da718b89841d17d372",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.jampang.cn": {
+      "source": {
+        "homeSha256": "316d3bdf2bfd93c0190d4ac433f2097622056c9142c9a19928958676102f4a5b",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.jdjwzx233.cn": {
+      "source": {
+        "homeSha256": "728fbc26f6fa8c45dc23132b3cb7d0be52c038758ba9725b0ef0575151bd4b3a",
+        "inventory": {
+          "articles": 25,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 25,
+        "method": "archive",
+        "estimate": 815
+      }
+    },
+    "www.jjy2023.cn": {
+      "source": {
+        "homeSha256": "9693c3d7a5a46302ff31f470de14ce326ed1ce372780e5ee2eebd44ff056aa6c",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.kissthisrain.cn": {
+      "source": {
+        "homeSha256": "cbf64058d526330b16baaa5281823ea36c9fdc0b6535daa4714f0c9ee9f71845",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.kxit.net": {
+      "source": {
+        "homeSha256": "438bddc78245556a9aa7b3d370abe8dfd83dffc15f0248e8c4151cd5ecc21b41",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.kzhik.cn": {
+      "source": {
+        "homeSha256": "c7d441c178260b7e675b500fb2b9de17786b21000a7c42283dfec54c79f5a226",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.luanshiliunian.cn": {
+      "source": {
+        "homeSha256": "e9fe85ac6cec8b22e171e2ebf4ad55191ba4d052b0b1ca6471ef83ab458caecc",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.luozhiyun.com": {
+      "source": {
+        "homeSha256": "b4cc54dd453e68ea36238a3ef9d3f85cbda3020b9c12b12147b7fafd53d88def",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.luxianpo.com": {
+      "source": {
+        "homeSha256": "e121952cbf28cb2a49b646db01bee754c0287d9f136f63d90eec5e00dadeb3a5",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.moeyao.cn": {
+      "source": {
+        "homeSha256": "4fe62971d3f93f4e7ea0a67da19b7677b4f8cd6927ddd6ad2e395363720de9f5",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.mrskye.cn": {
+      "source": {
+        "homeSha256": "66feaf7ca3fc528d8d3a91dd88f3b5017ace8ce72e26d1440137fafe6c780dbd",
+        "inventory": {
+          "articles": 168,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 168,
+        "method": "archive",
+        "estimate": 1251
+      }
+    },
+    "www.paddysun.top": {
+      "source": {
+        "homeSha256": "617ac1a4375c476b58604a8f58ce1334e7bfb21d96f27bc7cf0de380858d02c3",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.qaqme.cn": {
+      "source": {
+        "homeSha256": "20b4c33d52956f37f850ed1762dabd82e9fc1b3c225a9e8e3e0c9c474b9c5cea",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.rainafter.cn": {
+      "source": {
+        "homeSha256": "cc48263fbcb0008ec85032fb6d56edbeb222411b71fecee3155c83e66ddb8e01",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.summerpond.cn": {
+      "source": {
+        "homeSha256": "17ed2522d27deca36c140859212ed69ed039b085942566d34810c23bbe3de51c",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.treemoe.cn": {
+      "source": {
+        "homeSha256": "54a1addb214cad953c3dbeb56ea6d4cd5239e21e0acc6bf73bfa0c64cd84ee8d",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.uomn.cn": {
+      "source": {
+        "homeSha256": "2acaf80c5f23fa281228503764d476ab0659edd128143e427110e0df65b1c5ec",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.vaultattic.cn": {
+      "source": {
+        "homeSha256": "64c6b807bfb62b93ff8ded5e82bbfc31f61c1be2a94148bfd1d82fc95b10c5f1",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.vindo.cn": {
+      "source": {
+        "homeSha256": "29b9ea56a12f1b428060c042f2e23f907d8a6d4ac87ed06b8dd772ab3f5671ce",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.x8xx.cn": {
+      "source": {
+        "homeSha256": "742524a65fbf0f0499cb66125aa89c48d6311109286c9c09675d221637bf0047",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.xiabingbao.com": {
+      "source": {
+        "homeSha256": "f506348448e01fe65e753dbbd6e0560a5b838c931e7c44c5e52995a775a6d717",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.xscnet.cn": {
+      "source": {
+        "homeSha256": "7b15deae548fd5fc74723c14a1867d30716f849f344cd26aecc42558f79fb73f",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.yao9e.cn": {
+      "source": {
+        "homeSha256": "00b6c173026385a7d1705f46b067b2ea0dfc1bb5d8757e44a0d7feb73263ff79",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.z16388.top": {
+      "source": {
+        "homeSha256": "4a2b97df2ebaf4b2f0bc14e61df5b981b230f5ac2e3336b9cdd8425598408804",
+        "inventory": {
+          "articles": 96,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 96,
+        "method": "archive",
+        "estimate": 745
+      }
+    },
+    "www.zqcnc.cn": {
+      "source": {
+        "homeSha256": "eae3f183701243b00f9597449b03039d299bc8f35421ab20977ff49253e93321",
+        "inventory": null
+      },
+      "check": null
+    },
+    "www.zyglq.cn": {
+      "source": {
+        "homeSha256": "d6e31d0c3e2dcdd5ba34cc84afa6c94d4ee8bbfaa3cb6fde89eb83e8c27a4a73",
+        "inventory": {
+          "articles": 39,
+          "method": "archive"
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 39,
+        "method": "archive",
+        "estimate": 597
+      }
+    },
+    "wyjmew.cn": {
+      "source": {
+        "homeSha256": "775bf364b39b610412deaa3f18df9008ae54fc9345e964c0c6e597705736f056",
+        "inventory": null
+      },
+      "check": null
+    },
+    "xd.sh.cn": {
+      "source": {
+        "homeSha256": "f5c9270e60b1fab9a8923a11cd063a8551cb04f55ab9037f083aec465fae34db",
+        "inventory": null
+      },
+      "check": null
+    },
+    "yigechengzi.com": {
+      "source": {
+        "homeSha256": "058830ae4d6f7533a2584483d022a80c6dce21d32ba5c6bad128f5a55129ddb2",
+        "inventory": null
+      },
+      "check": null
+    },
+    "yourlai.com": {
+      "source": {
+        "homeSha256": "859dcfeca92020bb2b465a3209a27cfc8d851663207f02b0cabfe357e71a1305",
+        "inventory": null
+      },
+      "check": null
+    },
+    "zerowolf.cn": {
+      "source": {
+        "homeSha256": "87d5e2db8ea276c4b245edf1f2b2e483b6c1f0f9118124112a8421bd1c462aca",
+        "inventory": null
+      },
+      "check": null
+    },
+    "zhang.ge": {
+      "source": {
+        "homeSha256": "05de739ea61c3c43ceb23fa08c7fd937ef896eb95da17be0c6ad2a8de5c0f85a",
+        "inventory": {
+          "articles": 474,
+          "lastPage": 40,
+          "method": "pagination",
+          "pageSize": 12
+        }
+      },
+      "check": {
+        "model": "v41-inventory",
+        "articles": 474,
+        "lastPage": 40,
+        "method": "pagination",
+        "pageSize": 12,
+        "estimate": 874
+      }
+    },
+    "zhengzexin.com": {
+      "source": {
+        "homeSha256": "f6e3c24e4ded1574a3a04b79171878d81bc0d571842b13fa49ef1841eba7a95e",
+        "inventory": null
+      },
+      "check": null
+    }
+  }
+}

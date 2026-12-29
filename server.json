@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=registry",
-  "version": "40.0.0",
+  "version": "41.0.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb",
-      "fileSha256": "93044234c57485495147db5c8037736c42e21da9c4d59645b8ea376793b9a333",
+      "identifier": "https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb",
+      "fileSha256": "877f6bc4973537c8769369ba9c1ee5c8a865d8ffe506c85f3d20e689489748d2",
       "transport": {
         "type": "stdio"
       }

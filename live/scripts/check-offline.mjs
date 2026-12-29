@@ -7,7 +7,7 @@ import { setImmediate } from "node:timers/promises";
 import { createContext, runInContext } from "node:vm";
 import { parseHTML } from "linkedom";
 
-const pages = ["batch", "batch-en", "check", "check-en", "en", "check-v40"];
+const pages = ["batch", "batch-en", "check", "check-en", "en", "check-url"];
 const names = pages.map((s) => "traffic-watch-" + s + ".html");
 const folder = new URL("../../dist/", import.meta.url);
 for (const name of names) {
@@ -69,7 +69,7 @@ for (const name of names) {
     assert.equal(event.defaultPrevented, true);
     await setImmediate();
   };
-  if (name.endsWith("-check-v40.html")) {
+  if (name.endsWith("-check-url.html")) {
     assert.doesNotMatch(policy, /unsafe-inline/);
     assert.equal(byId("factor").textContent, "2,041.73×");
     assert.equal(byId("nestedHits").textContent, "24/45");

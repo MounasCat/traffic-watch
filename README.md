@@ -29,12 +29,12 @@ A publisher reported 2,018 pageviews for November 2026. The model estimated 2,31
 | --- | --- |
 | A domain | [Search the dashboard](https://traffic-watch.verdantelm2048.chatgpt.site/en?via=github) for public records, estimates and source links. |
 | Your own monthly PV | [Download the offline checker](https://traffic-watch.verdantelm2048.chatgpt.site/traffic-watch-check-v40.html) and compare a total or 30 days of CSV locally. It includes 564 host records, including abstentions. |
-| A site outside the snapshot | [Get the Python app](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-url-v40.pyz) and [check its dependencies and usage](docs/v40.md#how-to-check-your-own-site). The app reads permitted public HTML and sitemaps from your machine. |
-| An MCP client | [Install the offline package](https://github.com/MounasCat/traffic-watch/releases/download/v40/traffic-watch-v40.mcpb) to check, compare and trace historical numbers. [Setup](docs/mcp.md) requires Node.js 24 or later. |
+| A site outside the snapshot | [Get the Python app](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-url-v41.pyz) and [check its dependencies and usage](docs/v40.md#how-to-check-your-own-site). The app reads permitted public HTML and sitemaps from your machine. |
+| An MCP client | [Install the offline package](https://github.com/MounasCat/traffic-watch/releases/download/v41/traffic-watch-v41.mcpb) to check, compare and trace historical numbers. [Setup](docs/mcp.md) requires Node.js 24 or later. |
 
 **Help measure the error.** We saved 169 estimates and eight abstentions for 177 mainland candidates. No eligible private reports have been matched yet. [Volunteer a public homepage](https://github.com/MounasCat/traffic-watch/issues/23) before disclosing any counts. Keep private data and credentials out of the issue.
 
-[Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Sitemap experiment](docs/v39.md) · [Release checksums](https://github.com/MounasCat/traffic-watch/releases/download/v40/SHA256SUMS)
+[Traffic guide](https://traffic-watch.verdantelm2048.chatgpt.site/en/guide) · [Owner tools](https://traffic-watch.verdantelm2048.chatgpt.site/en/lab) · [Sitemap experiment](docs/v39.md) · [Release checksums](https://github.com/MounasCat/traffic-watch/releases/download/v41/SHA256SUMS)
 
 ## How to read a report
 
@@ -71,7 +71,7 @@ Wait for `Ready at`, then open the [English dashboard](http://127.0.0.1:3000/en)
 
 **Check your own site.** Open the [English self-check](https://traffic-watch.verdantelm2048.chatgpt.site/en/challenge), look up your domain and select the same dates and hosts in your analytics. The hosted service receives the domain. Your actual pageview count stays in your browser. Review the redacted summary before [sharing feedback](https://github.com/MounasCat/traffic-watch/issues/new?template=site-check-en.yml).
 
-**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` for a single search, `traffic-watch-check-en.html` for a self-check or `traffic-watch-batch-en.html` for batch checks and forecasts. Open `traffic-watch-check-v40.html` to reconcile November 2026 reports and explore how the cutoff changes the historical score. Your domain and counts stay on your device.
+**Work offline.** Download the `traffic-watch-check-v*.zip` file from the [latest release](https://github.com/MounasCat/traffic-watch/releases/latest) or run `npm --prefix live run build:check`. Keep the HTML files in the same folder. Open `traffic-watch-en.html` for a single search, `traffic-watch-check-en.html` for a self-check or `traffic-watch-batch-en.html` for batch checks and forecasts. Open `traffic-watch-check-url.html` to reconcile November 2026 reports and explore how the cutoff changes the historical score. Your domain and counts stay on your device.
 
 ## Query the API
 
@@ -107,6 +107,8 @@ printf '%s\n' www.nasa.gov www.nih.gov blog.diqigan.cn | node live/scripts/batch
 ```
 
 ## How accurate are URL-only estimates?
+
+**[V41 for sites without a sitemap](docs/v41.md)** uses archive links on the same homepage. Try `--inventory-check` locally. With maps hidden, 16 of 45 estimates came within 1.8×, up from 14. On the six sites originally missing a map both methods scored 3/6.
 
 **[V40 research results](docs/v40-activity.md).** We tried multiple formulas on the same 45 historical sites. The selected formula came within 1.8× on 30. Holding out an entire source before choosing a formula brought this to 24/45. Five estimates in the first check missed by at least 5×. The V37 point remains primary. [Change the cutoff and compare models](https://traffic-watch.verdantelm2048.chatgpt.site/en/blind?via=github#replay).
 

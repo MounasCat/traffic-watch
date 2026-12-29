@@ -203,7 +203,7 @@ export async function checkDeployment(input, request = fetch) {
   assert.equal(saved.estimate.value, 2477);
   assert.equal(saved.provenance, "locked");
   assert.equal(saved.activity.value, 2437);
-  const file = await read("/traffic-watch-check-v40.html", "text/html");
+  const file = await read("/traffic-watch-check-url.html", "text/html");
   assert.match(file.headers.get("content-disposition"), /attachment/);
   const raw = await file.text();
   assert.match(raw, /connect-src 'none'/);

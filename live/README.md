@@ -10,7 +10,9 @@
 
 维护看板时只编辑 `src/traffic.html` 和 `src/showcase/` 里的共享组件。`scripts/dashboard-pages.mjs` 在构建时翻译文字和无障碍标签，缺少静态译文会使构建失败。译文位于 `src/locales/`。动态文案使用 `ui()` 或 `ui` 模板字符串，参数依次写作 `{0}`、`{1}`。仅在显示时翻译数据源名称，保留 API 返回值、原始引文、选项值和筛选键。运行 `npm test` 会检查两种语言的控件、图形、交互与回测数字。
 
-[V40 核对页](../docs/v40.md)位于 `/blind` 与 `/en/blind`。它们共用 `src/blind/portable.html` 和结构估值快照，构建脚本将托管页的脚本和样式分开。`/traffic-watch-check-v40.html` 返回可单独保存的离线文件。下载版不包含统计脚本。输入域名、实测 PV 和逐日 CSV 的比较都在浏览器内完成。未收录的主机可选择 V40 命令行工具生成的 JSON 仅作自测。存档内的预测或拒估不能被导入文件覆盖。展开 45 站回放后，可按备案标记、实测规模、迁移组和留出方式切换。回放误差门槛只影响图表。核对页的查询不会向 API 发送输入。要在服务端查询同一份结构存档，请用 `GET /api/v1/structure?url=ameow.xyz` 或对应 POST 接口。
+[V41 核对页](../docs/v41.md)位于 `/blind` 与 `/en/blind`。它们共用 `src/blind/portable.html` 和结构估值快照，构建脚本将托管页的脚本和样式分开。`/traffic-watch-check-url.html` 返回可单独保存的离线文件。下载版不包含统计脚本。输入域名、实测 PV 和逐日 CSV 的比较都在浏览器内完成。未收录的主机可选择 V40 命令行工具生成的 JSON 仅作自测。存档内的预测或拒估不能被导入文件覆盖。展开 45 站回放后，可按备案标记、实测规模、迁移组和留出方式切换。回放误差门槛只影响图表。核对页的查询不会向 API 发送输入。要在服务端查询同一份结构存档，请用 `GET /api/v1/structure?url=ameow.xyz` 或对应 POST 接口。
+
+旧地址 `/traffic-watch-check-v40.html` 保留下载兼容。固定版本请使用对应的 GitHub Release。
 
 V40 逐月核对页位于 `/stability` 与 `/en/stability`。用 38 个站的 231 份历史月报比较主估值、实验值和事后最优值。换算按每月天数进行，整数取整时遇到正好一半则取偶数。在仓库根目录运行 `python -m traffic_watch.cold_calendar --web` 可复核并生成 `src/data/cold-calendar.json`。分享图由 `node live/scripts/stability-cover.mjs` 从同一份数据绘制。详见[跨月核对](../docs/v40-validation.md#跨月核对)。
 
@@ -26,7 +28,7 @@ node scripts/check-deployment.mjs https://your-domain.example
 
 命令核对 OpenAPI 3.1、站点地图、十二个公开页面的语言标记、规范链接、四张分享图及离线核对页，也会检查两份月度记录、单站实测、单站估算、一次网页结构查询和一组批量比较。查询只读快照，共扣七个查询额度，其中批量请求按两个去重主机计算。不访问第三方数据源。检查失败会返回非零退出码。若 OpenAPI 返回 404，先核实目标版本和反向代理路由。示例随快照更新时，请同步核对脚本和[实测说明](../docs/v24.md)。
 
-在 `live/` 执行 `npm run build:check` 可生成六个离线 HTML 文件，检查资源引用、内容安全策略、示例核验与逐日预测。`traffic-watch-check-v40.html` 还会检查案例切换、语言切换和整批来源回放。执行 `node scripts/audit-batches.mjs` 可对随包的快照主机离线检查接口结构、比较分组与批量核验界面的一致性。
+在 `live/` 执行 `npm run build:check` 可生成六个离线 HTML 文件，检查资源引用、内容安全策略、示例核验与逐日预测。`traffic-watch-check-url.html` 还会检查案例切换、语言切换和整批来源回放。执行 `node scripts/audit-batches.mjs` 可对随包的快照主机离线检查接口结构、比较分组与批量核验界面的一致性。
 
 ## 对外接入
 
