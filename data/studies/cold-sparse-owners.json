@@ -1,0 +1,1 @@
+{"month":"2026-11","model":"v43-shared-slopes","sites":{},"examples":{"www.talentan.cn":{"estimate":7430,"check":{"model":"v43-shared-slopes","estimate":6603,"sparseMaps":4,"otherMaps":26,"clipped":true,"bounded":false}},"daliu.github.io":{"estimate":7430,"check":{"model":"v43-shared-slopes","estimate":13373,"sparseMaps":4,"otherMaps":26,"clipped":false,"bounded":true}}}}
